@@ -39,6 +39,14 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `core/**` is off-limits unless your task explicitly allows it. Need something shared?
   Keep it in your feature and report it. Never create `common`, `shared`, `utils`, `helpers`, `misc`.
 
+## Licensing (ADR-0008, ADR-0003)
+
+- Code is `AGPL-3.0-or-later`. Every new source file starts with the comment
+  `SPDX-License-Identifier: AGPL-3.0-or-later`. Never modify `LICENSE`.
+- Before adding a dependency, check its licence is AGPL-3.0-compatible and name it in your
+  report. Incompatible or unknown licence: do not add it, report it.
+- Never copy third-party code, rules text or assets without a compatible, recorded licence.
+
 ## Sessions and sub-agents
 
 - The orchestrator owns the result: verify sub-agent work with the scripts, not by trusting reports.

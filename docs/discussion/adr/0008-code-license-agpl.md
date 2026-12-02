@@ -1,7 +1,7 @@
 ---
 id: ADR-0008
 title: El código de la suite se publica bajo AGPL-3.0-or-later
-status: proposed         # proposed | accepted | rejected | superseded
+status: accepted         # proposed | accepted | rejected | superseded
 superseded_by: null      # ADR-XXXX si aplica
 date: 2026-12-02
 deciders: [propietario del proyecto]
