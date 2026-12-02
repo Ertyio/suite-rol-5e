@@ -7,6 +7,7 @@
 #   scripts/new-doc.sh spec   <slug>              # creates spec.md, plan.md, tasks.md
 #   scripts/new-doc.sh report <spec-dir> <task>   # e.g. 003-dice-roller T01
 #   scripts/new-doc.sh review <spec-dir> <task>
+#   scripts/new-doc.sh handoff <scope>           # docs/handoffs (gitignored), scope = spec-dir, phase or 'general'
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -68,6 +69,15 @@ case "$kind" in
     n="${spec%%-*}"; dir="$ROOT/docs/reports/$spec"; mkdir -p "$dir"
     render "$TPL/$kind.md" "$dir/$TODAY-$task-$kind.md" "s/\"000\"/\"$n\"/" "s/Spec 000/Spec $n/" "s/T00/$task/g"
     ;;
+  handoff)
+    scope="${1:-}"; [[ -n "$scope" ]] || die "missing scope"; check_slug "$scope"
+    # Handoffs always live in the MAIN checkout so parallel worktrees share them.
+    main_root="$(dirname "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)")"
+    dir="$main_root/docs/handoffs"; mkdir -p "$dir"
+    dest="$dir/$TODAY-$scope.md"; i=2
+    while [[ -e "$dest" ]]; do dest="$dir/$TODAY-$scope-$i.md"; i=$((i + 1)); done
+    render "$TPL/handoff.md" "$dest" "s/<spec-dir | phase-name | general>/$scope/" "s/— <scope> —/— $scope —/"
+    ;;
   *)
-    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

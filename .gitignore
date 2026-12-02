@@ -1,6 +1,7 @@
 # Personal / exploratory docs (never versioned)
 docs/didactic/
 docs/initial-drafts/
+docs/handoffs/
 
 # Local environment
 .env

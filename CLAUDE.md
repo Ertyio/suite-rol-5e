@@ -46,9 +46,18 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - Sub-agents finish with a report (`scripts/new-doc.sh report <spec> <task>`, ≤ 60 lines).
 - Reviews use `docs/templates/review.md` over a tag range; the reviewer is read-only.
 
+## Handoffs (session continuation)
+
+- Live in `docs/handoffs/` of the **main checkout** (gitignored, shared by all worktrees):
+  `<main-repo>/docs/handoffs/YYYY-MM-DD-<scope>.md`. Create with `scripts/new-doc.sh handoff <scope>`.
+- Starting a session: read the newest `status: open` handoff for your scope, then mark it `consumed`.
+- Ending a session (or near the context limit): write a handoff. One scope per handoff;
+  parallel sessions use different scopes and never edit each other's handoffs.
+- Note: `docs/didactic/` and `docs/initial-drafts/` also exist only in the main checkout.
+
 ## Scripts (use them; never ad-hoc equivalents)
 
-- `scripts/new-doc.sh` — story / adr / spec / report / review from templates
+- `scripts/new-doc.sh` — story / adr / spec / report / review / handoff from templates
 - `scripts/branch.sh` — session and task branches + worktrees
 - `scripts/tag.sh` — checkpoint tags
 - `scripts/check-docs.sh` — documentation rules
