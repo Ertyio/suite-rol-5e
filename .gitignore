@@ -1,0 +1,23 @@
+# Personal / exploratory docs (never versioned)
+docs/didactic/
+docs/initial-drafts/
+
+# Local environment
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local Claude settings
+.claude/settings.local.json
+
+# Test / coverage output
+coverage/
+reports-out/

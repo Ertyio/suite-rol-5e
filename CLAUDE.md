@@ -1,0 +1,61 @@
+# CLAUDE.md
+
+Project: open-source, multi-platform suite of Dungeon Master tools for D&D 5e.
+MVP: web app (React + TS) with a Kotlin/Ktor REST backend running on the DM's machine
+(ADR-0001); native desktop + Android/iOS come after the MVP. Product context:
+`docs/discussion/introduction.md` — read it before any spec or implementation work.
+Decisions: `docs/discussion/adr/` — accepted ADRs are binding.
+
+## Methodology (SDD + BDD)
+
+Flow per feature: story → spec → plan → tasks → feature files → tests → code → review.
+
+- No code without a spec in `status: approved` (approved by the human, never by an agent).
+- Behaviour changes start by changing the spec and the `.feature`, then the code.
+- `Out of scope` sections are binding. Note anything outside scope in your report; do not act on it.
+- Never delete, skip or weaken a test to make a suite pass. Report it instead.
+
+## Languages (ADR-0007)
+
+- English: code, comments, identifiers, commits, file/folder names, `specs/**`, `docs/reports/**`, this file.
+- Spanish: `docs/discussion/**` (introduction, glossary, stories, ADRs).
+- `.feature` files: Spanish Gherkin (`# language: es`); step definitions in English code.
+- Map Spanish terms to code names with `docs/discussion/glossary.md`.
+
+## Git (ADR-0006)
+
+- Main branch: `main`. Session branches: `spec/<NNN-slug>` or `phase/<slug>`.
+  Sub-agent branches: `task/<NNN-slug|slug>/<nn-slug>`. Each lives in its own worktree
+  under `<repo>-worktrees/`. Create/remove them only with `scripts/branch.sh`.
+- Checkpoint tags `cp/<scope>/<checkpoint>` only with `scripts/tag.sh`.
+- Conventional Commits in English, footer `Refs: spec-NNN TNN`.
+
+## Architecture (ADR-0002)
+
+- Modular monolith: `core/*`, `features/*`, `adapters/*`, `apps/api`, `web/`.
+- One port per external dependency; interchangeable algorithms/providers as Strategy.
+- A feature never imports another feature: declare a port, wire it in the composition root.
+- No domain events, no gRPC: synchronous REST/JSON only.
+- `core/**` is off-limits unless your task explicitly allows it. Need something shared?
+  Keep it in your feature and report it. Never create `common`, `shared`, `utils`, `helpers`, `misc`.
+
+## Sessions and sub-agents
+
+- The orchestrator owns the result: verify sub-agent work with the scripts, not by trusting reports.
+- A sub-agent receives one task block from `tasks.md` plus the files it links, and works only in its worktree.
+- Sub-agents finish with a report (`scripts/new-doc.sh report <spec> <task>`, ≤ 60 lines).
+- Reviews use `docs/templates/review.md` over a tag range; the reviewer is read-only.
+
+## Scripts (use them; never ad-hoc equivalents)
+
+- `scripts/new-doc.sh` — story / adr / spec / report / review from templates
+- `scripts/branch.sh` — session and task branches + worktrees
+- `scripts/tag.sh` — checkpoint tags
+- `scripts/check-docs.sh` — documentation rules
+- `scripts/setup.sh`, `scripts/test.sh` — pending stack decision (ADR-0001)
+
+## Layout
+
+- `docs/discussion/` product docs · `specs/` SDD · `docs/reports/` agent reports · `docs/templates/`
+- `tests/acceptance/` BDD (will become a Gradle module once ADR-0002 is accepted)
+- `docs/didactic/` and `docs/initial-drafts/` are personal and gitignored: do not rely on them.
