@@ -27,17 +27,20 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `.feature` files: Spanish Gherkin (`# language: es`); step definitions in English code.
 - Map Spanish terms to code names with `docs/discussion/glossary.md`.
 
-## Git (ADR-0006, ADR-0012)
+## Git (ADR-0006, ADR-0012, ADR-0013)
 
 - Main branch: `main`. Session branches: `spec/<NNN-slug>` or `phase/<slug>`.
   Sub-agent branches: `task/<NNN-slug|slug>/<nn-slug>`. Each lives in its own worktree
   under `<repo>-worktrees/`. Create/remove them only with `scripts/branch.sh`.
 - Checkpoint tags `cp/<scope>/<checkpoint>` only with `scripts/tag.sh`.
 - Conventional Commits in English, footer `Refs: spec-NNN TNN`.
-- Remote `origin` on GitHub, private (ADR-0012). Only the orchestrating session pushes: session
+- Remote `origin` on GitHub, **public** (ADR-0012, ADR-0013). Only the orchestrating session pushes: session
   branches, tags, and `main` only after a merge the owner asked for. Sub-agents never push;
   `task/*` stays local. Merge only when the owner has reviewed the branch and its CI is green.
-- No secrets in the repository, not even in old commits; CI secrets live in GitHub Actions secrets.
+- Everything pushed is public and permanent. Never commit keys, tokens, licence keys, personal data
+  or paths of the owner's machine; CI secrets live in GitHub Actions secrets. If the gitleaks hook
+  fails, remove the secret and tell the owner; never bypass it with `--no-verify`.
+- CI workflows never use `pull_request_target` nor expose secrets to forks.
 
 ## Architecture (ADR-0002)
 

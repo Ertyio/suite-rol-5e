@@ -1,7 +1,7 @@
 ---
 id: ADR-0013
 title: El repositorio se publica ya en GitHub, con escaneo de secretos en local, en el CI y en GitHub
-status: proposed         # proposed | accepted | rejected | superseded
+status: accepted         # proposed | accepted | rejected | superseded
 superseded_by: null      # ADR-XXXX si aplica
 date: 2026-12-03
 deciders: [propietario del proyecto]
@@ -32,7 +32,7 @@ related: [ADR-0006, ADR-0008, ADR-0012, spec-001]
    condiciones previas (punto 2). Sustituye al punto 1 de ADR-0012 en lo que se refiere a la
    visibilidad; el resto de ADR-0012 sigue vigente.
 2. **Condiciones previas** (las cumple el propietario en GitHub, con ayuda del agente):
-   - decidir qué email figura como autor de los commits (ver Supuestos);
+   - email de los commits: se mantiene el actual (ver Supuestos);
    - activar en GitHub el **escaneo de secretos** y la **protección de push** (rechaza un push que
      contenga un secreto reconocible).
 3. **Escaneo de secretos en tres capas:**
@@ -69,10 +69,10 @@ related: [ADR-0006, ADR-0008, ADR-0012, spec-001]
 
 ## Supuestos introducidos por el agente
 
-- **Email de los commits:** hoy los 18 commits llevan el email personal del autor. Opciones: dejarlo
-  (el portfolio lo hace público igualmente), o usar a partir de ahora el email `noreply` de GitHub y,
-  si se quiere ocultar también el pasado, reescribir el historial **antes** de publicar (cambia todos
-  los hashes y obliga a un *push* forzado; ahora es barato, después no). Decide el propietario.
+Confirmados por el propietario el 2026-12-03.
+
+- **Email de los commits:** se mantiene el email personal del autor (opción A del propietario): el
+  historial no se reescribe.
 - gitleaks (licencia MIT) como herramienta de escaneo local y en el CI.
 - Que los repositorios públicos no tienen límite de minutos en los runners estándar de GitHub
   Actions y que el escaneo de secretos y la protección de push son gratuitos en ellos: condiciones
