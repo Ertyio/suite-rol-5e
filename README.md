@@ -69,6 +69,7 @@ Builds the backend and starts it on <http://127.0.0.1:4815> together with the Vi
 ### Run the built application
 
 ```bash
+npm --prefix web run build          # the frontend is packaged only if web/dist exists
 ./gradlew :apps:api:installDist
 apps/api/build/install/api/bin/api --port 4815 --data-dir /path/to/data
 ```
