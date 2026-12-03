@@ -100,8 +100,8 @@ case "$kind" in
       spec_text="No spec: this is a phase branch (\`$branch\`)."
     fi
 
-    # Checkpoint tags, oldest first: range plus one line per tag.
-    mapfile -t tags < <(git -C "$MAIN_ROOT" tag -l "cp/$name/*" --sort=creatordate)
+    # Checkpoint tags in checkpoint order (tag.sh list): range plus one line per tag.
+    mapfile -t tags < <("$(dirname "${BASH_SOURCE[0]}")/tag.sh" list "$name" | awk '{print $2}')
     if (( ${#tags[@]} == 0 )); then tags_text="No checkpoint tags yet."
     else
       tags_text="Range: \`${tags[0]}\` .. \`${tags[${#tags[@]}-1]}\`"$'\n'
