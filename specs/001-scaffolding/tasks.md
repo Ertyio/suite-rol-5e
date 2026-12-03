@@ -279,8 +279,8 @@ Prerequisites (owner, before T01): plan §5 P1-P4 — `java -version` (21), `gra
 - **Agent / model tier:** implementer · Sonnet
 - **Depends on:** T13
 - **Read first:** spec §2.2 (Docs), ADR-0013; `CLAUDE.md`; `docs/templates/feature.feature`, `plan.md`
-- **Scope:** `README.md` (what the project is, status, prerequisites, setup/run/test commands,
-  methodology pointer, licence); `CLAUDE.md` Scripts and Layout sections with the real commands and
+- **Scope:** extend the existing `README.md` (keep the work-in-progress and legal notices; update
+  status; add prerequisites and setup/run/test commands); `CLAUDE.md` Scripts and Layout sections with the real commands and
   layout; feature template tags (`@api` instead of `@core`/`@specific`); plan template test-strategy
   rows aligned with the new layout.
 - **Allowed files:** `README.md`, `CLAUDE.md`, `docs/templates/feature.feature`, `docs/templates/plan.md`
