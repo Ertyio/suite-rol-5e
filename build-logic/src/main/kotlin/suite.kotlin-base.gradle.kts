@@ -27,6 +27,7 @@ dependencies {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    maxHeapSize = "512m" // the default (a quarter of the RAM) is unbounded for this suite; see gradle.properties
 }
 
 ktlint {
