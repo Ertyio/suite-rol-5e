@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.api
+
+import io.github.ertyio.suiterol.rest.AppInfo
+import io.github.ertyio.suiterol.rest.installProblemDetails
+import io.github.ertyio.suiterol.rest.systemRoutes
+import io.ktor.serialization.kotlinx.json.json
+import io.ktor.server.application.Application
+import io.ktor.server.application.install
+import io.ktor.server.cio.CIO
+import io.ktor.server.engine.connector
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.routing.routing
+import kotlinx.coroutines.runBlocking
+import java.nio.file.Files
+
+/** Composition root of the HTTP API: installs plugins and routes. */
+fun Application.apiModule(appInfo: AppInfo) {
+    install(ContentNegotiation) { json() }
+    installProblemDetails()
+    routing {
+        systemRoutes { appInfo }
+    }
+}
+
+/**
+ * Creates the data folder if missing (FR-008) and starts the CIO server on `config.host:config.port`.
+ * Used by `main` and by acceptance tests (port 0 picks a free port).
+ */
+fun startServer(
+    config: AppConfig,
+    appInfo: AppInfo = loadAppInfo(),
+): RunningServer {
+    Files.createDirectories(config.dataDir)
+    val server =
+        embeddedServer(
+            factory = CIO,
+            configure = {
+                connector {
+                    host = config.host
+                    port = config.port
+                }
+            },
+        ) {
+            apiModule(appInfo)
+        }
+    server.start(wait = false)
+    val port =
+        runBlocking {
+            server.engine
+                .resolvedConnectors()
+                .first()
+                .port
+        }
+    return RunningServer(port, server)
+}
