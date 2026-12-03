@@ -124,18 +124,25 @@ async function runFixtures() {
     const { messages } = violations(fixtureConfig, fixture.runtime, fixture.dev);
     const failed = messages.length > 0;
     const text = messages.join("\n");
+    const outcome = failed ? "failed" : "passed";
     if (failed !== fixture.expectFailure) {
       problems.push(
         `${fixture.name}: expected ${fixture.expectFailure ? "a failure" : "a pass"} but got ${failed ? text : "a pass"}`,
       );
-    } else {
-      const missing = (fixture.mustMention ?? []).filter((needle) => !text.includes(needle));
-      if (missing.length > 0) {
-        problems.push(`${fixture.name}: message does not mention ${missing.join(", ")}: ${text}`);
-      }
+      process.stdout.write(`licence fixture "${fixture.name}": UNEXPECTED: ${outcome}\n`);
+      continue;
     }
+    const missing = (fixture.mustMention ?? []).filter((needle) => !text.includes(needle));
+    if (missing.length > 0) {
+      problems.push(`${fixture.name}: message does not mention ${missing.join(", ")}: ${text}`);
+      process.stdout.write(
+        `licence fixture "${fixture.name}": UNEXPECTED: ${outcome} without ${missing.join(", ")}\n`,
+      );
+      continue;
+    }
+    // Printed only after the comparison above, so the line states what was observed.
     process.stdout.write(
-      `licence fixture "${fixture.name}": ${fixture.expectFailure ? "fails as expected" : "passes as expected"}\n`,
+      `licence fixture "${fixture.name}": ${failed ? "fails as expected" : "passes as expected"}\n`,
     );
   }
   if (problems.length > 0) {
