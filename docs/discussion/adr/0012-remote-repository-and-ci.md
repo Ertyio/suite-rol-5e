@@ -37,7 +37,8 @@ related: [ADR-0001, ADR-0006, ADR-0008, spec-001]
      que pasa en local pase igual en el CI.
 4. **Merge:** sigue siendo **local y fast-forward** (ADR-0006), y solo cuando el propietario ha
    revisado la rama **y** el CI está en verde en su último commit. Después se suben `main` y los tags.
-   Los pull requests no son obligatorios.
+   Los pull requests no son obligatorios. (enmienda 2026-12-03, ADR-0014: sustituido; la integración
+   en `main` se hace mediante pull requests que fusiona el propietario.)
 5. **Secretos del CI** (p. ej. una clave de licencia de una herramienta): solo como *secrets* de
    GitHub Actions, nunca en el repositorio.
 
@@ -85,3 +86,4 @@ Confirmados por el propietario el 2026-12-03.
 | Fecha | Cambio | Motivo | Origen |
 |-------|--------|--------|--------|
 | 2026-12-03 | Decisión, punto 1: la visibilidad del remoto remite a ADR-0013 | ADR-0013 (aceptado) cambia esa parte de la decisión; el resto sigue vigente | ADR-0013; registrada según ADR-0011, punto 2 |
+| 2026-12-03 | Decisión, punto 4: el merge local sin pull requests remite a ADR-0014 | ADR-0014 (aceptado) sustituye ese punto; el resto sigue vigente | ADR-0014; registrada según ADR-0011, punto 2 |
