@@ -1,7 +1,7 @@
 ---
 id: US-016
 title: poner imágenes a mis PNJs y PJs y reutilizarlas
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
@@ -50,4 +50,4 @@ son del DM o de fuentes con licencia; se quedan en su ordenador.
 
 ## Notas y preguntas abiertas
 
-- Pregunta abierta: ¿límite de tamaño por imagen? Propuesta: se decide en la spec.
+- El límite de tamaño por imagen se fija en la spec.

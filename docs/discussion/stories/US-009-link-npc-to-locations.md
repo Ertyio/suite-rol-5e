@@ -1,7 +1,7 @@
 ---
 id: US-009
 title: indicar qué ubicaciones frecuenta un PNJ
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
@@ -48,4 +48,4 @@ la ubicación, sin agendas ni simulación de movimiento.
 
 ## Notas y preguntas abiertas
 
-- Pregunta abierta: la definición dice "un PNJ frecuenta una ubicación". La historia propone permitir varias. Confirmar.
+- Ninguna.

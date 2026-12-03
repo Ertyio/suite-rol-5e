@@ -1,7 +1,7 @@
 ---
 id: US-021
 title: eliminar un elemento sin dejar vínculos rotos
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
@@ -42,9 +42,9 @@ confirmar, y la campaña debe quedar coherente.
 
 ## Fuera de alcance
 
-- Papelera o deshacer después de confirmar.
+- Papelera o deshacer después de confirmar (mejora futura, `roadmap.md` §5). La exportación (US-022) sirve de copia de seguridad.
 - Eliminación de campañas (US-001).
 
 ## Notas y preguntas abiertas
 
-- Pregunta abierta: ¿hace falta papelera o deshacer en el MVP? La propuesta confía en la confirmación y en la exportación (US-022) como copia de seguridad.
+- Ninguna.

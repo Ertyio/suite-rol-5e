@@ -1,7 +1,7 @@
 ---
 id: US-017
 title: mencionar entidades con @ en cualquier texto
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante, despues]
@@ -48,4 +48,4 @@ una referencia navegable, pero no afirma ninguna relación entre las entidades m
 
 ## Notas y preguntas abiertas
 
-- Pregunta abierta: ¿crear una entidad nueva directamente desde `@Nombre` cuando no existe? La propuesta lo deja fuera para no crear entidades por accidente.
+- Ninguna.

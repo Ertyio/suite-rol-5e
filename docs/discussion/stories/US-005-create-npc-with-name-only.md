@@ -1,7 +1,7 @@
 ---
 id: US-005
 title: crear un PNJ solo con su nombre y completarlo después
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
@@ -34,11 +34,14 @@ centrales. La ficha crece con el personaje (enriquecimiento progresivo).
 3. Dado un PNJ con roles, cuando escribo un rol nuevo, entonces la app me sugiere los roles ya usados en la campaña, pero acepta cualquiera.
 4. Dado una ficha de PNJ, cuando dejo vacío cualquier campo salvo el nombre, entonces la ficha no muestra avisos de "incompleta".
 5. Dado que intento guardar un PNJ sin nombre, entonces no se guarda y se me indica que el nombre es obligatorio.
-6. Dado que ya existe un PNJ "Elira", cuando creo otro con el mismo nombre, entonces la app me avisa de que ya existe uno, me ofrece abrirlo y, si sigo, crea el segundo.
+6. Dado que ya existe un PNJ "Elira", cuando creo otro con el mismo nombre, entonces la app me avisa de que ya existe uno y me ofrece abrirlo.
+7. Dado ese aviso, si sigo creando el segundo, entonces la app me pide un **distintivo** breve (dónde o cómo lo conocieron, un apodo o algo característico) y no lo crea sin él.
+8. Dado dos PNJs "Elira" con distintivo, entonces en las sugerencias de `@`, en la búsqueda y en los listados se muestra el distintivo junto al nombre.
 
 ## Alcance
 
 - Campos: nombre (obligatorio), descripción breve, motivaciones, roles (etiquetas libres), retrato (US-016).
+- Distintivo obligatorio solo cuando ya existe otra entidad del mismo tipo con el mismo nombre; la regla vale para todas las entidades de M1a.
 - Los demás campos del PNJ se cubren en US-006, US-007, US-009, US-010 y US-011.
 
 ## Fuera de alcance
@@ -50,4 +53,4 @@ centrales. La ficha crece con el personaje (enriquecimiento progresivo).
 
 ## Notas y preguntas abiertas
 
-- Pregunta abierta: ¿se permiten dos PNJs con el mismo nombre (con aviso, como propone el criterio 6) o se impide?
+- Ninguna.

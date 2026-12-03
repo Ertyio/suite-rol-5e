@@ -1,7 +1,7 @@
 ---
 id: US-015
 title: convertir una nota en una entidad
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: should         # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]

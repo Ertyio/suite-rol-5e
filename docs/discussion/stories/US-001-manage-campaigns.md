@@ -1,7 +1,7 @@
 ---
 id: US-001
 title: gestionar mis campañas
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
@@ -45,10 +45,11 @@ cuadernos o wikis distintas. Todo lo que registre en la app pertenece a una camp
 ## Fuera de alcance
 
 - Compartir mundo o entidades entre campañas (ver `roadmap.md` §5).
-- Archivar campañas o papelera de recuperación.
+- Archivar campañas (mejora futura, `roadmap.md` §5).
+- Papelera de recuperación (mejora futura, `roadmap.md` §5).
 - Duplicar una campaña (se puede hacer exportando e importando, US-022 y US-023).
 - Varios DMs o cuentas de usuario.
 
 ## Notas y preguntas abiertas
 
-- Pregunta abierta: ¿hace falta archivar campañas en el MVP o basta con eliminar?
+- Ninguna.

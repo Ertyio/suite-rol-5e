@@ -1,7 +1,7 @@
 ---
 id: US-014
 title: usar plantillas de nota
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: should         # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
@@ -32,11 +32,11 @@ Distinguir rumor de canon no requiere un campo nuevo: basta con que la nota lo d
 1. Dado que creo una nota, cuando elijo la plantilla "Rumor/creencia", entonces la nota empieza con una estructura que indica quién lo cree o lo cuenta y que no es verdad confirmada.
 2. Dado una nota creada con "Rumor/creencia", entonces en listados y fichas se distingue visualmente como rumor.
 3. Dado una nota creada con plantilla, cuando edito su texto, entonces puedo cambiar cualquier parte de la estructura.
-4. Dado la lista de plantillas, entonces incluye al menos "Rumor/creencia" y "Nota en blanco".
+4. Dado la lista de plantillas, entonces incluye exactamente: "Nota en blanco", "Rumor/creencia", "Lore" (cultura, historia, religión) y "Gancho".
 
 ## Alcance
 
-- Conjunto fijo de plantillas de nota incluido en la app.
+- Conjunto fijo de cuatro plantillas: Nota en blanco, Rumor/creencia, Lore y Gancho.
 - Marca visual de las notas de tipo rumor.
 
 ## Fuera de alcance
@@ -46,4 +46,4 @@ Distinguir rumor de canon no requiere un campo nuevo: basta con que la nota lo d
 
 ## Notas y preguntas abiertas
 
-- Pregunta abierta: ¿qué plantillas además de "Rumor/creencia" y "Nota en blanco"? Propuesta: "Lore" (cultura, historia, religión) y "Gancho".
+- Ninguna.

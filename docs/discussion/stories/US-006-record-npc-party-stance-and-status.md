@@ -1,7 +1,7 @@
 ---
 id: US-006
 title: registrar la relación de un PNJ con la party y su estado narrativo
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, despues]

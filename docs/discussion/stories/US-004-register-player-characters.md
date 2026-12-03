@@ -1,7 +1,7 @@
 ---
 id: US-004
 title: registrar los personajes jugadores de la party
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]

@@ -1,7 +1,7 @@
 ---
 id: US-011
 title: guardar la parte secreta de una ficha
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
@@ -44,7 +44,8 @@ secreto evita revelarlo por accidente al leer en voz alta.
 
 - Varias partes secretas por ficha con visibilidades distintas.
 - Ocultar la parte secreta a otras personas: en el MVP solo usa la app el DM.
+- Configurar si la parte secreta se muestra plegada o desplegada (mejora futura, `roadmap.md` §5).
 
 ## Notas y preguntas abiertas
 
-- Pregunta abierta: ¿la parte secreta debe aparecer plegada por defecto (criterio 3) o desplegada?
+- Ninguna.

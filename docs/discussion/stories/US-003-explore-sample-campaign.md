@@ -1,7 +1,7 @@
 ---
 id: US-003
 title: explorar la campaña de ejemplo
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: should         # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
@@ -39,6 +39,7 @@ se basa en el recorrido de Elira (`introduction.md` §6) y crecerá con cada inc
 
 - Contenido de ejemplo de M1a, en español, original y sin material con copyright (ADR-0003).
 - Se crea bajo demanda; no aparece automáticamente.
+- Incluye un elemento que ilustra cada paso de los primeros pasos (US-002), al que se puede llegar directamente.
 
 ## Fuera de alcance
 

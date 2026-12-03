@@ -12,6 +12,7 @@
 | Jugador | `Player` | Persona que participa con un personaje jugador. No es su PJ: lo que sabe el jugador y lo que sabe el PJ son cosas distintas. |
 | Campaña | `Campaign` | Conjunto de sesiones, personajes, mundo y planificación de una misma historia. No comparte mundo con otras campañas. |
 | Campaña de ejemplo | `SampleCampaign` | Campaña precargada, basada en el recorrido de Elira, para explorar la app sin empezar en blanco. |
+| Primeros pasos | `GettingStarted` | Lista por campaña de funcionalidades básicas; cada paso ofrece ver el ejemplo y hacerlo en la campaña propia. |
 | Party | `Party` | Grupo de personajes jugadores de una campaña. |
 | Personaje jugador (PJ) | `PlayerCharacter` | Personaje controlado por un jugador. En el MVP, sin clase, nivel ni estadísticas. |
 
@@ -20,17 +21,18 @@
 | Término (ES) | Code name | Definición |
 |--------------|-----------|------------|
 | Entidad | `Entity` | Cualquier elemento con identidad propia en la campaña (PJ, PNJ, ubicación, organización, nota, escena, arco, mapa…). Se crea solo con su nombre. |
+| Distintivo | `Disambiguator` | Texto breve obligatorio cuando ya existe otra entidad del mismo tipo con el mismo nombre (apodo, dónde o cómo la conocieron). |
 | PNJ | `Npc` | Personaje no jugador, controlado por el DM. |
 | Rol (de PNJ) | `NpcRole` | Etiqueta libre que describe al PNJ (mercader, noble, villano…). |
 | Relación con la party | `PartyStance` | Desconocido, aliado, acompañante, ex-acompañante o enemigo. |
 | Actitud hacia un PJ | `CharacterAttitude` | Confía, neutral, desconfía u hostil, más una nota. Se registra en el PNJ y se muestra en el PJ. |
 | Estado narrativo | `NarrativeStatus` | Vivo, herido, desaparecido o muerto. |
 | Historial narrativo | `NarrativeHistory` | Registro de cambios de relación con la party, actitud hacia los PJs y estado narrativo de un PNJ, con sesión y acontecimiento opcional. |
-| Ubicación | `Location` | Lugar del mundo; jerárquico (taberna › barrio › ciudad › reino). Un PNJ la *frecuenta*. |
-| Organización | `Organization` | Facción, gremio o grupo con miembros (PNJs) y ubicaciones donde opera. |
+| Ubicación | `Location` | Lugar del mundo; jerárquico (taberna › barrio › ciudad › reino). Un PNJ *frecuenta* una o varias. |
+| Organización | `Organization` | Facción, gremio o grupo con miembros (PNJs y PJs) y ubicaciones donde opera. |
 | Parte secreta | `Secret` | Información de una ficha que, por defecto, solo conoce el DM. |
 | Nota | `Note` | Texto libre del DM, con menciones `@`, vinculable a cualquier entidad y convertible en entidad. |
-| Plantilla de nota | `NoteTemplate` | Estructura inicial de una nota; p. ej. "Rumor/creencia" para lo que no es verdad confirmada. |
+| Plantilla de nota | `NoteTemplate` | Estructura inicial de una nota; en el MVP: Nota en blanco, Rumor/creencia (lo que no es verdad confirmada), Lore y Gancho. |
 | Canon | `Canon` | Lo que el DM establece como verdad del mundo, aunque nadie lo haya descubierto. Solo el DM lo confirma. Un plan o un rumor no son canon. |
 
 ## Vínculos, visibilidad y búsqueda

@@ -80,7 +80,7 @@ herramientas. Se entrega en cuatro incrementos utilizables (detalle en `roadmap.
 
 | Incremento | Contenido |
 |------------|-----------|
-| **M1a — Mundo conectado** | Campañas, PJs mínimos, PNJs, ubicaciones, organizaciones, notas, imágenes de la campaña, búsqueda directa y navegación contextual, visibilidad, vínculos y menciones `@`, exportación/importación Markdown, arranque guiado |
+| **M1a — Mundo conectado** | Campañas, PJs mínimos, PNJs, ubicaciones, organizaciones, notas, imágenes de la campaña, búsqueda directa y navegación contextual, visibilidad, vínculos y menciones `@`, exportación/importación Markdown, primeros pasos y campaña de ejemplo |
 | **M1b — Continuidad y planificación** | Captura rápida, sesiones, diario, asuntos pendientes, vista de sesión activa, cronología, perspectiva de un personaje, historial narrativo del PNJ, escenas preparadas, arcos |
 | **M1c — Cartografía conectada** | Mapas importados con chinchetas, navegación entre mapas, modo presentación |
 | **M1d — Relaciones visibles** | Grafo de relaciones sociales, de solo lectura |

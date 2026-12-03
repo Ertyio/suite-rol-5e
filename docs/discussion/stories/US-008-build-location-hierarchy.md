@@ -1,7 +1,7 @@
 ---
 id: US-008
 title: construir la jerarquía de ubicaciones
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]

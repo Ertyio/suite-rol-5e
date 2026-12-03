@@ -24,7 +24,7 @@ Esqueleto Gradle + React, `scripts/setup.sh` y `scripts/test.sh`, definición de
 
 | Incremento | Funcionalidades | Prueba de valor | Recorrido BDD |
 |------------|-----------------|-----------------|---------------|
-| **M1a — Mundo conectado** | F01 Campañas · F02 PJs · F03 PNJs · F05 Ubicaciones · F06 Organizaciones · F07 Notas · F08 Imágenes · F09 Búsqueda · F10 Visibilidad · F11 Vínculos · F12 Exportación/importación · F13 Arranque guiado | "Creo un PNJ o un lugar una vez y lo encuentro desde distintos contextos" | **Sin mapas:** crear PNJ, ubicación y organización y encontrarlos por búsqueda y navegación |
+| **M1a — Mundo conectado** | F01 Campañas · F02 PJs · F03 PNJs · F05 Ubicaciones · F06 Organizaciones · F07 Notas · F08 Imágenes · F09 Búsqueda · F10 Visibilidad · F11 Vínculos · F12 Exportación/importación · F13 Primeros pasos | "Creo un PNJ o un lugar una vez y lo encuentro desde distintos contextos" | **Sin mapas:** crear PNJ, ubicación y organización y encontrarlos por búsqueda y navegación |
 | **M1b — Continuidad y planificación** | F04 Captura rápida · F14 Sesiones · F15 Diario · F16 Asuntos pendientes · F17 Sesión activa · F18 Cronología · F19 Perspectiva · F23 Escenas · F24 Arcos · F26 Historial narrativo | "Preparo con lo que ya registré y recupero decisiones anteriores sin releer mis notas, sin confundir lo previsto con lo ocurrido" | **Planificación:** preparar un arco y dos escenas; los jugadores toman otro camino; se registra lo ocurrido; la escena no usada queda disponible; nada previsto se convierte en hecho |
 | **M1c — Cartografía conectada** | F20 Mapas · F25 Modo presentación | "Importo un mapa y lo uso para acceder a mi campaña y para enseñarlo a la mesa" | **Elira** (oficial, de extremo a extremo; `introduction.md` §6) |
 | **M1d — Relaciones visibles** | F22 Grafo | "Comprendo una relación y abro su contexto más fácilmente que con una lista o una nota" | Desde el grafo, comprender una relación y abrir su contexto |
@@ -83,6 +83,9 @@ No entran en M1; se valorarán después:
 - Biblioteca global de recursos entre campañas (retratos, mapas, música).
 - Sugerencias automáticas de vínculos; relaciones tipadas entre PNJs más allá de la relación libre.
 - Historial resumido o completo de ediciones.
+- Archivar campañas; papelera para recuperar lo eliminado.
+- Configurar si la parte secreta de las fichas se muestra plegada o desplegada.
+- Crear plantillas de nota propias; crear entidades desde `@`.
 - Activación y desactivación de módulos; panel de control configurable avanzado.
 - Calendario configurable; edición desde el grafo; campos personalizados avanzados.
 - Automatización de consecuencias narrativas; reproductor musical; sistema de combate (a valorar).

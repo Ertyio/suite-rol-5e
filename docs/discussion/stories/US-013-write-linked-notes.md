@@ -1,7 +1,7 @@
 ---
 id: US-013
 title: escribir notas libres vinculadas a lo que importa
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante, despues]
@@ -34,11 +34,12 @@ usa un mundo existente apunta solo lo que necesita de él, a medida que lo neces
 3. Dado una nota, cuando escribo `@Elira` en su texto, entonces la nota queda vinculada a Elira como referencia (US-017).
 4. Dado una nota vinculada a varias entidades, cuando abro cualquiera de ellas, entonces veo la nota.
 5. Dado una nota, cuando uso formato básico (títulos, listas, negrita, enlaces), entonces se muestra con ese formato.
-6. Dado una nota sin vincular, entonces puedo encontrarla por la búsqueda (US-019) y en el listado de notas.
+6. Dado una nota nueva, entonces su visibilidad es "solo el DM" y puedo cambiarla (US-012).
+7. Dado una nota sin vincular, entonces puedo encontrarla por la búsqueda (US-019) y en el listado de notas.
 
 ## Alcance
 
-- Nota: título (obligatorio), texto con formato Markdown básico, vínculos manuales y menciones `@`.
+- Nota: título (obligatorio), texto con formato Markdown básico, vínculos manuales, menciones `@` y visibilidad.
 - Listado de notas y notas en cada ficha vinculada.
 
 ## Fuera de alcance

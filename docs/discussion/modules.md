@@ -24,7 +24,7 @@
 | F10 | Visibilidad | Transversal | M1a |
 | F11 | Vínculos y menciones `@` | Transversal | M1a |
 | F12 | Exportación e importación Markdown | Portabilidad | M1a |
-| F13 | Arranque guiado y campaña de ejemplo | Campaña | M1a |
+| F13 | Primeros pasos y campaña de ejemplo | Campaña | M1a |
 | F14 | Sesiones | Sesión | M1b |
 | F15 | Diario (acontecimientos y narrativa) | Diario | M1b |
 | F16 | Asuntos pendientes | Diario | M1b |
@@ -59,7 +59,7 @@ un rumor no lo hace verdad.
 
 | Tipo | Ejemplos | Cómo se crea |
 |------|----------|--------------|
-| **Relación del mundo** (tipada) | PNJ *frecuenta* ubicación; PNJ *miembro de* organización; organización *opera en* ubicación; ubicación *dentro de* ubicación; PNJ *actitud hacia* PJ | Campos de la ficha |
+| **Relación del mundo** (tipada) | PNJ *frecuenta* ubicación; PNJ o PJ *miembro de* organización; organización *opera en* ubicación; ubicación *dentro de* ubicación; PNJ *actitud hacia* PJ | Campos de la ficha |
 | **Relación libre** | "Elira — hermana de — el capitán" (texto en cada sentido) | A mano, entre dos entidades cualesquiera |
 | **Participación** | PNJ presente en un acontecimiento o previsto en una escena | Al registrar el acontecimiento o la escena |
 | **Referencia** | Una nota menciona `@Elira` | `@` en cualquier texto |
@@ -72,8 +72,8 @@ un rumor no lo hace verdad.
 ### Visibilidad (F10) y perspectiva (F19)
 - Visibilidad = **quién lo sabe dentro de la ficción**: **solo el DM** (por defecto) / **la
   party** / **PJs concretos**.
-- Se aplica a la parte secreta de las fichas, a los vínculos, a los acontecimientos y a los
-  asuntos pendientes. Al cambiarla se puede anotar la sesión en la que se reveló.
+- Se aplica a la parte secreta de las fichas, a las notas, a los vínculos, a los acontecimientos
+  y a los asuntos pendientes. Al cambiarla se puede anotar la sesión en la que se reveló.
 - No se exige clasificarlo todo: basta con las revelaciones relevantes.
 - **Perspectiva de un personaje:** filtro que muestra lo que sabe la party más lo que sabe ese PJ.
 - Un jugador no es su PJ. Qué ve cada jugador en su móvil es otro concepto (M2), que por
@@ -82,13 +82,21 @@ un rumor no lo hace verdad.
 ### Enriquecimiento progresivo
 Toda entidad se crea **solo con su nombre**; el resto de campos es opcional.
 
+**Única excepción — distintivo:** si ya existe otra entidad del mismo tipo con el mismo nombre, la
+app avisa y, para crear la nueva, pide un **distintivo** breve (dónde o cómo la conocieron, un apodo,
+algo característico). El distintivo se muestra junto al nombre en `@`, búsqueda y listados.
+
 ## 3. Funcionalidades
 
-### F01 Campañas · F13 Arranque guiado
+### F01 Campañas · F13 Primeros pasos
 - Una campaña contiene todo lo demás; un DM puede tener varias. No se comparten mundos entre campañas.
-- Campaña vacía: empezar con una herramienta suelta, importar material (F12) o explorar la
-  **campaña de ejemplo**, pequeña pero rica, basada en el recorrido de Elira. Debe enseñar
-  búsqueda, planificación, relaciones y consecuencias. Plantillas para empezar.
+- **Primeros pasos:** lista de funcionalidades básicas por campaña, a modo de mini tutorial. Cada
+  paso tiene **"Ver ejemplo"** (abre la campaña de ejemplo donde ese paso ya está hecho) y
+  **"Hacerlo"** (abre la acción en la campaña del DM). Los pasos se marcan solos al hacerse; la
+  lista se cierra y se reabre desde la ayuda. Crece con cada incremento.
+- Una campaña nueva muestra los primeros pasos y los accesos para importar material (F12) y
+  abrir la **campaña de ejemplo**: pequeña pero rica, basada en el recorrido de Elira, con un
+  elemento que ilustra cada paso. Debe enseñar búsqueda, planificación, relaciones y consecuencias.
 
 ### F02 Personajes jugadores
 Nombre, jugador, descripción breve, retrato y **vínculos en texto libre**. En solo lectura, las
@@ -104,7 +112,7 @@ ni estadísticas.
 | Actitud hacia cada PJ | Confía / neutral / desconfía / hostil + una nota por PJ |
 | Estado narrativo | Vivo, herido, desaparecido, muerto |
 
-Ficha: identidad y descripción breve, retrato, motivaciones, ubicación que frecuenta,
+Ficha: identidad y descripción breve, retrato, motivaciones, ubicaciones que frecuenta,
 organizaciones, relaciones libres, las cuatro dimensiones (todas opcionales), última aparición,
 parte secreta y acontecimientos en los que participa.
 
@@ -118,16 +126,16 @@ nota se guarda también como acontecimiento de la sesión, con el PNJ ya vincula
 
 ### F05 Ubicaciones
 Jerarquía sencilla para navegar (taberna › barrio › ciudad › reino), sin exigir que esté
-completa. Un PNJ "frecuenta" una ubicación, sin coordenadas, agendas ni simulación. Se crean y
+completa. Un PNJ "frecuenta" una o varias ubicaciones, sin coordenadas, agendas ni simulación. Se crean y
 enriquecen a medida que hacen falta.
 
 ### F06 Organizaciones
-Nombre, descripción, parte secreta, miembros (PNJs) y ubicaciones donde opera. Cubren las
+Nombre, descripción, parte secreta, miembros (PNJs y PJs) y ubicaciones donde opera. Cubren las
 relaciones que cruzan la jerarquía de ubicaciones.
 
 ### F07 Notas
-Texto libre del DM con menciones `@`, vinculable a cualquier entidad. Plantillas de nota, incluida
-"Rumor/creencia". Una nota se puede convertir en entidad (PNJ, ubicación…).
+Texto libre del DM con menciones `@`, vinculable a cualquier entidad. Visibilidad propia (F10).
+Cuatro plantillas fijas: Nota en blanco, Rumor/creencia, Lore (cultura, historia, religión) y Gancho. Una nota se puede convertir en entidad (PNJ, ubicación…).
 
 ### F08 Imágenes de la campaña
 Se sube una imagen a una entidad (retrato de PNJ o PJ, mapa) y se puede reutilizar eligiendo
