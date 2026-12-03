@@ -3,7 +3,7 @@
 # Run the project checks by level. Contract: specs/001-scaffolding/plan.md §2.3.
 #
 # Usage:
-#   scripts/test.sh                  fast level: gradle-check, web-check, web-licences, spdx, docs
+#   scripts/test.sh                  fast level: gradle-check, web-check, web-licences, claude-hooks, spdx, docs
 #   scripts/test.sh core             `check` of every :core:* project
 #   scripts/test.sh <module path>    e.g. apps/api, adapters/persistence-sqlite, or `web`
 #   scripts/test.sh acceptance       Cucumber acceptance tests (:tests:acceptance:test)
@@ -84,6 +84,11 @@ level_fast() {
   gradle_step gradle-check check
   npm_step web-check check
   npm_step web-licences licences web/licences.config.json
+  if compgen -G ".claude/hooks/*.test.mjs" >/dev/null; then
+    run_step claude-hooks node --test .claude/hooks/
+  else
+    skip claude-hooks
+  fi
   run_step spdx scripts/check-spdx.sh
   run_step docs scripts/check-docs.sh
 }
@@ -129,6 +134,12 @@ level_e2e() {
 level_mutation() {
   gradle_step gradle-mutation mutationTest
   npm_step web-mutation mutation web/stryker.config.json
+  # Report mode: say where the reports are (step output is hidden on success).
+  local report
+  for report in */build/reports/pitest/index.html */*/build/reports/pitest/index.html \
+    web/reports/mutation/index.html; do
+    [[ -f "$report" ]] && echo "  report: $report"
+  done
 }
 
 # --- main ---------------------------------------------------------------------------------------
