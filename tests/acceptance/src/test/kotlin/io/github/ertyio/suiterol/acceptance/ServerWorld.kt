@@ -35,7 +35,8 @@ class ServerWorld {
 
     /** The version the build must publish, read independently from the root `gradle.properties`. */
     val expectedVersion: String by lazy {
-        val file = File(checkNotNull(System.getProperty("suiterol.gradleProperties")) { "suiterol.gradleProperties not set" })
+        val path = checkNotNull(System.getProperty(GRADLE_PROPERTIES_KEY)) { "$GRADLE_PROPERTIES_KEY not set" }
+        val file = File(path)
         val properties = Properties().apply { file.reader().use { load(it) } }
         checkNotNull(properties.getProperty("version")) { "no version in $file" }
     }
@@ -62,3 +63,5 @@ class ServerWorld {
         dataDir?.deleteRecursively()
     }
 }
+
+private const val GRADLE_PROPERTIES_KEY = "suiterol.gradleProperties"
