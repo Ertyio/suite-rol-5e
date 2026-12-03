@@ -18,3 +18,17 @@ dependencies {
     implementation(libs.bcv.gradle.plugin)
     implementation(libs.license.report.gradle.plugin)
 }
+
+// TestKit tests of the convention plugins (spec 001 T06).
+dependencies {
+    testImplementation(gradleTestKit())
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.kotlin.test.junit5)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+tasks.test {
+    maxHeapSize = "512m"
+    useJUnitPlatform()
+}
