@@ -165,7 +165,8 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   `contract.fixture.ts` for FR-012; ESLint flat config (typescript-eslint, react-hooks, TanStack
   Query and Router, Testing Library, Vitest, Playwright, jsx-a11y) + Prettier; Vite proxy `/api` →
   `127.0.0.1:4815`. `package.json` declares **all** M0 web dev dependencies (incl. Playwright,
-  StrykerJS, licence checker) and the scripts `check`, `build`, `e2e`, `mutation`, `licenses`.
+  StrykerJS, licence checker) and the scripts `check`, `build`, `e2e`, `mutation`, `licences`
+  (names fixed by `scripts/test.sh`, see the T01 report; `check` must not include `licences`).
 - **Out of scope:** Playwright config and tests (T08), Stryker config (T10), licence config (T09).
 - **Allowed files:** `web/**` except `web/e2e/**`, `web/playwright.config.ts`, `web/stryker.config.json`, `web/licences.config.json`
 - **Done when:**
@@ -216,7 +217,8 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   the gitignored local key file is present; otherwise `excludedMethods` for `equals`, `hashCode`,
   `toString`, `copy`, `component*` and `avoidCallsTo` `kotlin.jvm.internal`); applied by
   `suite.kotlin-domain` and to `apps/api` configuration resolution; aggregate `mutationTest`;
-  `web/stryker.config.json` on `web/src/**` logic (not components).
+  `web/stryker.config.json` on `web/src/**` logic (not components). The build uses JUnit 6 (T01
+  report): check that the PIT JUnit plugin supports it; report if not.
 - **Allowed files:** `build-logic/src/main/kotlin/suite.mutation.gradle.kts`, `build-logic/src/main/kotlin/suite.kotlin-domain.gradle.kts`, `build.gradle.kts` (root), `apps/api/build.gradle.kts`, `web/stryker.config.json`
 - **Done when:**
   - [ ] `scripts/test.sh mutation` exits 0 and prints where the reports are
@@ -270,12 +272,14 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   by commit SHA; minimal `permissions`. `.github/pull_request_template.md` (spec, tag range, reports,
   review, checklist) and `scripts/branch.sh pr <session>` (FR-021, ADR-0014). Fix `scripts/tag.sh list`,
   which prints the SSH signature block of signed tags as part of the subject (use the tag's
-  `contents:subject`).
+  `contents:subject`). Fix `scripts/branch.sh remove` for task branches: it must check that a
+  `task/<scope>/*` branch is merged into its session branch, not into `main`.
 - **Allowed files:** `.github/workflows/**`, `.github/pull_request_template.md`, `scripts/branch.sh`, `scripts/tag.sh`
 - **Done when:**
   - [ ] The orchestrator pushes the session branch and both workflows finish green
   - [ ] `scripts/branch.sh pr 001-scaffolding` opens the draft pull request; a second run prints its URL
   - [ ] `scripts/tag.sh list 001-scaffolding` prints one line per tag without signature text
+  - [ ] `scripts/branch.sh remove` deletes a merged task branch and refuses an unmerged one
   - [ ] Report written
 - **Status:** todo
 
