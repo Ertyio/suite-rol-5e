@@ -10,4 +10,3 @@ dependencies {
     testImplementation(libs.ktor.client.cio)
     testImplementation(libs.kotlinx.serialization.json)
 }
-
