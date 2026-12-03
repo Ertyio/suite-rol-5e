@@ -49,8 +49,8 @@ related: [ADR-0001, ADR-0005]
 Objetivo: que `core` no pueda crecer sin un paso explícito y visible.
 
 1. **Lista cerrada de módulos, nombrados por responsabilidad**: `core/campaign`,
-   `core/rules`, `core/ai-ports`, `core/feature-registry` y `core/entity-graph` (añadido por
-   ADR-0009). Crear otro requiere un ADR.
+   `core/rules`, `core/ai-ports`, `core/feature-registry` y `core/entity-graph` (enmienda
+   2026-12-03, ADR-0009). Crear otro requiere un ADR.
    Nombres prohibidos en todo el proyecto: `common`, `shared`, `utils`, `helpers`, `misc`.
 2. **Las tareas de `features/*` nunca incluyen `core/**` en sus archivos permitidos.**
    Un cambio en `core` es una tarea propia, aprobada por el propietario del proyecto.
@@ -97,3 +97,9 @@ Objetivo: que `core` no pueda crecer sin un paso explícito y visible.
 - Carga de módulos en tiempo de ejecución (plugins de terceros): los módulos se activan
   o desactivan, pero se compilan con la app.
 - Microservicios o backend en la nube.
+
+## Enmiendas
+
+| Fecha | Cambio | Motivo | Origen |
+|-------|--------|--------|--------|
+| 2026-12-03 | Gobierno de `core`, punto 1: se añade `core/entity-graph` a la lista cerrada | Consecuencia directa de un ADR aceptado | ADR-0009; registrada según ADR-0011 |

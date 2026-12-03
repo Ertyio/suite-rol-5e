@@ -31,6 +31,10 @@ date: YYYY-MM-DD
 
 - None / <what and why>
 
+## Agent-introduced assumptions
+
+- None / <decisions not in the brief, for the orchestrator to confirm>
+
 ## Out-of-scope observations (NOT acted upon)
 
 - <Bugs, smells or ideas noticed outside scope. The orchestrator decides.>

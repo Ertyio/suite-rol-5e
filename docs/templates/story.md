@@ -43,3 +43,11 @@ created: YYYY-MM-DD
 ## Notas y preguntas abiertas
 
 - …
+
+## Supuestos introducidos por el agente
+
+> Detalles que el agente ha añadido sin que el propietario los pidiera o decidiera (valores,
+> formatos, límites, comportamientos). El propietario los confirma o los tacha antes de pasar a
+> `ready`/`accepted`. Si no hay ninguno, escribir "Ninguno".
+
+- …

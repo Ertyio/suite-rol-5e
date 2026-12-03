@@ -31,6 +31,14 @@ related: []              # specs, historias u otros ADR
 - **Negativas / costes asumidos:** …
 - **Qué cambia para los agentes:** <reglas nuevas que deben pasar a CLAUDE.md o a las specs>
 
+## Supuestos introducidos por el agente
+
+> Detalles que el agente ha añadido sin que el propietario los pidiera o decidiera (valores,
+> formatos, límites, comportamientos). El propietario los confirma o los tacha antes de pasar a
+> `ready`/`accepted`. Si no hay ninguno, escribir "Ninguno".
+
+- …
+
 ## Fuera de alcance
 
 - <Qué NO decide este ADR, para que nadie lo extienda por su cuenta.>

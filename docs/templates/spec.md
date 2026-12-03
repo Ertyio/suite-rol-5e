@@ -50,10 +50,17 @@ Executable scenarios (source of truth for "done"):
 
 <New or refined terms. Must be added to docs/discussion/glossary.md.>
 
-## 8. Open questions
+## 8. Agent-introduced assumptions
+
+> Details the agent added without the owner asking for or deciding them (values, formats, limits,
+> behaviours). The owner confirms or strikes them before `approved`. Write "None" if there are none.
+
+- …
+
+## 9. Open questions
 
 - [ ] …
 
-## 9. Changelog
+## 10. Changelog
 
 - YYYY-MM-DD — created
