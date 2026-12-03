@@ -17,4 +17,5 @@ dependencies {
     implementation(libs.kover.gradle.plugin)
     implementation(libs.bcv.gradle.plugin)
     implementation(libs.license.report.gradle.plugin)
+    implementation(libs.sqldelight.gradle.plugin)
 }
