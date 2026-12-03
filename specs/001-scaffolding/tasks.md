@@ -1,6 +1,6 @@
 ---
 spec: "001"
-status: draft            # draft | approved | in-progress | done
+status: approved         # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 001 Scaffolding (M0)

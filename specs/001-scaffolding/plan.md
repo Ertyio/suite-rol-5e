@@ -1,6 +1,6 @@
 ---
 spec: "001"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 001 Scaffolding (M0)
