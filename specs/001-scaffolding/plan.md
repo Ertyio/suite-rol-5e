@@ -57,7 +57,7 @@ definitions live in `tests/acceptance/src/test/kotlin`.
 
 | Component | Layer / module | New / changed | Public interface |
 |-----------|----------------|---------------|------------------|
-| Convention plugins | `build-logic` | new | `suite.kotlin-base` (toolchain 21, JUnit 5, ktlint, detekt, Kover report), `suite.kotlin-domain` (base + mutation testing; Kotlin stdlib/kotlinx only), `suite.kotlin-core` (domain + BCV `.api` dump + `MODULE.md` presence check), `suite.kotlin-adapter`, `suite.ktor-app`, `suite.acceptance-tests` |
+| Convention plugins | `build-logic` | new | `suite.kotlin-base` (toolchain 21, JUnit 6, ktlint, detekt, Kover report), `suite.kotlin-domain` (base + mutation testing; Kotlin stdlib/kotlinx only), `suite.kotlin-core` (domain + BCV `.api` dump + `MODULE.md` presence check), `suite.kotlin-adapter`, `suite.ktor-app`, `suite.acceptance-tests` |
 | `AppConfig` resolution | `apps/api` | new | `resolveConfig(args, env, os): AppConfig` with `host = 127.0.0.1`, `port` (flag `--port` > `SUITE_ROL_5E_PORT` > 4815), `dataDir` (flag `--data-dir` > `SUITE_ROL_5E_DATA_DIR` > OS convention, TD-11), `webDir` (optional, for e2e) |
 | Server lifecycle | `apps/api` | new | `startServer(config): RunningServer` (`port`, `stop()`), used by `main` and by acceptance tests; Ktor engine CIO |
 | Build info | `apps/api` | new | generated resource `build-info.properties` (`name`, `version`) → `AppInfo(name, version)` |
