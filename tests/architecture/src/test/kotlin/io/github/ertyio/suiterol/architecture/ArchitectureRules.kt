@@ -12,11 +12,9 @@ private const val FEATURES_PREFIX = "$ROOT_PACKAGE.features."
 /**
  * Imports that `domain` and `application` code may use besides the Kotlin stdlib, `kotlinx.*`,
  * `core` packages and their own feature (TD-08). Keep this list explicit and short.
+ * Empty: ids use `kotlin.uuid.Uuid` (UUIDv7), not `java.util.UUID` (owner decision, 2026-12-03).
  */
-val ALLOWED_IMPORT_EXCEPTIONS: List<String> =
-    listOf(
-        "java.util.UUID", // ids are UUIDv7 generated from the domain (ADR-0010)
-    )
+val ALLOWED_IMPORT_EXCEPTIONS: List<String> = emptyList()
 
 private val STDLIB_PREFIXES = listOf("kotlin.", "kotlinx.")
 private val SQL_PREFIXES = listOf("app.cash.sqldelight", "java.sql", "javax.sql", "org.sqlite")
