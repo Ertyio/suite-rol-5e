@@ -21,8 +21,9 @@ Rules for every task (part of each brief):
   `Refs: spec-001 TNN`.
 - Finish with `scripts/new-doc.sh report 001-scaffolding TNN` (≤ 60 lines), including "Agent-introduced assumptions".
 
-Prerequisites (owner, before T01): plan §5 P1-P4 — `java -version` (21), `gradle --version`,
-`node --version` (active LTS) and `gitleaks version` answer inside WSL.
+Prerequisites (owner, before T01): plan §5 P1-P6 — `java -version` (21), `gradle --version`,
+`node --version` (active LTS), `gitleaks version` and `gh auth status` answer inside WSL, and a
+test commit is signed (ADR-0014). Never disable commit signing; if it fails, stop and report.
 
 ## T01 — Create the build foundation and the script contract
 
@@ -256,20 +257,22 @@ Prerequisites (owner, before T01): plan §5 P1-P4 — `java -version` (21), `gra
   - [ ] `scripts/test.sh` exits 0; report written
 - **Status:** todo
 
-## T13 — Continuous integration
+## T13 — Continuous integration and pull request tooling
 
 - **Branch / worktree:** `task/001-scaffolding/13-ci`
 - **Agent / model tier:** implementer · Sonnet
 - **Depends on:** T08, T09, T10, T11, T12
-- **Read first:** spec FR-018, ADR-0012, ADR-0013, plan §5 (version drift)
+- **Read first:** spec FR-018, FR-021, ADR-0012, ADR-0013, ADR-0014, plan §5 (version drift)
 - **Scope:** `.github/workflows/ci.yml` (push on all branches, `concurrency` cancel-in-progress per
   branch, gitleaks on new commits, `setup.sh`, `test.sh`, `test.sh e2e`, Gradle and Playwright
   caches); `.github/workflows/nightly.yml` (schedule + `workflow_dispatch`, `test.sh mutation`,
   ArcMutate step only when the secret exists); no `pull_request_target`; third-party actions pinned
-  by commit SHA; minimal `permissions`.
-- **Allowed files:** `.github/workflows/**`
+  by commit SHA; minimal `permissions`. `.github/pull_request_template.md` (spec, tag range, reports,
+  review, checklist) and `scripts/branch.sh pr <session>` (FR-021, ADR-0014).
+- **Allowed files:** `.github/workflows/**`, `.github/pull_request_template.md`, `scripts/branch.sh`
 - **Done when:**
   - [ ] The orchestrator pushes the session branch and both workflows finish green
+  - [ ] `scripts/branch.sh pr 001-scaffolding` opens the draft pull request; a second run prints its URL
   - [ ] Report written
 - **Status:** todo
 

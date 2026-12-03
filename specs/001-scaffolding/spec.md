@@ -3,7 +3,7 @@ id: "001"
 slug: scaffolding
 status: approved         # draft | approved | in-progress | implemented | superseded
 stories: []              # M0 has no user stories: it is developer-facing scaffolding
-adrs: [ADR-0001, ADR-0002, ADR-0004, ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013]
+adrs: [ADR-0001, ADR-0002, ADR-0004, ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013, ADR-0014]
 branch: spec/001-scaffolding
 owner_session: m0-scaffolding
 approved_by: owner (2026-12-03) # human approval is required before status: approved
@@ -51,6 +51,7 @@ not versioned. ADRs win over this table if they ever disagree.
 | TD-20 | Remote and CI per ADR-0012; public repository and secret scanning per ADR-0013. CI uses `concurrency` with `cancel-in-progress` per branch. |
 | TD-21 | Sub-agents: `test-writer`, `implementer`, `researcher` on Sonnet; `reviewer` on Opus, read-only. |
 | TD-22 | Claude Code hooks (versioned `.claude/settings.json`) and versioned git hooks (`.githooks/`). |
+| TD-23 | Signed commits and tags (SSH) and integration into `main` only through pull requests with merge commits, per ADR-0014; a pull request template and a `scripts/branch.sh pr` subcommand. |
 
 ### 2.2 Capabilities
 
@@ -77,6 +78,7 @@ not versioned. ADRs win over this table if they ever disagree.
 - **Git hooks:** `commit-msg` and `pre-commit` (FR-016).
 - **Claude Code:** `.claude/agents/` definitions (TD-21) and `.claude/settings.json` hooks (FR-017).
 - **CI:** GitHub Actions workflows per ADR-0012 (FR-018).
+- **Pull requests:** `.github/pull_request_template.md` and `scripts/branch.sh pr` (FR-021, ADR-0014).
 - **Docs:** `CLAUDE.md` Scripts and Layout sections updated to the real commands and layout;
   feature-file template tags aligned with the new test layout; a presentable `README.md` (what the
   project is, status, how to set up, run and test, licence) for the public repository (ADR-0013).
@@ -119,6 +121,7 @@ not versioned. ADRs win over this table if they ever disagree.
 | FR-018 | When a branch is pushed, CI shall scan the new commits with gitleaks and run `scripts/setup.sh`, `scripts/test.sh` and `scripts/test.sh e2e`, cancelling an older run of the same branch; nightly and on demand it shall run `scripts/test.sh mutation` without blocking. No workflow uses `pull_request_target`; steps needing secrets are skipped for forks. | ADR-0012, ADR-0013 |
 | FR-019 | The repository shall define the sub-agents `test-writer`, `implementer`, `reviewer` and `researcher` with the models of TD-21 and tool restrictions: `reviewer` read-only; `test-writer` limited to test sources and step definitions; `implementer` limited to its task's allowed files. | TD-21 |
 | FR-020 | When the developer runs `scripts/dev.sh`, the system shall start the backend and the Vite dev server with `/api` proxied, and stop both on Ctrl+C. | TD-19 |
+| FR-021 | When the orchestrator runs `scripts/branch.sh pr <session>`, the system shall push the session branch and open a draft pull request to `main` filled from the repository template (spec, tag range, reports, review); if one is already open, it shall print its URL instead. | TD-23, ADR-0014 |
 
 ## 5. Non-functional requirements
 
@@ -155,6 +158,7 @@ review checklist, as listed.
 | FR-001-FR-004, FR-016, FR-020 | CI run on the branch + review checklist (clean clone, run twice, wrong-version simulation) |
 | FR-017, FR-019 | Review checklist: attempt each blocked edit; inspect agent files |
 | FR-018 | Green CI runs on `spec/001-scaffolding` for the push and manual mutation workflows |
+| FR-021 | The spec 001 pull request itself is opened with `scripts/branch.sh pr`; running it again prints the same URL |
 
 ## 7. Domain terms
 
@@ -210,3 +214,4 @@ Added later; confirmed by the owner on 2026-12-03:
 - 2026-12-03 — owner confirmed §8; open questions 1-2 resolved; 3-4 proposals added
 - 2026-12-03 — open questions 3-4 resolved: ArcMutate, public repository (ADR-0013), gitleaks, README
 - 2026-12-03 — approved by the owner
+- 2026-12-03 — amended with the owner's approval (question G08): TD-23, FR-021, pull request template, signing and `gh` prerequisites (ADR-0014)

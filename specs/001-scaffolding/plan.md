@@ -47,6 +47,7 @@ scripts/                           setup.sh, test.sh, dev.sh, check-spdx.sh, che
 .githooks/                         commit-msg, pre-commit
 .claude/agents/, .claude/hooks/, .claude/settings.json
 .github/workflows/                 ci.yml, nightly.yml
+.github/pull_request_template.md   pull request description (ADR-0014)
 ```
 
 `tests/core/`, `tests/specific/` and `tests/acceptance/steps/` are removed (spec §8): step
@@ -115,6 +116,7 @@ virtual table inside the test only.
 | Risk | Mitigation |
 |------|------------|
 | P1-P4 **prerequisites missing** in WSL: JDK 21 (SDKMAN, Temurin), Gradle (SDKMAN, only to create the wrapper), Node LTS (nvm; it prepends itself to `PATH`, so the Windows `npm` is shadowed), gitleaks; Playwright system libraries (`sudo npx playwright install-deps chromium`) | Owner installs them, or asks the orchestrator to; T01 does not start until `java`, `node` and `gradle` answer in WSL |
+| P5-P6 **signing key** loaded in the WSL ssh-agent and **`gh`** authenticated (ADR-0014) | Owner sets them up with the orchestrator; every commit of M0 is signed; until then the session branch is re-signed before its pull request |
 | Ktor official OpenAPI plugin still experimental or missing a feature | T03 tries it first; fallback `ktor-openapi-tools` (TD-10), reported as a deviation |
 | ArcMutate licence not yet granted | Mutation level falls back to plain PIT tuned for Kotlin (TD-17); `ARCMUTATE_LICENCE` secret added when granted |
 | New `.claude/agents/*` are not visible to the orchestrating session until merged into the main checkout | Until then, sub-agents are launched with the same brief and model through the generic agent; from the next session the defined agents are used |
@@ -143,7 +145,8 @@ virtual table inside the test only.
 - After merging each task into the session branch the orchestrator runs `scripts/test.sh` (and the
   task's level) itself, never trusting the report alone.
 - Checkpoints: `cp/001-scaffolding/plan-approved` before T01; `build-done` after T14;
-  `review-passed` after the reviewer's verdict; `merged` after the merge into `main`.
+  `review-passed` after the reviewer's verdict; `merged` on the merge commit after the owner merges
+  the pull request (ADR-0014).
 
 ## 8. Agent-introduced assumptions
 
