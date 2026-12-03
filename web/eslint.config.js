@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import js from "@eslint/js";
+import pluginQuery from "@tanstack/eslint-plugin-query";
+import pluginRouter from "@tanstack/eslint-plugin-router";
+import prettier from "eslint-config-prettier";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+import playwright from "eslint-plugin-playwright";
+import reactHooks from "eslint-plugin-react-hooks";
+import testingLibrary from "eslint-plugin-testing-library";
+import vitest from "eslint-plugin-vitest";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+
+export default tseslint.config(
+  {
+    ignores: [
+      "dist",
+      "coverage",
+      "reports",
+      "test-results",
+      "playwright-report",
+      "src/api/schema.d.ts",
+    ],
+  },
+  js.configs.recommended,
+  tseslint.configs.recommended,
+  reactHooks.configs.flat.recommended,
+  jsxA11y.flatConfigs.recommended,
+  pluginQuery.configs["flat/recommended"],
+  pluginRouter.configs["flat/recommended"],
+  {
+    files: ["**/*.{ts,tsx,js}"],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
+    files: ["src/**/*.test.{ts,tsx}", "src/test-setup.ts"],
+    plugins: { vitest },
+    rules: vitest.configs.recommended.rules,
+    languageOptions: { globals: { ...globals.vitest } },
+    ...testingLibrary.configs["flat/react"],
+  },
+  {
+    files: ["e2e/**/*.ts"],
+    ...playwright.configs["flat/recommended"],
+  },
+  prettier,
+);
