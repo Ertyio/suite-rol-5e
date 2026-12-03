@@ -13,3 +13,12 @@ dependencies {
     testImplementation(libs.findLibrary("cucumber-junit-platform-engine").get())
     testImplementation(libs.findLibrary("junit-platform-suite").get())
 }
+
+// The `.feature` files are read by Cucumber from the project directory at run time: without declaring them,
+// editing a scenario leaves `test` UP-TO-DATE / FROM-CACHE (review F2).
+tasks.withType<Test>().configureEach {
+    inputs
+        .dir(layout.projectDirectory.dir("features"))
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("features")
+}
