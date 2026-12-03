@@ -36,8 +36,22 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - One port per external dependency; interchangeable algorithms/providers as Strategy.
 - A feature never imports another feature: declare a port, wire it in the composition root.
 - No domain events, no gRPC: synchronous REST/JSON only.
+- Closed `core` list: `campaign`, `entity-graph` (ADR-0009), `rules`, `ai-ports`, `feature-registry`;
+  the last three are created only when a feature needs them. Code module map: `docs/discussion/modules.md` §5.
 - `core/**` is off-limits unless your task explicitly allows it. Need something shared?
   Keep it in your feature and report it. Never create `common`, `shared`, `utils`, `helpers`, `misc`.
+
+## Entities, links and persistence (ADR-0009, ADR-0010)
+
+- Links between entities of different features live only in `features/links`
+  (exception: location hierarchy in `locations`). Mentions are always `@[Name](entity:<uuid>)`.
+- Every feature that owns entities implements `EntityDescriber` and registers it in `apps/api`.
+- Writes spanning several features run inside `TransactionRunner`. Ids are UUIDv7 from the domain.
+- REST: `/api/campaigns/{campaignId}/<resource>`, errors as Problem Details (RFC 9457),
+  OpenAPI generated from code.
+- One SQLite database per campaign. Only `adapters/persistence-sqlite` knows SQLDelight/SQL;
+  schema changes are new migrations, never edits. Every entity write updates its search
+  document in the same transaction.
 
 ## Licensing (ADR-0008, ADR-0003)
 

@@ -1,7 +1,7 @@
 ---
 id: ADR-0009
 title: Grafo de entidades compartido mediante core/entity-graph, un almacén único de vínculos y el contrato EntityDescriber
-status: proposed         # proposed | accepted | rejected | superseded
+status: accepted         # proposed | accepted | rejected | superseded
 superseded_by: null      # ADR-XXXX si aplica
 date: 2026-12-03
 deciders: [propietario del proyecto]
