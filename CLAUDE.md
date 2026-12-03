@@ -66,8 +66,9 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 
 - Code is `AGPL-3.0-or-later`. Every new source file starts with the comment
   `SPDX-License-Identifier: AGPL-3.0-or-later`. Never modify `LICENSE`.
-- Before adding a dependency, check its licence is AGPL-3.0-compatible and name it in your
-  report. Incompatible or unknown licence: do not add it, report it.
+- Before adding a dependency, check its licence and name it in your report. Runtime dependencies
+  (shipped with the app) must be AGPL-3.0-compatible; build/test-only tools need a licence that
+  allows that use (ADR-0008 amendment). Incompatible or unknown licence: do not add it, report it.
 - Never copy third-party code, rules text or assets without a compatible, recorded licence.
 
 ## Sessions and sub-agents
