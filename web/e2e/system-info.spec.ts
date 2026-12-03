@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+// Scenario "La página de inicio muestra el nombre y la versión" (spec 001 §6, system-info.feature)
+// on the production build served by Ktor: FR-009 (static serving, index.html fallback) and
+// FR-010 (the page shows what GET /api/system/info returns).
+
+const gradleVersion = /^version=(.+)$/m.exec(readFileSync("../gradle.properties", "utf8"))?.[1];
+
+test("the home page shows the name and the version served by the API", async ({
+  page,
+  request,
+}) => {
+  const info = await (await request.get("/api/system/info")).json();
+  expect(info.version).toBe(gradleVersion);
+
+  await page.goto("/");
+
+  await expect(page.getByTestId("system-name")).toHaveText(info.name);
+  await expect(page.getByTestId("system-version")).toHaveText(gradleVersion ?? "");
+});
+
+test("a client-side path still loads the app (FR-009 fallback)", async ({ page }) => {
+  await page.goto("/campaigns/x");
+
+  await expect(page.getByTestId("system-version")).toBeVisible();
+});
+
+test("an unknown API path is a Problem Details 404, not the app", async ({ request }) => {
+  const response = await request.get("/api/does-not-exist");
+
+  expect(response.status()).toBe(404);
+  expect(response.headers()["content-type"]).toContain("application/problem+json");
+});

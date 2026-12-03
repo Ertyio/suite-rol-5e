@@ -30,6 +30,15 @@ tasks.processResources {
     }
 }
 
+// Frontend (FR-009): web/dist is packaged as the classpath folder `web/` only when it exists,
+// so the backend build never depends on npm. `scripts/test.sh e2e` builds the web app first.
+val webDist = rootProject.layout.projectDirectory.dir("web/dist")
+if (webDist.asFile.isDirectory) {
+    tasks.processResources {
+        from(webDist) { into("web") }
+    }
+}
+
 // OpenAPI contract (FR-011): generated from the routes, committed as openapi/openapi.json.
 val openApiFile = rootProject.layout.projectDirectory.file("openapi/openapi.json")
 val openApiGenerated = layout.buildDirectory.file("openapi/openapi.json")

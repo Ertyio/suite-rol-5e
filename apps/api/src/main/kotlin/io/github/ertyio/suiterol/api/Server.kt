@@ -15,12 +15,19 @@ import io.ktor.server.routing.routing
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 
-/** Composition root of the HTTP API: installs plugins and routes. */
-fun Application.apiModule(appInfo: AppInfo) {
+/**
+ * Composition root of the HTTP API: installs plugins and routes. `web` adds the frontend,
+ * which is never part of the OpenAPI contract.
+ */
+fun Application.apiModule(
+    appInfo: AppInfo,
+    web: WebSource? = null,
+) {
     install(ContentNegotiation) { json() }
     installProblemDetails()
     routing {
         systemRoutes { appInfo }
+        web?.let { staticWebRoutes(it) }
     }
 }
 
@@ -43,7 +50,7 @@ fun startServer(
                 }
             },
         ) {
-            apiModule(appInfo)
+            apiModule(appInfo, resolveWebSource(config.webDir))
         }
     server.start(wait = false)
     val port =
