@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Create project documents from docs/templates with consistent ids and paths.
 #
 # Usage:

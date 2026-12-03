@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Create session and task branches, each in its own git worktree.
 #
 # Usage:

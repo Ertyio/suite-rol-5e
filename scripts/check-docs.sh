@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Validate documentation rules. Exit 0 = ok, 1 = errors found.
 set -uo pipefail
 
