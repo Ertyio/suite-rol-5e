@@ -4,9 +4,8 @@
 > escribir historias y specs: una spec no amplía lo que aquí se describe sin cambiar antes este
 > documento. Nombres en código: `glossary.md`. Incremento de cada funcionalidad: `roadmap.md`.
 >
-> **Pendiente (sesión técnica):** el reparto en módulos de código `core/*` y `features/*`
-> (ADR-0002). La columna "Módulo" agrupa funcionalidades por responsabilidad de producto; no
-> fija todavía la estructura de código. Ver §5.
+> La columna "Módulo" del catálogo agrupa funcionalidades por responsabilidad de producto. El
+> reparto en módulos de **código** está en §5 (ADR-0002, ADR-0009, ADR-0010).
 
 ## 1. Catálogo
 
@@ -216,19 +215,45 @@ y vínculos a escenas, PNJs, organizaciones, ubicaciones y asuntos pendientes. S
 | I4 | Mapas ↔ Ubicaciones, escenas y otros mapas (chinchetas) | M1c |
 | — | Búsqueda y navegación contextual sobre todo lo anterior | Desde M1a |
 
-## 5. Notas para la sesión técnica (no se resuelven aquí)
+## 5. Módulos de código (ADR-0002, ADR-0009, ADR-0010)
 
-- Las integraciones y la búsqueda tensionan la regla de ADR-0002 de que las funcionalidades no
-  se conocen: hará falta un concepto de **referencia a entidad** compartido, un **modelo de
-  vínculo** con sus cuatro tipos y un **índice de búsqueda** que alimenten todas las funcionalidades.
-- **Visibilidad de tres niveles** en el modelo de datos desde el primer día, aplicada también a
-  vínculos y acontecimientos, con sesión de revelación opcional.
-- **Historial narrativo (F26):** decidir si es un registro de cambios propio o se deriva de los
-  acontecimientos.
-- Escenas y arcos referencian entidades de otras funcionalidades (PNJs, ubicaciones, mapas, sesiones).
-- Sin activación de módulos en el MVP: el registro de funcionalidades puede esperar; la vista de
-  sesión activa sí necesita una configuración de paneles por campaña.
-- La navegación mapa → mapa convierte los mapas en una jerarquía propia, paralela a la de ubicaciones.
-- La exportación/importación Markdown en M1a condiciona el modelo: identificadores estables,
-  menciones `@`, conversión de nota en entidad.
-- El modo presentación debe garantizar que nunca se muestra contenido secreto.
+| Módulo de código | Contenido | Funcionalidades | Desde |
+|------------------|-----------|-----------------|-------|
+| `core/campaign` | Campaña e identidad de la campaña activa | F01 | M1a |
+| `core/entity-graph` | Solo tipos y puertos: `EntityRef`, `EntityType`, `Visibility`, `LinkKind`, `EntityDescriber`, `TransactionRunner` | Todas | M1a |
+| `features/player-characters` | PJs y party | F02 | M1a |
+| `features/npcs` | PNJs y sus dimensiones narrativas | F03 (+F04, F26 en M1b) | M1a |
+| `features/locations` | Ubicaciones y su jerarquía ("dentro de") | F05 | M1a |
+| `features/organizations` | Organizaciones | F06 | M1a |
+| `features/notes` | Notas y plantillas de nota | F07 | M1a |
+| `features/images` | Imágenes de la campaña | F08 | M1a |
+| `features/links` | Almacén único de vínculos (4 tipos, con visibilidad) y sincronización de menciones | F11 | M1a |
+| `features/search` | Índice FTS5, búsqueda directa y navegación contextual | F09 | M1a |
+| `features/portability` | Exportación e importación (campaña completa y Markdown suelto) | F12 | M1a |
+| `features/onboarding` | Primeros pasos y campaña de ejemplo | F13 | M1a |
+| `adapters/persistence-sqlite` | SQLDelight, migraciones, FTS5, `TransactionRunner` | — | M1a |
+| `adapters/files` | Imágenes y ficheros de exportación | — | M1a |
+| `adapters/rest` | Rutas Ktor, Problem Details, OpenAPI | — | M1a |
+| `apps/api` | Composition root: registra `EntityDescriber` y conecta puertos entre funcionalidades | — | M1a |
+| `web/src/features/<feature>` | Frontend por funcionalidad; cliente TypeScript generado desde OpenAPI | — | M1a |
+
+- M1b-M1d añadirán `features/sessions`, `journal`, `pending-threads`, `active-session`,
+  `scenes`, `arcs`, `maps`, `presentation` y `graph`; el reparto exacto se fija en sus specs.
+- `core/rules`, `core/ai-ports` y `core/feature-registry` no se crean hasta que tengan consumidores.
+
+### Cómo se conectan
+- Una funcionalidad que necesita algo de otra **declara su propio puerto**; `apps/api` lo implementa
+  llamando a un caso de uso público de la otra (p. ej. `npcs` declara `LocationLinker`, implementado
+  con "crear vínculo" de `links`).
+- Navegación, búsqueda y exportación solo conocen `EntityDescriber`.
+- Visibilidad (F10): el tipo `Visibility` está en `core/entity-graph`; cada dueño la guarda con su dato
+  (parte secreta en su funcionalidad, notas en `notes`, vínculos en `links`).
+- Menciones: token `@[Nombre](entity:<uuid>)` en el Markdown de los textos.
+
+### Pendiente de las specs de cada incremento
+- **Historial narrativo (F26):** registro propio en `npcs` o derivado del diario → spec de M1b.
+- Escenas y arcos referencian entidades de otras funcionalidades → vínculos de `links` (M1b).
+- La vista de sesión activa necesita una configuración de paneles por campaña → spec de M1b.
+- Jerarquía de mapas paralela a la de ubicaciones; chinchetas → spec de M1c.
+- El modo presentación debe garantizar que nunca se muestra contenido secreto → spec de M1c.
+- Librerías de frontend, inyección de dependencias y carpeta de datos → spec de M0.
