@@ -79,7 +79,11 @@ export function violations(config, runtime, dev) {
       const { ok, unknown } = evaluate(text, allowed);
       if (ok) continue;
       const name = id.slice(0, id.lastIndexOf("@"));
-      const exception = config.exceptions.find((e) => e.package === name && e.licence === text);
+      // Exceptions never apply to the production tree (owner decision C02).
+      const exception =
+        label === "runtime"
+          ? undefined
+          : config.exceptions.find((e) => e.package === name && e.licence === text);
       if (exception) {
         applied.push(`${id} (${text}): ${exception.reason}`);
         continue;
@@ -115,7 +119,9 @@ async function runFixtures() {
   const config = JSON.parse(await readFile(here("../licences.config.json"), "utf8"));
   const problems = [];
   for (const fixture of cases) {
-    const { messages } = violations(config, fixture.runtime, fixture.dev);
+    // A fixture may bring its own exceptions to exercise them.
+    const fixtureConfig = { ...config, exceptions: fixture.exceptions ?? config.exceptions };
+    const { messages } = violations(fixtureConfig, fixture.runtime, fixture.dev);
     const failed = messages.length > 0;
     const text = messages.join("\n");
     if (failed !== fixture.expectFailure) {

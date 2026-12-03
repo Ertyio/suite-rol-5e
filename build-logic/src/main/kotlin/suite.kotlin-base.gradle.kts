@@ -2,12 +2,14 @@
 
 import java.io.File
 
-// Base of every Kotlin module: JDK 21 toolchain, JUnit + kotlin-test, ktlint, detekt, Kover report.
+// Base of every Kotlin module: JDK 21 toolchain, JUnit + kotlin-test, ktlint, detekt, Kover report,
+// dependency licence check.
 plugins {
     kotlin("jvm")
     id("org.jlleitschuh.gradle.ktlint")
     id("io.gitlab.arturbosch.detekt")
     id("org.jetbrains.kotlinx.kover")
+    id("suite.licences")
 }
 
 val libs = the<VersionCatalogsExtension>().named("libs")

@@ -7,6 +7,3 @@ tasks.register("check") {
     dependsOn(subprojects.filter { it.buildFile.exists() }.map { "${it.path}:check" })
     dependsOn(gradle.includedBuild("build-logic").task(":check"))
 }
-
-// Dependency licence check and its fixtures (FR-015): config/licences/.
-apply(from = "config/licences/licences.gradle.kts")

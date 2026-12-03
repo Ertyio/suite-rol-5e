@@ -179,7 +179,9 @@ None. M0 introduces no domain concepts.
 - Convention plugin names are left to the plan.
 - Licence allowlist (runtime): MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0,
   Unlicense, MPL-2.0, LGPL-2.1/3.0, GPL-3.0, AGPL-3.0; anything else needs the owner. Build- and
-  test-only tools (ADR-0008 amendment) additionally allow EPL-1.0 and EPL-2.0.
+  test-only tools (ADR-0008 amendment) additionally allow EPL-1.0 and EPL-2.0, and (owner decision C01,
+  2026-12-03) BlueOak-1.0.0, Python-2.0, CC-BY-3.0 and CC-BY-4.0. Per-dependency exceptions apply to
+  build/test dependencies only.
 - NFR-002 (≤ 5 min) and NFR-003 (≤ 5 s) limits.
 - `tests/core/` and `tests/specific/` (created before the stack was chosen) are removed: unit tests
   live in each module's `src/test`; the feature-template tags `@core`/`@specific` are replaced by the
@@ -217,3 +219,8 @@ Added later; confirmed by the owner on 2026-12-03:
 - 2026-12-03 — amended with the owner's approval (question G08): TD-23, FR-021, pull request template, signing and `gh` prerequisites (ADR-0014)
 - 2026-12-03 — T13 also fixes `scripts/tag.sh list` output for signed tags (owner request)
 - 2026-12-03 — JUnit 6 instead of JUnit 5, required by Cucumber-JVM 8 (owner decision on the T01 report; ADR-0001 amended)
+- 2026-12-03 — owner decisions C01-C05 on the T07-T09 reports: build/test licence allowlist extended (§8);
+  the Gradle licence check is the `suite.licences` convention plugin reading POMs (the jk1
+  dependency-license-report plugin breaks the configuration cache) and covers the modules' runtime and test
+  classpaths, not the build-logic or tool classpaths; ESLint 9 and TypeScript 5.9 stay pinned until their
+  plugins support the next major (review at the start of M1a); `npm audit` findings are triaged in the review

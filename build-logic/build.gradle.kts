@@ -31,5 +31,9 @@ dependencies {
 
 tasks.test {
     maxHeapSize = "512m"
+    // Licence rules and fixtures (FR-015) live in the repository, outside this included build.
+    val licencesDir = layout.projectDirectory.dir("../config/licences")
+    inputs.dir(licencesDir).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("licences")
+    systemProperty("licences.dir", licencesDir.asFile.absolutePath)
     useJUnitPlatform()
 }
