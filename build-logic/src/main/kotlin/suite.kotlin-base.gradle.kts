@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import java.io.File
+
 // Base of every Kotlin module: JDK 21 toolchain, JUnit + kotlin-test, ktlint, detekt, Kover report.
 plugins {
     kotlin("jvm")
@@ -27,6 +29,14 @@ tasks.withType<Test>().configureEach {
 
 ktlint {
     version.set(libs.findVersion("ktlint").get().requiredVersion)
+}
+
+// Generated sources (SQLDelight, build info, ...) live under build/ and are not hand-written:
+// keep them out of ktlint in every module. The source set includes them, so they are removed
+// from the ktlint tasks' inputs. The filter captures only a String (configuration cache).
+tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().configureEach {
+    val buildDirectory = project.layout.buildDirectory.get().asFile.path + File.separator
+    exclude { it.file.path.startsWith(buildDirectory) }
 }
 
 detekt {

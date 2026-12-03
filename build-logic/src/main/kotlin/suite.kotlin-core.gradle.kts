@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.kotlinx.binary-compatibility-validator")
 }
 
-val checkModuleContract by tasks.registering {
+val checkModuleContract = tasks.register("checkModuleContract") {
     group = "verification"
     description = "Fails when the module has no MODULE.md (ADR-0002)."
     val moduleFile = layout.projectDirectory.file("MODULE.md")
