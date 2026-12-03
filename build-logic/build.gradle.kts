@@ -17,6 +17,7 @@ dependencies {
     implementation(libs.kover.gradle.plugin)
     implementation(libs.bcv.gradle.plugin)
     implementation(libs.sqldelight.gradle.plugin)
+    implementation(libs.pitest.gradle.plugin)
 }
 
 // TestKit tests of the convention plugins (spec 001 T06).

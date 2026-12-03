@@ -67,6 +67,8 @@ cucumber-junit-platform-engine = { module = "io.cucumber:cucumber-junit-platform
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }
 pitest = { module = "org.pitest:pitest", version.ref = "pitest" }
+# On the build-logic classpath: applied by the suite.mutation convention plugin (T10).
+pitest-gradle-plugin = { module = "info.solidsoft.gradle.pitest:gradle-pitest-plugin", version.ref = "pitest-gradle" }
 pitest-junit5-plugin = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pitest-junit5" }
 arcmutate-pitest-kotlin = { module = "com.arcmutate:pitest-kotlin-plugin", version.ref = "arcmutate" }
 
