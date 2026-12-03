@@ -29,6 +29,10 @@ build/
 .kotlin/
 node_modules/
 web/dist/
+web/test-results/
+web/playwright-report/
+web/coverage/
+web/reports/
 *.class
 
 # ArcMutate local licence key (TD-17)
