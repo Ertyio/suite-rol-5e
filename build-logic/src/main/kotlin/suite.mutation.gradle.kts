@@ -51,6 +51,10 @@ pitest {
 }
 
 tasks.named("pitest") {
+    // A module with no main Kotlin code (a domain module before its first class) has nothing to mutate, and
+    // `failWhenNoMutations` would break `mutationTest`. A module WITH sources keeps the strict check (review F13).
+    val mainKotlin = fileTree(layout.projectDirectory.dir("src/main")) { include("**/*.kt") }
+    onlyIf("the module has main Kotlin sources") { !mainKotlin.isEmpty }
     val reportDir = layout.buildDirectory.dir("reports/pitest")
     val modulePath = project.path
     val engine = if (arcmutateEnabled) "PIT + ArcMutate" else "PIT"
