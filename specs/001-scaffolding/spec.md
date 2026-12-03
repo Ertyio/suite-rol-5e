@@ -215,3 +215,4 @@ Added later; confirmed by the owner on 2026-12-03:
 - 2026-12-03 — open questions 3-4 resolved: ArcMutate, public repository (ADR-0013), gitleaks, README
 - 2026-12-03 — approved by the owner
 - 2026-12-03 — amended with the owner's approval (question G08): TD-23, FR-021, pull request template, signing and `gh` prerequisites (ADR-0014)
+- 2026-12-03 — T13 also fixes `scripts/tag.sh list` output for signed tags (owner request)

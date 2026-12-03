@@ -268,11 +268,14 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   caches); `.github/workflows/nightly.yml` (schedule + `workflow_dispatch`, `test.sh mutation`,
   ArcMutate step only when the secret exists); no `pull_request_target`; third-party actions pinned
   by commit SHA; minimal `permissions`. `.github/pull_request_template.md` (spec, tag range, reports,
-  review, checklist) and `scripts/branch.sh pr <session>` (FR-021, ADR-0014).
-- **Allowed files:** `.github/workflows/**`, `.github/pull_request_template.md`, `scripts/branch.sh`
+  review, checklist) and `scripts/branch.sh pr <session>` (FR-021, ADR-0014). Fix `scripts/tag.sh list`,
+  which prints the SSH signature block of signed tags as part of the subject (use the tag's
+  `contents:subject`).
+- **Allowed files:** `.github/workflows/**`, `.github/pull_request_template.md`, `scripts/branch.sh`, `scripts/tag.sh`
 - **Done when:**
   - [ ] The orchestrator pushes the session branch and both workflows finish green
   - [ ] `scripts/branch.sh pr 001-scaffolding` opens the draft pull request; a second run prints its URL
+  - [ ] `scripts/tag.sh list 001-scaffolding` prints one line per tag without signature text
   - [ ] Report written
 - **Status:** todo
 
