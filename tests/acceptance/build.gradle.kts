@@ -11,7 +11,3 @@ dependencies {
     testImplementation(libs.kotlinx.serialization.json)
 }
 
-// The HTML report creates directories named after the `.feature` file, which `check-docs.sh` would scan.
-tasks.test {
-    reports.html.required.set(false)
-}
