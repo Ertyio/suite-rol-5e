@@ -71,7 +71,7 @@ not versioned. ADRs win over this table if they ever disagree.
 - **Frontend:** Vite + React + TypeScript (`strict`), TanStack Router and Query, Mantine,
   react-i18next (`es`), generated API types; a home page showing the app name and version from the
   API; production build served by Ktor; dev proxy.
-- **Tests and quality:** JUnit 5 + kotlin-test, Cucumber-JVM (es), Konsist architecture rules,
+- **Tests and quality:** JUnit 6 + kotlin-test, Cucumber-JVM (es), Konsist architecture rules,
   Kover (report), PIT and StrykerJS (report), Vitest + Testing Library, Playwright, ktlint, detekt,
   ESLint, Prettier, SPDX check, dependency licence check.
 - **Scripts:** `setup.sh`, `test.sh` (levels in FR-004), `dev.sh`.
@@ -216,3 +216,4 @@ Added later; confirmed by the owner on 2026-12-03:
 - 2026-12-03 — approved by the owner
 - 2026-12-03 — amended with the owner's approval (question G08): TD-23, FR-021, pull request template, signing and `gh` prerequisites (ADR-0014)
 - 2026-12-03 — T13 also fixes `scripts/tag.sh list` output for signed tags (owner request)
+- 2026-12-03 — JUnit 6 instead of JUnit 5, required by Cucumber-JVM 8 (owner decision on the T01 report; ADR-0001 amended)
