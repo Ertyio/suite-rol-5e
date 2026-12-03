@@ -57,26 +57,43 @@ if (( ${#missing[@]} > 0 )); then
   fail "spdx" "add '$header' as a comment in the first 5 lines of the files above"
 fi
 
-# --- format: Prettier on staged web/ files ------------------------------------------------------
+# --- format: Prettier on the STAGED content of web/ files ---------------------------------------
+# The index copy is checked, not the working tree: a formatted working copy must not hide an
+# unformatted staged one (review F12).
 web_files=()
 for f in "${staged[@]}"; do [[ "$f" == web/* ]] && web_files+=("${f#web/}"); done
 if (( ${#web_files[@]} > 0 )); then
   if [[ -x web/node_modules/.bin/prettier ]]; then
-    out="$(cd web && node_modules/.bin/prettier --check --ignore-unknown "${web_files[@]}" 2>&1)" || {
-      echo "$out" >&2
+    unformatted=()
+    for rel in "${web_files[@]}"; do
+      out="$(git show ":web/$rel" | (cd web && node_modules/.bin/prettier --check --ignore-unknown --stdin-filepath "$rel") 2>&1)" \
+        || { echo "$out" >&2; unformatted+=("web/$rel"); }
+    done
+    if (( ${#unformatted[@]} > 0 )); then
+      printf '  not formatted (staged copy): %s\n' "${unformatted[@]}" >&2
       fail "prettier" "npm --prefix web run format, then stage the files again"
-    }
+    fi
   else
     echo "pre-commit: WARNING  web/node_modules missing: Prettier skipped (run scripts/setup.sh)." >&2
   fi
 fi
 
-# --- format: ktlint (Gradle) when Kotlin files are staged ---------------------------------------
-kt=0
-for f in "${staged[@]}"; do case "$f" in *.kt | *.kts) kt=1 ;; esac; done
-if (( kt )); then
-  # ktlintCheck runs per module and is up to date when unchanged; the Gradle daemon keeps it fast.
-  out="$(./gradlew --console=plain -q ktlintCheck 2>&1)" || {
+# --- format: ktlint (Gradle) for the modules that have staged Kotlin files ----------------------
+# Only the modules of the staged files are linted. Kotlin files of the included build `build-logic/` and the
+# root `*.gradle.kts` files belong to no module with a ktlint task (the plugin is applied per module), so
+# nothing lints them here, as before.
+modules=()
+for f in "${staged[@]}"; do
+  case "$f" in *.kt | *.kts) ;; *) continue ;; esac
+  dir="$(dirname "$f")"
+  while [[ "$dir" != "." && ! -f "$dir/build.gradle.kts" ]]; do dir="$(dirname "$dir")"; done
+  [[ "$dir" == "." || "$dir" == build-logic || "$dir" == build-logic/* ]] && continue
+  task=":${dir//\//:}:ktlintCheck"
+  [[ " ${modules[*]-} " == *" $task "* ]] || modules+=("$task")
+done
+if (( ${#modules[@]} > 0 )); then
+  # ktlintCheck is up to date when unchanged; the Gradle daemon keeps it fast.
+  out="$(./gradlew --console=plain -q "${modules[@]}" 2>&1)" || {
     echo "$out" | tail -n 40 >&2
     fail "ktlint" "./gradlew ktlintFormat, then stage the files again"
   }
