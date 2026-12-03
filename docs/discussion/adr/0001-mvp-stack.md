@@ -36,7 +36,7 @@ Herramientas de test (a concretar en la spec de andamiaje):
 
 | Parte | Herramientas |
 |-------|--------------|
-| Backend | JUnit 5 / kotlin-test, Cucumber-JVM (Gherkin en español) contra la API REST, Kover (cobertura), PIT (mutation testing), Konsist (arquitectura) |
+| Backend | JUnit 5 o posterior (enmienda 2026-12-03) / kotlin-test, Cucumber-JVM (Gherkin en español) contra la API REST, Kover (cobertura), PIT (mutation testing), Konsist (arquitectura) |
 | Frontend | Vitest + Testing Library (componentes), Playwright (end-to-end) |
 
 ## Alternativas consideradas
@@ -64,3 +64,9 @@ Herramientas de test (a concretar en la spec de andamiaje):
 - Despliegue en internet, cuentas de usuario y autenticación remota.
 - Elección de base de datos, librería de inyección de dependencias o librerías de IA (ADRs propios).
 - PWA con funcionamiento offline en el móvil.
+
+## Enmiendas
+
+| Fecha | Cambio | Motivo | Origen |
+|-------|--------|--------|--------|
+| 2026-12-03 | Herramientas de test del backend: "JUnit 5" pasa a "JUnit 5 o posterior" | Aclaración: JUnit 6 es el sucesor directo (misma API Jupiter, misma licencia EPL-2.0) y Cucumber-JVM 8 lo requiere; la decisión no cambia | Petición del propietario (spec 001, informe de T01); registrada según ADR-0011 |
