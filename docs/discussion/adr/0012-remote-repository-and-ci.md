@@ -1,7 +1,7 @@
 ---
 id: ADR-0012
 title: Repositorio remoto privado en GitHub, CI con GitHub Actions y merge local fast-forward con el CI en verde
-status: proposed         # proposed | accepted | rejected | superseded
+status: accepted         # proposed | accepted | rejected | superseded
 superseded_by: null      # ADR-XXXX si aplica
 date: 2026-12-03
 deciders: [propietario del proyecto]
@@ -62,6 +62,8 @@ related: [ADR-0001, ADR-0006, ADR-0008, spec-001]
   - Ningún fichero con secretos entra en el repositorio; los del CI van en *secrets* de GitHub.
 
 ## Supuestos introducidos por el agente
+
+Confirmados por el propietario el 2026-12-03.
 
 - Que las ramas `task/*` no se suban y que solo la sesión orquestadora haga *push*.
 - El reparto de niveles entre el CI de cada *push* (rápido + e2e) y el nocturno (mutation).

@@ -27,13 +27,17 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `.feature` files: Spanish Gherkin (`# language: es`); step definitions in English code.
 - Map Spanish terms to code names with `docs/discussion/glossary.md`.
 
-## Git (ADR-0006)
+## Git (ADR-0006, ADR-0012)
 
 - Main branch: `main`. Session branches: `spec/<NNN-slug>` or `phase/<slug>`.
   Sub-agent branches: `task/<NNN-slug|slug>/<nn-slug>`. Each lives in its own worktree
   under `<repo>-worktrees/`. Create/remove them only with `scripts/branch.sh`.
 - Checkpoint tags `cp/<scope>/<checkpoint>` only with `scripts/tag.sh`.
 - Conventional Commits in English, footer `Refs: spec-NNN TNN`.
+- Remote `origin` on GitHub, private (ADR-0012). Only the orchestrating session pushes: session
+  branches, tags, and `main` only after a merge the owner asked for. Sub-agents never push;
+  `task/*` stays local. Merge only when the owner has reviewed the branch and its CI is green.
+- No secrets in the repository, not even in old commits; CI secrets live in GitHub Actions secrets.
 
 ## Architecture (ADR-0002)
 
