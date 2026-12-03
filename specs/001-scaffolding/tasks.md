@@ -1,6 +1,6 @@
 ---
 spec: "001"
-status: done             # draft | approved | in-progress | done
+status: in-progress      # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 001 Scaffolding (M0)
@@ -299,3 +299,26 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   - [ ] Every command in the README was run once and works
   - [ ] Report written
 - **Status:** done
+
+## T15 — Review fixes (no product decisions)
+
+- **Branch / worktree:** `task/001-scaffolding/15-review-fixes`
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** review `docs/reports/001-scaffolding/2026-12-03-all-review.md` (added by the orchestrator after the review)
+- **Read first:** the review (findings F1-F5, F7, F12-F14, F16); spec FR-013, FR-014, FR-016, NFR-001, NFR-006; owner decision C06 (`npm audit fix` without `--force`)
+- **Scope:** F1 architecture tests re-run when production sources or fixtures change; F2 acceptance tests re-run when
+  `features/` changes; F3 `setup.sh` resolves every Gradle dependency, POM and toolchain so `test.sh` works with
+  `--offline`; F4 cap Gradle workers and test/TestKit heaps; F5 acceptance version step compares with
+  `gradle.properties`; F7 SPDX headers for HTML/properties/YAML/ignore files and the wrapper `distributionSha256Sum`;
+  F12 pre-commit checks the staged copy with Prettier and runs ktlint per touched module; F13 PIT skipped for a
+  module without main sources; F14 licence fixtures print their outcome after checking it; C06 `npm audit fix`.
+- **Out of scope:** F6, F8-F11, F14 (OR semantics), F15 and ArcMutate: pending owner decisions.
+- **Allowed files:** `tests/architecture/build.gradle.kts`, `tests/acceptance/src/**`, `build-logic/**`, `scripts/setup.sh`,
+  `scripts/check-spdx.sh`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`, `.githooks/pre-commit`,
+  `web/scripts/licences.mjs`, `web/package-lock.json`, and the SPDX header line only in files flagged by the extended check
+- **Done when:**
+  - [ ] Each of F1, F2 reproduced first, then fixed: the injected fault fails `scripts/test.sh` (and is removed)
+  - [ ] `scripts/test.sh all` exits 0; `scripts/test.sh` passes with Gradle `--offline` after `setup.sh`
+  - [ ] Report written
+- **Status:** todo
+
