@@ -1,0 +1,151 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Run the project checks by level. Contract: specs/001-scaffolding/plan.md §2.3.
+#
+# Usage:
+#   scripts/test.sh                  fast level: gradle-check, web-check, web-licences, spdx, docs
+#   scripts/test.sh core             `check` of every :core:* project
+#   scripts/test.sh <module path>    e.g. apps/api, adapters/persistence-sqlite, or `web`
+#   scripts/test.sh acceptance       Cucumber acceptance tests (:tests:acceptance:test)
+#   scripts/test.sh e2e              web build, backend distribution, Playwright
+#   scripts/test.sh mutation         PIT (Gradle `mutationTest`) and StrykerJS (`npm run mutation`)
+#   scripts/test.sh all              fast + e2e + mutation
+#
+# Output: one line per step, `PASS|FAIL|SKIP <step> (<seconds>s)`, then `OK` or `FAILED: <steps>`.
+# Exit 0 only if no step failed. A step whose entry point does not exist yet prints SKIP, so later
+# tasks add entry points (Gradle tasks, npm scripts, config files) without editing this script.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT" || exit 2
+
+LOG_DIR="$(mktemp -d)"
+trap 'rm -rf "$LOG_DIR"' EXIT
+FAILED=()
+
+# --- step helpers -------------------------------------------------------------------------------
+
+record() { # status step started
+  printf '%s %s (%ss)\n' "$1" "$2" "$((SECONDS - $3))"
+}
+
+skip() { # step
+  record SKIP "$1" "$SECONDS"
+}
+
+# run_step <step> <command...>: run, hide output unless the step fails.
+run_step() {
+  local step="$1"; shift
+  local started=$SECONDS log="$LOG_DIR/${step//\//_}.log"
+  if "$@" >"$log" 2>&1; then
+    record PASS "$step" "$started"
+  else
+    record FAIL "$step" "$started"
+    FAILED+=("$step")
+    tail -n 40 "$log" | sed 's/^/    | /'
+  fi
+}
+
+# True when the Gradle task path exists (checked with --dry-run, so nothing is executed).
+gradle_task_exists() {
+  local out
+  out="$(./gradlew --console=plain -q --dry-run "$1" 2>&1)" && return 0
+  grep -qE "not found in|Cannot locate tasks|Task '.*' not found" <<<"$out" && return 1
+  return 0 # another error: let the real run report it
+}
+
+gradle_step() { # step task...
+  local step="$1"; shift
+  if gradle_task_exists "$1"; then
+    run_step "$step" ./gradlew --console=plain "$@"
+  else
+    skip "$step"
+  fi
+}
+
+# True when web/package.json defines the npm script.
+npm_script_exists() {
+  [[ -f web/package.json ]] && node -e \
+    'process.exit(require("./web/package.json").scripts?.[process.argv[1]] ? 0 : 1)' "$1" 2>/dev/null
+}
+
+npm_step() { # step script [required-file]
+  local step="$1" script="$2" required="${3:-web/package.json}"
+  if [[ -f "$required" ]] && npm_script_exists "$script"; then
+    run_step "$step" npm --prefix web run --silent "$script"
+  else
+    skip "$step"
+  fi
+}
+
+# --- levels -------------------------------------------------------------------------------------
+
+level_fast() {
+  gradle_step gradle-check check
+  npm_step web-check check
+  npm_step web-licences licences web/licences.config.json
+  run_step spdx scripts/check-spdx.sh
+  run_step docs scripts/check-docs.sh
+}
+
+level_core() {
+  local found=0 f dir
+  for f in core/*/build.gradle.kts; do
+    [[ -f "$f" ]] || continue
+    found=1
+    dir="$(dirname "$f")"
+    gradle_step "$dir" ":${dir//\//:}:check"
+  done
+  (( found )) || skip core
+}
+
+level_module() { # path
+  local path="${1%/}"
+  if [[ "$path" == web ]]; then
+    npm_step web check
+  elif [[ -f "$path/build.gradle.kts" ]]; then
+    gradle_step "$path" ":${path//\//:}:check"
+  else
+    echo "Unknown level or module path: $1" >&2
+    echo "Levels: (none) core acceptance e2e mutation all, or a module path (apps/api, web, ...)" >&2
+    exit 2
+  fi
+}
+
+level_acceptance() {
+  gradle_step acceptance :tests:acceptance:test
+}
+
+level_e2e() {
+  npm_step web-build build web/playwright.config.ts
+  if [[ -f web/playwright.config.ts ]]; then
+    gradle_step api-dist :apps:api:installDist
+  else
+    skip api-dist
+  fi
+  npm_step web-e2e e2e web/playwright.config.ts
+}
+
+level_mutation() {
+  gradle_step gradle-mutation mutationTest
+  npm_step web-mutation mutation web/stryker.config.json
+}
+
+# --- main ---------------------------------------------------------------------------------------
+
+case "${1:-}" in
+  "")         level_fast ;;
+  core)       level_core ;;
+  acceptance) level_acceptance ;;
+  e2e)        level_e2e ;;
+  mutation)   level_mutation ;;
+  all)        level_fast; level_e2e; level_mutation ;;
+  -h|--help)  sed -n '3,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *)          level_module "$1" ;;
+esac
+
+if (( ${#FAILED[@]} > 0 )); then
+  echo "FAILED: ${FAILED[*]}"
+  exit 1
+fi
+echo OK
