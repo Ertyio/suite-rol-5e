@@ -31,6 +31,24 @@ Esqueleto Gradle + React, `scripts/setup.sh` y `scripts/test.sh`, definición de
 
 Fuera de M1: F21 (constructor de mazmorras), ver §4.
 
+### Plan de specs de M1a
+
+Cada spec es un corte vertical (API + persistencia + web + `.feature`). Tallas estimadas, a
+recalibrar tras la spec 1: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
+
+| Orden | Spec | Historias | Talla |
+|-------|------|-----------|-------|
+| 1 | `campaigns-npcs-locations` (**primer corte vertical**: valida ADR-0009 y ADR-0010) | US-001, US-005, US-008, US-009, US-019 (búsqueda por nombre y texto) | L |
+| 2 | `world-entities` | US-004, US-006, US-007, US-010, US-011 | L |
+| 3 | `relations-visibility-navigation` | US-012, US-018, US-020 | M |
+| 4 | `notes-and-mentions` | US-013, US-017, US-021 | L |
+| 5 | `campaign-images` | US-016 | S |
+| 6 | `portability` | US-022, US-023 | L |
+| 7 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002 | L |
+
+La búsqueda (US-019) se completa por partes: nombre y texto en la spec 1; filtros, tildes, partes
+secretas y objetivo de rendimiento en las specs 2-3. El recorrido "sin mapas" se cierra en la spec 6.
+
 ## 4. Después del MVP
 
 ### M2 — Mesa conectada

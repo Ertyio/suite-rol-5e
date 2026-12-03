@@ -4,7 +4,9 @@ Project: open-source, multi-platform suite of Dungeon Master tools for D&D 5e.
 MVP: web app (React + TS) with a Kotlin/Ktor REST backend running on the DM's machine
 (ADR-0001); native desktop + Android/iOS come after the MVP. Product context:
 `docs/discussion/introduction.md` — read it before any spec or implementation work.
-Decisions: `docs/discussion/adr/` — accepted ADRs are binding.
+Decisions: `docs/discussion/adr/` — accepted ADRs are binding. Never edit an accepted ADR
+except as an owner-approved amendment that does not change its decision (inline mark, row in
+`## Enmiendas`, own commit `docs(adr): amend ADR-NNNN …`); a changed decision needs a new ADR (ADR-0011).
 
 ## Methodology (SDD + BDD)
 
