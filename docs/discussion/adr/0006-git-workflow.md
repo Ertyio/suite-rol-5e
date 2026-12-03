@@ -48,11 +48,13 @@ related: [ADR-0007]
 
 ## Fuera de alcance
 
-- Repositorio remoto, pull requests y CI: los trata ADR-0012 (enmienda 2026-12-03, ADR-0012).
-- Firma de commits.
+- Repositorio remoto, pull requests y CI: los trata ADR-0012 (enmienda 2026-12-03, ADR-0012); los
+  pull requests, ADR-0014 (enmienda 2026-12-03, ADR-0014).
+- Firma de commits: la decide ADR-0014 (enmienda 2026-12-03, ADR-0014).
 
 ## Enmiendas
 
 | Fecha | Cambio | Motivo | Origen |
 |-------|--------|--------|--------|
 | 2026-12-03 | Contexto: se indica que ya existe un remoto. Fuera de alcance: remoto, pull requests y CI remiten a ADR-0012 | Referencia al ADR que trata lo que este dejó fuera; la decisión no cambia | Petición del propietario (pregunta M20 de la sesión de M0); registrada según ADR-0011. ADR-0012 está `proposed`: si se rechaza, esta enmienda se revierte |
+| 2026-12-03 | Fuera de alcance: pull requests y firma de commits remiten a ADR-0014 | Referencia al ADR aceptado que decide lo que este dejó fuera; la decisión no cambia | ADR-0014; registrada según ADR-0011 |
