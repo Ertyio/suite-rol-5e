@@ -2,6 +2,19 @@
 
 plugins {
     id("suite.ktor-app")
+    id("suite.mutation")
+}
+
+// Mutation testing (report mode) only on the configuration resolution, not on the server (spec 001 T10).
+pitest {
+    targetClasses.set(
+        setOf(
+            "io.github.ertyio.suiterol.api.AppConfig*",
+            "io.github.ertyio.suiterol.api.ConfigException",
+            "io.github.ertyio.suiterol.api.OperatingSystem*",
+        ),
+    )
+    targetTests.set(setOf("io.github.ertyio.suiterol.api.ConfigTest"))
 }
 
 application {
