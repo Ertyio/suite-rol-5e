@@ -21,7 +21,9 @@ val ALLOWED_IMPORT_EXCEPTIONS: List<String> =
 private val STDLIB_PREFIXES = listOf("kotlin.", "kotlinx.")
 private val SQL_PREFIXES = listOf("app.cash.sqldelight", "java.sql", "javax.sql", "org.sqlite")
 private val FORBIDDEN_NAMES = setOf("common", "shared", "utils", "helpers", "misc")
-private const val PERSISTENCE_PACKAGE = "$ROOT_PACKAGE.adapters.persistence.sqlite"
+
+// Package = module path with hyphens removed (plan §8): adapters/persistence-sqlite -> adapters.persistencesqlite
+private const val PERSISTENCE_PACKAGE = "$ROOT_PACKAGE.adapters.persistencesqlite"
 
 /** A rule maps a scope to its violations (empty list means the rule holds). */
 typealias Rule = (KoScope) -> List<String>

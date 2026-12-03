@@ -151,7 +151,9 @@ virtual table inside the test only.
 ## 8. Agent-introduced assumptions
 
 - Convention plugin ids `suite.*` and their split (§2.2).
-- Kotlin package root `io.github.ertyio.suiterol` (from the GitHub owner and repository name).
+- Kotlin package root `io.github.ertyio.suiterol` (from the GitHub owner and repository name);
+  each module's package is its path with hyphens removed (`adapters/persistence-sqlite` →
+  `…adapters.persistencesqlite`, `features/player-characters` → `…features.playercharacters`).
 - Ktor engine **CIO** (pure Kotlin, no Netty `Unsafe` warnings, closer to KMP).
 - Committed contract path `openapi/openapi.json`; Gradle tasks `openApiCheck`/`openApiUpdate`.
 - `test.sh` output format and the `SKIP (not set up)` mechanism (§2.3); step names.
