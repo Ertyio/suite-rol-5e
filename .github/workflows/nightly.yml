@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Mutation testing, nightly and on demand (ADR-0012, FR-018). Report mode: it does not block
+# anything. Scheduled runs happen on the default branch only. No pull_request trigger: the
+# ArcMutate secret is never exposed to code from a fork.
+name: nightly
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: mutation
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Only whether the secret exists, never its value.
+      HAS_ARCMUTATE: ${{ secrets.ARCMUTATE_LICENCE != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Setup
+        run: scripts/setup.sh
+
+      # The build picks ArcMutate when ARCMUTATE_LICENCE is non-empty and plain PIT otherwise.
+      # The secret is passed to this one step only, and only when it exists.
+      - name: Mutation tests (ArcMutate)
+        if: ${{ env.HAS_ARCMUTATE == 'true' }}
+        env:
+          ARCMUTATE_LICENCE: ${{ secrets.ARCMUTATE_LICENCE }}
+        run: scripts/test.sh mutation
+
+      - name: Mutation tests (plain PIT, no ArcMutate secret)
+        if: ${{ env.HAS_ARCMUTATE != 'true' }}
+        run: scripts/test.sh mutation
+
+      - name: Upload mutation reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-reports
+          path: |
+            **/build/reports/pitest/
+            web/reports/mutation/
+          if-no-files-found: ignore
+          retention-days: 14

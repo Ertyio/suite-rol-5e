@@ -4,7 +4,7 @@
 #
 # Usage:
 #   scripts/tag.sh <spec-dir|phase-name> <checkpoint> [message]
-#   scripts/tag.sh list [<spec-dir|phase-name>]
+#   scripts/tag.sh list [<spec-dir|phase-name>]    # one line per tag: date, tag, subject (never the signature block)
 #
 # Tag name: cp/<spec-dir|phase-name>/<checkpoint>   e.g. cp/003-dice-roller/plan-approved
 # Review a stage with:  git diff cp/003-dice-roller/plan-approved cp/003-dice-roller/build-done
@@ -17,7 +17,7 @@ die() { echo "error: $*" >&2; exit 1; }
 
 case "${1:-}" in
   list)
-    git tag -l "cp/${2:+$2/}*" --sort=creatordate --format='%(creatordate:short)  %(refname:short)  %(subject)'
+    git tag -l "cp/${2:+$2/}*" --sort=creatordate --format='%(creatordate:short)  %(refname:short)  %(contents:lines=1)'
     exit 0 ;;
   ""|-h|--help)
     sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; echo "Checkpoints: $CHECKPOINTS"; exit 1 ;;
