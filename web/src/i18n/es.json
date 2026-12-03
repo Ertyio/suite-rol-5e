@@ -2,6 +2,9 @@
   "app": {
     "title": "Suite rol 5e"
   },
+  "notFound": {
+    "title": "Página no encontrada"
+  },
   "system": {
     "name": "Aplicación",
     "version": "Versión",

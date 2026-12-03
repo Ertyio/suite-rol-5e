@@ -6,9 +6,10 @@ import {
   Outlet,
   type RouterHistory,
 } from "@tanstack/react-router";
+import { NotFoundPage } from "./NotFoundPage";
 import { SystemInfoPage } from "../features/system/SystemInfoPage";
 
-const rootRoute = createRootRoute({ component: Outlet });
+const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFoundPage });
 
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,

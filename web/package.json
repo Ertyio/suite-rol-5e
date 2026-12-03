@@ -53,7 +53,7 @@
   "scripts": {
     "dev": "vite",
     "api:generate": "openapi-typescript ../openapi/openapi.json -o src/api/schema.d.ts",
-    "typecheck": "npm run api:generate && tsc --noEmit",
+    "typecheck": "npm run api:generate && tsc --noEmit && tsc --noEmit -p e2e/tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
