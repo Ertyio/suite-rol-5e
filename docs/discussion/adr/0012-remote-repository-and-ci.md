@@ -24,7 +24,8 @@ related: [ADR-0001, ADR-0006, ADR-0008, spec-001]
 ## Decisión
 
 1. **Remoto:** `origin` en GitHub, **privado** hasta que el propietario decida publicarlo (decisión
-   aparte). Nunca se suben secretos, tampoco en commits antiguos: al publicar, todo el historial
+   aparte). (enmienda 2026-12-03, ADR-0013: el propietario decidió publicarlo; la visibilidad la rige
+   ADR-0013.) Nunca se suben secretos, tampoco en commits antiguos: al publicar, todo el historial
    será visible.
 2. **Qué se sube:** `main`, las ramas de sesión (`spec/*`, `phase/*`) y los tags (`cp/*`, `v*`).
    Las ramas de sub-agente (`task/*`) se quedan locales.
@@ -78,3 +79,9 @@ Confirmados por el propietario el 2026-12-03.
 - Publicación de versiones, instaladores y artefactos de distribución.
 - Actualización automática de dependencias (Dependabot, Renovate).
 - Firma de commits (ADR-0006).
+
+## Enmiendas
+
+| Fecha | Cambio | Motivo | Origen |
+|-------|--------|--------|--------|
+| 2026-12-03 | Decisión, punto 1: la visibilidad del remoto remite a ADR-0013 | ADR-0013 (aceptado) cambia esa parte de la decisión; el resto sigue vigente | ADR-0013; registrada según ADR-0011, punto 2 |
