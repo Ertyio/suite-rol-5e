@@ -99,13 +99,23 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 ## Scripts (use them; never ad-hoc equivalents)
 
 - `scripts/new-doc.sh` — story / adr / spec / report / review / handoff from templates
-- `scripts/branch.sh` — session and task branches + worktrees
+- `scripts/branch.sh` — session/task branches + worktrees; `pr <spec>` pushes the session branch and opens a draft PR (ADR-0014)
 - `scripts/tag.sh` — checkpoint tags
-- `scripts/check-docs.sh` — documentation rules
-- `scripts/setup.sh`, `scripts/test.sh` — pending stack decision (ADR-0001)
+- `scripts/check-docs.sh` — documentation rules · `scripts/check-spdx.sh` — SPDX headers
+- `scripts/setup.sh` — verifies JDK 21 / Node (`.nvmrc`), `npm ci`, Playwright Chromium, sets `core.hooksPath=.githooks`; run once per clone
+- `scripts/dev.sh` — backend (:4815) + Vite (:5173), Ctrl+C or SIGTERM stops both
+- `scripts/test.sh [level]` — prints `PASS|FAIL|SKIP <step>`, exit 0 only if none failed. Levels: none (fast: `check`, web check, licences, SPDX, docs), `core`, `<module path>`/`web`, `acceptance`, `e2e`, `mutation`, `all`. Redirect its output to a log and check `$?`; do not pipe it.
+- Git hooks (`.githooks/`): commit-msg (Conventional Commits), pre-commit (gitleaks, SPDX, format, docs). Never bypass them.
+- `.claude/agents/` (implementer, researcher, reviewer, test-writer) and `.claude/hooks/` (guard: LICENSE, accepted ADRs, existing migrations; format on edit).
+- CI: `.github/workflows/ci.yml` (every push, calls these scripts), `nightly.yml` (mutation, report only).
+- Licences: `config/licences` (Gradle) and `web/licences.config.json` (npm) list allowed licences; an unknown one fails the build.
+- OpenAPI: `openapi/openapi.json` is generated and drift-checked (`./gradlew openApiCheck`); regenerate with `./gradlew openApiUpdate`, then `npm run api:generate` in `web/`.
+- Never run `./gradlew --stop` while other builds may be running (shared daemon).
 
 ## Layout
 
 - `docs/discussion/` product docs · `specs/` SDD · `docs/reports/` agent reports · `docs/templates/`
-- `tests/acceptance/` BDD (will become a Gradle module once ADR-0002 is accepted)
+- `build-logic/` convention plugins · `apps/api/` · `adapters/{rest,persistence-sqlite}/` · `web/` (Vite + React, `e2e/` Playwright)
+- `tests/acceptance/` Gradle module: features in `features/`, Cucumber steps in `src/test/kotlin` · `tests/architecture/` Konsist rules
+- `openapi/` committed API contract · `config/` build config · `.githooks/` · `.claude/` · `.github/`
 - `docs/didactic/` and `docs/initial-drafts/` are personal and gitignored: do not rely on them.
