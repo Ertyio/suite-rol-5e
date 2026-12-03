@@ -1,6 +1,6 @@
 ---
 spec: "001"
-status: approved         # draft | approved | in-progress | done
+status: done             # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 001 Scaffolding (M0)
@@ -62,7 +62,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   - [ ] `scripts/setup.sh` with a wrong Java on `PATH` exits non-zero naming found and expected versions
   - [ ] `scripts/test.sh` exits 0 printing PASS/SKIP lines in the plan §2.3 format
   - [ ] Report written
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Backend walking skeleton
 
@@ -80,7 +80,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   - [ ] `scripts/test.sh apps/api` and `scripts/test.sh adapters/rest` exit 0
   - [ ] `scripts/test.sh` exits 0
   - [ ] Report written
-- **Status:** todo
+- **Status:** done
 
 ## T03 — Generate OpenAPI from code and check drift
 
@@ -97,7 +97,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
 - **Done when:**
   - [ ] `scripts/test.sh` exits 0; editing `openapi/openapi.json` by hand makes it fail with the FR-011 message
   - [ ] Report written
-- **Status:** todo
+- **Status:** done
 
 ## T04 — Persistence adapter readiness
 
@@ -115,7 +115,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   - [ ] `scripts/test.sh adapters/persistence-sqlite` exits 0
   - [ ] `scripts/test.sh` exits 0
   - [ ] Report written
-- **Status:** todo
+- **Status:** done
 
 ## T05 — Acceptance tests for the system information
 
@@ -132,7 +132,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   - [ ] `scripts/test.sh acceptance` exits 0 with both scenarios passing
   - [ ] Removing the route or the Problem Details handler makes the matching scenario fail (checked, then reverted)
   - [ ] Report written
-- **Status:** todo
+- **Status:** done
 
 ## T06 — Architecture rules and convention-plugin tests
 
@@ -151,7 +151,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   - [ ] `scripts/test.sh` exits 0
   - [ ] Each fixture's rule fails when run on the fixture (asserted by the tests themselves)
   - [ ] Report written
-- **Status:** todo
+- **Status:** done
 
 ## T07 — Frontend skeleton
 
@@ -172,7 +172,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
 - **Done when:**
   - [ ] `scripts/test.sh web` and `scripts/test.sh` exit 0
   - [ ] Report written
-- **Status:** todo
+- **Status:** done
 
 ## T08 — Serve the frontend from Ktor and add the end-to-end test
 
@@ -188,7 +188,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
 - **Done when:**
   - [ ] `scripts/test.sh e2e` exits 0; `scripts/test.sh` exits 0
   - [ ] Report written
-- **Status:** todo
+- **Status:** done
 
 ## T09 — Dependency licence checks
 
@@ -204,7 +204,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
 - **Done when:**
   - [ ] `scripts/test.sh` exits 0; the fixtures fail as specified
   - [ ] Report lists every dependency with a licence outside MIT/Apache-2.0/BSD
-- **Status:** todo
+- **Status:** done
 
 ## T10 — Mutation testing in report mode
 
@@ -223,7 +223,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
 - **Done when:**
   - [ ] `scripts/test.sh mutation` exits 0 and prints where the reports are
   - [ ] Report written
-- **Status:** todo
+- **Status:** done
 
 ## T11 — Git hooks, gitleaks and the dev script
 
@@ -240,7 +240,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   - [ ] A bad commit message is rejected; a staged fake token (e.g. a generated `ghp_…` string) is rejected
   - [ ] `scripts/dev.sh` serves the home page through Vite with the API proxied
   - [ ] `scripts/test.sh` exits 0; report written
-- **Status:** todo
+- **Status:** done
 
 ## T12 — Claude Code sub-agents and hooks
 
@@ -257,7 +257,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
 - **Done when:**
   - [ ] Each blocked edit is refused when attempted through the hook script with a sample payload
   - [ ] `scripts/test.sh` exits 0; report written
-- **Status:** todo
+- **Status:** done
 
 ## T13 — Continuous integration and pull request tooling
 
@@ -281,7 +281,7 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   - [ ] `scripts/tag.sh list 001-scaffolding` prints one line per tag without signature text
   - [ ] `scripts/branch.sh remove` deletes a merged task branch and refuses an unmerged one
   - [ ] Report written
-- **Status:** todo
+- **Status:** done
 
 ## T14 — Documentation
 
@@ -298,4 +298,4 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   - [ ] `scripts/check-docs.sh` and `scripts/test.sh` exit 0
   - [ ] Every command in the README was run once and works
   - [ ] Report written
-- **Status:** todo
+- **Status:** done
