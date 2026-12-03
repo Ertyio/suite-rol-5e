@@ -1,7 +1,7 @@
 ---
 id: ADR-0014
 title: Commits firmados con SSH e integración en main solo mediante pull requests con merge commit, impuestos por un ruleset
-status: proposed         # proposed | accepted | rejected | superseded
+status: accepted         # proposed | accepted | rejected | superseded
 superseded_by: null      # ADR-XXXX si aplica
 date: 2026-12-03
 deciders: [propietario del proyecto]
@@ -45,8 +45,8 @@ related: [ADR-0006, ADR-0012, ADR-0013, spec-001]
    sesión abiertas se vuelven a firmar con un rebase antes de su pull request (se suben con
    `--force-with-lease`) y sus tags `cp/*` se recrean sobre los commits firmados antes de subirse.
 
-Este ADR sustituye, en lo que contradigan, el punto 1 de ADR-0006 (merge local fast-forward) y el
-punto 4 de ADR-0012 (merge local sin pull requests).
+Este ADR sustituye el punto 4 de ADR-0012 (merge local fast-forward sin pull requests) y decide la
+firma de commits, que ADR-0006 dejó fuera de alcance.
 
 ## Alternativas consideradas
 
@@ -73,6 +73,8 @@ punto 4 de ADR-0012 (merge local sin pull requests).
   - Después de que el propietario fusione: actualizar `main` local y quitar la rama con `scripts/branch.sh remove`.
 
 ## Supuestos introducidos por el agente
+
+Confirmados por el propietario el 2026-12-03.
 
 - Que el `ssh-keygen` de Windows no sirve desde WSL para firmar (no probado).
 - Que GitHub no admite *rebase merge* con firma obligatoria ni la aprobación de pull requests propios

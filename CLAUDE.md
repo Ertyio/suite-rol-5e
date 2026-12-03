@@ -27,7 +27,7 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `.feature` files: Spanish Gherkin (`# language: es`); step definitions in English code.
 - Map Spanish terms to code names with `docs/discussion/glossary.md`.
 
-## Git (ADR-0006, ADR-0012, ADR-0013)
+## Git (ADR-0006, ADR-0012, ADR-0013, ADR-0014)
 
 - Main branch: `main`. Session branches: `spec/<NNN-slug>` or `phase/<slug>`.
   Sub-agent branches: `task/<NNN-slug|slug>/<nn-slug>`. Each lives in its own worktree
@@ -35,8 +35,14 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - Checkpoint tags `cp/<scope>/<checkpoint>` only with `scripts/tag.sh`.
 - Conventional Commits in English, footer `Refs: spec-NNN TNN`.
 - Remote `origin` on GitHub, **public** (ADR-0012, ADR-0013). Only the orchestrating session pushes: session
-  branches, tags, and `main` only after a merge the owner asked for. Sub-agents never push;
-  `task/*` stays local. Merge only when the owner has reviewed the branch and its CI is green.
+  branches and tags; never `main`. Sub-agents never push; `task/*` stays local and is merged into
+  its session branch locally.
+- A session branch reaches `main` only through a pull request (ADR-0014): the orchestrator opens it
+  as a draft with `scripts/branch.sh pr`, fills the template and marks it ready at the end. Only the
+  owner merges (merge commit). Agents never merge or approve pull requests.
+- Commits and tags are SSH-signed. Never disable signing (`--no-gpg-sign`, `commit.gpgsign=false`);
+  if signing fails (key not loaded), stop and tell the owner. Force-push only your own session
+  branch, with `--force-with-lease`, and say so; never `main`.
 - Everything pushed is public and permanent. Never commit keys, tokens, licence keys, personal data
   or paths of the owner's machine; CI secrets live in GitHub Actions secrets. If the gitleaks hook
   fails, remove the secret and tell the owner; never bypass it with `--no-verify`.
