@@ -1,0 +1,57 @@
+{
+  "_comment": "FR-015 fixtures for scripts/licences.mjs: each case must pass or fail as stated, and a failure must name the package, its version and the licence.",
+  "cases": [
+    {
+      "name": "disallowed licence in the production tree",
+      "expectFailure": true,
+      "mustMention": ["copyleft-lib@1.2.3", "GPL-2.0-only"],
+      "runtime": { "copyleft-lib@1.2.3": "GPL-2.0-only", "fine-lib@1.0.0": "MIT" },
+      "dev": {}
+    },
+    {
+      "name": "EPL-2.0 is not allowed at runtime",
+      "expectFailure": true,
+      "mustMention": ["epl-lib@2.0.0", "EPL-2.0"],
+      "runtime": { "epl-lib@2.0.0": "EPL-2.0" },
+      "dev": {}
+    },
+    {
+      "name": "disallowed licence in the build/test tree",
+      "expectFailure": true,
+      "mustMention": ["proprietary-tool@0.9.0", "LicenseRef-Proprietary"],
+      "runtime": {},
+      "dev": { "proprietary-tool@0.9.0": "LicenseRef-Proprietary" }
+    },
+    {
+      "name": "unknown licence",
+      "expectFailure": true,
+      "mustMention": ["mystery-lib@3.0.0", "UNKNOWN"],
+      "runtime": { "mystery-lib@3.0.0": "UNKNOWN" },
+      "dev": {}
+    },
+    {
+      "name": "guessed licence is unknown",
+      "expectFailure": true,
+      "mustMention": ["guessed-lib@1.0.0", "MIT*"],
+      "runtime": {},
+      "dev": { "guessed-lib@1.0.0": "MIT*" }
+    },
+    {
+      "name": "AND needs every option allowed",
+      "expectFailure": true,
+      "mustMention": ["both-lib@1.0.0", "(MIT AND GPL-2.0-only)"],
+      "runtime": { "both-lib@1.0.0": "(MIT AND GPL-2.0-only)" },
+      "dev": {}
+    },
+    {
+      "name": "dual licences, EPL in build/test and SPDX variants pass",
+      "expectFailure": false,
+      "runtime": {
+        "type-fest@5.0.0": "(MIT OR CC0-1.0)",
+        "lgpl-lib@1.0.0": "LGPL-2.1-or-later",
+        "array-lib@1.0.0": ["GPL-2.0-only", "MIT"]
+      },
+      "dev": { "eclipse-tool@1.0.0": "EPL-2.0" }
+    }
+  ]
+}
