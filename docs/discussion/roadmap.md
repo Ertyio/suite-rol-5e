@@ -107,3 +107,6 @@ No entran en M1; se valorarán después:
 - Activación y desactivación de módulos; panel de control configurable avanzado.
 - Calendario configurable; edición desde el grafo; campos personalizados avanzados.
 - Automatización de consecuencias narrativas; reproductor musical; sistema de combate (a valorar).
+- Herramientas de desarrollo: **Dev Container** (entorno completo en un contenedor, también para
+  Codespaces y el CI) cuando llegue el primer colaborador externo, se quiera usar Codespaces o
+  ejecutar sub-agentes en un sandbox. Partiría de `scripts/setup.sh`.
