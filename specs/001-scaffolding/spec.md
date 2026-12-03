@@ -3,7 +3,7 @@ id: "001"
 slug: scaffolding
 status: draft            # draft | approved | in-progress | implemented | superseded
 stories: []              # M0 has no user stories: it is developer-facing scaffolding
-adrs: [ADR-0001, ADR-0002, ADR-0004, ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012]
+adrs: [ADR-0001, ADR-0002, ADR-0004, ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013]
 branch: spec/001-scaffolding
 owner_session: m0-scaffolding
 approved_by: null        # human approval is required before status: approved
@@ -45,10 +45,10 @@ not versioned. ADRs win over this table if they ever disagree.
 | TD-14 | i18n with react-i18next; every visible string goes through it; initial and only catalog: Spanish. |
 | TD-15 | TS client: openapi-typescript + openapi-fetch + openapi-react-query (types only). |
 | TD-16 | `tests/acceptance` becomes a Gradle module: Cucumber-JVM (Spanish Gherkin) against the real backend in-process on a free port with a temporary data folder. UI journeys: Playwright in TypeScript under `web/`, each test citing the scenario it covers. No `playwright-bdd`. |
-| TD-17 | Mutation testing in report mode, not blocking: PIT on Kotlin domain/application (ArcMutate if its open-source licence is granted), StrykerJS on `web/` logic (not components). Thresholds come with M1a. |
+| TD-17 | Mutation testing in report mode, not blocking: PIT + **ArcMutate** Kotlin plugin on Kotlin domain/application (open-source licence, key as a CI secret and a gitignored local file); without a key (forks, before the licence arrives) plain PIT tuned for Kotlin runs instead. StrykerJS on `web/` logic (not components). Thresholds come with M1a. |
 | TD-18 | Kotlin: ktlint + detekt. Web: ESLint (typescript-eslint, react-hooks, TanStack Query/Router, Testing Library, Playwright, Vitest, jsx-a11y plugins) + Prettier; TypeScript `strict`. Automatic dependency licence check; SPDX header check; Kover in report mode. |
 | TD-19 | `scripts/setup.sh`, `scripts/test.sh` with levels, `scripts/dev.sh`. |
-| TD-20 | Remote and CI per ADR-0012. |
+| TD-20 | Remote and CI per ADR-0012; public repository and secret scanning per ADR-0013. CI uses `concurrency` with `cancel-in-progress` per branch. |
 | TD-21 | Sub-agents: `test-writer`, `implementer`, `researcher` on Sonnet; `reviewer` on Opus, read-only. |
 | TD-22 | Claude Code hooks (versioned `.claude/settings.json`) and versioned git hooks (`.githooks/`). |
 
@@ -78,7 +78,8 @@ not versioned. ADRs win over this table if they ever disagree.
 - **Claude Code:** `.claude/agents/` definitions (TD-21) and `.claude/settings.json` hooks (FR-017).
 - **CI:** GitHub Actions workflows per ADR-0012 (FR-018).
 - **Docs:** `CLAUDE.md` Scripts and Layout sections updated to the real commands and layout;
-  feature-file template tags aligned with the new test layout.
+  feature-file template tags aligned with the new test layout; a presentable `README.md` (what the
+  project is, status, how to set up, run and test, licence) for the public repository (ADR-0013).
 
 ## 3. Out of scope
 
@@ -90,8 +91,8 @@ not versioned. ADRs win over this table if they ever disagree.
 - Dev Container (roadmap §5), packaging and installers (jpackage), LAN access (M2).
 - The rich-text editor and `@` mentions (`notes-and-mentions` spec).
 - English UI catalog; database encryption.
-- Requesting the ArcMutate licence (owner action); making the repository public; branch
-  protection; Dependabot/Renovate (ADR-0012).
+- Requesting the ArcMutate licence and changing the repository visibility (owner actions,
+  ADR-0013); branch protection; Dependabot/Renovate (ADR-0012); `CONTRIBUTING.md`.
 - Moving to JDK 25 (TD-05).
 
 ## 4. Functional requirements
@@ -113,9 +114,9 @@ not versioned. ADRs win over this table if they ever disagree.
 | FR-013 | When the persistence adapter opens a database in a folder, it shall create the file if missing, apply pending migrations in order, record the schema version, and expose an FTS5 table with `unicode61 remove_diacritics 2` (verified by a test in which `elira` matches `Élira`). | TD-02, ADR-0010 |
 | FR-014 | The architecture tests shall fail when: a feature imports another feature; a feature's `domain` imports its `application`; `domain`/`application` code imports anything outside the Kotlin stdlib, `kotlinx.*` and the listed exceptions; any module other than `adapters/persistence-sqlite` imports SQLDelight or SQL drivers; any module or package uses a forbidden name (`common`, `shared`, `utils`, `helpers`, `misc`). Each rule is proven by a test fixture that violates it. | ADR-0002, TD-07, TD-08 |
 | FR-015 | If a dependency has a licence outside the allowlist or an unknown licence, the licence check shall fail and name the dependency and its licence. | TD-18, ADR-0008 |
-| FR-016 | When a commit message subject is not a Conventional Commit, the `commit-msg` hook shall reject it; when the `Refs:` footer is missing, it shall warn. The `pre-commit` hook shall run `scripts/check-docs.sh`, the SPDX check and the format check on staged files. | TD-22, ADR-0006 |
+| FR-016 | When a commit message subject is not a Conventional Commit, the `commit-msg` hook shall reject it; when the `Refs:` footer is missing, it shall warn. The `pre-commit` hook shall run `scripts/check-docs.sh`, gitleaks, the SPDX check and the format check on staged files, and reject the commit if gitleaks finds a secret. | TD-22, ADR-0006, ADR-0013 |
 | FR-017 | When an agent tries to edit `LICENSE`, an ADR with `status: accepted` or a published migration, the Claude Code hook shall block the edit; after an allowed edit of a source file, it shall format that file. | TD-22, ADR-0008, ADR-0010, ADR-0011 |
-| FR-018 | When a branch is pushed, CI shall run `scripts/setup.sh`, `scripts/test.sh` and `scripts/test.sh e2e`; nightly and on demand it shall run `scripts/test.sh mutation` without blocking. | ADR-0012 |
+| FR-018 | When a branch is pushed, CI shall scan the new commits with gitleaks and run `scripts/setup.sh`, `scripts/test.sh` and `scripts/test.sh e2e`, cancelling an older run of the same branch; nightly and on demand it shall run `scripts/test.sh mutation` without blocking. No workflow uses `pull_request_target`; steps needing secrets are skipped for forks. | ADR-0012, ADR-0013 |
 | FR-019 | The repository shall define the sub-agents `test-writer`, `implementer`, `reviewer` and `researcher` with the models of TD-21 and tool restrictions: `reviewer` read-only; `test-writer` limited to test sources and step definitions; `implementer` limited to its task's allowed files. | TD-21 |
 | FR-020 | When the developer runs `scripts/dev.sh`, the system shall start the backend and the Vite dev server with `/api` proxied, and stop both on Ctrl+C. | TD-19 |
 
@@ -181,6 +182,14 @@ None. M0 introduces no domain concepts.
   test level that runs the scenario (`@api` for Cucumber-JVM). See open question 2.
 - Hooks block the paths listed in FR-017 only.
 
+Added after the owner's confirmation, pending confirmation:
+
+- gitleaks (MIT) in the `pre-commit` hook and in CI (FR-016, FR-018); `setup.sh` warns if it is not
+  installed locally.
+- The ArcMutate key lives in a gitignored local file and in a GitHub Actions secret; the build picks
+  ArcMutate when the key is present and plain PIT otherwise.
+- `README.md` contents listed in §2.2 (Docs).
+
 ## 9. Open questions
 
 - [x] **1. Licences of test- and build-only tools.** Resolved 2026-12-03: AGPL compatibility applies
@@ -188,17 +197,15 @@ None. M0 introduces no domain concepts.
       amendment). The licence check uses two allowlists (FR-015).
 - [x] **2. Test folders.** Resolved 2026-12-03: `tests/core/` and `tests/specific/` are removed and the
       feature-template tags `@core`/`@specific` replaced, as in §8.
-- [ ] **3. ArcMutate.** Proposal: plain PIT tuned for Kotlin (exclude compiler-generated members such
-      as `equals`/`hashCode`/`toString`/`copy`/`componentN`, and `avoidCallsTo` `kotlin.jvm.internal`
-      to skip null-check intrinsics), report mode; measure the remaining noise in M1a spec 1; revisit
-      ArcMutate only if that noise hides real gaps and the repository is public (its free licence is
-      for open-source projects; otherwise it is paid). Owner to confirm.
-- [ ] **4. CI minutes.** Proposal: CI workflows use `concurrency` with `cancel-in-progress` per branch
-      (a newer push cancels the older run); the orchestrator reports minutes used at each session
-      handoff; if usage passes 70% of the monthly quota, e2e moves from every push to a manual
-      trigger run before asking for review. Owner to confirm.
+- [x] **3. ArcMutate.** Resolved 2026-12-03: use ArcMutate; the repository goes public (ADR-0013) so
+      the open-source licence can be requested. Plain PIT tuned for Kotlin is the fallback (TD-17).
+- [x] **4. CI minutes.** Resolved 2026-12-03: `cancel-in-progress` per branch; while the repository
+      is private, the orchestrator reports minutes used at each handoff and, above 70% of the monthly
+      quota, e2e moves to a manual trigger before review. Once public (ADR-0013) the quota does not
+      apply to standard runners.
 
 ## 10. Changelog
 
 - 2026-12-03 — created (draft)
 - 2026-12-03 — owner confirmed §8; open questions 1-2 resolved; 3-4 proposals added
+- 2026-12-03 — open questions 3-4 resolved: ArcMutate, public repository (ADR-0013), gitleaks, README
