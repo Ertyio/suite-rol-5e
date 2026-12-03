@@ -25,7 +25,8 @@ while IFS= read -r f; do
     missing=$((missing + 1))
   fi
 done < <(git ls-files -co --exclude-standard -- \
-  '*.kt' '*.kts' '*.ts' '*.tsx' '*.js' '*.mjs' '*.sh' '*.sq' '*.sqm' '*.css')
+  '*.kt' '*.kts' '*.ts' '*.tsx' '*.js' '*.mjs' '*.sh' '*.sq' '*.sqm' '*.css' \
+  '*.html' '*.properties' '*.yml' '*.yaml' '.*ignore' '*/.*ignore')
 
 if (( missing > 0 )); then
   echo "check-spdx: $missing file(s) without '$HEADER' (of $checked checked)"
