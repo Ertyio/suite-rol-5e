@@ -22,7 +22,6 @@ pitest-gradle = "1.15.0"
 pitest = "1.30.2"
 pitest-junit5 = "1.2.3"
 arcmutate = "1.5.2"
-license-report = "3.1.6"
 foojay = "1.0.0" # keep in sync with the version in settings.gradle.kts and build-logic/settings.gradle.kts
 
 [libraries]
@@ -34,7 +33,6 @@ ktlint-gradle-plugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", versio
 detekt-gradle-plugin = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plugin", version.ref = "detekt" }
 kover-gradle-plugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }
 bcv-gradle-plugin = { module = "org.jetbrains.kotlinx:binary-compatibility-validator", version.ref = "bcv" }
-license-report-gradle-plugin = { module = "com.github.jk1:gradle-license-report", version.ref = "license-report" }
 
 # Runtime
 ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
@@ -82,5 +80,4 @@ detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }
 bcv = { id = "org.jetbrains.kotlinx.binary-compatibility-validator", version.ref = "bcv" }
 pitest = { id = "info.solidsoft.pitest", version.ref = "pitest-gradle" }
-license-report = { id = "com.github.jk1.dependency-license-report", version.ref = "license-report" }
 foojay-resolver = { id = "org.gradle.toolchains.foojay-resolver-convention", version.ref = "foojay" }
