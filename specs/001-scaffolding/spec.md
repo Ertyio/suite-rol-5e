@@ -48,7 +48,7 @@ not versioned. ADRs win over this table if they ever disagree.
 | TD-17 | Mutation testing in report mode, not blocking: PIT on Kotlin domain/application (ArcMutate if its open-source licence is granted), StrykerJS on `web/` logic (not components). Thresholds come with M1a. |
 | TD-18 | Kotlin: ktlint + detekt. Web: ESLint (typescript-eslint, react-hooks, TanStack Query/Router, Testing Library, Playwright, Vitest, jsx-a11y plugins) + Prettier; TypeScript `strict`. Automatic dependency licence check; SPDX header check; Kover in report mode. |
 | TD-19 | `scripts/setup.sh`, `scripts/test.sh` with levels, `scripts/dev.sh`. |
-| TD-20 | Remote and CI per ADR-0012 (proposed). |
+| TD-20 | Remote and CI per ADR-0012. |
 | TD-21 | Sub-agents: `test-writer`, `implementer`, `researcher` on Sonnet; `reviewer` on Opus, read-only. |
 | TD-22 | Claude Code hooks (versioned `.claude/settings.json`) and versioned git hooks (`.githooks/`). |
 
@@ -161,7 +161,7 @@ None. M0 introduces no domain concepts.
 
 ## 8. Agent-introduced assumptions
 
-> The owner confirms or strikes them before `approved`.
+> The owner confirms or strikes them before `approved`. **All confirmed by the owner on 2026-12-03.**
 
 - **Mantine** (TD-13) was chosen by the agent on the owner's delegation.
 - Endpoint path `GET /api/system/info` and its body `{ name, version }`; `name` = `suite-rol-5e`,
@@ -173,7 +173,8 @@ None. M0 introduces no domain concepts.
 - `test.sh` levels and their names (FR-004); `dev.sh` exists.
 - Convention plugin names are left to the plan.
 - Licence allowlist (runtime): MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0,
-  Unlicense, MPL-2.0, LGPL-2.1/3.0, GPL-3.0, AGPL-3.0; anything else needs the owner.
+  Unlicense, MPL-2.0, LGPL-2.1/3.0, GPL-3.0, AGPL-3.0; anything else needs the owner. Build- and
+  test-only tools (ADR-0008 amendment) additionally allow EPL-1.0 and EPL-2.0.
 - NFR-002 (≤ 5 min) and NFR-003 (≤ 5 s) limits.
 - `tests/core/` and `tests/specific/` (created before the stack was chosen) are removed: unit tests
   live in each module's `src/test`; the feature-template tags `@core`/`@specific` are replaced by the
@@ -182,19 +183,22 @@ None. M0 introduces no domain concepts.
 
 ## 9. Open questions
 
-- [ ] **1. Licences of test- and build-only tools.** ADR-0008 point 4 requires AGPL-compatible
-      licences for "toda dependencia". JUnit 5 (EPL-2.0) is named in ADR-0001 but EPL-2.0 is not
-      GPL-compatible without a secondary-licence notice. Proposal: the requirement applies to code
-      **distributed with the app** (runtime dependencies); tools used only to build or test (JUnit,
-      PIT, detekt…) are checked against a wider list including EPL-2.0. If you agree, it would be
-      recorded as a clarification amendment of ADR-0008 (ADR-0011).
-- [ ] **2. Test folders.** Confirm removing `tests/core/` and `tests/specific/` and the
-      `@core`/`@specific` tags (assumption above), or say what to keep.
-- [ ] **3. ArcMutate.** Its free open-source licence probably requires a public repository; until
-      then PIT runs without it (noisy on Kotlin). Do you want to request it now, later, or never?
-- [ ] **4. CI minutes.** The free plan for private repositories has a monthly limit; if e2e on every
-      push uses too much, move e2e to session branches only. Accept as a fallback?
+- [x] **1. Licences of test- and build-only tools.** Resolved 2026-12-03: AGPL compatibility applies
+      to runtime dependencies; build/test-only tools need a licence allowing that use (ADR-0008
+      amendment). The licence check uses two allowlists (FR-015).
+- [x] **2. Test folders.** Resolved 2026-12-03: `tests/core/` and `tests/specific/` are removed and the
+      feature-template tags `@core`/`@specific` replaced, as in §8.
+- [ ] **3. ArcMutate.** Proposal: plain PIT tuned for Kotlin (exclude compiler-generated members such
+      as `equals`/`hashCode`/`toString`/`copy`/`componentN`, and `avoidCallsTo` `kotlin.jvm.internal`
+      to skip null-check intrinsics), report mode; measure the remaining noise in M1a spec 1; revisit
+      ArcMutate only if that noise hides real gaps and the repository is public (its free licence is
+      for open-source projects; otherwise it is paid). Owner to confirm.
+- [ ] **4. CI minutes.** Proposal: CI workflows use `concurrency` with `cancel-in-progress` per branch
+      (a newer push cancels the older run); the orchestrator reports minutes used at each session
+      handoff; if usage passes 70% of the monthly quota, e2e moves from every push to a manual
+      trigger run before asking for review. Owner to confirm.
 
 ## 10. Changelog
 
 - 2026-12-03 — created (draft)
+- 2026-12-03 — owner confirmed §8; open questions 1-2 resolved; 3-4 proposals added
