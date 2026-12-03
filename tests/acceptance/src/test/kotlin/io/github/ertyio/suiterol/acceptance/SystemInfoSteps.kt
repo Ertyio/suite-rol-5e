@@ -34,7 +34,7 @@ class SystemInfoSteps {
     fun appNameIs(name: String) = assertEquals(name, jsonField("name"))
 
     @Entonces("la versión es la versión de compilación")
-    fun versionIsBuildVersion() = assertEquals(world.buildInfo.version, jsonField("version"))
+    fun versionIsBuildVersion() = assertEquals(world.expectedVersion, jsonField("version"))
 
     @Entonces("el tipo de contenido es {string}")
     fun contentTypeIs(type: String) {

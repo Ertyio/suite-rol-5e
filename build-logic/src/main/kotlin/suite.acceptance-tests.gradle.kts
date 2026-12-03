@@ -22,3 +22,10 @@ tasks.withType<Test>().configureEach {
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("features")
 }
+
+// The expected version is read independently of the application (review F5): from the root gradle.properties.
+tasks.withType<Test>().configureEach {
+    val rootProperties = isolated.rootProject.projectDirectory.file("gradle.properties")
+    inputs.file(rootProperties).withPathSensitivity(PathSensitivity.NONE).withPropertyName("rootGradleProperties")
+    systemProperty("suiterol.gradleProperties", rootProperties.asFile.absolutePath)
+}

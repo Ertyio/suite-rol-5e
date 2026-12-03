@@ -13,8 +13,10 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.runBlocking
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Properties
 import kotlin.io.path.deleteRecursively
 
 /** Per-scenario state: a real server on a free port, a temporary data folder and an HTTP client. */
@@ -28,8 +30,15 @@ class ServerWorld {
     var body: String = ""
         private set
 
-    /** The version the build produced, read from the same resource the server reads. */
-    val buildInfo: AppInfo get() = loadAppInfo()
+    /** The info the server is started with (read from the build resource). */
+    private val buildInfo: AppInfo get() = loadAppInfo()
+
+    /** The version the build must publish, read independently from the root `gradle.properties`. */
+    val expectedVersion: String by lazy {
+        val file = File(checkNotNull(System.getProperty("suiterol.gradleProperties")) { "suiterol.gradleProperties not set" })
+        val properties = Properties().apply { file.reader().use { load(it) } }
+        checkNotNull(properties.getProperty("version")) { "no version in $file" }
+    }
 
     fun start() {
         val dir = Files.createTempDirectory("suite-rol-5e-acceptance")
