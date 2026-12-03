@@ -22,3 +22,16 @@ Thumbs.db
 # Test / coverage output
 coverage/
 reports-out/
+
+# Build outputs and tool caches
+build/
+.gradle/
+.kotlin/
+node_modules/
+web/dist/
+*.class
+
+# ArcMutate local licence key (TD-17)
+.arcmutate/
+arcmutate-licence.txt
+arcmutate.properties
