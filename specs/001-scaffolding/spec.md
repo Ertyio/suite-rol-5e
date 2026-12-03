@@ -1,12 +1,12 @@
 ---
 id: "001"
 slug: scaffolding
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: []              # M0 has no user stories: it is developer-facing scaffolding
 adrs: [ADR-0001, ADR-0002, ADR-0004, ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013]
 branch: spec/001-scaffolding
 owner_session: m0-scaffolding
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-03) # human approval is required before status: approved
 ---
 
 # Spec 001 — Scaffolding (M0)
@@ -182,7 +182,7 @@ None. M0 introduces no domain concepts.
   test level that runs the scenario (`@api` for Cucumber-JVM). See open question 2.
 - Hooks block the paths listed in FR-017 only.
 
-Added after the owner's confirmation, pending confirmation:
+Added later; confirmed by the owner on 2026-12-03:
 
 - gitleaks (MIT) in the `pre-commit` hook and in CI (FR-016, FR-018); `setup.sh` warns if it is not
   installed locally.
@@ -209,3 +209,4 @@ Added after the owner's confirmation, pending confirmation:
 - 2026-12-03 — created (draft)
 - 2026-12-03 — owner confirmed §8; open questions 1-2 resolved; 3-4 proposals added
 - 2026-12-03 — open questions 3-4 resolved: ArcMutate, public repository (ADR-0013), gitleaks, README
+- 2026-12-03 — approved by the owner
