@@ -1,0 +1,106 @@
+{
+  "_comment": "Licence allowlists (spec 001 section 8, ADR-0008 and its amendment). SPDX ids; -only, -or-later and a trailing + are folded into the base id. dependencies: allowed for the production tree (npm ls --omit=dev). devDependencies: additionally allowed for build/test-only packages. Dual licences (OR) pass when one option is allowed; AND needs all.",
+  "dependencies": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "0BSD",
+    "CC0-1.0",
+    "Unlicense",
+    "MPL-2.0",
+    "LGPL-2.1",
+    "LGPL-3.0",
+    "GPL-3.0",
+    "AGPL-3.0"
+  ],
+  "devDependencies": ["EPL-1.0", "EPL-2.0"],
+  "exceptions": [
+    {
+      "package": "@isaacs/nonrecursive-glob-match",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only; BlueOak-1.0.0 is a permissive OSI-approved licence not in the allowlist. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "chownr",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only (npm tooling); permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "common-ancestor-path",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only (npm tooling); permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "glob",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only; permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "graceful-fs",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only; permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "isexe",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only; permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "lru-cache",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only; permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "minimatch",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only; permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "minipass",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only; permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "minipass-flush",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only; permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "path-scurry",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only; permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "tar",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only (npm tooling); permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "yallist",
+      "licence": "BlueOak-1.0.0",
+      "reason": "Build/test-only; permissive BlueOak-1.0.0. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "argparse",
+      "licence": "Python-2.0",
+      "reason": "Build/test-only (ESLint, js-yaml); Python-2.0 is permissive and GPL-compatible but not in the allowlist. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "caniuse-lite",
+      "licence": "CC-BY-4.0",
+      "reason": "Build/test-only browser-support data (browserslist); CC-BY-4.0 is not in the allowlist. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "spdx-exceptions",
+      "licence": "CC-BY-3.0",
+      "reason": "Build/test-only data package (licence tooling); CC-BY-3.0 is not in the allowlist. Pending owner decision (T09 report, open question 1)."
+    },
+    {
+      "package": "spdx-ranges",
+      "licence": "(MIT AND CC-BY-3.0)",
+      "reason": "Build/test-only data package (licence tooling); AND needs CC-BY-3.0, which is not in the allowlist. Pending owner decision (T09 report, open question 1)."
+    }
+  ]
+}

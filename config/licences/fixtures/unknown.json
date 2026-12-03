@@ -1,0 +1,9 @@
+{
+  "_comment": "FR-015 fixture: a dependency whose licence is missing or unrecognised must fail, naming it.",
+  "expectFailure": true,
+  "mustMention": ["org.example:mystery-lib", "3.0.0", "Totally Custom Licence", "org.example:silent-lib", "no licence"],
+  "dependencies": [
+    { "scope": "runtime", "group": "org.example", "name": "mystery-lib", "version": "3.0.0", "licences": ["Totally Custom Licence"] },
+    { "scope": "buildTest", "group": "org.example", "name": "silent-lib", "version": "0.1.0", "licences": [] }
+  ]
+}

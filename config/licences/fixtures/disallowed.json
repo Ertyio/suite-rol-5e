@@ -1,0 +1,9 @@
+{
+  "_comment": "FR-015 fixture: a dependency with a licence outside the allowlist must fail naming the dependency, its version and the licence.",
+  "expectFailure": true,
+  "mustMention": ["org.example:copyleft-lib", "1.2.3", "GPL-2.0"],
+  "dependencies": [
+    { "scope": "runtime", "group": "org.example", "name": "copyleft-lib", "version": "1.2.3", "licences": ["GNU General Public License, version 2"] },
+    { "scope": "runtime", "group": "org.example", "name": "fine-lib", "version": "1.0.0", "licences": ["MIT"] }
+  ]
+}
