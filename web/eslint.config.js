@@ -7,7 +7,7 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 import playwright from "eslint-plugin-playwright";
 import reactHooks from "eslint-plugin-react-hooks";
 import testingLibrary from "eslint-plugin-testing-library";
-import vitest from "eslint-plugin-vitest";
+import vitest from "@vitest/eslint-plugin";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
@@ -32,11 +32,15 @@ export default tseslint.config(
     files: ["**/*.{ts,tsx,js}"],
     languageOptions: { globals: { ...globals.browser } },
   },
+  // Two blocks: spreading a shared config into the same object would overwrite its plugins and rules.
   {
     files: ["src/**/*.test.{ts,tsx}", "src/test-setup.ts"],
     plugins: { vitest },
     rules: vitest.configs.recommended.rules,
     languageOptions: { globals: { ...globals.vitest } },
+  },
+  {
+    files: ["src/**/*.test.{ts,tsx}"],
     ...testingLibrary.configs["flat/react"],
   },
   {
