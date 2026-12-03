@@ -2,11 +2,20 @@
 
 plugins {
     id("suite.kotlin-adapter")
+    alias(libs.plugins.ktor)
     alias(libs.plugins.kotlin.serialization)
+}
+
+// Compiler extension that turns the KDoc of the routes into OpenAPI metadata (TD-10).
+ktor {
+    openApi {
+        enabled = true
+    }
 }
 
 dependencies {
     api(libs.ktor.server.core)
+    api(libs.ktor.server.routing.openapi)
     implementation(libs.ktor.server.status.pages)
     implementation(libs.kotlinx.serialization.json)
 

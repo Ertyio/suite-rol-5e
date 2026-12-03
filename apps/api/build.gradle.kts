@@ -16,6 +16,9 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.kotlinx.serialization.json)
     runtimeOnly(libs.logback.classic)
+
+    testImplementation(libs.ktor.server.test.host)
+    testImplementation(libs.ktor.server.routing.openapi)
 }
 
 // build-info.properties: the project version is injected at build time (single source: gradle.properties).
@@ -25,4 +28,42 @@ tasks.processResources {
     filesMatching("build-info.properties") {
         expand("version" to appVersion)
     }
+}
+
+// OpenAPI contract (FR-011): generated from the routes, committed as openapi/openapi.json.
+val openApiFile = rootProject.layout.projectDirectory.file("openapi/openapi.json")
+val openApiGenerated = layout.buildDirectory.file("openapi/openapi.json")
+
+val openApiGenerate =
+    tasks.register<JavaExec>("openApiGenerate") {
+        description = "Generates the OpenAPI document from the routes into the build directory."
+        group = "openapi"
+        classpath = sourceSets.test.get().runtimeClasspath
+        mainClass.set("io.github.ertyio.suiterol.api.OpenApiToolKt")
+        inputs.files(sourceSets.test.get().runtimeClasspath)
+        outputs.file(openApiGenerated)
+        args("generate", openApiGenerated.get().asFile.absolutePath)
+    }
+
+val openApiUpdate =
+    tasks.register<Copy>("openApiUpdate") {
+        description = "Rewrites openapi/openapi.json from the routes."
+        group = "openapi"
+        from(openApiGenerate)
+        into(openApiFile.asFile.parentFile)
+    }
+
+val openApiCheck =
+    tasks.register<JavaExec>("openApiCheck") {
+        description = "Fails when openapi/openapi.json differs from the document generated from the routes."
+        group = "openapi"
+        classpath = sourceSets.test.get().runtimeClasspath
+        mainClass.set("io.github.ertyio.suiterol.api.OpenApiToolKt")
+        inputs.files(sourceSets.test.get().runtimeClasspath)
+        inputs.file(openApiFile).optional()
+        args("check", openApiFile.asFile.absolutePath)
+    }
+
+tasks.named("check") {
+    dependsOn(openApiCheck)
 }
