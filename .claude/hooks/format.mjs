@@ -5,9 +5,10 @@
 // It never blocks: any failure, timeout or missing tool prints a warning on stderr and exits 0.
 // Budget: 10 s per edit. Gradle on a cold daemon can exceed it: the client is cut off (the daemon
 // keeps warming up in the background) and the next edit is fast.
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const BUDGET_MS = 10_000;
 const TOOLS = new Set(["Edit", "Write", "MultiEdit"]);
@@ -22,44 +23,55 @@ function run(cmd, args, cwd) {
   else if (r.status !== 0) warn(`${cmd} failed:\n${(r.stderr || r.stdout).trim().split("\n").slice(-10).join("\n")}`);
 }
 
-function gradleModule(root, file) {
+export function gradleModule(root, file) {
   for (let dir = dirname(file); dir !== root && dir.startsWith(root + sep); dir = dirname(dir)) {
     if (existsSync(resolve(dir, "build.gradle.kts"))) return relative(root, dir).split(sep).join(":");
   }
   return null;
 }
 
-let raw = "";
-for await (const chunk of process.stdin) raw += chunk;
-let payload;
-try {
-  payload = JSON.parse(raw);
-} catch {
-  process.exit(0);
-}
-const target = payload.tool_input?.file_path;
-if (!TOOLS.has(payload.tool_name) || typeof target !== "string") process.exit(0);
-
-const project = process.env.CLAUDE_PROJECT_DIR ?? payload.cwd ?? process.cwd();
-let root;
-let file;
-try {
-  root = realpathSync(project);
-  const abs = isAbsolute(target) ? target : resolve(payload.cwd ?? root, target);
-  file = realpathSync(abs);
-} catch {
-  process.exit(0); // file vanished or unreadable: nothing to format
-}
-if (!file.startsWith(root + sep)) process.exit(0);
-const rel = relative(root, file).split(sep).join("/");
-if (/(^|\/)(node_modules|build|dist|generated)\//.test(rel)) process.exit(0);
-
-if (rel.startsWith("web/") && PRETTIER_EXT.test(rel)) {
-  const prettier = resolve(root, "web/node_modules/.bin/prettier");
-  if (existsSync(prettier)) run(prettier, ["--write", "--ignore-unknown", file], resolve(root, "web"));
-} else if (/\.kts?$/.test(rel) && !rel.startsWith("build-logic/")) {
-  const module = gradleModule(root, file);
-  if (module && existsSync(resolve(root, "gradlew"))) {
-    run(resolve(root, "gradlew"), ["--console=plain", "-q", `:${module}:ktlintFormat`], root);
+// Root = git work tree of the edited file (works in worktrees), not $CLAUDE_PROJECT_DIR.
+export function resolveTarget(payload) {
+  const target = payload.tool_input?.file_path;
+  if (!TOOLS.has(payload.tool_name) || typeof target !== "string") return null;
+  try {
+    const file = realpathSync(isAbsolute(target) ? target : resolve(payload.cwd ?? process.cwd(), target));
+    const top = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+      cwd: dirname(file),
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    const root = realpathSync(top);
+    if (!file.startsWith(root + sep)) return null;
+    const rel = relative(root, file).split(sep).join("/");
+    if (/(^|\/)(node_modules|build|dist|generated)\//.test(rel)) return null;
+    return { root, file, rel };
+  } catch {
+    return null; // vanished file or not in a git work tree
   }
 }
+
+async function main() {
+  let raw = "";
+  for await (const chunk of process.stdin) raw += chunk;
+  let payload;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  const t = resolveTarget(payload);
+  if (!t) return;
+  const { root, file, rel } = t;
+  if (rel.startsWith("web/") && PRETTIER_EXT.test(rel)) {
+    const prettier = resolve(root, "web/node_modules/.bin/prettier");
+    if (existsSync(prettier)) run(prettier, ["--write", "--ignore-unknown", file], resolve(root, "web"));
+  } else if (/\.kts?$/.test(rel) && !rel.startsWith("build-logic/")) {
+    const module = gradleModule(root, file);
+    if (module && existsSync(resolve(root, "gradlew"))) {
+      run(resolve(root, "gradlew"), ["--console=plain", "-q", `:${module}:ktlintFormat`], root);
+    }
+  }
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
