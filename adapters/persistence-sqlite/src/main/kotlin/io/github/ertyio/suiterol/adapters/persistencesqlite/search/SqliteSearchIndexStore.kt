@@ -60,48 +60,112 @@ class SqliteSearchIndexStore(
         limit: Int,
     ): List<IndexHit> {
         if (words.isEmpty() || limit <= 0) return emptyList()
-        return matchingRows(matchExpression(words), nameFields)
-            .distinctBy { it.ref }
+        val candidates = LinkedHashMap<EntityRef, Candidate>()
+        words.forEachIndexed { index, alternatives ->
+            matchingRows(matchExpression(listOf(alternatives))).forEach { row ->
+                candidates.getOrPut(row.ref) { Candidate(words.size) }.add(index, row, row.field in nameFields)
+            }
+        }
+        // Name group first, then the best relevance; the sort is stable, so ties keep the order of the rows.
+        return candidates.entries
+            .filter { it.value.matchesEveryWord() }
+            .sortedWith(compareBy({ !it.value.allInName() }, { it.value.score() }))
             .take(limit)
-            .map { row ->
-                val name = textOf(row.ref, "name").orEmpty()
-                IndexHit(row.ref, name, textOf(row.ref, "disambiguator"), row.field, row.parts)
+            .map { (ref, candidate) ->
+                val name = textOf(ref, "name").orEmpty()
+                val disambiguator = textOf(ref, "disambiguator")
+                if (candidate.allInName()) {
+                    IndexHit(ref, name, disambiguator, candidate.nameField!!, emptyList())
+                } else {
+                    val best = bestTextRow(ref, matchExpression(words), nameFields)
+                    IndexHit(ref, name, disambiguator, best.field, best.parts)
+                }
             }
     }
 
     private class Row(
         val ref: EntityRef,
         val field: String,
+        val rank: Double,
         val parts: List<FragmentPart>,
     )
 
-    /** Rows that match, name group first and then best ranked, so the first row of an entity is its best. */
-    private fun matchingRows(
-        expression: String,
-        nameFields: Set<String>,
-    ): List<Row> {
-        val marks = nameFields.joinToString(",") { "?" }
-        val sql =
-            "SELECT entity_type, entity_id, field, highlight(search_entry, 3, char(1), char(2)) " +
-                "FROM search_entry WHERE search_entry MATCH ? " +
-                "ORDER BY (field IN ($marks)) DESC, bm25(search_entry), rowid"
-        return driver
+    /**
+     * What the rows of one entity say about the searched words: per word, the best rank of its rows and
+     * whether one of them is in the name group. The score of an entity is the sum of the best ranks of its
+     * words (bm25, lower is better), so every word counts once and an entity does not win by repeating one.
+     */
+    private class Candidate(
+        size: Int,
+    ) {
+        private val best = arrayOfNulls<Double>(size)
+        private val inName = BooleanArray(size)
+        var nameField: String? = null
+
+        fun add(
+            word: Int,
+            row: Row,
+            nameRow: Boolean,
+        ) {
+            best[word] = minOf(best[word] ?: row.rank, row.rank)
+            if (nameRow) {
+                inName[word] = true
+                nameField = nameField ?: row.field
+            }
+        }
+
+        fun matchesEveryWord() = best.all { it != null }
+
+        fun allInName() = inName.all { it }
+
+        fun score() = best.sumOf { it ?: 0.0 }
+    }
+
+    /** The rows matching [expression], with their rank and no highlighted parts. */
+    private fun matchingRows(expression: String): List<Row> =
+        driver
             .executeQuery(
                 null,
-                sql,
+                "SELECT entity_type, entity_id, field, bm25(search_entry) FROM search_entry " +
+                    "WHERE search_entry MATCH ? ORDER BY rowid",
                 { cursor ->
                     val out = mutableListOf<Row>()
                     while (cursor.next().value) {
                         val type = EntityType.valueOf(cursor.getString(0)!!)
                         val ref = EntityRef(type, Uuid.parse(cursor.getString(1)!!))
-                        out += Row(ref, cursor.getString(2)!!, partsOf(cursor.getString(3).orEmpty()))
+                        out += Row(ref, cursor.getString(2)!!, cursor.getDouble(3)!!, emptyList())
                     }
                     QueryResult.Value(out)
                 },
-                1 + nameFields.size,
+                1,
+            ) { bindString(0, expression) }
+            .value
+
+    /** The best ranked row of [ref] outside [nameFields] that matches any word of [expression], highlighted. */
+    private fun bestTextRow(
+        ref: EntityRef,
+        expression: String,
+        nameFields: Set<String>,
+    ): Row {
+        val marks = nameFields.joinToString(",") { "?" }
+        return driver
+            .executeQuery(
+                null,
+                "SELECT field, bm25(search_entry), highlight(search_entry, 3, char(1), char(2)) " +
+                    "FROM search_entry " +
+                    "WHERE search_entry MATCH ? AND entity_type = ? AND entity_id = ? AND field NOT IN ($marks) " +
+                    "ORDER BY bm25(search_entry), rowid LIMIT 1",
+                { cursor ->
+                    check(cursor.next().value) { "no text row for a match outside the name group" }
+                    val parts = partsOf(cursor.getString(2).orEmpty())
+                    QueryResult.Value(Row(ref, cursor.getString(0)!!, cursor.getDouble(1)!!, parts))
+                },
+                3 + nameFields.size,
             ) {
                 bindString(0, expression)
-                nameFields.forEachIndexed { index, field -> bindString(index + 1, field) }
+                bindString(1, ref.type.name)
+                bindString(2, ref.id.toString())
+                nameFields.forEachIndexed { index, field -> bindString(index + 3, field) }
             }.value
     }
 
@@ -110,8 +174,9 @@ class SqliteSearchIndexStore(
         field: String,
     ): String? = queries.fieldText(ref.type.name, ref.id.toString(), field).executeAsOneOrNull()?.text
 
+    /** A word matches through any of its alternatives; several words are joined with OR (callers check each). */
     private fun matchExpression(words: List<List<TermAlternative>>): String =
-        words.joinToString(" AND ") { alternatives ->
+        words.joinToString(" OR ") { alternatives ->
             alternatives.joinToString(" OR ", "(", ")") { alternative ->
                 "\"" + alternative.term.replace("\"", "\"\"") + "\"" + if (alternative.prefix) "*" else ""
             }
