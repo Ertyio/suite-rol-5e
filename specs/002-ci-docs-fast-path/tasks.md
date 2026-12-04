@@ -1,6 +1,6 @@
 ---
 spec: "002"
-status: in-progress      # draft | approved | in-progress | done
+status: done             # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 002 CI fast path for documentation-only branches
@@ -51,4 +51,4 @@ status: in-progress      # draft | approved | in-progress | done
   - [ ] F3: a forced `grep` failure (e.g. an invalid regex injected temporarily) gives `full`, restored afterwards
   - [ ] `scripts/test.sh` exits 0; `scripts/check-docs.sh` exits 0
   - [ ] Report written with `scripts/new-doc.sh report 002-ci-docs-fast-path T02`
-- **Status:** in-progress
+- **Status:** done
