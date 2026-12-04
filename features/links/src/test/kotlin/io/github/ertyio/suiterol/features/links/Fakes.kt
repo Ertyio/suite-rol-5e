@@ -9,6 +9,7 @@ import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.links.application.AddFrequents
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
+import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
 import io.github.ertyio.suiterol.features.links.application.LocationTree
 import io.github.ertyio.suiterol.features.links.application.NpcsOfLocation
@@ -89,6 +90,14 @@ class FakeWorld :
             .mapNotNull { summaries[EntityRef(EntityType.LOCATION, it)] }
 }
 
+class RecordingFrequentsChanged : FrequentsChanged {
+    val npcs = mutableListOf<Uuid>()
+
+    override fun changed(npcId: Uuid) {
+        npcs += npcId
+    }
+}
+
 class CountingTransactions : TransactionRunner {
     var runs = 0
 
@@ -107,8 +116,9 @@ class World {
     val entities = FakeWorld()
     val links = FakeLinks()
     val transactions = CountingTransactions()
-    val add = AddFrequents(links, entities, transactions, FixedClock)
-    val remove = RemoveFrequents(links, transactions)
+    val changed = RecordingFrequentsChanged()
+    val add = AddFrequents(links, entities, transactions, FixedClock, changed)
+    val remove = RemoveFrequents(links, transactions, changed)
     val frequented = FrequentedLocations(links, entities, entities)
     val npcsOf = NpcsOfLocation(links, entities, entities)
 }

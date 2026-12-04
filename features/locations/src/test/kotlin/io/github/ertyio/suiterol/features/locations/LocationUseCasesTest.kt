@@ -33,6 +33,19 @@ class LocationUseCasesTest {
     }
 
     @Test
+    fun `renaming, changing the disambiguator or moving a location tells it changed, other edits do not`() {
+        val port = world.add("Puerto Gris")
+        val other = world.add("Ventormenta")
+        val inn = world.add("La Sirena Varada", port)
+        world.update(inn, LocationChanges(description = Change.Set("Taberna")))
+        assertEquals(emptyList(), world.renamedOrMoved.ids)
+        world.update(inn, LocationChanges(name = Change.Set("La Sirena")))
+        world.update(inn, LocationChanges(disambiguator = Change.Set("vieja")))
+        world.update(inn, LocationChanges(parentId = Change.Set(other)))
+        assertEquals(listOf(inn, inn, inn), world.renamedOrMoved.ids)
+    }
+
+    @Test
     fun `creates a location inside another with its path`() {
         val port = world.add("Puerto Gris")
         val inn = world.create(NewLocation("La Sirena Varada", parentId = port))

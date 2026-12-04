@@ -19,9 +19,9 @@ import kotlinx.serialization.Serializable
 /** A location an NPC frequents, with the path that leads to it. */
 @Serializable
 data class FrequentedLocationDto(
-    val location: LocationRefDto,
+    val location: EntityRefDto,
     /** From the root of the location tree to the location itself, which is the last element. */
-    val path: List<LocationRefDto>,
+    val path: List<EntityRefDto>,
 )
 
 /** An NPC that frequents a location. */
@@ -29,22 +29,22 @@ data class FrequentedLocationDto(
 data class NpcAtLocationDto(
     val npc: NpcRefDto,
     /** The location the NPC frequents. */
-    val location: LocationRefDto,
+    val location: EntityRefDto,
     /** From just below the location that was asked for down to [location]; empty when it is the same one. */
-    val relativePath: List<LocationRefDto>,
+    val relativePath: List<EntityRefDto>,
 )
 
-private fun EntitySummary.toLocationRefDto() = LocationRefDto(ref.id.toString(), name, disambiguator)
+private fun EntitySummary.toEntityRefDto() = EntityRefDto(ref.id.toString(), name, disambiguator)
 
 private fun EntitySummary.toNpcRefDto() = NpcRefDto(ref.id.toString(), name, disambiguator)
 
-private fun List<EntitySummary>.toLocationRefs() = map { it.toLocationRefDto() }
+private fun List<EntitySummary>.toLocationRefs() = map { it.toEntityRefDto() }
 
-private fun FrequentedLocation.toDto() = FrequentedLocationDto(location.toLocationRefDto(), path.toLocationRefs())
+private fun FrequentedLocation.toDto() = FrequentedLocationDto(location.toEntityRefDto(), path.toLocationRefs())
 
 private fun NpcAtLocation.toDto(): NpcAtLocationDto {
     val relative = relativePath.toLocationRefs()
-    return NpcAtLocationDto(npc.toNpcRefDto(), location.toLocationRefDto(), relative)
+    return NpcAtLocationDto(npc.toNpcRefDto(), location.toEntityRefDto(), relative)
 }
 
 /** Maps the errors of the links to problems (FR-009); called by [installProblemDetails]. */

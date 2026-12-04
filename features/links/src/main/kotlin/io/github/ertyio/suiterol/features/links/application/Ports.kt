@@ -46,3 +46,11 @@ interface LocationTree {
     /** Every location contained, directly or not, in [locationId]; empty when there are none. */
     fun descendants(locationId: Uuid): List<EntitySummary>
 }
+
+/**
+ * Called inside the write transaction after a frequents link of [npcId] was added or removed, so the search
+ * document of the NPC is rebuilt (FR-026); wired in `apps/api`. The write is already visible to the callee.
+ */
+fun interface FrequentsChanged {
+    fun changed(npcId: Uuid)
+}

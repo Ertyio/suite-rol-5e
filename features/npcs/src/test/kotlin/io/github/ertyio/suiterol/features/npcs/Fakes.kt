@@ -6,6 +6,7 @@ import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpc
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpcAtLocation
+import io.github.ertyio.suiterol.features.npcs.application.FrequentedLocationNames
 import io.github.ertyio.suiterol.features.npcs.application.GetNpc
 import io.github.ertyio.suiterol.features.npcs.application.ListNpcs
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
@@ -49,6 +50,12 @@ class RecordingIndexer : NpcSearchIndexer {
     }
 }
 
+class FakeLocationNames : FrequentedLocationNames {
+    val names = mutableMapOf<Uuid, List<String>>()
+
+    override fun of(npcId: Uuid): List<String> = names[npcId].orEmpty()
+}
+
 class CountingTransactions : TransactionRunner {
     var runs = 0
 
@@ -80,8 +87,9 @@ class World {
     val repository = FakeRepository()
     val indexer = RecordingIndexer()
     val transactions = CountingTransactions()
+    val locationNames = FakeLocationNames()
     val create = CreateNpc(repository, indexer, transactions, FixedClock)
-    val update = UpdateNpc(repository, indexer, transactions, FixedClock)
+    val update = UpdateNpc(repository, indexer, locationNames, transactions, FixedClock)
     val linker = RecordingLinker()
     val createAtLocation = CreateNpcAtLocation(create, linker, transactions)
     val get = GetNpc(repository)

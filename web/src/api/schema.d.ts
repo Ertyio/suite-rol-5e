@@ -1215,8 +1215,8 @@ export interface components {
             types?: string[] | null;
             parentId?: string | null;
         };
-        /** LocationRefDto */
-        LocationRefDto: {
+        /** EntityRefDto */
+        EntityRefDto: {
             id: string;
             name: string;
             disambiguator?: string | null;
@@ -1229,15 +1229,15 @@ export interface components {
             description?: string | null;
             types: string[];
             parentId?: string | null;
-            path: components["schemas"]["LocationRefDto"][];
-            children: components["schemas"]["LocationRefDto"][];
+            path: components["schemas"]["EntityRefDto"][];
+            children: components["schemas"]["EntityRefDto"][];
         };
         /** DuplicateNameProblem */
         DuplicateNameProblem: {
             type: string;
             title: string;
             status: number;
-            matches: components["schemas"]["LocationRefDto"][];
+            matches: components["schemas"]["EntityRefDto"][];
         };
         /** NpcRefDto */
         NpcRefDto: {
@@ -1248,8 +1248,8 @@ export interface components {
         /** NpcAtLocationDto */
         NpcAtLocationDto: {
             npc: components["schemas"]["NpcRefDto"];
-            location: components["schemas"]["LocationRefDto"];
-            relativePath: components["schemas"]["LocationRefDto"][];
+            location: components["schemas"]["EntityRefDto"];
+            relativePath: components["schemas"]["EntityRefDto"][];
         };
         /** CreateNpcRequest */
         CreateNpcRequest: {
@@ -1270,8 +1270,8 @@ export interface components {
         };
         /** FrequentedLocationDto */
         FrequentedLocationDto: {
-            location: components["schemas"]["LocationRefDto"];
-            path: components["schemas"]["LocationRefDto"][];
+            location: components["schemas"]["EntityRefDto"];
+            path: components["schemas"]["EntityRefDto"][];
         };
         /** FragmentPartDto */
         FragmentPartDto: {

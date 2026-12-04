@@ -27,6 +27,18 @@ class LinkUseCasesTest {
     }
 
     @Test
+    fun `adding or removing a frequents link tells the NPC changed, and only when something changed`() {
+        val elira = world.entities.npc("Elira")
+        val port = world.entities.location("Puerto Gris")
+        world.add(elira, port)
+        world.add(elira, port)
+        assertEquals(listOf(elira), world.changed.npcs)
+        world.remove(elira, port)
+        world.remove(elira, port)
+        assertEquals(listOf(elira, elira), world.changed.npcs)
+    }
+
+    @Test
     fun `adding it again does not duplicate it`() {
         val elira = world.entities.npc("Elira")
         val port = world.entities.location("Puerto Gris")

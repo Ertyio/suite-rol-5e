@@ -1474,9 +1474,9 @@
           }
         }
       },
-      "LocationRefDto": {
+      "EntityRefDto": {
         "type": "object",
-        "title": "LocationRefDto",
+        "title": "EntityRefDto",
         "required": [
           "id",
           "name"
@@ -1540,13 +1540,13 @@
           "path": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LocationRefDto"
+              "$ref": "#/components/schemas/EntityRefDto"
             }
           },
           "children": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LocationRefDto"
+              "$ref": "#/components/schemas/EntityRefDto"
             }
           }
         }
@@ -1573,7 +1573,7 @@
           "matches": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LocationRefDto"
+              "$ref": "#/components/schemas/EntityRefDto"
             }
           }
         }
@@ -1613,12 +1613,12 @@
             "$ref": "#/components/schemas/NpcRefDto"
           },
           "location": {
-            "$ref": "#/components/schemas/LocationRefDto"
+            "$ref": "#/components/schemas/EntityRefDto"
           },
           "relativePath": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LocationRefDto"
+              "$ref": "#/components/schemas/EntityRefDto"
             }
           }
         }
@@ -1709,12 +1709,12 @@
         ],
         "properties": {
           "location": {
-            "$ref": "#/components/schemas/LocationRefDto"
+            "$ref": "#/components/schemas/EntityRefDto"
           },
           "path": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LocationRefDto"
+              "$ref": "#/components/schemas/EntityRefDto"
             }
           }
         }

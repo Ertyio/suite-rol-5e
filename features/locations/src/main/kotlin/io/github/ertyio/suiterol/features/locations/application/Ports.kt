@@ -35,3 +35,11 @@ interface LocationRepository {
 fun interface LocationSearchIndexer {
     fun index(document: SearchDocument)
 }
+
+/**
+ * Called inside the write transaction after a location was renamed (name or disambiguator) or moved, so the search
+ * documents of the NPCs that frequent it or a location inside it are rebuilt (FR-026); wired in `apps/api`.
+ */
+fun interface LocationRenamedOrMoved {
+    fun changed(locationId: Uuid)
+}

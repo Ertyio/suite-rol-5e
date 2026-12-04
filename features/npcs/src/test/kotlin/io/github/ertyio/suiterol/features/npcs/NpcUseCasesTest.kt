@@ -172,11 +172,31 @@ class NpcUseCasesTest {
     @Test
     fun `the describer summarises and builds the search document`() {
         val id = world.add("Elira", "del puerto")
-        val describer = NpcDescriber(world.repository)
+        val describer = NpcDescriber(world.repository, world.locationNames)
         assertEquals(EntityType.NPC, describer.type)
         assertEquals("del puerto", describer.summary(id)?.disambiguator)
         assertEquals(id, describer.searchDocument(id)?.ref?.id)
         assertNull(describer.summary(Uuid.random()))
         assertNull(describer.searchDocument(Uuid.random()))
+        assertNull(describer.searchDocument(id)?.fields?.find { it.key == "locations" })
+    }
+
+    @Test
+    fun `the search document has a non-secret locations field when the NPC frequents locations`() {
+        val id = world.add("Elira")
+        world.locationNames.names[id] = listOf("La Sirena Varada", "Puerto Gris")
+        val describer = NpcDescriber(world.repository, world.locationNames)
+        val field = describer.searchDocument(id)!!.fields.single { it.key == "locations" }
+        assertEquals("La Sirena Varada, Puerto Gris", field.text)
+        assertEquals(false, field.secret)
+    }
+
+    @Test
+    fun `updating an NPC keeps its locations field in the search document`() {
+        val id = world.add("Elira")
+        world.locationNames.names[id] = listOf("Puerto Gris")
+        world.update(id, NpcChanges(description = Change.Set("Una marinera")))
+        val document = world.indexer.documents.last()
+        assertEquals("Puerto Gris", document.fields.single { it.key == "locations" }.text)
     }
 }

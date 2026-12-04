@@ -163,6 +163,7 @@ class UpdateLocation(
     private val indexer: LocationSearchIndexer,
     private val transactions: TransactionRunner,
     private val clock: Clock,
+    private val renamedOrMoved: LocationRenamedOrMoved = LocationRenamedOrMoved {},
 ) {
     /**
      * Throws `InvalidFields`, [LocationNotFound] (location or new parent), [LocationCycle] or
@@ -198,6 +199,11 @@ class UpdateLocation(
                 )
             repository.update(updated)
             indexer.index(updated.toSearchDocument())
+            if (updated.name != current.name || updated.disambiguator != current.disambiguator ||
+                updated.parentId != current.parentId
+            ) {
+                renamedOrMoved.changed(id)
+            }
             repository.detailsOf(updated)
         }
 

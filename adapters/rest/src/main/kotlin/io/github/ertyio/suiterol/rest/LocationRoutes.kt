@@ -29,9 +29,9 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlin.uuid.Uuid
 
-/** A location as it appears in a path, in the children of a location and in a `duplicate-name` problem. */
+/** A reference to an entity (id, name, disambiguator): path and children of a location, `duplicate-name` problems. */
 @Serializable
-data class LocationRefDto(
+data class EntityRefDto(
     val id: String,
     val name: String,
     val disambiguator: String? = null,
@@ -59,9 +59,9 @@ data class LocationDto(
     /** The location it is inside; absent at the root. */
     val parentId: String? = null,
     /** From the root to the location itself, which is the last element. */
-    val path: List<LocationRefDto>,
+    val path: List<EntityRefDto>,
     /** The directly contained locations, ordered alphabetically. */
-    val children: List<LocationRefDto>,
+    val children: List<EntityRefDto>,
 )
 
 /** Body of `POST /api/campaigns/{campaignId}/locations`. */
@@ -85,10 +85,10 @@ data class DuplicateNameProblem(
     val type: String,
     val title: String,
     val status: Int,
-    val matches: List<LocationRefDto>,
+    val matches: List<EntityRefDto>,
 )
 
-private fun LocationRef.toDto() = LocationRefDto(id.toString(), name, disambiguator)
+private fun LocationRef.toDto() = EntityRefDto(id.toString(), name, disambiguator)
 
 private fun LocationNode.toDto(): LocationNodeDto =
     LocationNodeDto(ref.id.toString(), ref.name, ref.disambiguator, children.map { it.toDto() })
