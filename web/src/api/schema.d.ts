@@ -602,7 +602,11 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateNpcRequest"];
+                };
+            };
             responses: {
                 /** @description The created NPC. */
                 201: {
@@ -1247,6 +1251,14 @@ export interface components {
             location: components["schemas"]["LocationRefDto"];
             relativePath: components["schemas"]["LocationRefDto"][];
         };
+        /** CreateNpcRequest */
+        CreateNpcRequest: {
+            name?: string;
+            disambiguator?: string | null;
+            description?: string | null;
+            motivations?: string | null;
+            roles?: string[] | null;
+        };
         /** NpcDto */
         NpcDto: {
             id: string;
@@ -1255,14 +1267,6 @@ export interface components {
             description?: string | null;
             motivations?: string | null;
             roles: string[];
-        };
-        /** CreateNpcRequest */
-        CreateNpcRequest: {
-            name?: string;
-            disambiguator?: string | null;
-            description?: string | null;
-            motivations?: string | null;
-            roles?: string[] | null;
         };
         /** FrequentedLocationDto */
         FrequentedLocationDto: {

@@ -573,6 +573,15 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNpcRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "The created NPC.",
@@ -1614,6 +1623,42 @@
           }
         }
       },
+      "CreateNpcRequest": {
+        "type": "object",
+        "title": "CreateNpcRequest",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "motivations": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "roles": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "NpcDto": {
         "type": "object",
         "title": "NpcDto",
@@ -1649,42 +1694,6 @@
           },
           "roles": {
             "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "CreateNpcRequest": {
-        "type": "object",
-        "title": "CreateNpcRequest",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "disambiguator": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "motivations": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "roles": {
-            "type": [
-              "array",
-              "null"
-            ],
             "items": {
               "type": "string"
             }
