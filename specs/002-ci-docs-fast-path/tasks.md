@@ -30,3 +30,25 @@ status: in-progress      # draft | approved | in-progress | done
   - [ ] `scripts/test.sh` exits 0 and shows `PASS ci-scripts`; `scripts/check-docs.sh` exits 0
   - [ ] Report written with `scripts/new-doc.sh report 002-ci-docs-fast-path T01`
 - **Status:** done   <!-- todo | in-progress | review | done | blocked -->
+
+## T02 — Review fixes (fail-safe and test gaps)
+
+- **Branch / worktree:** `task/002-ci-docs-fast-path/02-review-fixes`
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** T01; review `docs/reports/002-ci-docs-fast-path/2026-12-04-all-review.md` (verdict approved, findings F1-F4, minor)
+- **Read first:** the review §4; spec 002 FR-002, FR-003, NFR-003; plan 002 §2; T01's `scripts/ci-changes.sh`, its test and `ci.yml`
+- **Scope:**
+  - F1: a default-branch case that would give `docs-only` without the default-branch rule (a docs-only commit on
+    local `main`, not pushed to the temporary `origin`; expect `full` with `--branch main`)
+  - F2: the `changes` step of `ci.yml` fails the job unless the script printed exactly `docs-only` or `full`
+  - F3: in `ci-changes.sh`, only `grep` exit 1 means "no non-documentation path"; any other failure gives `full`
+  - F4: one case asserts stderr: a `base:` line, and 15 code files list at most 10 paths
+- **Out of scope:** any other behaviour change; `secrets`, `nightly.yml`, README.
+- **Allowed files:**
+  - `scripts/ci-changes.sh`, `scripts/tests/ci-changes.test.sh`, `.github/workflows/ci.yml`
+- **Done when:**
+  - [ ] F1 and F4: each new case fails when its rule is removed (default-branch check; `head -n 10`), restored afterwards
+  - [ ] F3: a forced `grep` failure (e.g. an invalid regex injected temporarily) gives `full`, restored afterwards
+  - [ ] `scripts/test.sh` exits 0; `scripts/check-docs.sh` exits 0
+  - [ ] Report written with `scripts/new-doc.sh report 002-ci-docs-fast-path T02`
+- **Status:** in-progress
