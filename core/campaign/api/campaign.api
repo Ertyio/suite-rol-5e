@@ -1,0 +1,224 @@
+public abstract interface class io/github/ertyio/suiterol/core/campaign/application/CampaignCatalog {
+	public abstract fun add (Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;)V
+	public abstract fun find-GnDLCRY (Lkotlin/uuid/Uuid;)Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+	public abstract fun findByNameKey-311ftng (Ljava/lang/String;)Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+	public abstract fun list ()Ljava/util/List;
+	public abstract fun remove-GnDLCRY (Lkotlin/uuid/Uuid;)V
+	public abstract fun update (Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;)V
+}
+
+public abstract interface class io/github/ertyio/suiterol/core/campaign/application/CampaignContents {
+	public abstract fun counts-GnDLCRY (Lkotlin/uuid/Uuid;)Ljava/util/Map;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/CampaignDetails {
+	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;Ljava/util/Map;)V
+	public final fun component1 ()Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;Ljava/util/Map;)Lio/github/ertyio/suiterol/core/campaign/application/CampaignDetails;
+	public static synthetic fun copy$default (Lio/github/ertyio/suiterol/core/campaign/application/CampaignDetails;Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;Ljava/util/Map;ILjava/lang/Object;)Lio/github/ertyio/suiterol/core/campaign/application/CampaignDetails;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCampaign ()Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+	public final fun getContents ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class io/github/ertyio/suiterol/core/campaign/application/CampaignError : java/lang/RuntimeException {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/CampaignNameTaken : io/github/ertyio/suiterol/core/campaign/application/CampaignError {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getName ()Ljava/lang/String;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/CampaignNewerVersion : io/github/ertyio/suiterol/core/campaign/application/CampaignError {
+	public synthetic fun <init> (Lkotlin/uuid/Uuid;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getId-ALSYWjA ()Lkotlin/uuid/Uuid;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/CampaignNotFound : io/github/ertyio/suiterol/core/campaign/application/CampaignError {
+	public synthetic fun <init> (Lkotlin/uuid/Uuid;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getId-ALSYWjA ()Lkotlin/uuid/Uuid;
+}
+
+public abstract interface class io/github/ertyio/suiterol/core/campaign/application/CampaignStorage {
+	public abstract fun create-GnDLCRY (Lkotlin/uuid/Uuid;)V
+	public abstract fun delete-GnDLCRY (Lkotlin/uuid/Uuid;)V
+	public abstract fun open-GnDLCRY (Lkotlin/uuid/Uuid;)Lio/github/ertyio/suiterol/core/campaign/application/StorageOpenResult;
+}
+
+public abstract interface class io/github/ertyio/suiterol/core/campaign/application/Change {
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/Change$Keep : io/github/ertyio/suiterol/core/campaign/application/Change {
+	public static final field INSTANCE Lio/github/ertyio/suiterol/core/campaign/application/Change$Keep;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/Change$Set : io/github/ertyio/suiterol/core/campaign/application/Change {
+	public fun <init> (Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;)Lio/github/ertyio/suiterol/core/campaign/application/Change$Set;
+	public static synthetic fun copy$default (Lio/github/ertyio/suiterol/core/campaign/application/Change$Set;Ljava/lang/Object;ILjava/lang/Object;)Lio/github/ertyio/suiterol/core/campaign/application/Change$Set;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/CreateCampaign {
+	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/application/CampaignCatalog;Lio/github/ertyio/suiterol/core/campaign/application/CampaignStorage;Lkotlin/time/Clock;)V
+	public final fun invoke (Ljava/lang/String;Ljava/lang/String;)Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/DeleteCampaign {
+	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/application/CampaignCatalog;Lio/github/ertyio/suiterol/core/campaign/application/CampaignStorage;)V
+	public final fun invoke-u91HkEU (Lkotlin/uuid/Uuid;Ljava/lang/String;)V
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/DeletionNotConfirmed : io/github/ertyio/suiterol/core/campaign/application/CampaignError {
+	public synthetic fun <init> (Lkotlin/uuid/Uuid;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getId-ALSYWjA ()Lkotlin/uuid/Uuid;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/GetCampaign {
+	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/application/CampaignCatalog;Lio/github/ertyio/suiterol/core/campaign/application/CampaignContents;)V
+	public final fun invoke-GnDLCRY (Lkotlin/uuid/Uuid;)Lio/github/ertyio/suiterol/core/campaign/application/CampaignDetails;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/ListCampaigns {
+	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/application/CampaignCatalog;)V
+	public final fun invoke ()Ljava/util/List;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/OpenCampaign {
+	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/application/CampaignCatalog;Lio/github/ertyio/suiterol/core/campaign/application/CampaignStorage;Lkotlin/time/Clock;)V
+	public final fun invoke-GnDLCRY (Lkotlin/uuid/Uuid;)Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+}
+
+public abstract interface class io/github/ertyio/suiterol/core/campaign/application/StorageOpenResult {
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/StorageOpenResult$NewerVersion : io/github/ertyio/suiterol/core/campaign/application/StorageOpenResult {
+	public static final field INSTANCE Lio/github/ertyio/suiterol/core/campaign/application/StorageOpenResult$NewerVersion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/StorageOpenResult$Opened : io/github/ertyio/suiterol/core/campaign/application/StorageOpenResult {
+	public static final field INSTANCE Lio/github/ertyio/suiterol/core/campaign/application/StorageOpenResult$Opened;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/UpdateCampaign {
+	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/application/CampaignCatalog;)V
+	public final fun invoke-A2QBQXg (Lkotlin/uuid/Uuid;Lio/github/ertyio/suiterol/core/campaign/application/Change;Lio/github/ertyio/suiterol/core/campaign/application/Change;)Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+	public static synthetic fun invoke-A2QBQXg$default (Lio/github/ertyio/suiterol/core/campaign/application/UpdateCampaign;Lkotlin/uuid/Uuid;Lio/github/ertyio/suiterol/core/campaign/application/Change;Lio/github/ertyio/suiterol/core/campaign/application/Change;ILjava/lang/Object;)Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/domain/Campaign {
+	public synthetic fun <init> (Lkotlin/uuid/Uuid;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-ALSYWjA ()Lkotlin/uuid/Uuid;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lkotlin/time/Instant;
+	public final fun component5 ()Lkotlin/time/Instant;
+	public final fun copy-n2LMn-4 (Lkotlin/uuid/Uuid;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;Lkotlin/time/Instant;)Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+	public static synthetic fun copy-n2LMn-4$default (Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;Lkotlin/uuid/Uuid;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;Lkotlin/time/Instant;ILjava/lang/Object;)Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCreatedAt ()Lkotlin/time/Instant;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId-ALSYWjA ()Lkotlin/uuid/Uuid;
+	public final fun getLastUsedAt ()Lkotlin/time/Instant;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/domain/CampaignId {
+	public static final field Companion Lio/github/ertyio/suiterol/core/campaign/domain/CampaignId$Companion;
+	public static final synthetic fun box-impl (Lkotlin/uuid/Uuid;)Lio/github/ertyio/suiterol/core/campaign/domain/CampaignId;
+	public static fun constructor-impl (Lkotlin/uuid/Uuid;)Lkotlin/uuid/Uuid;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Lkotlin/uuid/Uuid;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Lkotlin/uuid/Uuid;Lkotlin/uuid/Uuid;)Z
+	public final fun getValue ()Lkotlin/uuid/Uuid;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Lkotlin/uuid/Uuid;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Lkotlin/uuid/Uuid;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Lkotlin/uuid/Uuid;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/domain/CampaignId$Companion {
+	public final fun generate-ALSYWjA ()Lkotlin/uuid/Uuid;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/domain/FieldError {
+	public fun <init> (Ljava/lang/String;Lio/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode;
+	public final fun copy (Ljava/lang/String;Lio/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode;)Lio/github/ertyio/suiterol/core/campaign/domain/FieldError;
+	public static synthetic fun copy$default (Lio/github/ertyio/suiterol/core/campaign/domain/FieldError;Ljava/lang/String;Lio/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode;ILjava/lang/Object;)Lio/github/ertyio/suiterol/core/campaign/domain/FieldError;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Lio/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode;
+	public final fun getField ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode : java/lang/Enum {
+	public static final field REQUIRED Lio/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode;
+	public static final field TOO_LONG Lio/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode;
+	public final fun getCode ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode;
+	public static fun values ()[Lio/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/domain/InvalidFields : java/lang/RuntimeException {
+	public fun <init> (Ljava/util/List;)V
+	public final fun getErrors ()Ljava/util/List;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/domain/NameKey {
+	public static final field Companion Lio/github/ertyio/suiterol/core/campaign/domain/NameKey$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/github/ertyio/suiterol/core/campaign/domain/NameKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/domain/NameKey$Companion {
+	public final fun of-MDKyExw (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/domain/TextRules {
+	public static final field CAMPAIGN_DESCRIPTION_MAX I
+	public static final field DISAMBIGUATOR_MAX I
+	public static final field INSTANCE Lio/github/ertyio/suiterol/core/campaign/domain/TextRules;
+	public static final field LONG_TEXT_MAX I
+	public static final field NAME_MAX I
+	public static final field TAG_MAX I
+	public final fun validate (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/domain/TextRules$Checker {
+	public final fun optional (Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/String;
+	public final fun required (Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/String;
+	public final fun tags (Ljava/lang/String;Ljava/util/List;I)Ljava/util/List;
+}
+
