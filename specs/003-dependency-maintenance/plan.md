@@ -1,6 +1,6 @@
 ---
 spec: "003"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 003 Dependency maintenance at the start of M1a

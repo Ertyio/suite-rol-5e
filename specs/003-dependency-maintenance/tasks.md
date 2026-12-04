@@ -1,6 +1,6 @@
 ---
 spec: "003"
-status: draft            # draft | approved | in-progress | done
+status: in-progress      # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 003 Dependency maintenance at the start of M1a
@@ -31,7 +31,7 @@ status: draft            # draft | approved | in-progress | done
   - [ ] Removing the freemarker constraint brings back 2.3.32 in `buildEnvironment` (restored afterwards)
   - [ ] `./gradlew koverHtmlReport` succeeds; `scripts/test.sh all` exits 0 (log redirected, `$?` checked)
   - [ ] Report written with `scripts/new-doc.sh report 003-dependency-maintenance T01`
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** in-progress   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — npm overrides for tar, glob and minimatch
 
@@ -54,7 +54,7 @@ status: draft            # draft | approved | in-progress | done
   - [ ] `npm ls --omit=dev --all` is identical before and after (diff in the report)
   - [ ] `npm run licences` exits 0; `scripts/test.sh all` and `scripts/test.sh mutation` exit 0 (logs redirected, `$?` checked)
   - [ ] Report written with `scripts/new-doc.sh report 003-dependency-maintenance T02`, listing each override as kept or dropped (with the failing check)
-- **Status:** todo
+- **Status:** in-progress
 
 ## T03 — Alert status report (orchestrator)
 
