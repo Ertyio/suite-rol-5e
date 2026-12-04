@@ -2,6 +2,8 @@
 package io.github.ertyio.suiterol.api
 
 import io.github.ertyio.suiterol.rest.AppInfo
+import io.github.ertyio.suiterol.rest.CampaignGateway
+import io.github.ertyio.suiterol.rest.campaignRoutes
 import io.github.ertyio.suiterol.rest.installProblemDetails
 import io.github.ertyio.suiterol.rest.systemRoutes
 import io.ktor.serialization.kotlinx.json.json
@@ -22,11 +24,13 @@ import java.nio.file.Files
 fun Application.apiModule(
     appInfo: AppInfo,
     web: WebSource? = null,
+    gateway: CampaignGateway? = null,
 ) {
     install(ContentNegotiation) { json() }
     installProblemDetails()
     routing {
         systemRoutes { appInfo }
+        gateway?.let { campaignRoutes(it) }
         web?.let { staticWebRoutes(it) }
     }
 }
@@ -40,6 +44,7 @@ fun startServer(
     appInfo: AppInfo = loadAppInfo(),
 ): RunningServer {
     Files.createDirectories(config.dataDir)
+    val composition = Composition(config.dataDir)
     val server =
         embeddedServer(
             factory = CIO,
@@ -50,7 +55,7 @@ fun startServer(
                 }
             },
         ) {
-            apiModule(appInfo, resolveWebSource(config.webDir))
+            apiModule(appInfo, resolveWebSource(config.webDir), composition)
         }
     server.start(wait = false)
     val port =
@@ -60,5 +65,5 @@ fun startServer(
                 .first()
                 .port
         }
-    return RunningServer(port, server)
+    return RunningServer(port, server, composition)
 }

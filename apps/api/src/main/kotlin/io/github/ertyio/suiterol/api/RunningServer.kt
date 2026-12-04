@@ -7,8 +7,10 @@ import io.ktor.server.engine.EmbeddedServer
 class RunningServer internal constructor(
     val port: Int,
     private val server: EmbeddedServer<*, *>,
+    private val composition: AutoCloseable,
 ) {
     fun stop() {
         server.stop(gracePeriodMillis = 100, timeoutMillis = 1_000)
+        composition.close()
     }
 }

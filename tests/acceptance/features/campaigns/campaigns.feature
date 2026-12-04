@@ -15,7 +15,7 @@ Característica: Campañas
   Antecedentes:
     Dado que el servidor está en marcha
 
-  @api @FR-001 @NFR-003 @T05 @pending
+  @api @FR-001 @NFR-003 @T05
   Escenario: Crear una campaña y verla en la lista
     Cuando creo la campaña "La Costa Rota" con la descripción "Piratas, mareas y deudas"
     Entonces la respuesta tiene el estado 201
@@ -28,7 +28,7 @@ Característica: Campañas
     Y los elementos de la lista están en este orden:
       | La Costa Rota |
 
-  @api @FR-002 @T05 @pending
+  @api @FR-002 @T05
   Esquema del escenario: No se crea una campaña sin nombre
     Cuando intento crear un elemento de tipo "campaña" con el nombre "<nombre>"
     Entonces la respuesta tiene el estado 400
@@ -41,14 +41,14 @@ Característica: Campañas
       | nombre |
       |        |
 
-  @api @FR-002 @T05 @pending
+  @api @FR-002 @T05
   Escenario: Un nombre de solo espacios cuenta como vacío
     Cuando intento crear un elemento de tipo "campaña" con el nombre "     "
     Entonces la respuesta tiene el estado 400
     Y el problema es "validation-failed"
     Y el problema indica el campo "name" como "required"
 
-  @api @FR-002 @T05 @pending
+  @api @FR-002 @T05
   Escenario: Un nombre demasiado largo se rechaza
     Cuando intento crear un elemento de tipo "campaña" con un nombre de 121 caracteres
     Entonces la respuesta tiene el estado 400
@@ -57,12 +57,12 @@ Característica: Campañas
     Cuando consulto la lista de campañas
     Entonces la respuesta es una lista vacía
 
-  @api @FR-002 @T05 @pending
+  @api @FR-002 @T05
   Escenario: Un nombre de 120 caracteres se acepta
     Cuando intento crear un elemento de tipo "campaña" con un nombre de 120 caracteres
     Entonces la respuesta tiene el estado 201
 
-  @api @FR-002 @T05 @pending
+  @api @FR-002 @T05
   Escenario: Una descripción demasiado larga se rechaza
     Cuando creo la campaña "La Costa Rota" con una descripción de 501 caracteres
     Entonces la respuesta tiene el estado 400
@@ -71,7 +71,7 @@ Característica: Campañas
     Cuando consulto la lista de campañas
     Entonces la respuesta es una lista vacía
 
-  @api @FR-003 @T05 @pending
+  @api @FR-003 @T05
   Esquema del escenario: No se crean dos campañas con el mismo nombre
     Dado que existe la campaña "La Costa Rota"
     Cuando creo la campaña "<otro nombre>"
@@ -87,7 +87,7 @@ Característica: Campañas
       | La  Costa   Rota |
       | LA COSTA ROTÁ   |
 
-  @api @FR-003 @T05 @pending
+  @api @FR-003 @T05
   Escenario: No se renombra una campaña con el nombre de otra
     Dado que existe la campaña "La Costa Rota"
     Y que existe la campaña "Tumbas de Sal"
@@ -97,7 +97,7 @@ Característica: Campañas
     Cuando consulto la campaña "Tumbas de Sal"
     Entonces el campo "name" de la respuesta es "Tumbas de Sal"
 
-  @api @FR-004 @T05 @pending
+  @api @FR-004 @T05
   Escenario: Una campaña nunca abierta cuenta como usada al crearla
     Dado que existe la campaña "La Costa Rota"
     Y que existe la campaña "Tumbas de Sal"
@@ -108,7 +108,7 @@ Característica: Campañas
       | Tumbas de Sal      |
       | La Costa Rota      |
 
-  @api @FR-004 @T05 @pending
+  @api @FR-004 @T05
   Escenario: Las campañas se listan por último uso
     Dado que existe la campaña "La Costa Rota"
     Y que existe la campaña "Tumbas de Sal"
@@ -126,7 +126,7 @@ Característica: Campañas
       | La Costa Rota      |
       | Las Islas Brumosas |
 
-  @api @FR-005 @NFR-004 @T05 @pending
+  @api @FR-005 @NFR-004 @T05
   Escenario: Abrir una campaña registra su último uso
     Dado que existe la campaña "La Costa Rota"
     Y que existe la campaña "Tumbas de Sal"
@@ -135,7 +135,7 @@ Característica: Campañas
     Y el campo "name" de la respuesta es "La Costa Rota"
     Y el campo "lastUsedAt" de la respuesta es posterior al campo "createdAt"
 
-  @api @FR-005 @T05 @pending
+  @api @FR-005 @T05
   Escenario: Se puede abrir una campaña tras abrir otra
     Dado que existe la campaña "La Costa Rota"
     Y que existe la campaña "Tumbas de Sal"
@@ -145,7 +145,7 @@ Característica: Campañas
     Entonces la respuesta tiene el estado 200
     Y el campo "name" de la respuesta es "La Costa Rota"
 
-  @api @FR-006 @T05 @pending
+  @api @FR-006 @T05
   Escenario: Una campaña de una versión más nueva no se abre
     Dado que existe la campaña "La Costa Rota"
     Y que existe la campaña "Tumbas de Sal"
@@ -155,7 +155,7 @@ Característica: Campañas
     Y el problema es "campaign-newer-version"
     Y el fichero de base de datos de la campaña "La Costa Rota" no ha cambiado
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Renombrar una campaña
     Dado que existe la campaña "La Costa Rota" con la descripción "Piratas y mareas"
     Cuando renombro la campaña "La Costa Rota" como "La Costa Partida"
@@ -168,14 +168,14 @@ Característica: Campañas
     Entonces el campo "name" de la respuesta es "La Costa Partida"
     Y el campo "description" de la respuesta es "Piratas y mareas"
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Cambiar la descripción de una campaña
     Dado que existe la campaña "La Costa Rota" con la descripción "Piratas y mareas"
     Cuando cambio la descripción de la campaña "La Costa Rota" a "Intriga en el puerto"
     Entonces la respuesta tiene el estado 200
     Y la campaña "La Costa Rota" tiene la descripción "Intriga en el puerto"
 
-  @api @FR-008 @T05 @pending
+  @api @FR-008 @T05
   Escenario: Eliminar una campaña confirmando su nombre
     Dado que existe la campaña "La Costa Rota"
     Y que existe la campaña "Tumbas de Sal"
@@ -188,7 +188,7 @@ Característica: Campañas
     Cuando consulto la campaña "La Costa Rota"
     Entonces la respuesta tiene el estado 404
 
-  @api @FR-008 @T05 @pending
+  @api @FR-008 @T05
   Esquema del escenario: Sin confirmar el nombre no se elimina
     Dado que existe la campaña "La Costa Rota"
     Cuando elimino la campaña "La Costa Rota" confirmando "<confirmación>"
@@ -205,7 +205,7 @@ Característica: Campañas
       | la costa rota |
       | La Costa      |
 
-  @api @FR-008 @T05 @pending
+  @api @FR-008 @T05
   Escenario: Eliminar sin indicar la confirmación no elimina
     Dado que existe la campaña "La Costa Rota"
     Cuando elimino la campaña "La Costa Rota" sin indicar la confirmación
@@ -249,7 +249,7 @@ Característica: Campañas
     Y consulto la lista de PNJs
     Entonces la lista contiene a "Elira"
 
-  @api @FR-009 @T05 @pending
+  @api @FR-009 @T05
   Esquema del escenario: Una campaña desconocida responde con un problema
     Cuando hago una petición "<método>" a "<ruta>" con una campaña desconocida
     Entonces la respuesta tiene el estado 404
