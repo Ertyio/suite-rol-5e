@@ -237,8 +237,8 @@ status: in-progress      # draft | approved | in-progress | done
   - `web/src/`, `web/e2e/`
   - `tests/acceptance/features/locations/locations.feature`, `tests/acceptance/features/links/frequents.feature`
 - **Done when:**
-  - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0
-- **Status:** todo
+  - [x] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0
+- **Status:** done
 
 ## T13 — Web: search overlay, shortcut and the journey
 
