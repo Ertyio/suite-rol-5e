@@ -270,12 +270,13 @@ only in the interface, plus one short journey):
   first match, ellipses included.
 - **Words across fields and stop words (amendment at the owner's request, 2026-12-04):** the owner decided that
   the searched words may match in different fields of the same entity (FR-024) and that too-common words are
-  ignored (FR-030, owner's examples "del", "la", "el", "en"). **Pending owner confirmation:** the stop-word
-  list (Spanish only): articles `el la los las lo un una unos unas`; prepositions and contractions `a al de
+  ignored (FR-030, owner's examples "del", "la", "el", "en"). **Confirmed by the owner on 2026-12-04:** the
+  stop-word list (Spanish only): articles `el la los las lo un una unos unas`; prepositions and contractions `a al de
   del en con por para sin sobre entre hacia desde hasta`; conjunctions `y e o u ni que`; compared after
   folding case and accents; only the query is filtered (the index keeps every word, so no re-index); a
   query made only of stop words is searched as usual (so typing "el" still finds "El Lago Negro"); the list
-  is a constant of `features/search`, not configurable in this spec.
+  is a constant of `features/search`, not configurable in this spec (configuring it, or turning the
+  feature off, is recorded as a future improvement in roadmap §5).
 
 ## 9. Open questions
 
@@ -292,3 +293,4 @@ only in the interface, plus one short journey):
 - 2026-12-04 — T05 contract details of §8 confirmed by the owner
 - 2026-12-04 — T06 search details of §8 confirmed by the owner; amended at the owner's request: searched words
   may match in different fields (FR-024) and common words are ignored (FR-030, US-019 criteria 10 and 11)
+- 2026-12-04 — stop-word list and rules of §8 confirmed by the owner; configuring them recorded in roadmap §5

@@ -99,6 +99,8 @@ atajo de teclado en la spec 1; filtros, partes secretas y objetivo de rendimient
 No entran en M1; se valorarán después:
 
 - Búsqueda: sección "Relacionados" bajo los resultados directos.
+- Búsqueda: configurar la lista de palabras comunes que se ignoran (añadir o quitar palabras) o desactivar
+  esa característica por completo (spec 004, FR-030).
 - Exportación parcial (una entidad o un arco con lo vinculado) y reutilización de mundos entre campañas.
 - Biblioteca global de recursos entre campañas (retratos, mapas, música).
 - Sugerencias automáticas de vínculos; relaciones tipadas entre PNJs más allá de la relación libre.
