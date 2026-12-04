@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commit message check (FR-016, ADR-0006): the subject must be a Conventional Commit.
+# A missing `Refs:` footer only warns. Merge, revert, fixup!/squash!/amend! subjects are accepted.
+set -uo pipefail
+
+msg_file="${1:-}"
+[[ -f "$msg_file" ]] || { echo "commit-msg: no message file given" >&2; exit 1; }
+
+# First line that is not a comment (git strips `#` lines) and not blank.
+subject="$(grep -v -e '^#' -e '^[[:space:]]*$' "$msg_file" | head -n 1)"
+
+types='feat|fix|docs|test|refactor|build|ci|chore|perf|style|revert'
+conventional="^(${types})(\\([a-z0-9._/,-]+\\))?!?: .+"
+generated='^(Merge |Revert "|fixup! |squash! |amend! )'
+
+if [[ ! "$subject" =~ $conventional && ! "$subject" =~ $generated ]]; then
+  cat >&2 <<MSG
+commit-msg: REJECTED. The subject is not a Conventional Commit (ADR-0006):
+
+  $subject
+
+Expected:   <type>(<scope>)<!>: <description>
+  type:     feat | fix | docs | test | refactor | build | ci | chore | perf | style | revert
+  scope:    optional, lower case, e.g. (api) or (web)
+  !:        optional, marks a breaking change
+Example:    feat(api): add the system info endpoint
+Footer:     Refs: spec-NNN TNN
+MSG
+  exit 1
+fi
+
+if ! grep -qE '^Refs: ' "$msg_file" && [[ ! "$subject" =~ $generated ]]; then
+  echo "commit-msg: WARNING  no 'Refs:' footer (e.g. 'Refs: spec-001 T11'); commit accepted." >&2
+fi
+exit 0

@@ -1,0 +1,14 @@
+{
+  "app": {
+    "title": "Suite rol 5e"
+  },
+  "notFound": {
+    "title": "Página no encontrada"
+  },
+  "system": {
+    "name": "Aplicación",
+    "version": "Versión",
+    "loading": "Cargando la información del sistema…",
+    "error": "No se pudo obtener la información del sistema."
+  }
+}

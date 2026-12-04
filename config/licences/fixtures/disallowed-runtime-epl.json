@@ -1,0 +1,8 @@
+{
+  "_comment": "EPL-1.0 is allowed only in build/test classpaths: at runtime it must fail.",
+  "expectFailure": true,
+  "mustMention": ["org.example:epl-lib", "EPL-1.0"],
+  "dependencies": [
+    { "scope": "runtime", "group": "org.example", "name": "epl-lib", "version": "2.0.0", "licences": ["Eclipse Public License - v 1.0"] }
+  ]
+}

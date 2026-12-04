@@ -33,6 +33,10 @@ related: [ADR-0001, ADR-0003, ADR-0004]
 4. Toda dependencia de terceros debe tener una licencia **compatible con AGPL-3.0**
    (p. ej. MIT, BSD, Apache-2.0, LGPL, GPL-3.0). Las dependencias con licencia incompatible o
    sin licencia no se añaden.
+   (enmienda 2026-12-03) La compatibilidad con AGPL se exige a las dependencias que se
+   **distribuyen con la app** (las de tiempo de ejecución). Las herramientas que solo se usan para
+   compilar o probar (p. ej. JUnit 5, con licencia EPL-2.0) no forman parte de la obra
+   distribuida: basta con que su licencia permita ese uso; también se registran.
 5. El contenido sigue rigiéndose por ADR-0003: el SRD y los assets conservan sus propias
    licencias y atribuciones, que se registran junto al contenido.
 6. Las contribuciones externas se aceptan bajo la misma licencia (*inbound = outbound*), sin
@@ -58,7 +62,8 @@ related: [ADR-0001, ADR-0003, ADR-0004]
   - Cada archivo de código fuente nuevo empieza con la cabecera SPDX
     `SPDX-License-Identifier: AGPL-3.0-or-later` (en comentario del lenguaje).
   - Antes de añadir una dependencia, comprobar que su licencia es compatible con AGPL-3.0 y
-    mencionarla en el informe; si no lo es o no se sabe, no añadirla y reportarlo.
+    mencionarla en el informe; si no lo es o no se sabe, no añadirla y reportarlo. Para herramientas
+    solo de compilación o test, basta con que su licencia permita ese uso (enmienda 2026-12-03).
   - No copiar código de terceros cuya licencia no sea compatible.
   - No modificar `LICENSE`.
 
@@ -69,3 +74,9 @@ related: [ADR-0001, ADR-0003, ADR-0004]
 - Términos de servicio, privacidad o modelo de precios del servicio en la nube (M5).
 - Herramienta automática de verificación de licencias de dependencias (se decidirá en M0).
 - Uso de la marca o nombre del proyecto.
+
+## Enmiendas
+
+| Fecha | Cambio | Motivo | Origen |
+|-------|--------|--------|--------|
+| 2026-12-03 | Decisión, punto 4, y "Qué cambia para los agentes": la compatibilidad con AGPL se exige a las dependencias distribuidas con la app; las herramientas solo de compilación o test necesitan una licencia que permita ese uso | Aclara "toda dependencia": JUnit 5 (EPL-2.0), ya elegido en ADR-0001, no es compatible con GPL pero no se distribuye | Petición del propietario (spec 001, pregunta abierta 1); registrada según ADR-0011 |

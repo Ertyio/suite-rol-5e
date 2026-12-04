@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Personal / exploratory docs (never versioned)
 docs/didactic/
 docs/initial-drafts/
@@ -22,3 +23,20 @@ Thumbs.db
 # Test / coverage output
 coverage/
 reports-out/
+
+# Build outputs and tool caches
+build/
+.gradle/
+.kotlin/
+node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+web/coverage/
+web/reports/
+*.class
+
+# ArcMutate local licence key (TD-17)
+.arcmutate/
+arcmutate-licence.txt
+arcmutate.properties

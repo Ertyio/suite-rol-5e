@@ -1,0 +1,27 @@
+{
+  "_comment": "Licence allowlists (spec 001 section 8, ADR-0008 and its amendment). SPDX ids; -only, -or-later and a trailing + are folded into the base id. dependencies: allowed for the production tree (npm ls --omit=dev). devDependencies: additionally allowed for build/test-only packages. Dual licences (OR) pass when one option is allowed; AND needs all. Exceptions apply to build/test packages only.",
+  "dependencies": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "0BSD",
+    "CC0-1.0",
+    "Unlicense",
+    "MPL-2.0",
+    "LGPL-2.1",
+    "LGPL-3.0",
+    "GPL-3.0",
+    "AGPL-3.0"
+  ],
+  "devDependencies": [
+    "EPL-1.0",
+    "EPL-2.0",
+    "BlueOak-1.0.0",
+    "Python-2.0",
+    "CC-BY-3.0",
+    "CC-BY-4.0"
+  ],
+  "exceptions": []
+}

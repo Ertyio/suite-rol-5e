@@ -27,13 +27,26 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `.feature` files: Spanish Gherkin (`# language: es`); step definitions in English code.
 - Map Spanish terms to code names with `docs/discussion/glossary.md`.
 
-## Git (ADR-0006)
+## Git (ADR-0006, ADR-0012, ADR-0013, ADR-0014)
 
 - Main branch: `main`. Session branches: `spec/<NNN-slug>` or `phase/<slug>`.
   Sub-agent branches: `task/<NNN-slug|slug>/<nn-slug>`. Each lives in its own worktree
   under `<repo>-worktrees/`. Create/remove them only with `scripts/branch.sh`.
 - Checkpoint tags `cp/<scope>/<checkpoint>` only with `scripts/tag.sh`.
 - Conventional Commits in English, footer `Refs: spec-NNN TNN`.
+- Remote `origin` on GitHub, **public** (ADR-0012, ADR-0013). Only the orchestrating session pushes: session
+  branches and tags; never `main`. Sub-agents never push; `task/*` stays local and is merged into
+  its session branch locally.
+- A session branch reaches `main` only through a pull request (ADR-0014): the orchestrator opens it
+  as a draft with `scripts/branch.sh pr`, fills the template and marks it ready at the end. Only the
+  owner merges (merge commit). Agents never merge or approve pull requests.
+- Commits and tags are SSH-signed. Never disable signing (`--no-gpg-sign`, `commit.gpgsign=false`);
+  if signing fails (key not loaded), stop and tell the owner. Force-push only your own session
+  branch, with `--force-with-lease`, and say so; never `main`.
+- Everything pushed is public and permanent. Never commit keys, tokens, licence keys, personal data
+  or paths of the owner's machine; CI secrets live in GitHub Actions secrets. If the gitleaks hook
+  fails, remove the secret and tell the owner; never bypass it with `--no-verify`.
+- CI workflows never use `pull_request_target` nor expose secrets to forks.
 
 ## Architecture (ADR-0002)
 
@@ -62,14 +75,17 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 
 - Code is `AGPL-3.0-or-later`. Every new source file starts with the comment
   `SPDX-License-Identifier: AGPL-3.0-or-later`. Never modify `LICENSE`.
-- Before adding a dependency, check its licence is AGPL-3.0-compatible and name it in your
-  report. Incompatible or unknown licence: do not add it, report it.
+- Before adding a dependency, check its licence and name it in your report. Runtime dependencies
+  (shipped with the app) must be AGPL-3.0-compatible; build/test-only tools need a licence that
+  allows that use (ADR-0008 amendment). Incompatible or unknown licence: do not add it, report it.
 - Never copy third-party code, rules text or assets without a compatible, recorded licence.
 
 ## Sessions and sub-agents
 
 - The orchestrator owns the result: verify sub-agent work with the scripts, not by trusting reports.
 - A sub-agent receives one task block from `tasks.md` plus the files it links, and works only in its worktree.
+- In a task worktree the hook blocks edits outside the task's "Allowed files" (backtick spans of `tasks.md` on
+  `spec/<scope>`; `*`, `**`, `{a,b}`, trailing `/` = folder) and outside its report: report, do not edit.
 - Sub-agents finish with a report (`scripts/new-doc.sh report <spec> <task>`, ≤ 60 lines).
 - Reviews use `docs/templates/review.md` over a tag range; the reviewer is read-only.
 
@@ -85,13 +101,23 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 ## Scripts (use them; never ad-hoc equivalents)
 
 - `scripts/new-doc.sh` — story / adr / spec / report / review / handoff from templates
-- `scripts/branch.sh` — session and task branches + worktrees
+- `scripts/branch.sh` — session/task branches + worktrees; `pr <spec>` pushes the session branch and opens a draft PR (ADR-0014)
 - `scripts/tag.sh` — checkpoint tags
-- `scripts/check-docs.sh` — documentation rules
-- `scripts/setup.sh`, `scripts/test.sh` — pending stack decision (ADR-0001)
+- `scripts/check-docs.sh` — documentation rules · `scripts/check-spdx.sh` — SPDX headers
+- `scripts/setup.sh` — verifies JDK 21 / Node (`.nvmrc`), `npm ci`, Playwright Chromium, sets `core.hooksPath=.githooks`; run once per clone
+- `scripts/dev.sh` — backend (:4815) + Vite (:5173), Ctrl+C or SIGTERM stops both
+- `scripts/test.sh [level]` — prints `PASS|FAIL|SKIP <step>`, exit 0 only if none failed. Levels: none (fast: `check`, web check, licences, Claude hook tests, SPDX, docs), `core`, `<module path>`/`web`, `acceptance`, `e2e`, `mutation`, `all`. Redirect its output to a log and check `$?`; do not pipe it.
+- Git hooks (`.githooks/`): commit-msg (Conventional Commits), pre-commit (gitleaks, SPDX, format, docs). Never bypass them.
+- `.claude/agents/` (implementer, researcher, reviewer, test-writer) and `.claude/hooks/` (guard: LICENSE, accepted ADRs, existing migrations; format on edit).
+- CI: `.github/workflows/ci.yml` (every push, calls these scripts), `nightly.yml` (mutation, report only).
+- Licences: `config/licences` (Gradle) and `web/licences.config.json` (npm) list allowed licences; an unknown one fails the build.
+- OpenAPI: `openapi/openapi.json` is generated and drift-checked (`./gradlew openApiCheck`); regenerate with `./gradlew openApiUpdate`, then `npm run api:generate` in `web/`.
+- Never run `./gradlew --stop` while other builds may be running (shared daemon).
 
 ## Layout
 
 - `docs/discussion/` product docs · `specs/` SDD · `docs/reports/` agent reports · `docs/templates/`
-- `tests/acceptance/` BDD (will become a Gradle module once ADR-0002 is accepted)
+- `build-logic/` convention plugins · `apps/api/` · `adapters/{rest,persistence-sqlite}/` · `web/` (Vite + React, `e2e/` Playwright)
+- `tests/acceptance/` Gradle module: features in `features/`, Cucumber steps in `src/test/kotlin` · `tests/architecture/` Konsist rules
+- `openapi/` committed API contract · `config/` build config · `.githooks/` · `.claude/` · `.github/`
 - `docs/didactic/` and `docs/initial-drafts/` are personal and gitignored: do not rely on them.

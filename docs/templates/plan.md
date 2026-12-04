@@ -23,12 +23,17 @@ status: draft            # draft | approved | superseded
 
 ## 4. Test strategy
 
-| Level        | Location                     | What it proves                     | Script                       |
-|--------------|------------------------------|------------------------------------|------------------------------|
-| Acceptance   | tests/acceptance/features/   | FR-xxx behave as specified          | scripts/test.sh acceptance   |
-| Core         | tests/core/                  | Domain rules, pure logic            | scripts/test.sh core         |
-| Specific     | tests/specific/              | Platform / adapter behaviour        | scripts/test.sh specific     |
-| Coverage     | —                            | Thresholds: core ≥ 90 %, rest ≥ 70 % | scripts/test.sh coverage     |
+| Level | Location | What it proves | Script |
+|-------|----------|----------------|--------|
+| Acceptance (API) | `tests/acceptance/features/` + `tests/acceptance/src/test/kotlin` | FR-xxx behave as specified, against the real server in-process | `scripts/test.sh acceptance` |
+| Unit | `<module>/src/test/kotlin` | Domain rules, pure logic, routes (`testApplication`) | `scripts/test.sh <module path>` |
+| Integration | `adapters/<name>/src/test/kotlin` | Adapter behaviour against the real dependency in a temporary folder | `scripts/test.sh <module path>` |
+| Architecture | `tests/architecture` | Module and dependency rules (Konsist) | `scripts/test.sh` |
+| Build logic | `build-logic/src/test/kotlin` | Convention plugins and checks (TestKit) | `scripts/test.sh` |
+| Web unit | `web/src/**/*.test.tsx` | Components and client logic (Vitest + Testing Library) | `scripts/test.sh web` |
+| E2E | `web/e2e/` | UI journeys on the production build (Playwright); cite the scenario | `scripts/test.sh e2e` |
+| Mutation | PIT (Kotlin), Stryker (web) | Test strength (report only) | `scripts/test.sh mutation` |
+| Coverage | Kover | Report only; thresholds defined per spec | part of `scripts/test.sh` |
 
 ## 5. Risks and mitigations
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Validate documentation rules. Exit 0 = ok, 1 = errors found.
 set -uo pipefail
 
@@ -44,7 +45,7 @@ done
 # feature files: Spanish Gherkin
 while IFS= read -r f; do
   head -n 5 "$f" | grep -q "^# language: es" || err "$(rel "$f"): first lines must declare '# language: es'"
-done < <(find "$ROOT/tests" -name '*.feature' 2>/dev/null)
+done < <(find "$ROOT/tests" \( -name build -o -name node_modules -o -name .gradle \) -prune -o -type f -name '*.feature' -print 2>/dev/null)
 
 if (( errors > 0 )); then echo "check-docs: $errors error(s)"; exit 1; fi
 echo "check-docs: ok"

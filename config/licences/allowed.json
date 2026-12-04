@@ -1,0 +1,9 @@
+{
+  "_comment": "Licence allowlists (spec 001 section 8, ADR-0008 and its amendment). SPDX ids; the -only, -or-later and trailing + forms are folded into the base id before comparing. Build/test classpaths allow everything in runtime plus buildTestExtra (BlueOak, Python-2.0 and CC-BY added by owner decision C01, 2026-12-03). Exceptions apply to build/test dependencies only.",
+  "runtime": [
+    "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD", "CC0-1.0", "Unlicense",
+    "MPL-2.0", "LGPL-2.1", "LGPL-3.0", "GPL-3.0", "AGPL-3.0"
+  ],
+  "buildTestExtra": ["EPL-1.0", "EPL-2.0", "BlueOak-1.0.0", "Python-2.0", "CC-BY-3.0", "CC-BY-4.0"],
+  "exceptions": []
+}

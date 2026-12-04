@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pre-commit checks (FR-016, ADR-0013): documentation rules, secret scan, SPDX headers and format,
+# the last two only on staged files. Every failing check is reported; any failure rejects the commit.
+set -uo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)" || exit 1
+cd "$ROOT" || exit 1
+
+failed=()
+fail() { # check hint
+  failed+=("$1")
+  echo "pre-commit: FAILED  $1" >&2
+  echo "            fix: $2" >&2
+}
+
+staged=()
+while IFS= read -r -d '' f; do staged+=("$f"); done \
+  < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+# --- documentation rules ------------------------------------------------------------------------
+if [[ -x scripts/check-docs.sh ]]; then
+  out="$(scripts/check-docs.sh 2>&1)" || {
+    echo "$out" >&2
+    fail "check-docs" "correct the documentation errors above (scripts/check-docs.sh)"
+  }
+fi
+
+# --- secrets (gitleaks on the staged changes) ---------------------------------------------------
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! out="$(gitleaks git --pre-commit --staged --redact -v --no-banner --no-color 2>&1)"; then
+    echo "$out" >&2
+    fail "gitleaks" "remove the secret from the staged changes (git restore --staged <file>), rotate it if it was real; a false positive goes in .gitleaks.toml or a '# gitleaks:allow' comment"
+  fi
+else
+  echo "pre-commit: WARNING  gitleaks is not installed: secrets are NOT scanned locally (CI still scans)." >&2
+  echo "            install: https://github.com/gitleaks/gitleaks#installing (e.g. a release binary in ~/.local/bin)" >&2
+fi
+
+# --- SPDX header on staged source files (same rules as scripts/check-spdx.sh) -------------------
+header="SPDX-License-Identifier: AGPL-3.0-or-later"
+missing=()
+for f in "${staged[@]}"; do
+  case "$f" in
+    gradlew | gradlew.bat | gradle/wrapper/* ) continue ;;
+    */node_modules/* | node_modules/* | */build/* | build/* | */dist/* ) continue ;;
+    */.gradle/* | .gradle/* | */generated/* | *.d.ts ) continue ;;
+  esac
+  case "$f" in
+    *.kt | *.kts | *.ts | *.tsx | *.js | *.mjs | *.sh | *.sq | *.sqm | *.css) ;;
+    *) [[ "$f" == .githooks/* ]] || continue ;;
+  esac
+  git show ":$f" 2>/dev/null | head -n 5 | grep -qF "$header" || missing+=("$f")
+done
+if (( ${#missing[@]} > 0 )); then
+  printf '  missing header: %s\n' "${missing[@]}" >&2
+  fail "spdx" "add '$header' as a comment in the first 5 lines of the files above"
+fi
+
+# --- format: Prettier on the STAGED content of web/ files ---------------------------------------
+# The index copy is checked, not the working tree: a formatted working copy must not hide an
+# unformatted staged one (review F12).
+web_files=()
+for f in "${staged[@]}"; do [[ "$f" == web/* ]] && web_files+=("${f#web/}"); done
+if (( ${#web_files[@]} > 0 )); then
+  if [[ -x web/node_modules/.bin/prettier ]]; then
+    unformatted=()
+    for rel in "${web_files[@]}"; do
+      out="$(git show ":web/$rel" | (cd web && node_modules/.bin/prettier --check --ignore-unknown --stdin-filepath "$rel") 2>&1)" \
+        || { echo "$out" >&2; unformatted+=("web/$rel"); }
+    done
+    if (( ${#unformatted[@]} > 0 )); then
+      printf '  not formatted (staged copy): %s\n' "${unformatted[@]}" >&2
+      fail "prettier" "npm --prefix web run format, then stage the files again"
+    fi
+  else
+    echo "pre-commit: WARNING  web/node_modules missing: Prettier skipped (run scripts/setup.sh)." >&2
+  fi
+fi
+
+# --- format: ktlint (Gradle) for the modules that have staged Kotlin files ----------------------
+# Only the modules of the staged files are linted. Kotlin files of the included build `build-logic/` and the
+# root `*.gradle.kts` files belong to no module with a ktlint task (the plugin is applied per module), so
+# nothing lints them here, as before.
+modules=()
+for f in "${staged[@]}"; do
+  case "$f" in *.kt | *.kts) ;; *) continue ;; esac
+  dir="$(dirname "$f")"
+  while [[ "$dir" != "." && ! -f "$dir/build.gradle.kts" ]]; do dir="$(dirname "$dir")"; done
+  [[ "$dir" == "." || "$dir" == build-logic || "$dir" == build-logic/* ]] && continue
+  task=":${dir//\//:}:ktlintCheck"
+  [[ " ${modules[*]-} " == *" $task "* ]] || modules+=("$task")
+done
+if (( ${#modules[@]} > 0 )); then
+  # ktlintCheck is up to date when unchanged; the Gradle daemon keeps it fast.
+  out="$(./gradlew --console=plain -q "${modules[@]}" 2>&1)" || {
+    echo "$out" | tail -n 40 >&2
+    fail "ktlint" "./gradlew ktlintFormat, then stage the files again"
+  }
+fi
+
+if (( ${#failed[@]} > 0 )); then
+  echo "pre-commit: commit rejected (${failed[*]})." >&2
+  exit 1
+fi
+exit 0

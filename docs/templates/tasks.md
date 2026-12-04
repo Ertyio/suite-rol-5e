@@ -20,7 +20,9 @@ status: draft            # draft | approved | in-progress | done
   - Do not modify files outside "Allowed files".
   - Do not add dependencies.
   - …
-- **Allowed files:**
+- **Allowed files:**   <!-- enforced by .claude/hooks/guard.mjs: every backtick span in this item is a pattern relative to the
+       repository root; * = within one path segment, ** = any depth, {a,b} = alternatives, trailing / = whole folder;
+       the task report docs/reports/<scope>/*-T<nn>-report.md is always allowed; use no other backticks in this item -->
   - `src/...`
   - `tests/core/...`
 - **Done when:**

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Create annotated checkpoint tags for human and AI review.
 #
 # Usage:
 #   scripts/tag.sh <spec-dir|phase-name> <checkpoint> [message]
-#   scripts/tag.sh list [<spec-dir|phase-name>]
+#   scripts/tag.sh list [<spec-dir|phase-name>]    # one line per tag in checkpoint order: date, tag, subject (no signature)
 #
 # Tag name: cp/<spec-dir|phase-name>/<checkpoint>   e.g. cp/003-dice-roller/plan-approved
 # Review a stage with:  git diff cp/003-dice-roller/plan-approved cp/003-dice-roller/build-done
@@ -16,7 +17,12 @@ die() { echo "error: $*" >&2; exit 1; }
 
 case "${1:-}" in
   list)
-    git tag -l "cp/${2:+$2/}*" --sort=creatordate --format='%(creatordate:short)  %(refname:short)  %(subject)'
+    # Checkpoint order, not creation date: two tags made in the same second would sort at random.
+    for scope in $(git tag -l "cp/${2:+$2/}*" | cut -d/ -f2 | sort -u); do
+      for checkpoint in $CHECKPOINTS; do
+        git tag -l "cp/$scope/$checkpoint" --format='%(creatordate:short)  %(refname:short)  %(contents:lines=1)'
+      done
+    done
     exit 0 ;;
   ""|-h|--help)
     sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; echo "Checkpoints: $CHECKPOINTS"; exit 1 ;;

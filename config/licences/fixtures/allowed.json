@@ -1,0 +1,46 @@
+{
+  "_comment": "Sanity fixture: dual licences pass when one option is allowed, EPL passes in build/test, SPDX expressions are understood.",
+  "expectFailure": false,
+  "dependencies": [
+    {
+      "scope": "runtime",
+      "group": "ch.qos.logback",
+      "name": "logback-classic",
+      "version": "1.0.0",
+      "licences": [
+        "Eclipse Public License - v 1.0",
+        {
+          "name": "GNU Lesser General Public License",
+          "url": "http://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"
+        }
+      ]
+    },
+    {
+      "scope": "runtime",
+      "group": "org.example",
+      "name": "spdx-or",
+      "version": "1.0.0",
+      "licences": [
+        "(MIT OR CC0-1.0)"
+      ]
+    },
+    {
+      "scope": "runtime",
+      "group": "org.example",
+      "name": "spdx-or-later",
+      "version": "1.0.0",
+      "licences": [
+        "LGPL-2.1-or-later"
+      ]
+    },
+    {
+      "scope": "buildTest",
+      "group": "org.junit.jupiter",
+      "name": "junit-jupiter",
+      "version": "6.0.0",
+      "licences": [
+        "Eclipse Public License v2.0"
+      ]
+    }
+  ]
+}

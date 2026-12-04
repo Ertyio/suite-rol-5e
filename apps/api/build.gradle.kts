@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+plugins {
+    id("suite.ktor-app")
+    id("suite.mutation")
+}
+
+// Mutation testing (report mode) only on the configuration resolution, not on the server (spec 001 T10).
+pitest {
+    targetClasses.set(
+        setOf(
+            "io.github.ertyio.suiterol.api.AppConfig*",
+            "io.github.ertyio.suiterol.api.ConfigException",
+            "io.github.ertyio.suiterol.api.OperatingSystem*",
+        ),
+    )
+    targetTests.set(setOf("io.github.ertyio.suiterol.api.ConfigTest"))
+}
+
+application {
+    mainClass.set("io.github.ertyio.suiterol.api.MainKt")
+}
+
+dependencies {
+    implementation(project(":adapters:rest"))
+    implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.cio)
+    implementation(libs.ktor.server.content.negotiation)
+    implementation(libs.ktor.serialization.kotlinx.json)
+    implementation(libs.kotlinx.serialization.json)
+    runtimeOnly(libs.logback.classic)
+
+    testImplementation(libs.ktor.server.test.host)
+    testImplementation(libs.ktor.server.routing.openapi)
+}
+
+// build-info.properties: the project version is injected at build time (single source: gradle.properties).
+tasks.processResources {
+    val appVersion = project.version.toString()
+    inputs.property("version", appVersion)
+    filesMatching("build-info.properties") {
+        expand("version" to appVersion)
+    }
+}
+
+// Frontend (FR-009): web/dist is packaged as the classpath folder `web/` only when it exists,
+// so the backend build never depends on npm. `scripts/test.sh e2e` builds the web app first.
+val webDist = rootProject.layout.projectDirectory.dir("web/dist")
+if (webDist.asFile.isDirectory) {
+    tasks.processResources {
+        from(webDist) { into("web") }
+    }
+}
+
+// OpenAPI contract (FR-011): generated from the routes, committed as openapi/openapi.json.
+val openApiFile = rootProject.layout.projectDirectory.file("openapi/openapi.json")
+val openApiGenerated = layout.buildDirectory.file("openapi/openapi.json")
+
+val openApiGenerate =
+    tasks.register<JavaExec>("openApiGenerate") {
+        description = "Generates the OpenAPI document from the routes into the build directory."
+        group = "openapi"
+        classpath = sourceSets.test.get().runtimeClasspath
+        mainClass.set("io.github.ertyio.suiterol.api.OpenApiToolKt")
+        inputs.files(sourceSets.test.get().runtimeClasspath)
+        outputs.file(openApiGenerated)
+        args("generate", openApiGenerated.get().asFile.absolutePath)
+    }
+
+val openApiUpdate =
+    tasks.register<Copy>("openApiUpdate") {
+        description = "Rewrites openapi/openapi.json from the routes."
+        group = "openapi"
+        from(openApiGenerate)
+        into(openApiFile.asFile.parentFile)
+    }
+
+val openApiCheck =
+    tasks.register<JavaExec>("openApiCheck") {
+        description = "Fails when openapi/openapi.json differs from the document generated from the routes."
+        group = "openapi"
+        classpath = sourceSets.test.get().runtimeClasspath
+        mainClass.set("io.github.ertyio.suiterol.api.OpenApiToolKt")
+        inputs.files(sourceSets.test.get().runtimeClasspath)
+        inputs.file(openApiFile).optional()
+        args("check", openApiFile.asFile.absolutePath)
+    }
+
+tasks.named("check") {
+    dependsOn(openApiCheck)
+}

@@ -1,0 +1,7 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Technical table: SQLDelight needs at least one statement to define version 1.
+-- No product tables in spec 001 (they arrive with M1a).
+CREATE TABLE schema_info (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
