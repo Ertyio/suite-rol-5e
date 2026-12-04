@@ -331,6 +331,25 @@ only in the interface, plus one short journey):
   no list of locations separated by commas, because location names may contain commas. Agent-introduced detail,
   **confirmed by the owner on 2026-12-04**: the field is a searchable selector of existing locations, like "Inside", and choosing
   one saves it at once (FR-027); creating a new location from that field is not part of this spec.
+- T12 web details, **confirmed by the owner on 2026-12-04** after trying the app: location tree column on the
+  left ("Nueva ubicación", a root drop area) with the sheet on its right; every node starts folded and opening a
+  location unfolds its ancestors; keyboard Up/Down/Home/End move, Right unfolds or goes to the first child, Left
+  folds or goes to the parent, Enter/Space open the sheet; clicking a row opens the sheet, the chevron only toggles;
+  dropping opens the moved location's sheet, dropping where it is sends nothing, and a cycle shows the server's
+  message in a closable alert above the tree; the sheet shows "Ruta: A › B", "Dentro de" can be cleared (moves to
+  the root), a "Contiene" list with "Nueva ubicación dentro"; NPCs of a location with "Incluir las ubicaciones
+  contenidas" ("en <relative path>"); "Crear PNJ aquí" asks the name and, on a repeated name, a "Distintivo" in
+  the same dialog; on the NPC sheet the "Añadir ubicación" button turns into the selector plus "Cancelar", the
+  selector omits frequented locations, each frequented location links to it with its path and has a "×" remove
+  button; the duplicate-name dialog and types input of `locations` copy the NPC ones (features never import
+  each other).
+- T13 search details, **confirmed by the owner on 2026-12-04** after trying the app: overlay "Buscar" with
+  "Sin resultados." / "No se pudo buscar."; type badges "PNJ" / "Ubicación"; names as "Name (disambiguator)";
+  fuzzy results marked "(aproximado)"; field labels "Nombre", "Distintivo", "Descripción", "Motivaciones",
+  "Etiquetas" (roles and types), "Ubicaciones"; fragment line "<field>: <fragment>" with highlights, none for the
+  name group; 150 ms debounce, blank text sends nothing; first result active, Up/Down wrap, Enter or click opens
+  the sheet and closes, Escape closes; Ctrl/Cmd+K works while typing in a field; the top bar box opens it on
+  click, Enter or Space; each opening starts empty and closing returns the focus.
 
 ## 9. Open questions
 
@@ -359,3 +378,4 @@ only in the interface, plus one short journey):
 - 2026-12-04 — T11 rework and T14 details of §8 confirmed; owner's decision: frequented locations are added one
   at a time from an "Añadir ubicación" button
 - 2026-12-04 — T14 search text separator and the "Añadir ubicación" selector detail of §8 confirmed by the owner
+- 2026-12-04 — T12 and T13 web details of §8 confirmed by the owner after trying the app
