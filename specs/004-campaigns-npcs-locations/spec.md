@@ -250,7 +250,7 @@ only in the interface, plus one short journey):
 - T03 contract details, confirmed by the owner on 2026-12-04: the relative path of an NPC of a contained
   location runs from just below the open location down to the NPC's location; a multi-word search needs
   every word; a repeated role or type tag keeps its first spelling.
-- **Fuzzy search (amendment, pending the owner's confirmation):** the thresholds of FR-029 (no fuzzy below
+- **Fuzzy search (amendment, confirmed by the owner on 2026-12-04):** the thresholds of FR-029 (no fuzzy below
   4 characters, 1 edit up to 7, 2 from 8), comparing with the beginning of indexed words (so a half-typed
   word with a typo still matches), adjacent swaps counting as one edit, and approximate results always after
   exact and prefix ones. Implemented with the FTS5 vocabulary table (`fts5vocab`) and an edit distance
@@ -267,3 +267,4 @@ only in the interface, plus one short journey):
 - 2026-12-04 — amended at the owner's request: approximate (fuzzy) search, FR-029 and US-019 criterion 9;
   T03 contract details confirmed (§8). Also at the owner's request, outside this spec's scope, a fix of the
   `build-logic` TestKit tests (catalog copied into the sample projects; commit `ea5abdf`)
+- 2026-12-04 — fuzzy search thresholds of §8 confirmed by the owner
