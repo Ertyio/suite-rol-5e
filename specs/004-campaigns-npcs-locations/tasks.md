@@ -106,7 +106,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/campaigns/campaigns.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T05` scenario is `@pending`
-- **Status:** todo
+- **Status:** in-progress
 
 ## T06 — Search backend
 
