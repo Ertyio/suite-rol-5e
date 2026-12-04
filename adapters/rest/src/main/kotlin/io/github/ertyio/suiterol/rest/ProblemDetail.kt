@@ -84,6 +84,7 @@ fun Application.installProblemDetails() {
             call.respondProblem(ProblemSlug.DELETION_NOT_CONFIRMED, HttpStatusCode.BadRequest)
         }
         locationProblems()
+        npcProblems()
         exception<Throwable> { call, cause ->
             call.application.environment.log
                 .error("Unhandled exception", cause)

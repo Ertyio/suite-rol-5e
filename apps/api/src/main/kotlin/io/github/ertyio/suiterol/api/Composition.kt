@@ -7,6 +7,7 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignCatalo
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorage
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRunner
 import io.github.ertyio.suiterol.adapters.persistencesqlite.locations.SqliteLocationRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.npcs.SqliteNpcRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.search.SqliteSearchIndexStore
 import io.github.ertyio.suiterol.core.campaign.application.CampaignContents
 import io.github.ertyio.suiterol.core.campaign.application.CampaignNotFound
@@ -28,6 +29,14 @@ import io.github.ertyio.suiterol.features.locations.application.LocationTree
 import io.github.ertyio.suiterol.features.locations.application.LocationUseCases
 import io.github.ertyio.suiterol.features.locations.application.SuggestLocationTypes
 import io.github.ertyio.suiterol.features.locations.application.UpdateLocation
+import io.github.ertyio.suiterol.features.npcs.application.CreateNpc
+import io.github.ertyio.suiterol.features.npcs.application.GetNpc
+import io.github.ertyio.suiterol.features.npcs.application.ListNpcs
+import io.github.ertyio.suiterol.features.npcs.application.NpcDescriber
+import io.github.ertyio.suiterol.features.npcs.application.NpcSearchIndexer
+import io.github.ertyio.suiterol.features.npcs.application.NpcUseCases
+import io.github.ertyio.suiterol.features.npcs.application.SuggestNpcRoles
+import io.github.ertyio.suiterol.features.npcs.application.UpdateNpc
 import io.github.ertyio.suiterol.features.search.application.IndexDocument
 import io.github.ertyio.suiterol.features.search.application.SearchEntities
 import io.github.ertyio.suiterol.rest.CampaignGateway
@@ -50,12 +59,15 @@ class Composition(
     private val catalog = SqliteCampaignCatalog(indexDriver)
     private val storage = SqliteCampaignStorage(databases)
 
-    // Counts of the entities of a campaign; the NPC count is added by the NPC task (T08).
+    // Counts of the entities of a campaign (FR-006).
     private val contents =
         object : CampaignContents {
             override fun counts(id: CampaignId): Map<EntityType, Int> =
                 databases.withCampaign(id) { connection ->
-                    mapOf(EntityType.LOCATION to SqliteLocationRepository(connection.database).count())
+                    mapOf(
+                        EntityType.NPC to SqliteNpcRepository(connection.database).count(),
+                        EntityType.LOCATION to SqliteLocationRepository(connection.database).count(),
+                    )
                 }
         }
 
@@ -79,6 +91,8 @@ class Composition(
             val transactions = SqliteTransactionRunner(connection.database)
             val locationRepository = SqliteLocationRepository(connection.database)
             val locationIndexer = LocationSearchIndexer(IndexDocument(searchStore)::invoke)
+            val npcRepository = SqliteNpcRepository(connection.database)
+            val npcIndexer = NpcSearchIndexer(IndexDocument(searchStore)::invoke)
             block(
                 object : CampaignServices {
                     override val search = SearchEntities(searchStore)
@@ -91,6 +105,14 @@ class Composition(
                             typeSuggestions = SuggestLocationTypes(locationRepository),
                             descendantsOf = DescendantsOf(locationRepository),
                         )
+                    override val npcs =
+                        NpcUseCases(
+                            create = CreateNpc(npcRepository, npcIndexer, transactions, clock),
+                            get = GetNpc(npcRepository),
+                            list = ListNpcs(npcRepository),
+                            update = UpdateNpc(npcRepository, npcIndexer, transactions, clock),
+                            roleSuggestions = SuggestNpcRoles(npcRepository),
+                        )
                 },
             )
         }
@@ -98,7 +120,7 @@ class Composition(
 
     /**
      * The describer registry of the campaign (ADR-0009): one [EntityDescriber] per entity type, bound to the
-     * open database. The NPC describer is added by the NPC task (T08); `links` reads it from T09.
+     * open database; `links` reads it from T09.
      */
     internal fun <T> withDescribers(
         campaignId: CampaignId,
@@ -106,7 +128,9 @@ class Composition(
     ): T =
         databases.withCampaign(campaignId) { connection ->
             val locationRepository = SqliteLocationRepository(connection.database)
-            val describers: List<EntityDescriber> = listOf(LocationDescriber(locationRepository))
+            val npcRepository = SqliteNpcRepository(connection.database)
+            val describers: List<EntityDescriber> =
+                listOf(NpcDescriber(npcRepository), LocationDescriber(locationRepository))
             block(describers.associateBy { it.type })
         }
 
