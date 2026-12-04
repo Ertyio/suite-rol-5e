@@ -202,7 +202,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/campaigns/campaigns.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0 (spec 001 e2e unchanged and passing)
-- **Status:** in-progress
+- **Status:** done
 
 ## T11 — Web: NPCs section
 
