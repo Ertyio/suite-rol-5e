@@ -1,12 +1,12 @@
 ---
 id: "003"
 slug: dependency-maintenance
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: []              # developer-facing maintenance: no user stories
 adrs: [ADR-0002, ADR-0008, ADR-0012]
 branch: spec/003-dependency-maintenance
 owner_session: m1a
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-04) # human approval is required before status: approved
 ---
 
 # Spec 003 — Dependency maintenance at the start of M1a
@@ -111,3 +111,4 @@ None.
 ## 10. Changelog
 
 - 2026-12-04 — created (draft) from the owner's answers to doc 21
+- 2026-12-04 — approved by the owner, including the §8 assumptions
