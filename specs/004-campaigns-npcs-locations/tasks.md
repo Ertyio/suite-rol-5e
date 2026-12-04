@@ -184,7 +184,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/links/frequents.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh`, `scripts/test.sh acceptance` exit 0; no `@api` scenario is `@pending`
-- **Status:** in-progress
+- **Status:** done
 
 ## T10 — Web: campaign list and campaign shell
 
