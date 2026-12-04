@@ -31,7 +31,10 @@ related: [ADR-0001, ADR-0006, ADR-0008, spec-001]
    Las ramas de sub-agente (`task/*`) se quedan locales.
 3. **CI con GitHub Actions:**
    - en cada *push* de una rama subida: `scripts/setup.sh`, `scripts/test.sh` (nivel rápido) y
-     `scripts/test.sh e2e`;
+     `scripts/test.sh e2e`; (enmienda 2026-12-04: si toda la rama, comparada con su base común con
+     `main`, solo cambia documentación —`docs/**`, `specs/**`, los `.md` de la raíz y
+     `.github/pull_request_template.md`—, el job `build` ejecuta solo `scripts/check-docs.sh` y
+     `scripts/check-spdx.sh`; en `main`, o ante cualquier duda, se ejecuta todo.)
    - cada noche y a mano: `scripts/test.sh mutation` (informe, no bloquea);
    - el CI solo llama a los scripts del repositorio, nunca a Gradle o npm directamente, para que lo
      que pasa en local pase igual en el CI.
@@ -87,3 +90,4 @@ Confirmados por el propietario el 2026-12-03.
 |-------|--------|--------|--------|
 | 2026-12-03 | Decisión, punto 1: la visibilidad del remoto remite a ADR-0013 | ADR-0013 (aceptado) cambia esa parte de la decisión; el resto sigue vigente | ADR-0013; registrada según ADR-0011, punto 2 |
 | 2026-12-03 | Decisión, punto 4: el merge local sin pull requests remite a ADR-0014 | ADR-0014 (aceptado) sustituye ese punto; el resto sigue vigente | ADR-0014; registrada según ADR-0011, punto 2 |
+| 2026-12-04 | Decisión, punto 3: camino rápido para ramas que solo cambian documentación | Ahorra ~6 minutos por PR de documentación sin dejar código sin verificar (se compara toda la rama con `main`) | Propietario, pregunta P04 (opción B) de `docs/initial-drafts/20-ci-docs-fast-path-questions.md`; spec 002 |
