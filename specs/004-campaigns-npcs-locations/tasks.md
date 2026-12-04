@@ -113,9 +113,9 @@ status: in-progress      # draft | approved | in-progress | done
 - **Branch / worktree:** `task/004-campaigns-npcs-locations/06-search`
 - **Agent / model tier:** implementer · Sonnet
 - **Depends on:** T05
-- **Read first:** spec 004 FR-024-FR-026, §8; plan 004 §2.4 (`search`), §2.6 (search), §3 (search query); `tests/acceptance/features/search/search.feature`
+- **Read first:** spec 004 FR-024-FR-026, FR-029 (fuzzy search amendment), §8; plan 004 §2.4 (`search`), §2.6 (search), §3 (search query, fuzzy search); `tests/acceptance/features/search/search.feature`
 - **Scope:**
-  - `features/search` domain and application (query parsing into prefix terms, name group first, fragment parts), with unit tests
+  - `features/search` domain and application (query parsing into prefix terms, name group first, fragment parts, approximate matching with the optimal-string-alignment distance of FR-029 over `search_vocab` candidates), with unit tests (thresholds, adjacent swaps, beginnings of words, short words excluded)
   - `SearchIndexStore` implementation over `search_entry` in the persistence adapter (`search.sq`), integration tests including accents and case
   - Search route; `search` accessor in `CampaignServices`; wiring; regenerate the contract files
   - `@T06` scenarios stay `@pending` until NPCs and locations exist: remove `@pending` only from those that pass now and list the others in the report (T09 removes them)
