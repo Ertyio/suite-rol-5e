@@ -151,6 +151,7 @@ class ListNpcs(
 class UpdateNpc(
     private val repository: NpcRepository,
     private val indexer: NpcSearchIndexer,
+    private val locationNames: FrequentedLocationNames,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
@@ -183,7 +184,7 @@ class UpdateNpc(
                     updatedAt = clock.now(),
                 )
             repository.update(updated)
-            indexer.index(updated.toSearchDocument())
+            indexer.index(updated.toSearchDocument(locationNames.of(id)))
             updated
         }
 

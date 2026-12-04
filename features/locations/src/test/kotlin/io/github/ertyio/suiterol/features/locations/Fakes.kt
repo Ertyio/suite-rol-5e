@@ -7,6 +7,7 @@ import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.locations.application.CreateLocation
 import io.github.ertyio.suiterol.features.locations.application.DescendantsOf
 import io.github.ertyio.suiterol.features.locations.application.GetLocation
+import io.github.ertyio.suiterol.features.locations.application.LocationRenamedOrMoved
 import io.github.ertyio.suiterol.features.locations.application.LocationRepository
 import io.github.ertyio.suiterol.features.locations.application.LocationSearchIndexer
 import io.github.ertyio.suiterol.features.locations.application.LocationTree
@@ -50,6 +51,14 @@ class RecordingIndexer : LocationSearchIndexer {
     }
 }
 
+class RecordingRenamedOrMoved : LocationRenamedOrMoved {
+    val ids = mutableListOf<Uuid>()
+
+    override fun changed(locationId: Uuid) {
+        ids += locationId
+    }
+}
+
 class CountingTransactions : TransactionRunner {
     var runs = 0
 
@@ -69,7 +78,8 @@ class World {
     val indexer = RecordingIndexer()
     val transactions = CountingTransactions()
     val create = CreateLocation(repository, indexer, transactions, FixedClock)
-    val update = UpdateLocation(repository, indexer, transactions, FixedClock)
+    val renamedOrMoved = RecordingRenamedOrMoved()
+    val update = UpdateLocation(repository, indexer, transactions, FixedClock, renamedOrMoved)
     val get = GetLocation(repository)
     val tree = LocationTree(repository)
     val suggestions = SuggestLocationTypes(repository)

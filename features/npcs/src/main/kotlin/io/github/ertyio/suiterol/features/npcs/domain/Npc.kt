@@ -24,7 +24,7 @@ data class Npc(
     fun toRef(): NpcRef = NpcRef(id, name, disambiguator)
 
     /** The search document: name, disambiguator, description, motivations and tags (FR-026). */
-    fun toSearchDocument(): SearchDocument =
+    fun toSearchDocument(locationNames: List<String> = emptyList()): SearchDocument =
         SearchDocument(
             EntityRef(EntityType.NPC, id),
             buildList {
@@ -33,6 +33,9 @@ data class Npc(
                 description?.let { add(SearchField("description", it, secret = false)) }
                 motivations?.let { add(SearchField("motivations", it, secret = false)) }
                 if (roles.isNotEmpty()) add(SearchField("tags", roles.joinToString(", "), secret = false))
+                if (locationNames.isNotEmpty()) {
+                    add(SearchField("locations", locationNames.joinToString(", "), secret = false))
+                }
             },
         )
 }

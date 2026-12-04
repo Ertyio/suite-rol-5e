@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.api
 
+import io.github.ertyio.suiterol.core.campaign.application.Change
+import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.features.locations.application.LocationChanges
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
+import io.github.ertyio.suiterol.features.npcs.application.NpcChanges
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,6 +55,53 @@ class CompositionTest {
 
             composition.inCampaign(campaign.id) { it.links.removeFrequents(elira.id, inn.id) }
             assertEquals(emptyList(), composition.inCampaign(campaign.id) { it.links.frequentedLocations(elira.id) })
+        }
+    }
+
+    private fun Composition.found(
+        campaign: CampaignId,
+        query: String,
+    ) = inCampaign(campaign) { it.search(query) }
+
+    @Test
+    fun `renaming or moving a location updates the search documents of its NPCs in the same transaction`() {
+        Composition(Files.createTempDirectory("suite-composition-reindex-test")).use { composition ->
+            val id = composition.campaigns.create("La Costa Rota", null).id
+            val port = composition.inCampaign(id) { it.locations.create(NewLocation("Puerto Gris")) }.location
+            val storm = composition.inCampaign(id) { it.locations.create(NewLocation("Ventormenta")) }.location
+            val inn =
+                composition.inCampaign(id) { it.locations.create(NewLocation("La Sirena Varada", parentId = port.id)) }
+            val elira = composition.inCampaign(id) { it.npcs.createAtLocation(inn.location.id, NewNpc("Elira")) }
+
+            val byPort = composition.found(id, "elira puerto").single()
+            assertEquals(elira.id, byPort.ref.id)
+            assertEquals("locations", byPort.matchedField)
+
+            val rename = LocationChanges(name = Change.Set("Puerto Ceniza"))
+            composition.inCampaign(id) { it.locations.update(port.id, rename) }
+            assertEquals(listOf(elira.id), composition.found(id, "elira ceniza").map { it.ref.id })
+            assertEquals(emptyList(), composition.found(id, "elira gris"))
+
+            val move = LocationChanges(parentId = Change.Set(storm.id))
+            composition.inCampaign(id) { it.locations.update(inn.location.id, move) }
+            assertEquals(listOf(elira.id), composition.found(id, "elira ventormenta").map { it.ref.id })
+            assertEquals(emptyList(), composition.found(id, "elira ceniza"))
+
+            composition.inCampaign(id) { it.links.removeFrequents(elira.id, inn.location.id) }
+            assertEquals(emptyList(), composition.found(id, "elira ventormenta"))
+            assertEquals(listOf(elira.id), composition.found(id, "elira").map { it.ref.id })
+        }
+    }
+
+    @Test
+    fun `updating an NPC keeps what its locations contribute to its search document`() {
+        Composition(Files.createTempDirectory("suite-composition-npc-update-test")).use { composition ->
+            val id = composition.campaigns.create("La Costa Rota", null).id
+            val port = composition.inCampaign(id) { it.locations.create(NewLocation("Puerto Gris")) }.location
+            val elira = composition.inCampaign(id) { it.npcs.createAtLocation(port.id, NewNpc("Elira")) }
+            val changes = NpcChanges(description = Change.Set("Una marinera"))
+            composition.inCampaign(id) { it.npcs.update(elira.id, changes) }
+            assertEquals(listOf(elira.id), composition.found(id, "elira puerto").map { it.ref.id })
         }
     }
 }

@@ -41,3 +41,12 @@ fun interface NpcLocationLinker {
         locationId: Uuid,
     )
 }
+
+/**
+ * The names of the locations an NPC frequents and of every location containing them, each once (FR-031); wired to
+ * `links` and `locations` in `apps/api`. A location with a disambiguator is written "Name Disambiguator".
+ */
+fun interface FrequentedLocationNames {
+    /** Empty when the NPC frequents nothing or does not exist. */
+    fun of(npcId: Uuid): List<String>
+}
