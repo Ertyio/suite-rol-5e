@@ -13,13 +13,15 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class SystemInfoSteps {
-    private val world = ServerWorld()
+    private val world get() = world()
 
     @After
-    fun tearDown() = world.stop()
+    fun tearDown() {
+        ServerWorld.current?.stop()
+    }
 
     @Dado("que el servidor está en marcha")
-    fun serverIsRunning() = world.start()
+    fun serverIsRunning() = ServerWorld().start()
 
     @Cuando("consulto la información del sistema")
     fun requestSystemInfo() = world.get("/api/system/info")
@@ -28,7 +30,7 @@ class SystemInfoSteps {
     fun requestGet(path: String) = world.get(path)
 
     @Entonces("la respuesta tiene el estado {int}")
-    fun statusIs(status: Int) = assertEquals(status, world.response?.status?.value)
+    fun statusIs(status: Int) = assertEquals(status, world.response?.status?.value, "body: " + world.body)
 
     @Entonces("el nombre de la aplicación es {string}")
     fun appNameIs(name: String) = assertEquals(name, jsonField("name"))
