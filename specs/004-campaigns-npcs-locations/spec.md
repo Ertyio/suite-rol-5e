@@ -1,12 +1,12 @@
 ---
 id: "004"
 slug: campaigns-npcs-locations
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-001, US-005, US-008, US-009, US-019]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010]
 branch: spec/004-campaigns-npcs-locations
 owner_session: m1a
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-04) # human approval is required before status: approved
 ---
 
 # Spec 004 — Campaigns, NPCs and locations (first vertical slice of M1a)
@@ -211,7 +211,8 @@ only in the interface, plus one short journey):
 ## 8. Agent-introduced assumptions
 
 > The owner confirmed the assumptions of doc 22 on 2026-12-04 ("los supuestos son correctos"); they are
-> repeated here. Items marked **New** were introduced while writing this spec and need confirmation.
+> repeated here. Items marked **New** were introduced while writing this spec; the owner confirmed them
+> on 2026-12-04 with the approval.
 
 - Last use of a campaign = the last time it was **opened**, not every edit.
 - Deleting a campaign: the summary counts NPCs and locations; the typed confirmation is compared
@@ -250,3 +251,4 @@ only in the interface, plus one short journey):
 ## 10. Changelog
 
 - 2026-12-04 — created (draft) from the owner's answers to doc 22 (and doc 21 S05)
+- 2026-12-04 — approved by the owner, including the §8 assumptions marked **New**
