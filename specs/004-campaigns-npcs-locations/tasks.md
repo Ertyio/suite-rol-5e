@@ -243,10 +243,10 @@ status: in-progress      # draft | approved | in-progress | done
 
 - **Branch / worktree:** `task/004-campaigns-npcs-locations/13-web-search`
 - **Agent / model tier:** implementer · Sonnet
-- **Depends on:** T06, T12
+- **Depends on:** T06, T12, T14
 - **Read first:** spec 004 FR-024, FR-025, FR-027, FR-028, NFR-006; plan 004 §2.6 (search), §2.7; US-019; `web/src/app/CampaignShell.tsx`; `tests/acceptance/features/search/search.feature`, `tests/acceptance/features/journeys/connected-world.feature`
 - **Scope:**
-  - Search overlay (`Modal`) opened from the top bar box and with `mod+K`; results with type, name, disambiguator, matched field and highlighted fragment; choosing a result opens its sheet; closing restores the screen
+  - Search overlay (`Modal`) opened from the top bar box and with `mod+K`; results with type, name, disambiguator, matched field (including `locations`, shown as "Ubicaciones", FR-031) and highlighted fragment; choosing a result opens its sheet; closing restores the screen
   - Vitest tests; Playwright specs for the `@T13` `@ui` scenarios (shortcut, journey); remove their `@pending`
 - **Out of scope:** type filters, secret parts, performance target.
 - **Allowed files:**
@@ -254,4 +254,24 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/search/search.feature`, `tests/acceptance/features/journeys/connected-world.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; `grep -r @pending tests/acceptance/features` finds nothing
+- **Status:** todo
+
+## T14 — Search NPCs by the locations they frequent (amendment)
+
+- **Branch / worktree:** `task/004-campaigns-npcs-locations/14-search-npc-locations`
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** T09
+- **Read first:** spec 004 FR-024, FR-026, FR-031, §8 ("NPCs found by their locations"); plan 004 §2.4 (paragraph "NPCs found by their locations"); US-019 criterion 12; reports T06-T09; `tests/acceptance/features/search/search.feature`
+- **Scope:**
+  - `features/npcs`: field `locations` in `NpcDescriber.searchDocument` through a new port `FrequentedLocationNames`; unit tests
+  - `features/links` and `features/locations`: ports called inside the write transaction when frequents change, or a location is renamed (name or disambiguator) or moved, so the affected NPC search documents are rebuilt; unit tests
+  - Composition-root reindexer and wiring in `apps/api`; integration test that a rename and a move update the NPC documents in the same transaction
+  - Remove `@pending` from the `@T14` scenarios once they pass
+- **Out of scope:** web (T13 shows the field); any other indirect result.
+- **Allowed files:**
+  - `features/npcs/src/`, `features/links/src/`, `features/locations/src/`, `features/search/src/`
+  - `adapters/rest/src/`, `apps/api/src/`, `openapi/openapi.json`, `web/src/api/schema.d.ts`
+  - `tests/acceptance/features/search/search.feature`, `tests/acceptance/src/test/kotlin/`
+- **Done when:**
+  - [ ] `scripts/test.sh`, `scripts/test.sh acceptance` exit 0; no `@T14` scenario is `@pending`
 - **Status:** todo

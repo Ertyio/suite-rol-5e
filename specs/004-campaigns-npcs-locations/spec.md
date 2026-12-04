@@ -61,7 +61,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | `GET /campaigns/{campaignId}/location-types?prefix=` | Type suggestions | FR-018 |
 | `PUT` · `DELETE …/npcs/{npcId}/frequented-locations/{locationId}` | Add / remove a frequents link | FR-021 |
 | `POST …/locations/{locationId}/npcs` · `GET …/locations/{locationId}/npcs?includeContained=` | Create an NPC from a location · NPCs of a location | FR-022, FR-023 |
-| `GET /campaigns/{campaignId}/search?q=` | Direct search | FR-024, FR-025, FR-029, FR-030 |
+| `GET /campaigns/{campaignId}/search?q=` | Direct search | FR-024, FR-025, FR-029, FR-030, FR-031 |
 
 ## 3. Out of scope
 
@@ -140,7 +140,8 @@ values are trimmed; a name made only of spaces is empty.
 | FR-030 | When the searched text contains a common word of the stop-word list (§8) and at least one word that is not in it, the system shall ignore the common words; when every searched word is in the list, the system shall search them as usual. | US-019-11 |
 | FR-025 | Each result shall show its type, name and disambiguator; when the match is not in the name, it shall name the field and show a fragment with the match highlighted. Choosing a result opens its sheet. | US-019 (text match) |
 | FR-029 | When a searched word of 4 or more characters is misspelled, the system shall also return the entities that have an indexed word within the allowed edit distance of it, comparing the searched word with the beginnings of each indexed word whose length differs from the searched word's by at most the allowed edits (1 edit for words of 4-7 characters, 2 for 8 or more; an insertion, deletion, substitution or swap of two adjacent letters is one edit; case and accents ignored). Exact and prefix matches always come before approximate-only matches, and an approximate result is marked as such (when the match is not in the name, its fragment highlights the approximated word). With several searched words, each word must match, exactly or approximately. | US-019-9 |
-| FR-026 | Every create or update of an NPC or a location shall update its search document in the same transaction as the write, so a search right after the write finds the new values and no longer finds the old ones. | ADR-0010 |
+| FR-026 | Every create or update of an NPC or a location, and every write that changes what FR-031 indexes for an NPC (adding or removing a frequents link, renaming or moving a location the NPC frequents or one containing it), shall update the affected search documents in the same transaction as the write, so a search right after the write finds the new values and no longer finds the old ones. | ADR-0010 |
+| FR-031 | When the game master searches for an NPC, the system shall also match the searched words against the names and disambiguators of the locations the NPC frequents and of every location containing them (so "elira puerto" finds the Elira who frequents La Sirena Varada inside Puerto Gris); such matches are not name matches: the result goes after name matches and names the field `locations`. | US-019-12 |
 
 ### Web shell (doc 22 Q07-A)
 
@@ -200,6 +201,7 @@ only in the interface, plus one short journey):
 | FR-026 | "Tras renombrar, la búsqueda encuentra el nombre nuevo y no el antiguo" |
 | FR-029 | "Encontrar un nombre mal escrito"; "Encontrar un nombre a medio escribir con una errata"; "Lo exacto va antes que lo aproximado"; "Las palabras cortas no se buscan de forma aproximada"; "Dos erratas en una palabra corta no encuentran nada" |
 | FR-024, FR-030 (amendment) | "Las palabras pueden coincidir en campos distintos"; "Las palabras comunes se ignoran"; "Buscar solo palabras comunes las busca igualmente" |
+| FR-031, FR-026 (amendment) | "Encontrar un PNJ por su nombre y una ubicación que frecuenta"; "Encontrar un PNJ por una ubicación que contiene la que frecuenta"; "Tras quitar la ubicación, ya no se encuentra por ella"; "Tras renombrar la ubicación, se encuentra por el nombre nuevo" |
 | FR-027, FR-028 | `@ui` "Abrir la búsqueda con el atajo de teclado sin perder la pantalla" |
 | Journey | `@ui` "Crear Puerto Gris, crear Elira desde allí y encontrarla buscando" |
 | NFR-001-NFR-003, NFR-005 | Architecture tests, unit tests, OpenAPI drift check |
@@ -292,6 +294,14 @@ only in the interface, plus one short journey):
   query made only of stop words is searched as usual (so typing "el" still finds "El Lago Negro"); the list
   is a constant of `features/search`, not configurable in this spec (configuring it, or turning the
   feature off, is recorded as a future improvement in roadmap §5).
+- **NPCs found by their locations (amendment at the owner's request, 2026-12-04):** the owner decided that a
+  game master may search an NPC by its name plus a location (FR-031), that locations containing the frequented
+  one count, and that these matches stay out of the name group. Agent-introduced details: the NPC's search
+  document gains a field `locations` holding the names and disambiguators of every frequented location and of
+  all their containing locations, each once; it is never secret; it is rebuilt inside the transaction of the
+  write that changes it (FR-026), through ports wired in the composition root; the web names the field
+  "Ubicaciones" (T13). The owner accepted that this narrows the out-of-scope "indirect results" of US-019 only
+  for this case.
 
 ## 9. Open questions
 
@@ -311,3 +321,5 @@ only in the interface, plus one short journey):
 - 2026-12-04 — stop-word list and rules of §8 confirmed by the owner; configuring them recorded in roadmap §5
 - 2026-12-04 — T07 location details of §8 confirmed by the owner
 - 2026-12-04 — T08 NPC details and the search ranking details of §8 confirmed by the owner
+- 2026-12-04 — amended at the owner's request: NPCs found by the locations they frequent (FR-031, FR-026,
+  US-019 criterion 12); new task T14

@@ -90,6 +90,14 @@ Both `core` modules get `MODULE.md` and an `.api` dump (ADR-0002).
 Duplicate-name rule (FR-013) lives in each entity feature's create/update use case, using `NameKey` and its
 repository's `findByNameKey`. Every write use case calls its search indexer inside the same transaction (FR-026).
 
+**NPCs found by their locations (FR-031, amendment, task T14):** `NpcDescriber.searchDocument` adds a field
+`locations` (names and disambiguators of the frequented locations and all their containing locations) read
+through a new `npcs` port `FrequentedLocationNames` (→ `links` + `locations`, wired in `apps/api`). A
+composition-root `SearchReindexer(ref)` (describer `searchDocument` → `IndexDocument`) is called inside the
+write transaction by `links` after adding/removing a frequents link (port `FrequentsChanged` in `links`) and by
+`locations` after a rename or move (port `LocationRenamedOrMoved` in `locations`, which reindexes the NPCs of the
+location including contained ones). `locations` is not in the name group.
+
 ### 2.5 Composition root and REST
 
 - **Campaign database scope**: the persistence adapter exposes `CampaignDatabases.withCampaign(id) { db -> … }`,
@@ -211,7 +219,7 @@ with a unique name (campaign names are unique, FR-003).
 
 - Order: T01 → T02 → T04 → T05 → T06 → {T07 ∥ T08} → T09. T03 runs in parallel from the start (it only
   touches `tests/acceptance`). Web: T10 after T05; T11 after T08 and T10; T12 after T09 and T11; T13 after
-  T06 and T12. At most two Gradle-heavy agents at the same time.
+  T06 and T12. T14 (amendment) after T09, before T13. At most two Gradle-heavy agents at the same time.
 - **Shared files**: `settings.gradle.kts` and build files only in T01; `2.sqm` and the index schema only in
   T04; the `CampaignServices` interface is created by T05 and extended by T06-T09 (one accessor each);
   `es.json` and the router are edited by the web tasks in sequence.

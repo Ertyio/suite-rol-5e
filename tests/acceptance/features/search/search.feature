@@ -235,6 +235,68 @@ Característica: Búsqueda directa
     Cuando busco "el"
     Entonces los resultados incluyen a "El Lago Negro"
 
+  @api @FR-031 @T14 @pending
+  Escenario: Encontrar un PNJ por su nombre y una ubicación que frecuenta
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe el PNJ "Elira"
+    Y que existe el PNJ "Elira" con el distintivo "de la montaña"
+    Y que el PNJ "Elira" frecuenta la ubicación "Puerto Gris"
+    Cuando busco "elira puerto"
+    Entonces los resultados incluyen a "Elira"
+    Y el resultado "Elira" indica la coincidencia en "locations"
+    Y los resultados no incluyen a "Elira (de la montaña)"
+
+  @api @FR-031 @T14 @pending
+  Escenario: Encontrar un PNJ por una ubicación que contiene la que frecuenta
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe la ubicación "La Sirena Varada" dentro de "Puerto Gris"
+    Y que existe el PNJ "Elira"
+    Y que el PNJ "Elira" frecuenta la ubicación "La Sirena Varada"
+    Cuando busco "elira puerto"
+    Entonces los resultados incluyen a "Elira"
+
+  @api @FR-031 @T14 @pending
+  Escenario: Lo que coincide en el nombre va antes que lo que coincide en sus ubicaciones
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe el PNJ "Bran"
+    Y que el PNJ "Bran" frecuenta la ubicación "Puerto Gris"
+    Y que existe el PNJ "Bran" con el distintivo "del puerto"
+    Cuando busco "bran puerto"
+    Entonces el resultado "Bran (del puerto)" aparece antes que "Bran"
+
+  @api @FR-031 @FR-026 @T14 @pending
+  Escenario: Tras quitar la ubicación, ya no se encuentra por ella
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe el PNJ "Elira"
+    Y que el PNJ "Elira" frecuenta la ubicación "Puerto Gris"
+    Cuando quito la ubicación "Puerto Gris" al PNJ "Elira"
+    Y busco "elira puerto"
+    Entonces los resultados no incluyen a "Elira"
+
+  @api @FR-031 @FR-026 @T14 @pending
+  Escenario: Tras renombrar la ubicación, se encuentra por el nombre nuevo
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe el PNJ "Elira"
+    Y que el PNJ "Elira" frecuenta la ubicación "Puerto Gris"
+    Cuando renombro la ubicación "Puerto Gris" como "Puerto Ceniza"
+    Y busco "elira ceniza"
+    Entonces los resultados incluyen a "Elira"
+    Cuando busco "elira gris"
+    Entonces los resultados no incluyen a "Elira"
+
+  @api @FR-031 @FR-026 @T14 @pending
+  Escenario: Tras mover la ubicación, se encuentra por su nueva ubicación contenedora
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe la ubicación "Ventormenta"
+    Y que existe la ubicación "La Sirena Varada" dentro de "Puerto Gris"
+    Y que existe el PNJ "Elira"
+    Y que el PNJ "Elira" frecuenta la ubicación "La Sirena Varada"
+    Cuando muevo la ubicación "La Sirena Varada" dentro de "Ventormenta"
+    Y busco "elira ventormenta"
+    Entonces los resultados incluyen a "Elira"
+    Cuando busco "elira gris"
+    Entonces los resultados no incluyen a "Elira"
+
   @ui @FR-027 @FR-028 @T13 @pending
   Escenario: Abrir la búsqueda con el atajo de teclado sin perder la pantalla
     Dado que existe el PNJ "Elira"
