@@ -3,7 +3,7 @@
 # Run the project checks by level. Contract: specs/001-scaffolding/plan.md §2.3.
 #
 # Usage:
-#   scripts/test.sh                  fast level: gradle-check, web-check, web-licences, claude-hooks, spdx, docs
+#   scripts/test.sh                  fast level: gradle-check, web-check, web-licences, claude-hooks, ci-scripts, spdx, docs
 #   scripts/test.sh core             `check` of every :core:* project
 #   scripts/test.sh <module path>    e.g. apps/api, adapters/persistence-sqlite, or `web`
 #   scripts/test.sh acceptance       Cucumber acceptance tests (:tests:acceptance:test)
@@ -89,6 +89,7 @@ level_fast() {
   else
     skip claude-hooks
   fi
+  run_step ci-scripts bash scripts/tests/ci-changes.test.sh
   run_step spdx scripts/check-spdx.sh
   run_step docs scripts/check-docs.sh
 }
