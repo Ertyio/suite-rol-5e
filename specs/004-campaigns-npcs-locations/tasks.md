@@ -164,7 +164,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/npcs/npcs.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/npcs`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T08` scenario is `@pending`
-- **Status:** in-progress
+- **Status:** done
 
 ## T09 — Links: frequents and creating an NPC from a location
 
@@ -184,7 +184,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/links/frequents.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh`, `scripts/test.sh acceptance` exit 0; no `@api` scenario is `@pending`
-- **Status:** todo
+- **Status:** in-progress
 
 ## T10 — Web: campaign list and campaign shell
 
@@ -219,7 +219,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/npcs/npcs.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0
-- **Status:** todo
+- **Status:** in-progress
 
 ## T12 — Web: locations section and frequents
 
