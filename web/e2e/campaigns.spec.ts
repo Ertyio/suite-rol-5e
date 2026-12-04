@@ -6,8 +6,7 @@ import { randomUUID } from "node:crypto";
 // tests/acceptance/features/campaigns/campaigns.feature (spec 004 FR-008), run on the production
 // build. Every test creates its own campaign with a unique name (plan 004 §4, E2E isolation).
 //
-// NPCs and locations cannot be created yet (T08, T09), so the contents counts of the scenario's
-// precondition ("con 2 PNJs y 1 ubicación") are injected into the campaign details response.
+// The scenario's precondition ("con 2 PNJs y 1 ubicación") is created through the API.
 
 test("the delete button enables only when the exact name is typed (FR-008)", async ({
   page,
@@ -17,11 +16,14 @@ test("the delete button enables only when the exact name is typed (FR-008)", asy
   const created = await request.post("/api/campaigns", { data: { name } });
   expect(created.status()).toBe(201);
   const { id } = await created.json();
-  await page.route(`**/api/campaigns/${id}`, async (route) => {
-    const response = await route.fetch();
-    const body = await response.json();
-    await route.fulfill({ response, json: { ...body, contents: { npcs: 2, locations: 1 } } });
+  for (const npcName of ["Elira", "Brunilda"]) {
+    const npc = await request.post(`/api/campaigns/${id}/npcs`, { data: { name: npcName } });
+    expect(npc.status()).toBe(201);
+  }
+  const location = await request.post(`/api/campaigns/${id}/locations`, {
+    data: { name: "Puerto Gris" },
   });
+  expect(location.status()).toBe(201);
 
   await page.goto("/");
   await page.getByRole("button", { name: `Eliminar campaña ${name}` }).click();

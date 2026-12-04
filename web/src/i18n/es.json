@@ -111,6 +111,85 @@
       "confirm": "Continuar con este distintivo",
       "cancel": "Cancelar",
       "invalid": "Ese distintivo no es válido."
+    },
+    "locations": {
+      "title": "Ubicaciones que frecuenta",
+      "add": "Añadir ubicación",
+      "select": "Ubicación",
+      "placeholder": "Busca una ubicación…",
+      "cancel": "Cancelar",
+      "remove": "Quitar {{name}}",
+      "empty": "No frecuenta ninguna ubicación.",
+      "loading": "Cargando las ubicaciones…",
+      "error": "No se pudieron cargar las ubicaciones."
+    }
+  },
+  "locations": {
+    "title": "Ubicaciones",
+    "list": {
+      "label": "Lista de ubicaciones",
+      "loading": "Cargando las ubicaciones…",
+      "error": "No se pudieron cargar las ubicaciones.",
+      "empty": "Todavía no hay ubicaciones. Crea la primera."
+    },
+    "tree": {
+      "label": "Árbol de ubicaciones",
+      "rootArea": "Suelta aquí una ubicación para llevarla a la raíz"
+    },
+    "select": {
+      "nothingFound": "No hay ubicaciones que coincidan.",
+      "clear": "Quitar la selección"
+    },
+    "create": {
+      "open": "Nueva ubicación",
+      "inside": "Nueva ubicación dentro",
+      "title": "Nueva ubicación",
+      "submit": "Crear",
+      "cancel": "Cancelar"
+    },
+    "fields": {
+      "name": "Nombre",
+      "disambiguator": "Distintivo",
+      "description": "Descripción",
+      "path": "Ruta",
+      "parent": "Dentro de",
+      "parentNone": "Sin ubicación superior (raíz)",
+      "types": "Tipos",
+      "typesHelp": "Escribe un tipo y pulsa Intro. Se sugieren los ya usados en la campaña.",
+      "removeType": "Quitar el tipo {{type}}",
+      "children": "Contiene",
+      "childrenEmpty": "No contiene otras ubicaciones."
+    },
+    "sheet": {
+      "label": "Ficha de {{name}}",
+      "none": "Elige una ubicación del árbol o crea una nueva.",
+      "loading": "Cargando la ficha…",
+      "notFound": "No se encontró esa ubicación.",
+      "error": "No se pudo cargar la ficha.",
+      "saved": "Guardado"
+    },
+    "npcs": {
+      "title": "PNJs que la frecuentan",
+      "includeContained": "Incluir las ubicaciones contenidas",
+      "create": "Crear PNJ aquí",
+      "createTitle": "Nuevo PNJ en esta ubicación",
+      "name": "Nombre",
+      "disambiguator": "Distintivo",
+      "duplicate": "Ya existe un PNJ con ese nombre. Añade un distintivo para crearlo igualmente.",
+      "loading": "Cargando los PNJs…",
+      "error": "No se pudieron cargar los PNJs.",
+      "empty": "Ningún PNJ frecuenta esta ubicación.",
+      "in": "en {{path}}"
+    },
+    "duplicate": {
+      "title": "Ya existe una ubicación con ese nombre",
+      "intro": "Estas ubicaciones ya se llaman así. Puedes abrir una de ellas o continuar y añadir un distintivo a la nueva.",
+      "open": "Abrir",
+      "openNamed": "Abrir {{name}}",
+      "disambiguator": "Distintivo de la ubicación",
+      "disambiguatorHelp": "Por ejemplo, «de la costa norte».",
+      "confirm": "Continuar con este distintivo",
+      "cancel": "Cancelar"
     }
   }
 }
