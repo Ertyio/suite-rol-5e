@@ -70,7 +70,7 @@ fun Route.searchRoutes(gateway: CampaignGateway) {
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign.
      */
     get("/api/campaigns/{campaignId}/search") {
-        val id = call.campaignIdOrNotFound() ?: return@get
+        val id = call.campaignIdOrNotFound()
         val query = call.request.queryParameters["q"].orEmpty()
         val results = gateway.inCampaign(id) { it.search(query) }
         call.respond(SearchResponse(results.map { it.toDto() }))

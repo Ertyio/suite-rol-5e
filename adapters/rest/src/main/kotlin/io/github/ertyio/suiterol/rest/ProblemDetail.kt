@@ -71,6 +71,9 @@ fun Application.installProblemDetails() {
         exception<CampaignNotFound> { call, _ ->
             call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
         }
+        exception<InvalidCampaignId> { call, _ ->
+            call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
+        }
         exception<CampaignNameTaken> { call, _ ->
             call.respondProblem(ProblemSlug.CAMPAIGN_NAME_TAKEN, HttpStatusCode.Conflict)
         }
@@ -106,6 +109,9 @@ private const val PROBLEM_TYPE_PREFIX = "urn:suite-rol-5e:problem:"
 
 /** The request body was not a JSON object (or not valid JSON); answered as `validation-failed` without field errors. */
 class MalformedBody : RuntimeException("The request body is not a valid JSON object")
+
+/** The `{campaignId}` path parameter is not a valid id; answered as 404 `not-found`. */
+class InvalidCampaignId : RuntimeException("The campaign id is not valid")
 
 /**
  * Answers `application/problem+json` of type `urn:suite-rol-5e:problem:<slug>` with [status]

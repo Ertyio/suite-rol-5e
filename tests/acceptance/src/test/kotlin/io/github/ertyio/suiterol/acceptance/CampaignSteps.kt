@@ -123,6 +123,15 @@ class CampaignSteps {
         world().request(HttpMethod.parse(method), path.replace("{campaignId}", unknown), payload)
     }
 
+    /** The `{campaignId}` placeholder of [path] is replaced by text that is not a UUID. */
+    @Cuando("hago una petición {string} a {string} con una campaña de identificador mal formado")
+    fun requestWithMalformedCampaignId(
+        method: String,
+        path: String,
+    ) {
+        world().request(HttpMethod.parse(method), path.replace("{campaignId}", "x"), null)
+    }
+
     @Dado("que la base de datos de la campaña {string} se creó con una versión más nueva de la aplicación")
     fun databaseIsNewer(name: String) {
         val file = databaseFile(name)

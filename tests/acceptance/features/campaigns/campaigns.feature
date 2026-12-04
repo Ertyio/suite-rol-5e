@@ -261,3 +261,14 @@ Característica: Campañas
       | PATCH  | /api/campaigns/{campaignId}                  |
       | DELETE | /api/campaigns/{campaignId}?confirmName=Algo |
       | POST   | /api/campaigns/{campaignId}/open             |
+
+  @api @FR-007 @T05
+  Esquema del escenario: Una campaña con un identificador mal formado no se encuentra
+    Cuando hago una petición "<método>" a "<ruta>" con una campaña de identificador mal formado
+    Entonces la respuesta tiene el estado 404
+    Y el problema es "not-found"
+
+    Ejemplos:
+      | método | ruta                                  |
+      | GET    | /api/campaigns/{campaignId}           |
+      | GET    | /api/campaigns/{campaignId}/search?q=a |
