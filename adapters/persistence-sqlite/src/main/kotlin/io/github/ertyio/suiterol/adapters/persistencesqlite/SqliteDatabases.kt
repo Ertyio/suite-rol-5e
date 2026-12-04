@@ -8,14 +8,26 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import java.nio.file.Files
 import java.nio.file.Path
 
+/**
+ * A database file was written by a newer version of the app (F6, spec 004 FR-006): it was left
+ * untouched. [found] is the file's `PRAGMA user_version`, [supported] the newest version this app knows.
+ */
+class NewerSchemaVersion(
+    val found: Long,
+    val supported: Long,
+) : RuntimeException("Database schema version $found is newer than the supported version $supported")
+
 /** Opens SQLite database files, creating them and applying pending migrations. */
 object SqliteDatabases {
-    /** Schema of the campaign database (version 1 = `1.sqm`). */
+    /** Schema of the campaign database (`1.sqm` and `2.sqm`). */
     val campaignSchema: SqlSchema<QueryResult.Value<Unit>> get() = SuiteDatabase.Schema
 
     /**
      * Opens (creating it if missing) [fileName] inside [folder], applies the pending migrations of
      * [schema] and records the resulting version in `PRAGMA user_version`.
+     *
+     * The version is read before anything else: when it is greater than the schema's, throws
+     * [NewerSchemaVersion] without creating tables, migrating or writing (F6).
      */
     fun open(
         folder: Path,
@@ -27,6 +39,7 @@ object SqliteDatabases {
         var ready = false
         try {
             val current = userVersion(driver)
+            if (current > schema.version) throw NewerSchemaVersion(current, schema.version)
             if (current == 0L) {
                 schema.create(driver)
             } else if (current < schema.version) {
