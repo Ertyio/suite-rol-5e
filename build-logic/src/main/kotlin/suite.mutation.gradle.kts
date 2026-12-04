@@ -5,8 +5,9 @@
 // `check` (fast level, NFR-002); the root `mutationTest` task aggregates the modules that apply this plugin.
 //
 // ArcMutate (Kotlin-aware mutators and filters) is used only when a licence key is available:
-//   1. the environment variable ARCMUTATE_LICENCE (CI secret, contents of the key), or
-//   2. a gitignored local file at the repository root: arcmutate-licence.txt or .arcmutate/licence.txt.
+//   1. a gitignored local file at the repository root: arcmutate-licence.txt or .arcmutate/licence.txt, or
+//   2. the environment variable ARCMUTATE_LICENCE (CI secret, contents of the key); `scripts/test.sh mutation`
+//      writes it to arcmutate-licence.txt (mode 600) when no key file exists, so ArcMutate finds it as a file.
 // Without a key, plain PIT is tuned for Kotlin by excluding compiler-generated methods and calls.
 // The key is never committed nor logged.
 plugins {

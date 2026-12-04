@@ -131,7 +131,17 @@ level_e2e() {
   npm_step web-e2e e2e web/playwright.config.ts
 }
 
+# ArcMutate key: when ARCMUTATE_LICENCE is set and no key file exists at the repository root, write it
+# to the gitignored arcmutate-licence.txt (mode 600; never printed) so the tools find it as a file.
+prepare_arcmutate_key() {
+  [[ -n "${ARCMUTATE_LICENCE:-}" ]] || return 0
+  [[ -s arcmutate-licence.txt || -s .arcmutate/licence.txt ]] && return 0
+  ( umask 077; printf '%s\n' "$ARCMUTATE_LICENCE" >arcmutate-licence.txt ) || return 0
+  chmod 600 arcmutate-licence.txt
+}
+
 level_mutation() {
+  prepare_arcmutate_key
   gradle_step gradle-mutation mutationTest
   npm_step web-mutation mutation web/stryker.config.json
   # Report mode: say where the reports are (step output is hidden on success).

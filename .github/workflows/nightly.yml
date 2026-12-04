@@ -42,7 +42,8 @@ jobs:
       - name: Setup
         run: scripts/setup.sh
 
-      # The build picks ArcMutate when ARCMUTATE_LICENCE is non-empty and plain PIT otherwise.
+      # When ARCMUTATE_LICENCE is non-empty, scripts/test.sh mutation writes it to the gitignored
+      # arcmutate-licence.txt (mode 600) and the build uses ArcMutate; otherwise it runs plain PIT.
       # The secret is passed to this one step only, and only when it exists.
       - name: Mutation tests (ArcMutate)
         if: ${{ env.HAS_ARCMUTATE == 'true' }}
