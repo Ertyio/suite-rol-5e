@@ -109,11 +109,13 @@ private fun JsonObject.text(key: String): String? =
         else -> throw MalformedBody()
     }
 
-/** The path parameter as an id, or a 404 `not-found` problem (already sent) when it is not a valid id. */
-internal suspend fun ApplicationCall.campaignIdOrNotFound(): CampaignId? {
+/**
+ * The path parameter as an id; a malformed one throws [InvalidCampaignId] so [installProblemDetails] answers
+ * 404 `not-found` exactly as for an unknown campaign (responding here would be replaced by the status handler).
+ */
+internal fun ApplicationCall.campaignIdOrNotFound(): CampaignId {
     val id = parameters["campaignId"].toCampaignId()
-    if (id == null) respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
-    return id
+    return id ?: throw InvalidCampaignId()
 }
 
 /** Routes of `/api/campaigns` (FR-001 to FR-008). Business errors are mapped by [installProblemDetails]. */
@@ -156,7 +158,7 @@ fun Route.campaignRoutes(gateway: CampaignGateway) {
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign.
      */
     get("/api/campaigns/{campaignId}") {
-        val id = call.campaignIdOrNotFound() ?: return@get
+        val id = call.campaignIdOrNotFound()
         call.respond(gateway.campaigns.get(id).toDto())
     }
 
@@ -173,7 +175,7 @@ fun Route.campaignRoutes(gateway: CampaignGateway) {
      *  - 409 application/problem+json [ProblemDetail] `campaign-name-taken`: another campaign has this name.
      */
     patch("/api/campaigns/{campaignId}") {
-        val id = call.campaignIdOrNotFound() ?: return@patch
+        val id = call.campaignIdOrNotFound()
         val body = call.receiveBody<JsonObject>()
         val name: Change<String> = if ("name" in body) Change.Set(body.text("name").orEmpty()) else Change.Keep
         val description: Change<String?> =
@@ -192,7 +194,7 @@ fun Route.campaignRoutes(gateway: CampaignGateway) {
      *  - 409 application/problem+json [ProblemDetail] `campaign-newer-version`: created by a newer version of the app.
      */
     post("/api/campaigns/{campaignId}/open") {
-        val id = call.campaignIdOrNotFound() ?: return@post
+        val id = call.campaignIdOrNotFound()
         call.respond(gateway.campaigns.open(id).toDto())
     }
 
@@ -210,7 +212,7 @@ fun Route.campaignRoutes(gateway: CampaignGateway) {
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign.
      */
     delete("/api/campaigns/{campaignId}") {
-        val id = call.campaignIdOrNotFound() ?: return@delete
+        val id = call.campaignIdOrNotFound()
         gateway.campaigns.delete(id, call.request.queryParameters["confirmName"])
         call.respond(HttpStatusCode.NoContent)
     }
