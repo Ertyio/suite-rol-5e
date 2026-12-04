@@ -255,6 +255,12 @@ only in the interface, plus one short journey):
   word with a typo still matches), adjacent swaps counting as one edit, and approximate results always after
   exact and prefix ones. Implemented with the FTS5 vocabulary table (`fts5vocab`) and an edit distance
   computed in `features/search`; no new dependency.
+- T05 contract details, confirmed by the owner on 2026-12-04: an invalid UUID in `{campaignId}` answers `404`
+  `not-found`; a body that is not a JSON object (or has a non-string `name`/`description`) answers `400`
+  `validation-failed` with `errors: []`, and a missing `name` on create counts as `""`; the OpenAPI request body
+  of `PATCH` is a generic object (absent field = unchanged, documented in the route KDoc); campaign content
+  counts stay `0` until the NPC and location repositories exist (T07, T08); the problem mapping lives in one
+  shared StatusPages block in `adapters/rest`.
 
 ## 9. Open questions
 
@@ -268,3 +274,4 @@ only in the interface, plus one short journey):
   T03 contract details confirmed (§8). Also at the owner's request, outside this spec's scope, a fix of the
   `build-logic` TestKit tests (catalog copied into the sample projects; commit `ea5abdf`)
 - 2026-12-04 — fuzzy search thresholds of §8 confirmed by the owner
+- 2026-12-04 — T05 contract details of §8 confirmed by the owner
