@@ -108,7 +108,7 @@ Característica: PNJs
     Entonces la respuesta tiene el estado 201
     Y la lista "roles" de la respuesta contiene exactamente "cartógrafa"
 
-  @ui @FR-012 @T11 @pending
+  @ui @FR-012 @T11
   Escenario: Se sugieren roles al escribir
     Dado que existe el PNJ "Elira" con los roles "mercader; informante"
     Cuando abro la ficha del PNJ "Elira" y escribo "mer" en el campo de roles
