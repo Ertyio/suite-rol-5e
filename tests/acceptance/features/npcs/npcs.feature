@@ -16,7 +16,7 @@ Característica: PNJs
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-010 @FR-011 @NFR-003 @T08 @pending
+  @api @FR-010 @FR-011 @NFR-003 @T08
   Escenario: Crear un PNJ solo con su nombre
     Cuando creo el PNJ "Elira"
     Entonces la respuesta tiene el estado 201
@@ -28,7 +28,7 @@ Característica: PNJs
     Cuando consulto la lista de PNJs
     Entonces la lista contiene a "Elira"
 
-  @api @FR-010 @FR-011 @T08 @pending
+  @api @FR-010 @FR-011 @T08
   Escenario: Completar la ficha de un PNJ
     Dado que existe el PNJ "Elira"
     Cuando completo el PNJ "Elira" con la descripción "Mercader del puerto", las motivaciones "Pagar la deuda de su hermano" y los roles "mercader; informante "
@@ -38,7 +38,7 @@ Característica: PNJs
     Y el campo "motivations" de la respuesta es "Pagar la deuda de su hermano"
     Y la lista "roles" de la respuesta contiene exactamente "mercader; informante"
 
-  @api @FR-011 @T08 @pending
+  @api @FR-011 @T08
   Escenario: Los roles repetidos se guardan una sola vez
     Dado que existe el PNJ "Elira"
     Cuando completo el PNJ "Elira" con la descripción "Mercader del puerto", las motivaciones "Pagar la deuda" y los roles "mercader;  informante ;Mercader;mercader "
@@ -46,7 +46,7 @@ Característica: PNJs
     Y la lista "roles" de la respuesta contiene exactamente "mercader; informante"
     Y la lista "roles" de la respuesta tiene 2 elementos
 
-  @api @FR-002 @T08 @pending
+  @api @FR-002 @T08
   Escenario: No se crea un PNJ sin nombre
     Cuando intento crear un elemento de tipo "PNJ" con el nombre ""
     Entonces la respuesta tiene el estado 400
@@ -55,13 +55,13 @@ Característica: PNJs
     Cuando consulto la lista de PNJs
     Entonces la respuesta es una lista vacía
 
-  @api @FR-002 @T08 @pending
+  @api @FR-002 @T08
   Escenario: Un nombre de solo espacios cuenta como vacío
     Cuando intento crear un elemento de tipo "PNJ" con el nombre "   "
     Entonces la respuesta tiene el estado 400
     Y el problema indica el campo "name" como "required"
 
-  @api @FR-002 @T08 @pending
+  @api @FR-002 @T08
   Esquema del escenario: Un campo demasiado largo se rechaza
     Cuando intento crear un PNJ con el campo "<campo>" de <longitud> caracteres
     Entonces la respuesta tiene el estado 400
@@ -78,7 +78,7 @@ Característica: PNJs
       | motivations    | 10001    |
       | roles          | 41       |
 
-  @api @FR-002 @T08 @pending
+  @api @FR-002 @T08
   Esquema del escenario: Los límites de longitud se aceptan
     Cuando intento crear un PNJ con el campo "<campo>" de <longitud> caracteres
     Entonces la respuesta tiene el estado 201
@@ -89,7 +89,7 @@ Característica: PNJs
       | description | 10000    |
       | roles       | 40       |
 
-  @api @FR-012 @T08 @pending
+  @api @FR-012 @T08
   Escenario: Sugerencias de roles ya usados
     Dado que existe el PNJ "Elira" con los roles "mercader; informante"
     Y que existe el PNJ "Brunilda" con los roles "marinera; mercader"
@@ -101,7 +101,7 @@ Característica: PNJs
     Cuando consulto los roles que empiezan por "z"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-012 @T08 @pending
+  @api @FR-012 @T08
   Escenario: Un rol nuevo se acepta aunque no se haya usado
     Dado que existe el PNJ "Elira" con los roles "mercader"
     Cuando creo el PNJ "Brunilda" con los roles "cartógrafa"
@@ -115,7 +115,7 @@ Característica: PNJs
     Entonces se sugiere el rol "mercader"
     Y puedo añadir el rol "cartógrafa" aunque no se haya usado
 
-  @api @FR-013 @T08 @pending
+  @api @FR-013 @T08
   Escenario: Aviso de PNJ con el mismo nombre
     Dado que existe el PNJ "Elira"
     Cuando creo el PNJ "Elira"
@@ -125,7 +125,7 @@ Característica: PNJs
     Cuando consulto la lista de PNJs
     Entonces la respuesta tiene 1 elementos
 
-  @api @FR-013 @FR-014 @T08 @pending
+  @api @FR-013 @FR-014 @T08
   Escenario: Crear un segundo PNJ con distintivo
     Dado que existe el PNJ "Elira"
     Cuando creo el PNJ "Elira" con el distintivo "del puerto"
@@ -136,7 +136,7 @@ Característica: PNJs
     Y la lista contiene a "Elira (del puerto)"
     Y la respuesta tiene 2 elementos
 
-  @api @FR-013 @T08 @pending
+  @api @FR-013 @T08
   Escenario: El aviso lista todos los PNJs con ese nombre
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Elira" con el distintivo "del puerto"
@@ -146,7 +146,7 @@ Característica: PNJs
     Y el problema lista como coincidencia a "Elira"
     Y el problema lista como coincidencia a "Elira (del puerto)"
 
-  @api @FR-013 @T08 @pending
+  @api @FR-013 @T08
   Escenario: Un distintivo repetido para el mismo nombre se rechaza
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Elira" con el distintivo "del puerto"
@@ -155,7 +155,7 @@ Característica: PNJs
     Y el problema es "duplicate-name"
     Y el problema lista como coincidencia a "Elira (del puerto)"
 
-  @api @FR-013 @T08 @pending
+  @api @FR-013 @T08
   Esquema del escenario: El mismo nombre sin tildes ni mayúsculas cuenta como repetido
     Dado que existe el PNJ "Elíra"
     Cuando creo el PNJ "<otro nombre>"
@@ -169,7 +169,7 @@ Característica: PNJs
       | ELÍRA       |
       | eLiRa       |
 
-  @api @FR-013 @T08 @pending
+  @api @FR-013 @T08
   Escenario: Los espacios sobrantes no distinguen un nombre de otro
     Dado que existe el PNJ "Elira Vance"
     Cuando creo el PNJ "  elira    VANCE "
@@ -177,7 +177,7 @@ Característica: PNJs
     Y el problema es "duplicate-name"
     Y el problema lista como coincidencia a "Elira Vance"
 
-  @api @FR-013 @T08 @pending
+  @api @FR-013 @T08
   Escenario: Renombrar un PNJ con el nombre de otro se rechaza
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Brunilda"
@@ -188,7 +188,7 @@ Característica: PNJs
     Cuando consulto el PNJ "Brunilda"
     Entonces el campo "name" de la respuesta es "Brunilda"
 
-  @api @FR-013 @T08 @pending
+  @api @FR-013 @T08
   Escenario: Renombrar un PNJ con el nombre de otro y un distintivo se acepta
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Brunilda"
@@ -196,7 +196,7 @@ Característica: PNJs
     Entonces la respuesta tiene el estado 200
     Y el campo "disambiguator" de la respuesta es "la herrera"
 
-  @api @FR-014 @T08 @pending
+  @api @FR-014 @T08
   Escenario: La lista de PNJs va en orden alfabético sin distinguir mayúsculas ni tildes
     Dado que existe el PNJ "Zoe"
     Y que existe el PNJ "bruno"
@@ -211,7 +211,7 @@ Característica: PNJs
       | Carla |
       | Zoe   |
 
-  @api @FR-009 @T08 @pending
+  @api @FR-009 @T08
   Esquema del escenario: Los PNJs de una campaña desconocida responden con un problema
     Cuando hago una petición "<método>" a "<ruta>" con una campaña desconocida
     Entonces la respuesta tiene el estado 404
@@ -223,8 +223,19 @@ Característica: PNJs
       | POST   | /api/campaigns/{campaignId}/npcs                          |
       | GET    | /api/campaigns/{campaignId}/npc-roles?prefix=a            |
 
-  @api @FR-009 @T08 @pending
+  @api @FR-009 @T08
   Escenario: Un PNJ desconocido responde con un problema
     Cuando consulto un PNJ desconocido
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
+
+  @api @FR-009 @T08
+  Esquema del escenario: Un PNJ con un identificador mal formado no se encuentra
+    Cuando hago una petición "<método>" a "<ruta>" con un PNJ de identificador mal formado
+    Entonces la respuesta tiene el estado 404
+    Y el problema es "not-found"
+
+    Ejemplos:
+      | método | ruta                                       |
+      | GET    | /api/campaigns/{campaignId}/npcs/{npcId}   |
+      | PATCH  | /api/campaigns/{campaignId}/npcs/{npcId}   |

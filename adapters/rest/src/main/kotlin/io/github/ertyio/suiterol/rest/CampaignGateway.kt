@@ -9,6 +9,7 @@ import io.github.ertyio.suiterol.core.campaign.application.OpenCampaign
 import io.github.ertyio.suiterol.core.campaign.application.UpdateCampaign
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.features.locations.application.LocationUseCases
+import io.github.ertyio.suiterol.features.npcs.application.NpcUseCases
 import io.github.ertyio.suiterol.features.search.application.SearchEntities
 
 /** The use cases that manage campaigns themselves (they do not need a campaign database). */
@@ -31,6 +32,9 @@ interface CampaignServices {
 
     /** The locations of the campaign. */
     val locations: LocationUseCases
+
+    /** The NPCs of the campaign. */
+    val npcs: NpcUseCases
 }
 
 /** Port of the routes towards the composition root (plan 004 section 2.5). */
