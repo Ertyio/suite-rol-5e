@@ -373,4 +373,4 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
         print it (file removed afterwards; never read or touch a real key file)
   - [ ] `scripts/test.sh all` exits 0; `scripts/check-docs.sh` exits 0
   - [ ] Report written
-- **Status:** in-progress
+- **Status:** done
