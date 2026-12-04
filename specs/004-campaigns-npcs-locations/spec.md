@@ -314,7 +314,8 @@ only in the interface, plus one short journey):
   on empty removes the last one, no repeats); Spanish texts in the `npcs` group of the catalog.
 - **Saving sheets (owner's decision, 2026-12-04):** inside a campaign the sheets save automatically, because
   during play the game master needs lightness and few extra steps; creating, and editing a campaign from the
-  home page, keep an explicit button (FR-027). **Pending owner confirmation** (agent-introduced): a text field
+  home page, keep an explicit button (FR-027). Agent-introduced details, **confirmed by the owner on
+  2026-12-04**: a text field
   saves when it loses focus or on `Enter` in a one-line field, only if its value changed; `Escape` restores the
   last saved value; roles, type tags and the "Inside" selector save as soon as they change; a short, unobtrusive
   "Guardado" mark shows on success; on failure the value typed stays in the field with the message next to it;
@@ -343,3 +344,4 @@ only in the interface, plus one short journey):
 - 2026-12-04 — details of the FR-031 amendment (§8) confirmed by the owner
 - 2026-12-04 — owner's decision: sheets save automatically, creation keeps an explicit button (FR-027)
 - 2026-12-04 — T09 link details and T11 web details of §8 confirmed by the owner
+- 2026-12-04 — automatic saving details of §8 confirmed by the owner
