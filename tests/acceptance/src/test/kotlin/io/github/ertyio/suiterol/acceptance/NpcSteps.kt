@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.acceptance
 import io.cucumber.java.es.Cuando
 import io.cucumber.java.es.Dado
 import io.cucumber.java.es.Entonces
+import io.ktor.http.HttpMethod
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.net.URLEncoder
@@ -125,6 +126,15 @@ class NpcSteps {
                     .toString(),
             ),
         )
+
+    @Cuando("hago una petición {string} a {string} con un PNJ de identificador mal formado")
+    fun requestWithMalformedNpcId(
+        method: String,
+        path: String,
+    ) = world().request(
+        HttpMethod.parse(method),
+        path.replace("{campaignId}", world().campaignId()).replace("{npcId}", "x"),
+    )
 
     @Cuando("consulto los roles que empiezan por {string}")
     fun suggestRoles(prefix: String) =
