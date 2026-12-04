@@ -16,7 +16,7 @@ Característica: PNJs que frecuentan ubicaciones
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-021 @FR-023 @T09 @pending
+  @api @FR-021 @FR-023 @T09
   Escenario: Indicar que un PNJ frecuenta una ubicación
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"
@@ -28,7 +28,7 @@ Característica: PNJs que frecuentan ubicaciones
     Cuando consulto las ubicaciones que frecuenta el PNJ "Elira"
     Entonces la lista de ubicaciones del PNJ incluye "Puerto Gris" con la ruta "Puerto Gris"
 
-  @api @FR-021 @T09 @pending
+  @api @FR-021 @T09
   Escenario: Indicarlo otra vez no duplica el vínculo
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"
@@ -40,7 +40,7 @@ Característica: PNJs que frecuentan ubicaciones
     Cuando consulto las ubicaciones que frecuenta el PNJ "Elira"
     Entonces la respuesta tiene 1 elementos
 
-  @api @FR-021 @T09 @pending
+  @api @FR-021 @T09
   Escenario: Quitar una ubicación a un PNJ
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"
@@ -52,7 +52,7 @@ Característica: PNJs que frecuentan ubicaciones
     Cuando consulto las ubicaciones que frecuenta el PNJ "Elira"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-021 @T09 @pending
+  @api @FR-021 @T09
   Escenario: Un PNJ en dos ubicaciones
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"
@@ -68,7 +68,7 @@ Característica: PNJs que frecuentan ubicaciones
     Y la lista de ubicaciones del PNJ incluye "Puerto Gris" con la ruta "Puerto Gris"
     Y la lista de ubicaciones del PNJ incluye "Bahía del Faro" con la ruta "Bahía del Faro"
 
-  @api @FR-021 @FR-009 @T09 @pending
+  @api @FR-021 @FR-009 @T09
   Escenario: Un PNJ o una ubicación desconocidos responden con un problema
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"
@@ -79,7 +79,7 @@ Característica: PNJs que frecuentan ubicaciones
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-022 @T09 @pending
+  @api @FR-022 @T09
   Escenario: Crear un PNJ desde una ubicación lo vincula
     Dado que existe la ubicación "Puerto Gris"
     Cuando creo el PNJ "Elira" desde la ubicación "Puerto Gris"
@@ -92,7 +92,7 @@ Característica: PNJs que frecuentan ubicaciones
     Cuando consulto la lista de PNJs
     Entonces la lista contiene a "Elira"
 
-  @api @FR-022 @T09 @pending
+  @api @FR-022 @T09
   Escenario: Si el PNJ no se puede crear desde una ubicación, no queda nada
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Elira"
@@ -107,7 +107,7 @@ Característica: PNJs que frecuentan ubicaciones
     Cuando consulto la lista de PNJs
     Entonces la respuesta tiene 1 elementos
 
-  @api @FR-022 @FR-009 @T09 @pending
+  @api @FR-022 @FR-009 @T09
   Escenario: Crear un PNJ desde una ubicación desconocida no crea nada
     Cuando creo el PNJ "Elira" desde una ubicación desconocida
     Entonces la respuesta tiene el estado 404
@@ -115,7 +115,7 @@ Característica: PNJs que frecuentan ubicaciones
     Cuando consulto la lista de PNJs
     Entonces la respuesta es una lista vacía
 
-  @api @FR-022 @FR-013 @T09 @pending
+  @api @FR-022 @FR-013 @T09
   Escenario: Crear desde una ubicación un PNJ con distintivo
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Elira"
@@ -125,7 +125,7 @@ Característica: PNJs que frecuentan ubicaciones
     Entonces la lista incluye al PNJ "Elira (del puerto)" en la ubicación "Puerto Gris"
     Y la lista no incluye al PNJ "Elira"
 
-  @api @FR-023 @T09 @pending
+  @api @FR-023 @T09
   Escenario: Ver los PNJs de las ubicaciones contenidas
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "La Sirena Varada" dentro de "Puerto Gris"
@@ -147,7 +147,7 @@ Característica: PNJs que frecuentan ubicaciones
     Y la lista no incluye al PNJ "Tomás"
     Y la respuesta tiene 2 elementos
 
-  @api @FR-023 @T09 @pending
+  @api @FR-023 @T09
   Escenario: Un PNJ aparece una vez por cada ubicación contenida que frecuenta
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "La Sirena Varada" dentro de "Puerto Gris"
@@ -160,7 +160,7 @@ Característica: PNJs que frecuentan ubicaciones
     Y la lista incluye al PNJ "Elira" en la ubicación "La Sirena Varada" con la ruta relativa "La Sirena Varada"
     Y la lista incluye al PNJ "Elira" en la ubicación "Muelle" con la ruta relativa "Muelle"
 
-  @api @FR-023 @FR-014 @T09 @pending
+  @api @FR-023 @FR-014 @T09
   Escenario: La ficha del PNJ muestra la ruta de cada ubicación que frecuenta
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "La Sirena Varada" dentro de "Puerto Gris"

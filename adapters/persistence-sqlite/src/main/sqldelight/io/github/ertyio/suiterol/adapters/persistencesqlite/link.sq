@@ -1,0 +1,17 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+insertLink:
+INSERT INTO link(id, kind, source_type, source_id, target_type, target_id, visibility, visibility_characters, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+existsLink:
+SELECT count(*) FROM link WHERE kind = ? AND source_id = ? AND target_id = ?;
+
+deleteLink:
+DELETE FROM link WHERE kind = ? AND source_id = ? AND target_id = ?;
+
+selectFromSource:
+SELECT * FROM link WHERE kind = ? AND source_id = ? ORDER BY created_at, id;
+
+selectToTargets:
+SELECT * FROM link WHERE kind = ? AND target_id IN ? ORDER BY created_at, id;

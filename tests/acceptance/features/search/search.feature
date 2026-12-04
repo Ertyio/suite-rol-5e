@@ -16,7 +16,7 @@ Característica: Búsqueda directa
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-024 @FR-025 @T06 @pending
+  @api @FR-024 @FR-025 @T06
   Esquema del escenario: Buscar sin distinguir mayúsculas
     Dado que existe el PNJ "Elira"
     Cuando busco "<texto>"
@@ -32,7 +32,7 @@ Característica: Búsqueda directa
       | Elira |
       | eli   |
 
-  @api @FR-024 @FR-025 @T06 @pending
+  @api @FR-024 @FR-025 @T06
   Esquema del escenario: Buscar sin distinguir tildes
     Dado que existe la ubicación "Bahía del Faro"
     Y que existe el PNJ "Bahia Gris"
@@ -48,14 +48,14 @@ Característica: Búsqueda directa
       | bahía |
       | BAHIA |
 
-  @api @FR-024 @T06 @pending
+  @api @FR-024 @T06
   Escenario: Una búsqueda vacía no devuelve resultados
     Dado que existe el PNJ "Elira"
     Cuando busco ""
     Entonces la respuesta tiene el estado 200
     Y la lista "results" de la respuesta está vacía
 
-  @api @FR-024 @T06 @pending
+  @api @FR-024 @T06
   Escenario: Buscar varias palabras encuentra solo lo que las contiene todas
     Dado que existe el PNJ "Elira Vance"
     Y que existe el PNJ "Elira Gris"
@@ -63,7 +63,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Elira Vance"
     Y los resultados no incluyen a "Elira Gris"
 
-  @api @FR-024 @T06 @pending
+  @api @FR-024 @T06
   Escenario: El nombre va antes que el texto
     Dado que existe el PNJ "Capitana Ines" con la descripción "Navega siempre con la marea alta"
     Y que existe la ubicación "Marea Baja"
@@ -72,7 +72,7 @@ Característica: Búsqueda directa
     Y el resultado "Marea Baja" aparece antes que "Capitana Ines"
     Y los resultados incluyen a "Capitana Ines"
 
-  @api @FR-024 @T06 @pending
+  @api @FR-024 @T06
   Escenario: El distintivo cuenta como parte del nombre
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Elira" con el distintivo "del puerto"
@@ -81,13 +81,13 @@ Característica: Búsqueda directa
     Y el resultado "Elira (del puerto)" no indica campo de coincidencia
     Y los resultados no incluyen a "Elira"
 
-  @api @FR-024 @T06 @pending
+  @api @FR-024 @T06
   Escenario: Se devuelven como máximo 50 resultados
     Dado que existen 51 PNJs con el nombre base "Marinero"
     Cuando busco "marinero"
     Entonces hay 50 resultados
 
-  @api @FR-025 @T06 @pending
+  @api @FR-025 @T06
   Esquema del escenario: Se indica la coincidencia en el texto
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"
@@ -106,7 +106,7 @@ Característica: Búsqueda directa
       | pescadores  | Puerto Gris | description |
       | ciudad      | Puerto Gris | tags        |
 
-  @api @FR-009 @FR-024 @T06 @pending
+  @api @FR-009 @FR-024 @T06
   Escenario: La búsqueda solo ve la campaña en la que se hace
     Dado que existe el PNJ "Elira"
     Y que existe la campaña "Tumbas de Sal"
@@ -122,7 +122,7 @@ Característica: Búsqueda directa
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-026 @T06 @pending
+  @api @FR-026 @T06
   Escenario: Tras renombrar, la búsqueda encuentra el nombre nuevo y no el antiguo
     Dado que existe el PNJ "Elira"
     Cuando renombro el PNJ "Elira" como "Marla"
@@ -132,7 +132,7 @@ Característica: Búsqueda directa
     Entonces los resultados no incluyen a "Elira"
     Y los resultados no incluyen a "Marla"
 
-  @api @FR-026 @T06 @pending
+  @api @FR-026 @T06
   Escenario: Tras cambiar el texto, la búsqueda encuentra el texto nuevo y no el antiguo
     Dado que existe la ubicación "Puerto Gris" con la descripción "Puerto de pescadores"
     Cuando busco "pescadores"
@@ -144,13 +144,13 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Puerto Gris"
     Y el resultado "Puerto Gris" indica la coincidencia en "description"
 
-  @api @FR-026 @T06 @pending
+  @api @FR-026 @T06
   Escenario: Un PNJ recién creado se encuentra de inmediato
     Cuando creo el PNJ "Elira"
     Y busco "elira"
     Entonces los resultados incluyen a "Elira"
 
-  @api @FR-029 @T06 @pending
+  @api @FR-029 @T06
   Esquema del escenario: Encontrar un nombre mal escrito
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"
@@ -167,21 +167,21 @@ Característica: Búsqueda directa
       | Pueto    | Puerto Gris |
       | Puertto  | Puerto Gris |
 
-  @api @FR-029 @T06 @pending
+  @api @FR-029 @T06
   Escenario: Encontrar un nombre a medio escribir con una errata
     Dado que existe el PNJ "Bartolomeo"
     Cuando busco "Brato"
     Entonces los resultados incluyen a "Bartolomeo"
     Y el resultado "Bartolomeo" es aproximado
 
-  @api @FR-029 @T06 @pending
+  @api @FR-029 @T06
   Escenario: Las palabras largas admiten dos erratas
     Dado que existe la ubicación "Ventormenta"
     Cuando busco "Vemtormemta"
     Entonces los resultados incluyen a "Ventormenta"
     Y el resultado "Ventormenta" es aproximado
 
-  @api @FR-029 @T06 @pending
+  @api @FR-029 @T06
   Escenario: Lo exacto va antes que lo aproximado
     Dado que existe el PNJ "Mara"
     Y que existe el PNJ "Marta"
@@ -191,7 +191,7 @@ Característica: Búsqueda directa
     Y el resultado "Mara" es aproximado
     Y el resultado "Marta" aparece antes que "Mara"
 
-  @api @FR-029 @FR-025 @T06 @pending
+  @api @FR-029 @FR-025 @T06
   Escenario: Una errata en el texto se resalta en el fragmento
     Dado que existe la ubicación "Puerto Gris" con la descripción "Puerto de pescadores"
     Cuando busco "pescaderes"
@@ -200,19 +200,19 @@ Característica: Búsqueda directa
     Y el resultado "Puerto Gris" indica la coincidencia en "description"
     Y el fragmento del resultado "Puerto Gris" resalta "pescadores"
 
-  @api @FR-029 @T06 @pending
+  @api @FR-029 @T06
   Escenario: Las palabras cortas no se buscan de forma aproximada
     Dado que existe el PNJ "Ana"
     Cuando busco "Ama"
     Entonces los resultados no incluyen a "Ana"
 
-  @api @FR-029 @T06 @pending
+  @api @FR-029 @T06
   Escenario: Dos erratas en una palabra corta no encuentran nada
     Dado que existe el PNJ "Elira"
     Cuando busco "Alria"
     Entonces los resultados no incluyen a "Elira"
 
-  @api @FR-024 @T06 @pending
+  @api @FR-024 @T06
   Escenario: Las palabras pueden coincidir en campos distintos
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Elira" con el distintivo "del puerto"
@@ -223,13 +223,13 @@ Característica: Búsqueda directa
     Cuando busco "ines marea"
     Entonces los resultados incluyen a "Capitana Ines"
 
-  @api @FR-030 @T06 @pending
+  @api @FR-030 @T06
   Escenario: Las palabras comunes se ignoran
     Dado que existe la ubicación "Bahía del Faro"
     Cuando busco "el faro de la bahía"
     Entonces los resultados incluyen a "Bahía del Faro"
 
-  @api @FR-030 @T06 @pending
+  @api @FR-030 @T06
   Escenario: Buscar solo palabras comunes las busca igualmente
     Dado que existe la ubicación "El Lago Negro"
     Cuando busco "el"

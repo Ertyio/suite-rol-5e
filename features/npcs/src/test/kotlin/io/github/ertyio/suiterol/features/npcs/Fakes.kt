@@ -5,9 +5,11 @@ import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpc
+import io.github.ertyio.suiterol.features.npcs.application.CreateNpcAtLocation
 import io.github.ertyio.suiterol.features.npcs.application.GetNpc
 import io.github.ertyio.suiterol.features.npcs.application.ListNpcs
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
+import io.github.ertyio.suiterol.features.npcs.application.NpcLocationLinker
 import io.github.ertyio.suiterol.features.npcs.application.NpcRepository
 import io.github.ertyio.suiterol.features.npcs.application.NpcSearchIndexer
 import io.github.ertyio.suiterol.features.npcs.application.SuggestNpcRoles
@@ -56,6 +58,19 @@ class CountingTransactions : TransactionRunner {
     }
 }
 
+class RecordingLinker : NpcLocationLinker {
+    val links = mutableListOf<Pair<Uuid, Uuid>>()
+    var failure: RuntimeException? = null
+
+    override fun link(
+        npcId: Uuid,
+        locationId: Uuid,
+    ) {
+        failure?.let { throw it }
+        links += npcId to locationId
+    }
+}
+
 object FixedClock : Clock {
     override fun now(): Instant = Instant.parse("2026-01-01T10:00:00Z")
 }
@@ -67,6 +82,8 @@ class World {
     val transactions = CountingTransactions()
     val create = CreateNpc(repository, indexer, transactions, FixedClock)
     val update = UpdateNpc(repository, indexer, transactions, FixedClock)
+    val linker = RecordingLinker()
+    val createAtLocation = CreateNpcAtLocation(create, linker, transactions)
     val get = GetNpc(repository)
     val list = ListNpcs(repository)
     val suggestions = SuggestNpcRoles(repository)

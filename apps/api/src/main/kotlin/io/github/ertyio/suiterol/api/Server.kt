@@ -5,6 +5,7 @@ import io.github.ertyio.suiterol.rest.AppInfo
 import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.campaignRoutes
 import io.github.ertyio.suiterol.rest.installProblemDetails
+import io.github.ertyio.suiterol.rest.linkRoutes
 import io.github.ertyio.suiterol.rest.locationRoutes
 import io.github.ertyio.suiterol.rest.npcRoutes
 import io.github.ertyio.suiterol.rest.searchRoutes
@@ -37,6 +38,7 @@ fun Application.apiModule(
             campaignRoutes(it)
             locationRoutes(it)
             npcRoutes(it)
+            linkRoutes(it)
             searchRoutes(it)
         }
         web?.let { staticWebRoutes(it) }

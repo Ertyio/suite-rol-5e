@@ -32,3 +32,12 @@ interface NpcRepository {
 fun interface NpcSearchIndexer {
     fun index(document: SearchDocument)
 }
+
+/** Links an NPC to the location it frequents; wired to the `links` feature in `apps/api` (FR-022). */
+fun interface NpcLocationLinker {
+    /** Throws when [locationId] does not exist or the link cannot be written; the caller rolls back then. */
+    fun link(
+        npcId: Uuid,
+        locationId: Uuid,
+    )
+}

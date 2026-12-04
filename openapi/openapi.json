@@ -549,6 +549,140 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/locations/{locationId}/npcs": {
+      "post": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The created NPC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a field is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or location.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-name`: the name is already used.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "The NPCs that frequent a location; with `includeContained=true` also those of every location below it, one\nentry per location the NPC frequents.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeContained",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The NPCs, each with its location and relative path.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NpcAtLocationDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: `includeContained` is not a boolean.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or location.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/location-types": {
       "get": {
         "tags": [
@@ -828,6 +962,153 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/npcs/{npcId}/frequented-locations/{locationId}": {
+      "put": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "Say that an NPC frequents a location. Doing it again changes nothing. The link is visible to the game master\nonly.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The NPC frequents the location."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign, NPC or location.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "Say that an NPC no longer frequents a location. Removing a link that does not exist changes nothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The NPC does not frequent the location."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/npcs/{npcId}/frequented-locations": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "The locations an NPC frequents, ordered alphabetically, each with its path.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The locations, each with its path.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FrequentedLocationDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or NPC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -1310,38 +1591,25 @@
           }
         }
       },
-      "CreateNpcRequest": {
+      "NpcAtLocationDto": {
         "type": "object",
-        "title": "CreateNpcRequest",
+        "title": "NpcAtLocationDto",
+        "required": [
+          "npc",
+          "location",
+          "relativePath"
+        ],
         "properties": {
-          "name": {
-            "type": "string"
+          "npc": {
+            "$ref": "#/components/schemas/NpcRefDto"
           },
-          "disambiguator": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "location": {
+            "$ref": "#/components/schemas/LocationRefDto"
           },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "motivations": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "roles": {
-            "type": [
-              "array",
-              "null"
-            ],
+          "relativePath": {
+            "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/LocationRefDto"
             }
           }
         }
@@ -1383,6 +1651,61 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          }
+        }
+      },
+      "CreateNpcRequest": {
+        "type": "object",
+        "title": "CreateNpcRequest",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "motivations": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "roles": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FrequentedLocationDto": {
+        "type": "object",
+        "title": "FrequentedLocationDto",
+        "required": [
+          "location",
+          "path"
+        ],
+        "properties": {
+          "location": {
+            "$ref": "#/components/schemas/LocationRefDto"
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationRefDto"
             }
           }
         }

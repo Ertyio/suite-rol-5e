@@ -19,6 +19,7 @@ class NpcUseCases(
     val list: ListNpcs,
     val update: UpdateNpc,
     val roleSuggestions: SuggestNpcRoles,
+    val createAtLocation: CreateNpcAtLocation,
 )
 
 /** Values of a new NPC; text values are validated and trimmed by [CreateNpc]. */
@@ -110,6 +111,25 @@ class CreateNpc(
             npc
         }
     }
+}
+
+/** FR-022: creates an NPC and its `FREQUENTS` link to a location in one transaction. */
+class CreateNpcAtLocation(
+    private val createNpc: CreateNpc,
+    private val linker: NpcLocationLinker,
+    private val transactions: TransactionRunner,
+) {
+    /**
+     * Throws what [CreateNpc] throws, or what the [NpcLocationLinker] throws (unknown location, failed write); the
+     * NPC, its search document and the link are all stored or none is.
+     */
+    operator fun invoke(
+        locationId: Uuid,
+        new: NewNpc,
+    ): Npc =
+        transactions.inTransaction {
+            createNpc(new).also { linker.link(it.id, locationId) }
+        }
 }
 
 /** An NPC with all its values. */

@@ -113,7 +113,7 @@ private suspend inline fun <reified T : Any> ApplicationCall.receiveLocationBody
     }
 
 /** The `{locationId}` path parameter as an id; a malformed one throws [MalformedPathId] (404 `not-found`). */
-private fun ApplicationCall.locationIdOrNotFound(): Uuid =
+internal fun ApplicationCall.locationIdOrNotFound(): Uuid =
     parameters["locationId"]?.let { runCatching { Uuid.parse(it) }.getOrNull() }
         ?: throw MalformedPathId("locationId")
 

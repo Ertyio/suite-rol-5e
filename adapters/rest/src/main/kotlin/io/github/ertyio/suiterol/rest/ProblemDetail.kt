@@ -85,6 +85,7 @@ fun Application.installProblemDetails() {
         }
         locationProblems()
         npcProblems()
+        linkProblems()
         exception<Throwable> { call, cause ->
             call.application.environment.log
                 .error("Unhandled exception", cause)

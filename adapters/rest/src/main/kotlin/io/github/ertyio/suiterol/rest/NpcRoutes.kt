@@ -58,11 +58,11 @@ data class CreateNpcRequest(
     val roles: List<String>? = null,
 )
 
-private fun NpcRef.toDto() = NpcRefDto(id.toString(), name, disambiguator)
+internal fun NpcRef.toDto() = NpcRefDto(id.toString(), name, disambiguator)
 
-private fun Npc.toDto() = NpcDto(id.toString(), name, disambiguator, description, motivations, roles)
+internal fun Npc.toDto() = NpcDto(id.toString(), name, disambiguator, description, motivations, roles)
 
-private suspend inline fun <reified T : Any> ApplicationCall.receiveNpcBody(): T =
+internal suspend inline fun <reified T : Any> ApplicationCall.receiveNpcBody(): T =
     try {
         receive<T>()
     } catch (_: Exception) {
@@ -70,7 +70,7 @@ private suspend inline fun <reified T : Any> ApplicationCall.receiveNpcBody(): T
     }
 
 /** The `{npcId}` path parameter as an id; a malformed one throws [MalformedPathId] (404 `not-found`). */
-private fun ApplicationCall.npcIdOrNotFound(): Uuid =
+internal fun ApplicationCall.npcIdOrNotFound(): Uuid =
     parameters["npcId"]?.let { runCatching { Uuid.parse(it) }.getOrNull() }
         ?: throw MalformedPathId("npcId")
 
