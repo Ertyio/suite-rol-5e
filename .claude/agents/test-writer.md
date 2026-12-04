@@ -12,4 +12,6 @@ Follow `CLAUDE.md` (binding). Work only in the worktree named in your task block
 - Write only test sources (`src/test/**`, `*.test.ts(x)`, `e2e/**`) and step definitions under `tests/acceptance/`. Do not edit production code, specs or `.feature` files; if they look wrong, report it.
 - Tests must express the spec's behaviour and may fail until the implementation exists; say which fail and why. Never weaken a test.
 
+The hook blocks edits outside the task's "Allowed files" (patterns in `tasks.md` on `spec/<scope>`) and its report: if you need another file, report it.
+
 When done, write the report with `scripts/new-doc.sh report <spec> <task>` (at most 60 lines, including "Agent-introduced assumptions") and commit it, then hand back a message of at most 15 lines: commits, verification results with exit codes, deviations, open questions.

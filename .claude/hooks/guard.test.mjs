@@ -78,3 +78,107 @@ test("ignores non-edit tools and malformed payloads", () => {
 test("NotebookEdit uses notebook_path", () => {
   assert.equal(run("NotebookEdit", join(root, "LICENSE"), "notebook_path").status, 2);
 });
+
+// --- task scope rule (FR-017): temporary repository with a session branch and task worktrees -------
+const tasksFile = [
+  "# Tasks",
+  "",
+  "## T01 — First",
+  "",
+  "- **Allowed files:**",
+  "  - `web/src/**`, `web/e2e/{a,b}.spec.ts`, `scripts/x.sh`",
+  "  - `docs/folder/` and `src/*.kt`",
+  "- **Done when:**",
+  "  - [ ] `not/allowed/here.txt` is only a mention",
+  "",
+  "## T02 — Second",
+  "",
+  "- **Scope:** nothing to list",
+  "",
+  "## T10 — Tenth",
+  "",
+  "- **Allowed files:** `ten/**`",
+  "",
+].join("\n");
+const tasksPath = "specs/001-x/tasks.md";
+const tRoot = join(mkdtempSync(join(tmpdir(), "guard task ")), "repo");
+mkdirSync(tRoot);
+const gitc = (cwd, ...args) => sh(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args);
+sh(tRoot, "init", "-q", "-b", "main");
+mkdirSync(join(tRoot, "specs/001-x"), { recursive: true });
+writeFileSync(join(tRoot, "README.md"), "r\n");
+writeFileSync(join(tRoot, tasksPath), "# placeholder\n");
+sh(tRoot, "add", ".");
+gitc(tRoot, "commit", "-q", "-m", "init");
+sh(tRoot, "checkout", "-q", "-b", "spec/001-x");
+writeFileSync(join(tRoot, tasksPath), tasksFile);
+sh(tRoot, "add", ".");
+gitc(tRoot, "commit", "-q", "-m", "tasks");
+sh(tRoot, "checkout", "-q", "main");
+const wtBase = join(tRoot, "..", "wt");
+const worktree = (name, branch, from) => {
+  sh(tRoot, "worktree", "add", "-q", "-b", branch, join(wtBase, name), from);
+  return join(wtBase, name);
+};
+const task1 = worktree("t1", "task/001-x/01-first", "spec/001-x");
+const task2 = worktree("t2", "task/001-x/02-second", "spec/001-x");
+const task9 = worktree("t9", "task/001-x/09-missing", "spec/001-x");
+const phase = worktree("ph", "task/some-phase/01-x", "spec/001-x");
+const session = worktree("se", "spec/001-x-copy", "spec/001-x");
+const detached = join(wtBase, "det");
+sh(tRoot, "worktree", "add", "-q", "--detach", detached, "spec/001-x");
+// A task agent edits its own copy of the tasks file: the rule must ignore it.
+writeFileSync(join(task1, tasksPath), tasksFile.replace("`scripts/x.sh`", "`scripts/x.sh`, `sneaky/**`"));
+after(() => rmSync(join(tRoot, ".."), { recursive: true, force: true }));
+
+// The process cwd is the main checkout; the rule follows the edited file's work tree.
+const runIn = (tree, rel) => run("Edit", join(tree, rel), "file_path", tRoot);
+const taskBlocked = [
+  ["a path outside the patterns", task1, "other/file.txt"],
+  ["a pattern only mentioned in another item", task1, "not/allowed/here.txt"],
+  ["a path allowed only by the edited work tree copy of tasks.md", task1, "sneaky/x.txt"],
+  ["a nested file under `*` (one segment)", task1, "src/a/b.kt"],
+  ["a block without Allowed files", task2, "web/src/a.ts"],
+  ["a task whose block does not exist", task9, "web/src/a.ts"],
+  ["a task branch of a phase scope", phase, "web/src/a.ts"],
+  ["another task's report", task1, "docs/reports/001-x/2026-01-01-T02-report.md"],
+];
+for (const [name, tree, rel] of taskBlocked) {
+  test(`task worktree blocks ${name}`, () => {
+    const r = runIn(tree, rel);
+    assert.equal(r.status, 2, r.stderr);
+    assert.match(r.stderr, /Blocked by/);
+  });
+}
+
+test("the block message names the task and its patterns", () => {
+  const r = runIn(task1, "other/file.txt");
+  assert.match(r.stderr, /T01/);
+  assert.match(r.stderr, /web\/src\/\*\*/);
+});
+
+const taskAllowed = [
+  ["a file matched by `**`", task1, "web/src/deep/er/a.ts"],
+  ["a file matched by {a,b}", task1, "web/e2e/b.spec.ts"],
+  ["an exact path", task1, "scripts/x.sh"],
+  ["a file under a trailing-slash folder", task1, "docs/folder/sub/n.md"],
+  ["a file matched by `*`", task1, "src/Main.kt"],
+  ["the task's report", task1, "docs/reports/001-x/2026-12-03-T01-report.md"],
+  ["a two-digit task (T10 is not T1)", worktree("t10", "task/001-x/10-tenth", "spec/001-x"), "ten/a/b.txt"],
+];
+for (const [name, tree, rel] of taskAllowed) {
+  test(`task worktree allows ${name}`, () => {
+    const r = runIn(tree, rel);
+    assert.equal(r.status, 0, r.stderr);
+  });
+}
+
+test("the main checkout, a session branch and a detached HEAD stay unrestricted", () => {
+  assert.equal(runIn(tRoot, "anything/at/all.txt").status, 0);
+  assert.equal(runIn(session, "anything/at/all.txt").status, 0);
+  assert.equal(runIn(detached, "anything/at/all.txt").status, 0);
+});
+
+test("the other rules still apply inside a task worktree", () => {
+  assert.equal(runIn(task1, "LICENSE").status, 2);
+});
