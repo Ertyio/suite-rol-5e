@@ -188,7 +188,12 @@ describe("CampaignListPage", () => {
 
     await user.click(await screen.findByRole("button", { name: `Abrir campaña ${costa.name}` }));
 
-    expect(await screen.findByText(es.problems["campaign-newer-version"])).toBeInTheDocument();
+    // FR-006 fixes this exact text.
+    expect(
+      await screen.findByText(
+        "Esta campaña se creó con una versión más nueva de la aplicación; actualízala para abrirla",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("opens a campaign and lands in its shell on the NPCs section", async () => {

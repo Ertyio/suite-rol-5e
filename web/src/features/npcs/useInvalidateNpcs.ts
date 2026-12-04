@@ -5,10 +5,14 @@ const AFFECTED_PATHS = [
   "/api/campaigns/{campaignId}/npcs",
   "/api/campaigns/{campaignId}/npcs/{npcId}",
   "/api/campaigns/{campaignId}/npc-roles",
+  "/api/campaigns/{campaignId}/locations/{locationId}/npcs",
   "/api/campaigns/{campaignId}",
 ];
 
-/** Refreshes the NPC list, sheets, role suggestions and the campaign content counts after a write. */
+/**
+ * Refreshes the NPC list, sheets, role suggestions, the NPC lists of locations and the campaign content counts
+ * after a write.
+ */
 export function useInvalidateNpcs() {
   const queryClient = useQueryClient();
   return () =>

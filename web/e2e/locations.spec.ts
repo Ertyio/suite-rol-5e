@@ -102,7 +102,7 @@ test("a location dropped inside its own contents shows the cycle message (FR-019
     );
 
   await expect(page.getByRole("alert")).toContainText(
-    "Una ubicación no puede estar dentro de sí misma ni de sus descendientes.",
+    "Una ubicación no puede estar dentro de sí misma ni de una de las ubicaciones que contiene.",
   );
 });
 

@@ -227,7 +227,7 @@ describe("LocationsPage tree", () => {
     fireEvent.drop(row, { dataTransfer });
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Una ubicación no puede estar dentro de sí misma ni de sus descendientes.",
+      "Una ubicación no puede estar dentro de sí misma ni de una de las ubicaciones que contiene.",
     );
   });
 });

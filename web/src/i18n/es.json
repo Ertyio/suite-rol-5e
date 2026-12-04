@@ -16,8 +16,8 @@
     "validation-failed": "Revisa los campos marcados.",
     "duplicate-name": "Ya existe un elemento con ese nombre.",
     "campaign-name-taken": "Ya existe otra campaña con ese nombre.",
-    "campaign-newer-version": "Esta campaña se creó con una versión más nueva de la aplicación y no se puede abrir. Actualiza la aplicación.",
-    "location-cycle": "Una ubicación no puede estar dentro de sí misma ni de sus descendientes.",
+    "campaign-newer-version": "Esta campaña se creó con una versión más nueva de la aplicación; actualízala para abrirla",
+    "location-cycle": "Una ubicación no puede estar dentro de sí misma ni de una de las ubicaciones que contiene.",
     "deletion-not-confirmed": "El nombre escrito no coincide con el de la campaña.",
     "not-found": "No se encontró lo que buscas."
   },
