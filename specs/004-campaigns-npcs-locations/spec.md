@@ -274,6 +274,15 @@ only in the interface, plus one short journey):
   `disambiguator`, `description` and `tags` (types joined by ", "); suggestions are distinct, sorted
   alphabetically and at most 20; a malformed id in any path (`{campaignId}`, `{locationId}`…) answers `404`
   `not-found`.
+- T08 NPC details, confirmed by the owner on 2026-12-04: ordering, suggestions and the duplicate-name check on
+  update as for locations; NPC search fields are `name`, `disambiguator`, `description`, `motivations` and
+  `tags` (roles joined by ", "); `GET …/npcs` returns `[{id, name, disambiguator?}]` without pagination and
+  `GET …/npcs/{npcId}` the full sheet; in `PATCH` an absent field is kept and `null` clears it (`name: null` is a
+  required-field error, `roles: null` leaves no roles).
+- Search ranking details of the amendment, confirmed by the owner on 2026-12-04: relevance is the sum, over the
+  searched words, of each word's best match in the entity (repeating a word does not win; ties keep their
+  order); a non-name result shows the field and fragment of the row that best matches any searched word; a
+  name-group result shows no field or fragment.
 - **Words across fields and stop words (amendment at the owner's request, 2026-12-04):** the owner decided that
   the searched words may match in different fields of the same entity (FR-024) and that too-common words are
   ignored (FR-030, owner's examples "del", "la", "el", "en"). **Confirmed by the owner on 2026-12-04:** the
@@ -301,3 +310,4 @@ only in the interface, plus one short journey):
   may match in different fields (FR-024) and common words are ignored (FR-030, US-019 criteria 10 and 11)
 - 2026-12-04 — stop-word list and rules of §8 confirmed by the owner; configuring them recorded in roadmap §5
 - 2026-12-04 — T07 location details of §8 confirmed by the owner
+- 2026-12-04 — T08 NPC details and the search ranking details of §8 confirmed by the owner
