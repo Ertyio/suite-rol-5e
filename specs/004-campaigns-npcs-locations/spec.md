@@ -268,6 +268,12 @@ only in the interface, plus one short journey):
   word, not already prefix-matched, one of whose beginnings (length of the searched word ± the allowed edits)
   is within the allowed distance ("Brato" finds "Bartolomeo"); fragments are at most 120 characters around the
   first match, ellipses included.
+- T07 location details, confirmed by the owner on 2026-12-04: an unknown `parentId` (create or move) answers
+  `404` `not-found` and a malformed one `400` `validation-failed` without field errors; the duplicate-name rule
+  runs on update only when the name or disambiguator changes; location search fields are `name`,
+  `disambiguator`, `description` and `tags` (types joined by ", "); suggestions are distinct, sorted
+  alphabetically and at most 20; a malformed id in any path (`{campaignId}`, `{locationId}`…) answers `404`
+  `not-found`.
 - **Words across fields and stop words (amendment at the owner's request, 2026-12-04):** the owner decided that
   the searched words may match in different fields of the same entity (FR-024) and that too-common words are
   ignored (FR-030, owner's examples "del", "la", "el", "en"). **Confirmed by the owner on 2026-12-04:** the
@@ -294,3 +300,4 @@ only in the interface, plus one short journey):
 - 2026-12-04 — T06 search details of §8 confirmed by the owner; amended at the owner's request: searched words
   may match in different fields (FR-024) and common words are ignored (FR-030, US-019 criteria 10 and 11)
 - 2026-12-04 — stop-word list and rules of §8 confirmed by the owner; configuring them recorded in roadmap §5
+- 2026-12-04 — T07 location details of §8 confirmed by the owner
