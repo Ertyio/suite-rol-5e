@@ -1,7 +1,7 @@
 ---
 id: "002"
 slug: ci-docs-fast-path
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: in-progress      # draft | approved | in-progress | implemented | superseded
 stories: []              # developer-facing CI change: no user stories
 adrs: [ADR-0006, ADR-0011, ADR-0012, ADR-0014]
 branch: spec/002-ci-docs-fast-path

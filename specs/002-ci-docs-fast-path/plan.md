@@ -1,6 +1,6 @@
 ---
 spec: "002"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 002 CI fast path for documentation-only branches
