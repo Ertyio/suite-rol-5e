@@ -102,3 +102,5 @@ None.
 - 2026-12-04 — implemented: PR #4 merged into `main` as `b4daf15` (tag `cp/002-ci-docs-fast-path/merged`);
   the full path (FR-005) was proven by CI run 47242640840; the docs-only path (FR-004, NFR-001) is proven
   by the closing PR, which changes only this file
+- 2026-12-04 — docs-only path verified: CI run 47319926554 on `be76d16` (PR #5) decided `docs-only`; `build`
+  ran only the documentation checks and took 4 s (NFR-001: ≤ 2 min) and PR #5 was mergeable (FR-004)
