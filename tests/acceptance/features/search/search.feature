@@ -297,7 +297,7 @@ Característica: Búsqueda directa
     Cuando busco "elira gris"
     Entonces los resultados no incluyen a "Elira"
 
-  @ui @FR-027 @FR-028 @T13 @pending
+  @ui @FR-027 @FR-028 @T13
   Escenario: Abrir la búsqueda con el atajo de teclado sin perder la pantalla
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"
