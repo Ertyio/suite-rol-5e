@@ -33,7 +33,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh core` and `scripts/test.sh` exit 0
   - [ ] `core/entity-graph` contains exactly the declarations of NFR-002 / plan §2.2
-- **Status:** in-progress   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — `core/campaign`: campaign model, use cases and text rules
 
@@ -51,7 +51,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh core` and `scripts/test.sh` exit 0
   - [ ] `NameKey` tests include "Elira" = "elira" = " Élira " and a table of accented names
-- **Status:** todo
+- **Status:** in-progress
 
 ## T03 — Feature files and Cucumber step definitions
 
