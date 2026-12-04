@@ -224,7 +224,7 @@ Característica: Campañas
     Y el campo "contents.npcs" de la respuesta es el número 2
     Y el campo "contents.locations" de la respuesta es el número 1
 
-  @ui @FR-008 @T10 @pending
+  @ui @FR-008 @T10
   Escenario: El botón de eliminar se activa al escribir el nombre
     Dado que existe la campaña "La Costa Rota" con 2 PNJs y 1 ubicación
     Cuando pido eliminar la campaña "La Costa Rota" en la lista de campañas
