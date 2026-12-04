@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.features.locations.domain
+
+import io.github.ertyio.suiterol.core.campaign.domain.NameKey
+import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
+import io.github.ertyio.suiterol.core.entitygraph.SearchField
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
+
+/** A place of the campaign, optionally inside another one ([parentId]); [types] are free tags (FR-018). */
+data class Location(
+    val id: Uuid,
+    val name: String,
+    val disambiguator: String?,
+    val description: String?,
+    val types: List<String>,
+    val parentId: Uuid?,
+    val createdAt: Instant,
+    val updatedAt: Instant,
+) {
+    /** The reference shown in paths, children and the tree (FR-014). */
+    fun toRef(): LocationRef = LocationRef(id, name, disambiguator)
+
+    /** The search document: name, disambiguator, description and tags (FR-026). */
+    fun toSearchDocument(): SearchDocument =
+        SearchDocument(
+            EntityRef(EntityType.LOCATION, id),
+            buildList {
+                add(SearchField("name", name, secret = false))
+                disambiguator?.let { add(SearchField("disambiguator", it, secret = false)) }
+                description?.let { add(SearchField("description", it, secret = false)) }
+                if (types.isNotEmpty()) add(SearchField("tags", types.joinToString(", "), secret = false))
+            },
+        )
+}
+
+/** A location as it is listed: its id, name and disambiguator. */
+data class LocationRef(
+    val id: Uuid,
+    val name: String,
+    val disambiguator: String?,
+)
+
+/** A node of the location tree; [children] are ordered like every level (FR-020). */
+data class LocationNode(
+    val ref: LocationRef,
+    val children: List<LocationNode>,
+)
+
+/** Orders locations alphabetically ignoring case and accents, then by disambiguator (FR-020). */
+val locationOrder: Comparator<LocationRef> =
+    compareBy<LocationRef>(
+        { NameKey.of(it.name).value },
+        { NameKey.of(it.disambiguator.orEmpty()).value },
+    ).thenBy { it.id.toString() }
+
+/** The suggestion limit of type tags (plan 004 section 2.6). */
+const val MAX_SUGGESTIONS = 20
