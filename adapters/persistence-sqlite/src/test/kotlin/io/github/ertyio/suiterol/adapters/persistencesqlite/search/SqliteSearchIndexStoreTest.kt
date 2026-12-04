@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.adapters.persistencesqlite.search
+
+import io.github.ertyio.suiterol.adapters.persistencesqlite.CampaignDatabases
+import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorage
+import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
+import io.github.ertyio.suiterol.core.entitygraph.SearchField
+import io.github.ertyio.suiterol.features.search.application.IndexDocument
+import io.github.ertyio.suiterol.features.search.application.SearchEntities
+import io.github.ertyio.suiterol.features.search.application.SearchIndexStore
+import io.github.ertyio.suiterol.features.search.application.TermAlternative
+import io.github.ertyio.suiterol.features.search.domain.FragmentPart
+import java.nio.file.Files
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.uuid.Uuid
+
+class SqliteSearchIndexStoreTest {
+    private val databases = CampaignDatabases(Files.createTempDirectory("suite-search-test"))
+    private val campaign = CampaignId.generate().also { SqliteCampaignStorage(databases).create(it) }
+
+    @AfterTest
+    fun closeAll() = databases.close()
+
+    private fun <T> withStore(block: (SearchIndexStore) -> T): T =
+        databases.withCampaign(campaign) { block(SqliteSearchIndexStore(it.database, it.driver)) }
+
+    private fun index(
+        store: SearchIndexStore,
+        type: EntityType,
+        vararg fields: Pair<String, String>,
+    ): EntityRef {
+        val ref = EntityRef(type, Uuid.random())
+        IndexDocument(store)(SearchDocument(ref, fields.map { SearchField(it.first, it.second, false) }))
+        return ref
+    }
+
+    private fun prefix(vararg words: String) = words.map { listOf(TermAlternative(it, prefix = true)) }
+
+    @Test
+    fun `matches ignoring case and accents`() =
+        withStore { store ->
+            index(store, EntityType.LOCATION, "name" to "Bahía del Faro")
+            index(store, EntityType.NPC, "name" to "Bahia Gris")
+            for (text in listOf("bahia", "BAHÍA", "Bah")) {
+                val names = store.find(prefix(text.lowercase()), setOf("name"), 50).map { it.name }
+                assertEquals(setOf("Bahía del Faro", "Bahia Gris"), names.toSet(), text)
+            }
+        }
+
+    @Test
+    fun `every word must match some field of the entity`() =
+        withStore { store ->
+            index(store, EntityType.NPC, "name" to "Elira Vance")
+            index(store, EntityType.NPC, "name" to "Elira Gris")
+            assertEquals(listOf("Elira Vance"), store.find(prefix("elira", "van"), setOf("name"), 50).map { it.name })
+        }
+
+    @Test
+    fun `words match in different fields and name and disambiguator count as the name group`() =
+        withStore { store ->
+            val nameGroup = setOf("name", "disambiguator")
+            index(store, EntityType.NPC, "name" to "Elira")
+            val withDisambiguator = index(store, EntityType.NPC, "name" to "Elira", "disambiguator" to "del puerto")
+            val inText = index(store, EntityType.NPC, "name" to "Marea", "description" to "elira llega al puerto")
+            val hits = store.find(prefix("elira", "puerto"), nameGroup, 50)
+            assertEquals(listOf(withDisambiguator, inText), hits.map { it.ref })
+            assertEquals("del puerto", hits[0].disambiguator)
+            assertEquals("description", hits[1].field)
+            index(store, EntityType.NPC, "name" to "Capitana Ines", "description" to "Navega con la marea alta")
+            val ines = store.find(prefix("ines", "marea"), nameGroup, 50).single()
+            assertEquals("description", ines.field)
+            assertEquals(FragmentPart("marea", true), ines.parts.single { it.highlighted })
+        }
+
+    @Test
+    fun `search ignores stop words unless the query has only stop words`() =
+        withStore { store ->
+            index(store, EntityType.LOCATION, "name" to "Bahía del Faro")
+            index(store, EntityType.LOCATION, "name" to "El Lago Negro")
+            val search = SearchEntities(store)
+            assertEquals(listOf("Bahía del Faro"), search("el faro de la bahía").map { it.name })
+            assertEquals(listOf("El Lago Negro"), search("el").map { it.name })
+        }
+
+    @Test
+    fun `the name group comes first and the field is reported with highlighted parts`() =
+        withStore { store ->
+            index(store, EntityType.NPC, "name" to "Capitana Ines", "description" to "Navega con la marea alta")
+            index(store, EntityType.LOCATION, "name" to "Marea Baja")
+            val hits = store.find(prefix("marea"), setOf("name", "disambiguator"), 50)
+            assertEquals(listOf("Marea Baja", "Capitana Ines"), hits.map { it.name })
+            assertEquals("name", hits[0].field)
+            assertEquals("description", hits[1].field)
+            val expected = listOf(FragmentPart("Navega con la ", false), FragmentPart("marea", true))
+            assertEquals(expected + FragmentPart(" alta", false), hits[1].parts)
+        }
+
+    @Test
+    fun `the disambiguator belongs to the name group and is returned with the name`() =
+        withStore { store ->
+            index(store, EntityType.NPC, "name" to "Elira")
+            index(store, EntityType.NPC, "name" to "Elira", "disambiguator" to "del puerto")
+            val hits = store.find(prefix("puerto"), setOf("name", "disambiguator"), 50)
+            assertEquals(1, hits.size)
+            assertEquals("disambiguator", hits[0].field)
+            assertEquals("del puerto", hits[0].disambiguator)
+            assertEquals("Elira", hits[0].name)
+        }
+
+    @Test
+    fun `replacing a document drops the old values and remove deletes it`() =
+        withStore { store ->
+            val ref = index(store, EntityType.NPC, "name" to "Elira")
+            IndexDocument(store)(SearchDocument(ref, listOf(SearchField("name", "Marla", false))))
+            assertEquals(emptyList(), store.find(prefix("elira"), setOf("name"), 50))
+            assertEquals(listOf(ref), store.find(prefix("marla"), setOf("name"), 50).map { it.ref })
+            store.remove(ref)
+            assertEquals(emptyList(), store.find(prefix("marla"), setOf("name"), 50))
+        }
+
+    @Test
+    fun `exact alternatives do not match longer words and the limit is respected`() =
+        withStore { store ->
+            repeat(5) { index(store, EntityType.NPC, "name" to "Marinero $it") }
+            index(store, EntityType.NPC, "name" to "Marta")
+            val exactOnly = listOf(listOf(TermAlternative("mart", prefix = false)))
+            assertEquals(emptyList(), store.find(exactOnly, setOf("name"), 50))
+            assertEquals(3, store.find(prefix("marinero"), setOf("name"), 3).size)
+        }
+
+    @Test
+    fun `vocabulary lists folded terms of at least the length`() =
+        withStore { store ->
+            index(store, EntityType.NPC, "name" to "Élira Ana")
+            assertEquals(listOf("elira"), store.vocabulary(4))
+            assertEquals(listOf("ana", "elira"), store.vocabulary(1))
+        }
+
+    @Test
+    fun `search finds misspelled names after the exact ones and marks them`() =
+        withStore { store ->
+            index(store, EntityType.NPC, "name" to "Mara")
+            index(store, EntityType.NPC, "name" to "Marta")
+            index(store, EntityType.LOCATION, "name" to "Puerto Gris", "description" to "Puerto de pescadores")
+            val search = SearchEntities(store)
+            assertEquals(listOf("Marta" to false, "Mara" to true), search("Marta").map { it.name to it.approximate })
+            val byText = search("pescaderes").single()
+            assertEquals("description", byText.matchedField)
+            assertEquals(true, byText.approximate)
+            assertEquals(FragmentPart("pescadores", true), byText.fragment!!.single { it.highlighted })
+            assertNull(search("Alria").firstOrNull())
+        }
+}

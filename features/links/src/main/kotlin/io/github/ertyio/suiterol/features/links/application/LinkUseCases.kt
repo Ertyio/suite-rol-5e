@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.features.links.application
+
+import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.LinkKind
+import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
+import io.github.ertyio.suiterol.core.entitygraph.Visibility
+import io.github.ertyio.suiterol.features.links.domain.FrequentedLocation
+import io.github.ertyio.suiterol.features.links.domain.Link
+import io.github.ertyio.suiterol.features.links.domain.NpcAtLocation
+import io.github.ertyio.suiterol.features.links.domain.summaryOrder
+import kotlin.time.Clock
+import kotlin.uuid.Uuid
+
+/** The bundle of use cases the REST layer receives (plan 004 section 2.5). */
+class LinkUseCases(
+    val addFrequents: AddFrequents,
+    val removeFrequents: RemoveFrequents,
+    val frequentedLocations: FrequentedLocations,
+    val npcsOfLocation: NpcsOfLocation,
+)
+
+private fun EntityDirectory.require(ref: EntityRef): EntitySummary = summary(ref) ?: throw EntityNotFound(ref)
+
+private fun npcRef(id: Uuid) = EntityRef(EntityType.NPC, id)
+
+private fun locationRef(id: Uuid) = EntityRef(EntityType.LOCATION, id)
+
+/** FR-021: an NPC frequents a location; adding it again changes nothing. */
+class AddFrequents(
+    private val repository: LinkRepository,
+    private val directory: EntityDirectory,
+    private val transactions: TransactionRunner,
+    private val clock: Clock,
+    private val frequentsChanged: FrequentsChanged,
+) {
+    /** Throws [EntityNotFound] when the NPC or the location does not exist; nothing is stored then. */
+    operator fun invoke(
+        npcId: Uuid,
+        locationId: Uuid,
+    ) {
+        transactions.inTransaction {
+            directory.require(npcRef(npcId))
+            directory.require(locationRef(locationId))
+            val stored =
+                repository.insertIfAbsent(
+                    Link(
+                        Uuid.generateV7(),
+                        LinkKind.FREQUENTS,
+                        npcRef(npcId),
+                        locationRef(locationId),
+                        Visibility.DEFAULT,
+                        clock.now(),
+                    ),
+                )
+            if (stored) frequentsChanged.changed(npcId)
+        }
+    }
+}
+
+/** FR-021: an NPC no longer frequents a location; removing a link that does not exist changes nothing. */
+class RemoveFrequents(
+    private val repository: LinkRepository,
+    private val transactions: TransactionRunner,
+    private val frequentsChanged: FrequentsChanged,
+) {
+    operator fun invoke(
+        npcId: Uuid,
+        locationId: Uuid,
+    ) {
+        transactions.inTransaction {
+            if (repository.delete(LinkKind.FREQUENTS, npcId, locationId)) frequentsChanged.changed(npcId)
+        }
+    }
+}
+
+/** FR-023: the locations an NPC frequents, each with its path, ordered alphabetically by location. */
+class FrequentedLocations(
+    private val repository: LinkRepository,
+    private val directory: EntityDirectory,
+    private val tree: LocationTree,
+) {
+    /** Throws [EntityNotFound] when the NPC does not exist. */
+    operator fun invoke(npcId: Uuid): List<FrequentedLocation> {
+        directory.require(npcRef(npcId))
+        return repository
+            .fromSource(LinkKind.FREQUENTS, npcId)
+            .mapNotNull { directory.summary(it.target) }
+            .map { FrequentedLocation(it, tree.path(it.ref.id)) }
+            .sortedWith(compareBy(summaryOrder) { it.location })
+    }
+}
+
+/** FR-023: the NPCs that frequent a location and, on request, those of the locations below it. */
+class NpcsOfLocation(
+    private val repository: LinkRepository,
+    private val directory: EntityDirectory,
+    private val tree: LocationTree,
+) {
+    /**
+     * Each NPC appears once per location it frequents, ordered by NPC name and then by relative path. Throws
+     * [EntityNotFound] when the location does not exist.
+     */
+    operator fun invoke(
+        locationId: Uuid,
+        includeContained: Boolean,
+    ): List<NpcAtLocation> {
+        val opened = directory.require(locationRef(locationId))
+        val relativePaths = linkedMapOf(locationId to (opened to emptyList<EntitySummary>()))
+        if (includeContained) {
+            tree.descendants(locationId).forEach { below ->
+                val path = tree.path(below.ref.id)
+                relativePaths[below.ref.id] = below to path.dropWhile { it.ref.id != locationId }.drop(1)
+            }
+        }
+        return repository
+            .toTargets(LinkKind.FREQUENTS, relativePaths.keys)
+            .mapNotNull { link ->
+                val (location, relative) = relativePaths.getValue(link.target.id)
+                directory.summary(link.source)?.let { NpcAtLocation(it, location, relative) }
+            }.sortedWith(
+                compareBy<NpcAtLocation, EntitySummary>(summaryOrder) { it.npc }
+                    .thenBy { entry -> entry.relativePath.joinToString("/") { it.name.lowercase() } }
+                    .thenBy {
+                        it.location.ref.id
+                            .toString()
+                    },
+            )
+    }
+}

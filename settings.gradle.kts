@@ -17,8 +17,14 @@ dependencyResolutionManagement {
 
 rootProject.name = "suite-rol-5e"
 
-// Every M0 module. core/* and features/* modules are added by M1a: one include line each.
+// One include line per module (M0 modules, then core/* and features/* from spec 004).
 include(
+    ":core:entity-graph",
+    ":core:campaign",
+    ":features:locations",
+    ":features:npcs",
+    ":features:links",
+    ":features:search",
     ":apps:api",
     ":adapters:rest",
     ":adapters:persistence-sqlite",

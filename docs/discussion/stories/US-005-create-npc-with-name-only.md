@@ -1,13 +1,13 @@
 ---
 id: US-005
 title: crear un PNJ solo con su nombre y completarlo después
-status: ready            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
 product_features: [F03]
 milestone: M1a
-spec: null
+spec: "004"
 features: []
 created: 2026-12-02
 ---

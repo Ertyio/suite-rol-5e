@@ -4,20 +4,53 @@ import {
   createRoute,
   createRouter,
   Outlet,
+  redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
 import { NotFoundPage } from "./NotFoundPage";
-import { SystemInfoPage } from "../features/system/SystemInfoPage";
+import { CampaignShell } from "./CampaignShell";
+import { CampaignListPage } from "../features/campaigns/CampaignListPage";
+import { LocationsPage } from "../features/locations/LocationsPage";
+import { NpcsPage } from "../features/npcs/NpcsPage";
 
 const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFoundPage });
 
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  component: SystemInfoPage,
+  component: CampaignListPage,
 });
 
-const routeTree = rootRoute.addChildren([homeRoute]);
+const campaignRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/campaigns/$campaignId",
+  component: CampaignShell,
+});
+
+const campaignIndexRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: "/",
+  beforeLoad: ({ params }) => {
+    throw redirect({ to: "/campaigns/$campaignId/npcs/{-$npcId}", params });
+  },
+});
+
+const npcsRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: "npcs/{-$npcId}",
+  component: NpcsPage,
+});
+
+const locationsRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: "locations/{-$locationId}",
+  component: LocationsPage,
+});
+
+const routeTree = rootRoute.addChildren([
+  homeRoute,
+  campaignRoute.addChildren([campaignIndexRoute, npcsRoute, locationsRoute]),
+]);
 
 export function createAppRouter(history?: RouterHistory) {
   return createRouter({ routeTree, history });

@@ -11,10 +11,13 @@ function renderHome() {
   render(<AppProviders router={router} />);
 }
 
+// The home page also lists the campaigns: those requests get an empty list.
 function stubFetch(response: Response | Error) {
-  const fetchMock = vi.fn<(request: Request) => Promise<Response>>(() =>
-    response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
-  );
+  const fetchMock = vi.fn<(request: Request) => Promise<Response>>((request) => {
+    if (new URL(request.url).pathname === "/api/campaigns")
+      return Promise.resolve(Response.json([]));
+    return response instanceof Error ? Promise.reject(response) : Promise.resolve(response);
+  });
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
@@ -31,7 +34,9 @@ describe("SystemInfoPage", () => {
     expect(screen.getByTestId("system-version")).toHaveTextContent("0.1.0");
     expect(screen.getByText(es.system.name)).toBeInTheDocument();
     expect(screen.getByText(es.system.version)).toBeInTheDocument();
-    const request = fetchMock.mock.calls[0]?.[0];
+    const request = fetchMock.mock.calls
+      .map(([call]) => call)
+      .find((call) => new URL(call.url).pathname === "/api/system/info");
     if (!request) throw new Error("fetch was not called");
     expect(request.method).toBe("GET");
     expect(new URL(request.url).pathname).toBe("/api/system/info");

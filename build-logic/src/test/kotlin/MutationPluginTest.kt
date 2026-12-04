@@ -29,15 +29,13 @@ class MutationPluginTest {
                 repositories {
                     mavenCentral()
                 }
-                versionCatalogs {
-                    create("libs") {
-                        from(files("${catalog.invariantSeparatorsPath}"))
-                    }
-                }
             }
             rootProject.name = "sample"
             """.trimIndent() + "\n",
         )
+        // Gradle imports gradle/libs.versions.toml as `libs` by itself. A copy keeps the absolute path of the
+        // checkout out of the generated settings file, where ktlint rejected it on long worktree paths.
+        catalog.copyTo(File(projectDir, "gradle/libs.versions.toml"))
         write(
             "gradle.properties",
             "org.gradle.jvmargs=-Xmx512m\nkotlin.compiler.execution.strategy=in-process\norg.gradle.daemon=false\n",

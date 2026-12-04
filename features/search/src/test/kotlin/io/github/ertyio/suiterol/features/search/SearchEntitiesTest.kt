@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.features.search
+
+import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
+import io.github.ertyio.suiterol.core.entitygraph.SearchField
+import io.github.ertyio.suiterol.features.search.application.IndexDocument
+import io.github.ertyio.suiterol.features.search.application.IndexHit
+import io.github.ertyio.suiterol.features.search.application.SearchEntities
+import io.github.ertyio.suiterol.features.search.application.SearchIndexStore
+import io.github.ertyio.suiterol.features.search.application.TermAlternative
+import io.github.ertyio.suiterol.features.search.domain.FragmentPart
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.uuid.Uuid
+
+/** A store over a list of documents: a word matches by prefix or exactly, per field, ignoring case. */
+private class FakeStore : SearchIndexStore {
+    val documents = mutableMapOf<EntityRef, List<SearchField>>()
+    val findCalls = mutableListOf<List<List<TermAlternative>>>()
+
+    override fun replace(document: SearchDocument) {
+        documents[document.ref] = document.fields
+    }
+
+    override fun remove(ref: EntityRef) {
+        documents.remove(ref)
+    }
+
+    override fun find(
+        words: List<List<TermAlternative>>,
+        nameFields: Set<String>,
+        limit: Int,
+    ): List<IndexHit> {
+        findCalls += words
+        val hits =
+            documents.mapNotNull { (ref, fields) ->
+                fun rowFor(alternatives: List<TermAlternative>) =
+                    fields.filter { field ->
+                        val tokens = field.text.lowercase().split(" ")
+                        alternatives.any { a -> tokens.any { matches(a, it) } }
+                    }
+                val perWord = words.map { rowFor(it) }
+                if (perWord.any { it.isEmpty() }) return@mapNotNull null
+                val allInName = perWord.all { rows -> rows.any { it.key in nameFields } }
+                val row =
+                    if (allInName) {
+                        perWord[0].first { it.key in nameFields }
+                    } else {
+                        perWord.flatten().first { it.key !in nameFields }
+                    }
+                val name = fields.first { it.key == "name" }.text
+                val disambiguator = fields.firstOrNull { it.key == "disambiguator" }?.text
+                IndexHit(ref, name, disambiguator, row.key, listOf(FragmentPart(row.text, true)))
+            }
+        return hits.sortedBy { it.field !in nameFields }.take(limit)
+    }
+
+    private fun matches(
+        alternative: TermAlternative,
+        token: String,
+    ) = if (alternative.prefix) token.startsWith(alternative.term) else token == alternative.term
+
+    override fun vocabulary(minLength: Int): List<String> =
+        documents.values
+            .flatten()
+            .flatMap { it.text.lowercase().split(" ") }
+            .filter { it.length >= minLength }
+            .distinct()
+}
+
+class SearchEntitiesTest {
+    private val store = FakeStore()
+    private val index = IndexDocument(store)
+    private val search = SearchEntities(store)
+
+    private fun add(
+        name: String,
+        description: String? = null,
+        disambiguator: String? = null,
+        secret: String? = null,
+    ): EntityRef {
+        val ref = EntityRef(EntityType.NPC, Uuid.random())
+        val fields =
+            listOfNotNull(
+                SearchField("name", name, false),
+                disambiguator?.let { SearchField("disambiguator", it, false) },
+                description?.let { SearchField("description", it, false) },
+                secret?.let { SearchField("description", it, true) },
+            )
+        index(SearchDocument(ref, fields))
+        return ref
+    }
+
+    @Test
+    fun `an empty or symbol-only query returns nothing and does not touch the store`() {
+        add("Elira")
+        assertEquals(emptyList(), search("  "))
+        assertEquals(emptyList(), search("?!"))
+        assertEquals(0, store.findCalls.size)
+    }
+
+    @Test
+    fun `a name match has no field and no fragment, a text match has both`() {
+        add("Elira", description = "mercader")
+        val byName = search("eli").single()
+        assertNull(byName.matchedField)
+        assertNull(byName.fragment)
+        assertEquals(false, byName.approximate)
+        val byText = search("merca").single()
+        assertEquals("description", byText.matchedField)
+        assertEquals(listOf(FragmentPart("mercader", true)), byText.fragment)
+    }
+
+    @Test
+    fun `secret fields and blank fields are not indexed`() {
+        val ref = add("Elira", secret = "traidora")
+        assertEquals(listOf("name"), store.documents.getValue(ref).map { it.key })
+    }
+
+    @Test
+    fun `approximate results come after exact ones and are marked`() {
+        add("Mara")
+        add("Marta")
+        val results = search("marta")
+        assertEquals(listOf("Marta", "Mara"), results.map { it.name })
+        assertEquals(listOf(false, true), results.map { it.approximate })
+    }
+
+    @Test
+    fun `short words are not searched approximately`() {
+        add("Ana")
+        assertEquals(emptyList(), search("ama"))
+        assertEquals(1, store.findCalls.size)
+    }
+
+    @Test
+    fun `with several words each must match, exactly or approximately`() {
+        add("Elira Vance")
+        add("Elira Gris")
+        assertEquals(listOf("Elira Vance"), search("elira van").map { it.name })
+        assertEquals(listOf("Elira Vance"), search("elria vence").map { it.name })
+    }
+
+    @Test
+    fun `the second query is skipped when the exact ones fill the limit`() {
+        add("Marta")
+        add("Martin")
+        assertEquals(1, search("mart", limit = 1).size)
+        assertEquals(1, store.findCalls.size)
+    }
+
+    @Test
+    fun `the limit applies to the whole result`() {
+        add("Marta")
+        add("Mara")
+        assertEquals(listOf("Marta"), search("marta", limit = 1).map { it.name })
+    }
+
+    @Test
+    fun `words may match in different fields of the same entity`() {
+        add("Capitana Ines", description = "Navega con la marea alta")
+        add("Ines Gris", description = "Pescadora")
+        val result = search("ines marea").single()
+        assertEquals("Capitana Ines", result.name)
+        assertEquals("description", result.matchedField)
+    }
+
+    @Test
+    fun `words across name and disambiguator are a name match and the plain name does not match`() {
+        add("Elira")
+        add("Elira", disambiguator = "puerto")
+        add("Marea", description = "elira puerto")
+        val results = search("elira puerto")
+        assertEquals(2, results.size)
+        assertEquals("puerto", results[0].disambiguator)
+        assertNull(results[0].matchedField)
+        assertEquals("Marea", results[1].name)
+        assertEquals("description", results[1].matchedField)
+    }
+
+    @Test
+    fun `stop words are dropped when other words exist`() {
+        add("Bahia del Faro")
+        assertEquals(listOf("Bahia del Faro"), search("el faro de la bahia").map { it.name })
+        assertEquals(listOf("faro", "bahia"), store.findCalls.first().map { it.first().term })
+    }
+
+    @Test
+    fun `stop words are compared folding case and accents`() {
+        add("Faro")
+        search("DEL Faro Él Sobre")
+        assertEquals(listOf("faro"), store.findCalls.first().map { it.first().term })
+    }
+
+    @Test
+    fun `a query of only stop words is searched as usual`() {
+        add("El Lago Negro")
+        assertEquals(listOf("El Lago Negro"), search("el").map { it.name })
+        search("De LA")
+        assertEquals(listOf("de", "la"), store.findCalls.last().map { it.first().term })
+    }
+}

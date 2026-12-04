@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.api
+
+import io.github.ertyio.suiterol.adapters.persistencesqlite.CampaignConnection
+import io.github.ertyio.suiterol.adapters.persistencesqlite.CampaignDatabases
+import io.github.ertyio.suiterol.adapters.persistencesqlite.IndexDatabase
+import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignCatalog
+import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorage
+import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRunner
+import io.github.ertyio.suiterol.adapters.persistencesqlite.links.SqliteLinkRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.locations.SqliteLocationRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.npcs.SqliteNpcRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.search.SqliteSearchIndexStore
+import io.github.ertyio.suiterol.core.campaign.application.CampaignContents
+import io.github.ertyio.suiterol.core.campaign.application.CampaignNotFound
+import io.github.ertyio.suiterol.core.campaign.application.CreateCampaign
+import io.github.ertyio.suiterol.core.campaign.application.DeleteCampaign
+import io.github.ertyio.suiterol.core.campaign.application.GetCampaign
+import io.github.ertyio.suiterol.core.campaign.application.ListCampaigns
+import io.github.ertyio.suiterol.core.campaign.application.OpenCampaign
+import io.github.ertyio.suiterol.core.campaign.application.UpdateCampaign
+import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
+import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.features.links.application.AddFrequents
+import io.github.ertyio.suiterol.features.links.application.EntityDirectory
+import io.github.ertyio.suiterol.features.links.application.EntityNotFound
+import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
+import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
+import io.github.ertyio.suiterol.features.links.application.LinkUseCases
+import io.github.ertyio.suiterol.features.links.application.LocationTree
+import io.github.ertyio.suiterol.features.links.application.NpcsOfLocation
+import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
+import io.github.ertyio.suiterol.features.locations.application.CreateLocation
+import io.github.ertyio.suiterol.features.locations.application.DescendantsOf
+import io.github.ertyio.suiterol.features.locations.application.GetLocation
+import io.github.ertyio.suiterol.features.locations.application.LocationDescriber
+import io.github.ertyio.suiterol.features.locations.application.LocationNotFound
+import io.github.ertyio.suiterol.features.locations.application.LocationRenamedOrMoved
+import io.github.ertyio.suiterol.features.locations.application.LocationSearchIndexer
+import io.github.ertyio.suiterol.features.locations.application.LocationUseCases
+import io.github.ertyio.suiterol.features.locations.application.SuggestLocationTypes
+import io.github.ertyio.suiterol.features.locations.application.UpdateLocation
+import io.github.ertyio.suiterol.features.locations.domain.LocationRef
+import io.github.ertyio.suiterol.features.npcs.application.CreateNpc
+import io.github.ertyio.suiterol.features.npcs.application.CreateNpcAtLocation
+import io.github.ertyio.suiterol.features.npcs.application.FrequentedLocationNames
+import io.github.ertyio.suiterol.features.npcs.application.GetNpc
+import io.github.ertyio.suiterol.features.npcs.application.ListNpcs
+import io.github.ertyio.suiterol.features.npcs.application.NpcDescriber
+import io.github.ertyio.suiterol.features.npcs.application.NpcLocationLinker
+import io.github.ertyio.suiterol.features.npcs.application.NpcSearchIndexer
+import io.github.ertyio.suiterol.features.npcs.application.NpcUseCases
+import io.github.ertyio.suiterol.features.npcs.application.SuggestNpcRoles
+import io.github.ertyio.suiterol.features.npcs.application.UpdateNpc
+import io.github.ertyio.suiterol.features.search.application.IndexDocument
+import io.github.ertyio.suiterol.features.search.application.SearchEntities
+import io.github.ertyio.suiterol.rest.CampaignGateway
+import io.github.ertyio.suiterol.rest.CampaignServices
+import io.github.ertyio.suiterol.rest.CampaignUseCases
+import java.nio.file.Path
+import kotlin.time.Clock
+import kotlin.uuid.Uuid
+import io.github.ertyio.suiterol.features.locations.application.LocationTree as LocationTreeUseCase
+
+/**
+ * The wiring of the application (plan 004 section 2.5): opens `index.db` and the campaign databases
+ * under [dataDir], builds the use cases and implements [CampaignGateway]. No DI library.
+ */
+class Composition(
+    dataDir: Path,
+    private val clock: Clock = Clock.System,
+) : CampaignGateway,
+    AutoCloseable {
+    private val indexDriver = IndexDatabase.open(dataDir)
+    private val databases = CampaignDatabases(dataDir)
+    private val catalog = SqliteCampaignCatalog(indexDriver)
+    private val storage = SqliteCampaignStorage(databases)
+
+    // Counts of the entities of a campaign (FR-006).
+    private val contents =
+        object : CampaignContents {
+            override fun counts(id: CampaignId): Map<EntityType, Int> =
+                databases.withCampaign(id) { connection ->
+                    mapOf(
+                        EntityType.NPC to SqliteNpcRepository(connection.database).count(),
+                        EntityType.LOCATION to SqliteLocationRepository(connection.database).count(),
+                    )
+                }
+        }
+
+    override val campaigns =
+        CampaignUseCases(
+            create = CreateCampaign(catalog, storage, clock),
+            list = ListCampaigns(catalog),
+            get = GetCampaign(catalog, contents),
+            open = OpenCampaign(catalog, storage, clock),
+            update = UpdateCampaign(catalog),
+            delete = DeleteCampaign(catalog, storage),
+        )
+
+    override fun <T> inCampaign(
+        campaignId: CampaignId,
+        block: (CampaignServices) -> T,
+    ): T {
+        catalog.find(campaignId) ?: throw CampaignNotFound(campaignId)
+        return databases.withCampaign(campaignId) { connection -> block(CampaignWiring(connection, clock)) }
+    }
+
+    /**
+     * The describer registry of the campaign (ADR-0009): one [EntityDescriber] per entity type, bound to the
+     * open database; `links` reads it from T09.
+     */
+    internal fun <T> withDescribers(
+        campaignId: CampaignId,
+        block: (Map<EntityType, EntityDescriber>) -> T,
+    ): T = databases.withCampaign(campaignId) { connection -> block(CampaignWiring(connection, clock).describers) }
+
+    override fun close() {
+        databases.close()
+        indexDriver.close()
+    }
+}
+
+/** The `links` view of the location hierarchy, over the locations use cases (ADR-0002: no feature imports another). */
+private class LocationHierarchy(
+    private val locationsProvider: () -> LocationUseCases,
+) : LocationTree {
+    private val locations get() = locationsProvider()
+
+    override fun path(locationId: Uuid): List<EntitySummary> =
+        try {
+            locations.get(locationId).path.map { it.toSummary() }
+        } catch (_: LocationNotFound) {
+            emptyList()
+        }
+
+    override fun descendants(locationId: Uuid): List<EntitySummary> =
+        try {
+            locations.descendantsOf(locationId).map { it.toSummary() }
+        } catch (_: LocationNotFound) {
+            emptyList()
+        }
+}
+
+private fun LocationRef.toSummary() = EntitySummary(EntityRef(EntityType.LOCATION, id), name, disambiguator)
+
+/**
+ * Rebuilds the search document of an entity from its describer and replaces it in the index. Called inside the
+ * write transaction, after the write, so the document reflects the new state (FR-026).
+ */
+private class SearchReindexer(
+    private val describers: Map<EntityType, EntityDescriber>,
+    private val index: IndexDocument,
+) {
+    fun reindex(ref: EntityRef) {
+        describers[ref.type]?.searchDocument(ref.id)?.let(index::invoke)
+    }
+}
+
+/** The frequented locations of an NPC and every location containing them, each once, as search text (FR-031). */
+private fun frequentedLocationNames(
+    links: LinkUseCases,
+    npcId: Uuid,
+): List<String> =
+    try {
+        links
+            .frequentedLocations(npcId)
+            .flatMap { it.path }
+            .distinctBy { it.ref.id }
+            .map { listOfNotNull(it.name, it.disambiguator).joinToString(" ") }
+    } catch (_: EntityNotFound) {
+        emptyList()
+    }
+
+private fun describersOf(
+    npcRepository: SqliteNpcRepository,
+    locationRepository: SqliteLocationRepository,
+    frequentedNames: FrequentedLocationNames,
+): Map<EntityType, EntityDescriber> =
+    listOf<EntityDescriber>(NpcDescriber(npcRepository, frequentedNames), LocationDescriber(locationRepository))
+        .associateBy { it.type }
+
+/**
+ * The services of one campaign over its open database. The wiring is circular (renaming a location reindexes its
+ * NPCs, whose documents read the location tree through `links`), so [locations] and [links] are read lazily by
+ * the ports and nothing is called before both are built.
+ */
+private class CampaignWiring(
+    connection: CampaignConnection,
+    clock: Clock,
+) : CampaignServices {
+    private val searchStore = SqliteSearchIndexStore(connection.database, connection.driver)
+    private val index = IndexDocument(searchStore)
+    private val transactions = SqliteTransactionRunner(connection.database)
+    private val locationRepository = SqliteLocationRepository(connection.database)
+    private val npcRepository = SqliteNpcRepository(connection.database)
+    private val linkRepository = SqliteLinkRepository(connection.database)
+    private val frequentedNames = FrequentedLocationNames { npcId -> frequentedLocationNames(links, npcId) }
+    val describers = describersOf(npcRepository, locationRepository, frequentedNames)
+    private val directory = EntityDirectory { ref -> describers[ref.type]?.summary(ref.id) }
+    private val reindexer = SearchReindexer(describers, index)
+    private val tree = LocationHierarchy { locations }
+    private val npcsOfLocation = NpcsOfLocation(linkRepository, directory, tree)
+    private val reindexNpc = FrequentsChanged { npcId -> reindexer.reindex(EntityRef(EntityType.NPC, npcId)) }
+
+    override val search = SearchEntities(searchStore)
+    override val locations: LocationUseCases = locationUseCases(clock)
+    override val links: LinkUseCases = linkUseCases(clock)
+    override val npcs: NpcUseCases = npcUseCases(clock)
+
+    private fun locationUseCases(clock: Clock): LocationUseCases {
+        val indexer = LocationSearchIndexer(index::invoke)
+        val reindexNpcs =
+            LocationRenamedOrMoved { locationId ->
+                npcsOfLocation(locationId, includeContained = true)
+                    .map { it.npc.ref }
+                    .distinct()
+                    .forEach(reindexer::reindex)
+            }
+        return LocationUseCases(
+            create = CreateLocation(locationRepository, indexer, transactions, clock),
+            get = GetLocation(locationRepository),
+            tree = LocationTreeUseCase(locationRepository),
+            update = UpdateLocation(locationRepository, indexer, transactions, clock, reindexNpcs),
+            typeSuggestions = SuggestLocationTypes(locationRepository),
+            descendantsOf = DescendantsOf(locationRepository),
+        )
+    }
+
+    private fun linkUseCases(clock: Clock) =
+        LinkUseCases(
+            addFrequents = AddFrequents(linkRepository, directory, transactions, clock, reindexNpc),
+            removeFrequents = RemoveFrequents(linkRepository, transactions, reindexNpc),
+            frequentedLocations = FrequentedLocations(linkRepository, directory, tree),
+            npcsOfLocation = npcsOfLocation,
+        )
+
+    private fun npcUseCases(clock: Clock): NpcUseCases {
+        val indexer = NpcSearchIndexer(index::invoke)
+        val create = CreateNpc(npcRepository, indexer, transactions, clock)
+        return NpcUseCases(
+            create = create,
+            get = GetNpc(npcRepository),
+            list = ListNpcs(npcRepository),
+            update = UpdateNpc(npcRepository, indexer, frequentedNames, transactions, clock),
+            roleSuggestions = SuggestNpcRoles(npcRepository),
+            createAtLocation =
+                CreateNpcAtLocation(
+                    create,
+                    NpcLocationLinker { npcId, locationId -> links.addFrequents(npcId, locationId) },
+                    transactions,
+                ),
+        )
+    }
+}

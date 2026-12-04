@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.rest
+
+import io.github.ertyio.suiterol.core.campaign.application.CreateCampaign
+import io.github.ertyio.suiterol.core.campaign.application.DeleteCampaign
+import io.github.ertyio.suiterol.core.campaign.application.GetCampaign
+import io.github.ertyio.suiterol.core.campaign.application.ListCampaigns
+import io.github.ertyio.suiterol.core.campaign.application.OpenCampaign
+import io.github.ertyio.suiterol.core.campaign.application.UpdateCampaign
+import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.features.links.application.LinkUseCases
+import io.github.ertyio.suiterol.features.locations.application.LocationUseCases
+import io.github.ertyio.suiterol.features.npcs.application.NpcUseCases
+import io.github.ertyio.suiterol.features.search.application.SearchEntities
+
+/** The use cases that manage campaigns themselves (they do not need a campaign database). */
+class CampaignUseCases(
+    val create: CreateCampaign,
+    val list: ListCampaigns,
+    val get: GetCampaign,
+    val open: OpenCampaign,
+    val update: UpdateCampaign,
+    val delete: DeleteCampaign,
+)
+
+/**
+ * The use cases of each feature, bound to the database of the campaign of the current request.
+ * Accessors are added by the feature tasks (search, locations, NPCs, links).
+ */
+interface CampaignServices {
+    /** Direct search over the NPCs and locations of the campaign. */
+    val search: SearchEntities
+
+    /** The locations of the campaign. */
+    val locations: LocationUseCases
+
+    /** The NPCs of the campaign. */
+    val npcs: NpcUseCases
+
+    /** The links between the entities of the campaign. */
+    val links: LinkUseCases
+}
+
+/** Port of the routes towards the composition root (plan 004 section 2.5). */
+interface CampaignGateway {
+    /** Use cases over the list of campaigns (`index.db`). */
+    val campaigns: CampaignUseCases
+
+    /**
+     * Runs [block] with the services bound to the database of campaign [campaignId], holding the single
+     * campaign lock. Throws `CampaignNotFound` when the campaign does not exist.
+     */
+    fun <T> inCampaign(
+        campaignId: CampaignId,
+        block: (CampaignServices) -> T,
+    ): T
+}

@@ -1,13 +1,13 @@
 ---
 id: US-019
 title: buscar cualquier cosa de la campaña
-status: ready            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante, despues]
 product_features: [F09]
 milestone: M1a
-spec: null
+spec: "004"
 features: []
 created: 2026-12-02
 ---
@@ -37,11 +37,18 @@ lo relacionado se explora desde la ficha (US-020).
 6. Dado que busco un texto que solo está en una parte secreta, entonces el resultado aparece y se indica que la coincidencia es en la parte secreta.
 7. Dado cualquier pantalla de la campaña, cuando uso el atajo de teclado de búsqueda, entonces se abre la búsqueda sin perder lo que estaba viendo.
 8. Dado una campaña con 2.000 elementos, cuando busco, entonces los resultados aparecen en menos de 300 ms.
+9. Dado el PNJ Elira, cuando busco "Elria" o "Eliar" (mal escrito), entonces la app la encuentra, marcada como coincidencia aproximada y después de las coincidencias exactas.
+10. Dado el PNJ Elira con el distintivo "del puerto", cuando busco "elira puerto", entonces la encuentro aunque cada palabra esté en un campo distinto.
+11. Dado la ubicación "Bahía del Faro", cuando busco "el faro de la bahía", entonces la encuentro: las palabras demasiado comunes ("el", "de", "la"…) se ignoran.
+12. Dado el PNJ Elira, que frecuenta La Sirena Varada dentro de Puerto Gris, cuando busco "elira puerto", entonces la encuentro: un PNJ también se busca por las ubicaciones que frecuenta y las que las contienen.
 
 ## Alcance
 
 - Búsqueda de texto en nombres, descripciones, motivaciones, partes secretas, notas y etiquetas.
 - Filtros por tipo; insensible a mayúsculas y tildes; nombre antes que texto.
+- Las palabras buscadas pueden estar en campos distintos de la misma entidad; las palabras demasiado comunes se ignoran.
+- Un PNJ también se encuentra por las ubicaciones que frecuenta (y las que las contienen), después de las coincidencias en el nombre.
+- Búsqueda aproximada: tolera erratas en las palabras buscadas (los nombres no siempre se recuerdan bien escritos).
 - Atajo de teclado global dentro de la campaña.
 
 ## Fuera de alcance

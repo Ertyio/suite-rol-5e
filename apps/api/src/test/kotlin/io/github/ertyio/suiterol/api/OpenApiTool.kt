@@ -26,15 +26,20 @@ private val contractJson =
 /** Builds the OpenAPI document from the real routes of [apiModule], deterministic (no timestamps). */
 fun generateOpenApi(): String {
     var document: OpenApiDoc? = null
-    testApplication {
-        application {
-            apiModule(AppInfo("suite-rol-5e", "0"))
-            document =
-                OpenApiDoc(info = OpenApiInfo("Suite rol 5e API", "1.0.0")) +
-                routingRoot.descendants().asSequence()
+    // The routes only need a gateway to be built; it is never called, so its data folder stays empty.
+    val dataDir = Files.createTempDirectory("suite-rol-5e-openapi")
+    Composition(dataDir).use { composition ->
+        testApplication {
+            application {
+                apiModule(AppInfo("suite-rol-5e", "0"), gateway = composition)
+                document =
+                    OpenApiDoc(info = OpenApiInfo("Suite rol 5e API", "1.0.0")) +
+                    routingRoot.descendants().asSequence()
+            }
+            startApplication()
         }
-        startApplication()
     }
+    dataDir.toFile().deleteRecursively()
     return contractJson.encodeToString(OpenApiDoc.serializer(), checkNotNull(document)) + "\n"
 }
 

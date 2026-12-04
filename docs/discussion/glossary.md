@@ -29,6 +29,7 @@
 | Estado narrativo | `NarrativeStatus` | Vivo, herido, desaparecido o muerto. |
 | Historial narrativo | `NarrativeHistory` | Registro de cambios de relación con la party, actitud hacia los PJs y estado narrativo de un PNJ, con sesión y acontecimiento opcional. |
 | Ubicación | `Location` | Lugar del mundo; jerárquico (taberna › barrio › ciudad › reino). Un PNJ *frecuenta* una o varias. |
+| Ruta de ubicación | `LocationPath` | Cadena de ubicaciones desde la raíz hasta una ubicación ("Puerto Gris › La Sirena Varada"). |
 | Organización | `Organization` | Facción, gremio o grupo con miembros (PNJs y PJs) y ubicaciones donde opera. |
 | Parte secreta | `Secret` | Información de una ficha que, por defecto, solo conoce el DM. |
 | Nota | `Note` | Texto libre del DM, con menciones `@`, vinculable a cualquier entidad y convertible en entidad. |

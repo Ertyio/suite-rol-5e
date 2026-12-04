@@ -1,0 +1,69 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Campaign tables of spec 004 (plan 004 section 3). Later tasks only add .sq query files.
+CREATE TABLE npc (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL,
+    disambiguator TEXT,
+    disambiguator_key TEXT,
+    description TEXT,
+    motivations TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX npc_name_key ON npc(name_key);
+
+CREATE TABLE npc_role (
+    npc_id TEXT NOT NULL REFERENCES npc(id),
+    role TEXT NOT NULL,
+    role_key TEXT NOT NULL,
+    PRIMARY KEY (npc_id, role_key)
+);
+CREATE INDEX npc_role_role_key ON npc_role(role_key);
+
+CREATE TABLE location (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL,
+    disambiguator TEXT,
+    disambiguator_key TEXT,
+    description TEXT,
+    parent_id TEXT REFERENCES location(id),
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX location_name_key ON location(name_key);
+CREATE INDEX location_parent_id ON location(parent_id);
+
+CREATE TABLE location_type (
+    location_id TEXT NOT NULL REFERENCES location(id),
+    type TEXT NOT NULL,
+    type_key TEXT NOT NULL,
+    PRIMARY KEY (location_id, type_key)
+);
+
+-- No foreign keys across features (ADR-0009).
+CREATE TABLE link (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    source_type TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    target_type TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    visibility TEXT NOT NULL DEFAULT 'GAME_MASTER_ONLY',
+    visibility_characters TEXT,
+    created_at INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX link_frequents_unique ON link(source_id, target_id) WHERE kind = 'FREQUENTS';
+CREATE INDEX link_target_id ON link(target_id);
+
+CREATE VIRTUAL TABLE search_entry USING fts5(
+    entity_type UNINDEXED,
+    entity_id UNINDEXED,
+    field UNINDEXED,
+    text,
+    tokenize = 'unicode61 remove_diacritics 2'
+);
+
+-- Vocabulary of the indexed terms (columns term, doc, cnt), read by the search for fuzzy matching.
+CREATE VIRTUAL TABLE search_vocab USING fts5vocab(search_entry, 'row');

@@ -89,6 +89,7 @@ algo característico). El distintivo se muestra junto al nombre en `@`, búsqued
 
 ### F01 Campañas · F13 Primeros pasos
 - Una campaña contiene todo lo demás; un DM puede tener varias. No se comparten mundos entre campañas.
+  El nombre de una campaña es único (sin distinguir mayúsculas ni tildes).
 - **Primeros pasos:** lista de funcionalidades básicas por campaña, a modo de mini tutorial. Cada
   paso tiene **"Ver ejemplo"** (abre la campaña de ejemplo donde ese paso ya está hecho) y
   **"Hacerlo"** (abre la acción en la campaña del DM). Los pasos se marcan solos al hacerse; la
