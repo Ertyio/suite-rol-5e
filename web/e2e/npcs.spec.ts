@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
-// @ui scenario "Se sugieren roles al escribir" of tests/acceptance/features/npcs/npcs.feature
+// @ui scenarios "Se sugieren roles al escribir" and "Un cambio en la ficha del PNJ se guarda al salir del campo" of tests/acceptance/features/npcs/npcs.feature
 // (spec 004 FR-012), run on the production build. Every test creates its own campaign with a unique
 // name (plan 004 §4, E2E isolation).
 
@@ -45,8 +45,7 @@ test("roles are suggested while typing and a new role is accepted (FR-012)", asy
   await roles.press("Enter");
   await expect(page.getByText("cartógrafa", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page.getByText("Cambios guardados.")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Guardado" })).toBeVisible();
   const saved = await (await request.get(`/api/campaigns/${campaignId}/npcs/${npcId}`)).json();
   expect(saved.roles).toEqual(["mercader", "informante", "cartógrafa"]);
 });
@@ -74,4 +73,23 @@ test("a repeated name warns, offers to open the match and asks for a disambiguat
   const list = page.getByTestId("npc-list");
   await expect(list.getByText("Elira", { exact: true })).toBeVisible();
   await expect(list.getByText("elira (del puerto)")).toBeVisible();
+});
+
+test("a change in the NPC sheet is saved when leaving the field, without a button (FR-027)", async ({
+  page,
+  request,
+}) => {
+  const campaignId = await createCampaign(request);
+  const npcId = await createNpc(request, campaignId, { name: "Elira" });
+
+  await page.goto(`/campaigns/${campaignId}/npcs/${npcId}`);
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  await expect(page.getByRole("button", { name: "Guardar" })).toHaveCount(0);
+
+  await page.getByLabel("Descripción").fill("Vende mapas falsos");
+  await page.getByLabel("Motivaciones").focus();
+  await expect(page.getByRole("status").filter({ hasText: "Guardado" })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel("Descripción")).toHaveValue("Vende mapas falsos");
 });

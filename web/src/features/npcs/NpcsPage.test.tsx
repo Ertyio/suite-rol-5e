@@ -16,7 +16,7 @@ const eliraPuerto = {
 };
 const base = `/api/campaigns/${campaignId}`;
 
-type Handler = (request: Request) => Response | Promise<Response> | undefined;
+type Handler = (request: Request) => Response | Promise<Response | undefined> | undefined;
 
 function stubApi(
   npcs: { id: string; name: string; disambiguator?: string; roles: string[] }[],
@@ -111,27 +111,113 @@ describe("NpcsPage", () => {
     expect(calls.find((c) => c.method === "POST")?.body).toEqual({ name: "Elira" });
   });
 
-  it("sends only the changed fields when the sheet is saved, and null to clear", async () => {
+  it("saves a field when it loses focus, sending only that field, and null to clear", async () => {
     const user = userEvent.setup();
     const full = { ...elira, description: "Mercader del puerto", roles: ["mercader"] };
     const calls = stubApi([full], (request) => {
-      if (request.method === "PATCH")
-        return Response.json({ ...full, description: undefined, motivations: "Pagar la deuda" });
+      if (request.method === "PATCH") return Response.json({ ...full, description: undefined });
     });
     renderAt(`/campaigns/${campaignId}/npcs/${full.id}`);
 
     const description = await screen.findByLabelText("Descripción");
     await waitFor(() => expect(description).toHaveValue("Mercader del puerto"));
+    expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
     await user.clear(description);
-    await user.type(screen.getByLabelText("Motivaciones"), "Pagar la deuda");
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.tab();
 
     await waitFor(() => expect(calls.some((c) => c.method === "PATCH")).toBe(true));
-    expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({
-      description: null,
-      motivations: "Pagar la deuda",
+    expect(calls.filter((c) => c.method === "PATCH").map((c) => c.body)).toEqual([
+      { description: null },
+    ]);
+    expect(await screen.findByText("Guardado")).toBeInTheDocument();
+  });
+
+  it("does not save a field that lost focus without changing", async () => {
+    const user = userEvent.setup();
+    const calls = stubApi([elira]);
+    renderAt(`/campaigns/${campaignId}/npcs/${elira.id}`);
+
+    const name = await screen.findByLabelText("Nombre");
+    await waitFor(() => expect(name).toHaveValue("Elira"));
+    await user.click(name);
+    await user.tab();
+
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);
+  });
+
+  it("saves a one-line field on Enter", async () => {
+    const user = userEvent.setup();
+    const calls = stubApi([elira], (request) => {
+      if (request.method === "PATCH")
+        return Response.json({ ...elira, disambiguator: "del puerto" });
     });
-    expect(await screen.findByText("Cambios guardados.")).toBeInTheDocument();
+    renderAt(`/campaigns/${campaignId}/npcs/${elira.id}`);
+
+    await screen.findByLabelText("Descripción");
+    await user.type(screen.getByLabelText("Distintivo"), "del puerto{Enter}");
+    await waitFor(() =>
+      expect(calls.filter((c) => c.method === "PATCH").map((c) => c.body)).toEqual([
+        { disambiguator: "del puerto" },
+      ]),
+    );
+  });
+
+  it("writes a new line on Enter in a text area instead of saving", async () => {
+    const user = userEvent.setup();
+    const calls = stubApi([elira]);
+    renderAt(`/campaigns/${campaignId}/npcs/${elira.id}`);
+
+    const description = await screen.findByLabelText("Descripción");
+    await user.type(description, "Vende mapas{Enter}");
+
+    expect(description).toHaveValue("Vende mapas\n");
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);
+  });
+
+  it("restores the saved value with Escape without saving", async () => {
+    const user = userEvent.setup();
+    const calls = stubApi([elira]);
+    renderAt(`/campaigns/${campaignId}/npcs/${elira.id}`);
+
+    const name = await screen.findByLabelText("Nombre");
+    await waitFor(() => expect(name).toHaveValue("Elira"));
+    await user.type(name, " la Roja{Escape}");
+    expect(name).toHaveValue("Elira");
+    await user.tab();
+
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);
+  });
+
+  it("saves the latest value when the field is edited again during a save", async () => {
+    const user = userEvent.setup();
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let patches = 0;
+    const calls = stubApi([elira], async (request) => {
+      if (request.method === "PATCH") {
+        patches += 1;
+        const body = await request.clone().json();
+        if (patches === 1) await gate;
+        return Response.json({ ...elira, description: body.description });
+      }
+    });
+    renderAt(`/campaigns/${campaignId}/npcs/${elira.id}`);
+
+    const description = await screen.findByLabelText("Descripción");
+    await user.type(description, "Uno");
+    await user.tab();
+    await waitFor(() => expect(patches).toBe(1));
+    await user.type(description, " dos");
+    await user.tab();
+    release();
+
+    await waitFor(() =>
+      expect(calls.filter((c) => c.method === "PATCH").map((c) => c.body)).toEqual([
+        { description: "Uno" },
+        { description: "Uno dos" },
+      ]),
+    );
+    await waitFor(() => expect(description).toHaveValue("Uno dos"));
   });
 
   it("suggests used roles while typing and accepts a new one", async () => {
@@ -155,7 +241,6 @@ describe("NpcsPage", () => {
 
     await user.clear(roles);
     await user.type(roles, "cartógrafa{Enter}");
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
     await waitFor(() =>
       expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ roles: ["cartógrafa"] }),
     );
@@ -223,7 +308,7 @@ describe("NpcsPage", () => {
     await waitFor(() => expect(screen.queryByTestId("duplicate-matches")).not.toBeInTheDocument());
   });
 
-  it("shows field errors from a rejected save", async () => {
+  it("keeps the typed value and shows the error next to it when a save is rejected", async () => {
     const user = userEvent.setup();
     stubApi([elira], (request) => {
       if (request.method === "PATCH")
@@ -242,8 +327,87 @@ describe("NpcsPage", () => {
     const name = await screen.findByLabelText("Nombre");
     await waitFor(() => expect(name).toHaveValue("Elira"));
     await user.clear(name);
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.tab();
 
     expect(await screen.findByText("Este campo es obligatorio.")).toBeInTheDocument();
+    expect(name).toHaveValue("");
+    expect(screen.queryByText("Guardado")).not.toBeInTheDocument();
+
+    await user.type(name, "{Escape}");
+    expect(name).toHaveValue("Elira");
+    expect(screen.queryByText("Este campo es obligatorio.")).not.toBeInTheDocument();
+  });
+
+  it("keeps the typed value when the network fails", async () => {
+    const user = userEvent.setup();
+    stubApi([elira], (request) => {
+      if (request.method === "PATCH") throw new TypeError("Failed to fetch");
+      return undefined;
+    });
+    renderAt(`/campaigns/${campaignId}/npcs/${elira.id}`);
+
+    const description = await screen.findByLabelText("Descripción");
+    await user.type(description, "Vende mapas");
+    await user.tab();
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(description).toHaveValue("Vende mapas");
+  });
+
+  describe("renaming into a repeated name", () => {
+    const matches = [{ id: eliraPuerto.id, name: "Elira", disambiguator: "del puerto" }];
+    const other = { id: "0190a000-0000-7000-8000-0000000000a9", name: "Borin", roles: [] };
+
+    it("restores the saved name when the dialog is cancelled", async () => {
+      const user = userEvent.setup();
+      stubApi([other, eliraPuerto], (request) => {
+        if (request.method === "PATCH") return duplicate(matches);
+      });
+      renderAt(`/campaigns/${campaignId}/npcs/${other.id}`);
+
+      const name = await screen.findByLabelText("Nombre");
+      await waitFor(() => expect(name).toHaveValue("Borin"));
+      await user.clear(name);
+      await user.type(name, "elira");
+      await user.tab();
+
+      expect(await screen.findByTestId("duplicate-matches")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Cancelar" }));
+      await waitFor(() =>
+        expect(screen.queryByTestId("duplicate-matches")).not.toBeInTheDocument(),
+      );
+      expect(screen.getByLabelText("Nombre")).toHaveValue("Borin");
+    });
+
+    it("saves name and disambiguator when the dialog is confirmed", async () => {
+      const user = userEvent.setup();
+      let patches = 0;
+      const calls = stubApi([other, eliraPuerto], (request) => {
+        if (request.method === "PATCH") {
+          patches += 1;
+          return patches === 1
+            ? duplicate(matches)
+            : Response.json({ ...other, name: "elira", disambiguator: "la herrera" });
+        }
+      });
+      renderAt(`/campaigns/${campaignId}/npcs/${other.id}`);
+
+      const name = await screen.findByLabelText("Nombre");
+      await waitFor(() => expect(name).toHaveValue("Borin"));
+      await user.clear(name);
+      await user.type(name, "elira");
+      await user.tab();
+      await user.type(await screen.findByLabelText("Distintivo del nuevo PNJ"), "la herrera");
+      await user.click(screen.getByRole("button", { name: "Continuar con este distintivo" }));
+
+      await waitFor(() => expect(patches).toBe(2));
+      expect(calls.filter((c) => c.method === "PATCH")[1]?.body).toEqual({
+        name: "elira",
+        disambiguator: "la herrera",
+      });
+      expect(await screen.findByText("Guardado")).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByLabelText("Distintivo")).toHaveValue("la herrera"));
+      expect(screen.getByLabelText("Nombre")).toHaveValue("elira");
+    });
   });
 });

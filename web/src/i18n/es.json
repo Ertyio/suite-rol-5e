@@ -99,8 +99,7 @@
       "loading": "Cargando la ficha…",
       "notFound": "No se encontró ese PNJ.",
       "error": "No se pudo cargar la ficha.",
-      "save": "Guardar",
-      "saved": "Cambios guardados."
+      "saved": "Guardado"
     },
     "duplicate": {
       "title": "Ya existe un PNJ con ese nombre",
