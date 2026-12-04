@@ -25,6 +25,14 @@ dependencies {
     testRuntimeOnly(libs.findLibrary("junit-platform-launcher").get())
 }
 
+// Security constraints (spec 003): the ktlint tool brings an old logback; constraints only raise.
+dependencies {
+    constraints {
+        add("ktlint", libs.findLibrary("constraint-logback-core").get()) { because("spec 003: ktlint brings 1.3.16") }
+        add("ktlint", libs.findLibrary("constraint-logback-classic").get()) { because("spec 003: ktlint brings 1.3.16") }
+    }
+}
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     maxHeapSize = "512m" // the default (a quarter of the RAM) is unbounded for this suite; see gradle.properties

@@ -20,6 +20,19 @@ dependencies {
     implementation(libs.pitest.gradle.plugin)
 }
 
+// Security constraints (spec 003): raise transitive libraries of the plugin classpath. Constraints only raise.
+dependencies {
+    constraints {
+        implementation(libs.constraint.freemarker) { because("spec 003: Kover brings 2.3.32 (vulnerable)") }
+        implementation(libs.constraint.jackson.core) { because("spec 003: Ktor plugin (jib) brings 2.21.1") }
+        implementation(libs.constraint.jackson.databind) { because("spec 003: Ktor plugin (jib) brings 2.21.1") }
+        implementation(libs.constraint.guava) { because("spec 003: Ktor plugin (jib) brings 32.1.2-jre") }
+        implementation(libs.constraint.plexus.utils) { because("spec 003: Ktor plugin (shadow) brings 4.0.2") }
+        implementation(libs.constraint.log4j.api) { because("spec 003: Ktor plugin (shadow) brings 2.25.1") }
+        implementation(libs.constraint.log4j.core) { because("spec 003: Ktor plugin (shadow) brings 2.25.1") }
+    }
+}
+
 // TestKit tests of the convention plugins (spec 001 T06).
 dependencies {
     testImplementation(gradleTestKit())
