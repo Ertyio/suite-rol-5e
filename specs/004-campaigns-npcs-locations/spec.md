@@ -320,6 +320,16 @@ only in the interface, plus one short journey):
   last saved value; roles, type tags and the "Inside" selector save as soon as they change; a short, unobtrusive
   "Guardado" mark shows on success; on failure the value typed stays in the field with the message next to it;
   renaming into a duplicate name opens the duplicate-name dialog, and cancelling it restores the saved name.
+  Rework details of T11, **confirmed by the owner on 2026-12-04**: the "Guardado" mark shows for 2.5 s; a
+  successful save clears every field error of the sheet; a failed roles save keeps the roles shown.
+- T14 details, confirmed by the owner on 2026-12-04: renaming or moving a location reindexes the NPCs that
+  frequent it (or a location inside it) even when only the case changes; an NPC that frequents no location has
+  no `locations` field in its search document.
+- **Adding frequented locations (owner's decision, 2026-12-04):** on the NPC sheet the game master adds
+  locations one at a time: an "Añadir ubicación" button shows a single field to choose one location; there is
+  no list of locations separated by commas, because location names may contain commas. Agent-introduced detail
+  (not yet confirmed): the field is a searchable selector of existing locations, like "Inside", and choosing
+  one saves it at once (FR-027); creating a new location from that field is not part of this spec.
 
 ## 9. Open questions
 
@@ -345,3 +355,5 @@ only in the interface, plus one short journey):
 - 2026-12-04 — owner's decision: sheets save automatically, creation keeps an explicit button (FR-027)
 - 2026-12-04 — T09 link details and T11 web details of §8 confirmed by the owner
 - 2026-12-04 — automatic saving details of §8 confirmed by the owner
+- 2026-12-04 — T11 rework and T14 details of §8 confirmed; owner's decision: frequented locations are added one
+  at a time from an "Añadir ubicación" button
