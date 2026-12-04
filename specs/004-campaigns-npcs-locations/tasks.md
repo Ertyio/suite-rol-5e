@@ -145,7 +145,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/locations/locations.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/locations`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T07` scenario is `@pending`
-- **Status:** in-progress
+- **Status:** done
 
 ## T08 — NPCs backend
 
@@ -164,7 +164,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/npcs/npcs.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/npcs`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T08` scenario is `@pending`
-- **Status:** todo
+- **Status:** in-progress
 
 ## T09 — Links: frequents and creating an NPC from a location
 
