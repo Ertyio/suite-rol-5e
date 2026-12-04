@@ -213,7 +213,7 @@ Característica: Campañas
     Y el problema es "deletion-not-confirmed"
     Y existe la base de datos de la campaña "La Costa Rota"
 
-  @api @FR-008 @FR-009 @T09 @pending
+  @api @FR-008 @FR-009 @T09
   Escenario: La campaña indica cuántos elementos contiene
     Dado que existe la campaña "La Costa Rota"
     Y que existe el PNJ "Elira"
