@@ -1,6 +1,6 @@
 ---
 spec: "004"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 004 Campaigns, NPCs and locations

@@ -1,6 +1,6 @@
 ---
 spec: "004"
-status: draft            # draft | approved | in-progress | done
+status: in-progress      # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 004 Campaigns, NPCs and locations
@@ -33,7 +33,7 @@ status: draft            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh core` and `scripts/test.sh` exit 0
   - [ ] `core/entity-graph` contains exactly the declarations of NFR-002 / plan §2.2
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** in-progress   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — `core/campaign`: campaign model, use cases and text rules
 
@@ -69,7 +69,7 @@ status: draft            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; spec 001 scenarios still run)
   - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on missing endpoints (say so in the report)
-- **Status:** todo
+- **Status:** in-progress
 
 ## T04 — Persistence infrastructure: index, campaign databases, migration 2
 
