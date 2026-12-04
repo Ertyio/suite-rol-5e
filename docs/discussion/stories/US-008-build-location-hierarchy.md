@@ -1,13 +1,13 @@
 ---
 id: US-008
 title: construir la jerarquía de ubicaciones
-status: ready            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
 product_features: [F05]
 milestone: M1a
-spec: null
+spec: "004"
 features: []
 created: 2026-12-02
 ---
@@ -39,7 +39,7 @@ navegar y dar contexto; no tiene que estar completa.
 ## Alcance
 
 - Ficha: nombre (obligatorio), descripción breve, tipo como etiquetas libres, parte secreta (US-011), ubicación superior (una como máximo).
-- Vista en árbol, ruta de la ubicación, mover ubicaciones.
+- Vista en árbol, ruta de la ubicación, mover ubicaciones (con el campo "Dentro de" o arrastrando y soltando en el árbol).
 
 ## Fuera de alcance
 

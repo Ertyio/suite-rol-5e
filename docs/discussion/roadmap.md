@@ -46,8 +46,8 @@ recalibrar tras la spec 1: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 6 | `portability` | US-022, US-023 | L |
 | 7 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002 | L |
 
-La búsqueda (US-019) se completa por partes: nombre y texto en la spec 1; filtros, tildes, partes
-secretas y objetivo de rendimiento en las specs 2-3. El recorrido "sin mapas" se cierra en la spec 6.
+La búsqueda (US-019) se completa por partes: nombre y texto, mayúsculas, tildes y atajo de teclado
+en la spec 1; filtros, partes secretas y objetivo de rendimiento en las specs 2-3; notas en la spec 4. El recorrido "sin mapas" se cierra en la spec 6.
 
 ## 4. Después del MVP
 
@@ -75,6 +75,8 @@ secretas y objetivo de rendimiento en las specs 2-3. El recorrido "sin mapas" se
 - **IA creativa:** alternativas narrativas e ideas de PNJs, escenas, lugares, organizaciones y arcos.
 - **Consulta de reglas:** SRD 5.1 (2014) y SRD 5.2 (2024), elegibles por campaña, más homebrew; cita su fuente.
 - Borradores de aventuras breves con IA.
+- **Dónde va la IA en la interfaz:** un menú desplegable a la derecha de la barra superior de la
+  campaña; el espacio queda reservado desde la spec 004.
 
 ### M4 — Narrativa compartida
 - **Retratos combinatorios:** fondo + figura + objetos de oficio junto a la figura; piezas con

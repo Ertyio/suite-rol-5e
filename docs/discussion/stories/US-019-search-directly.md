@@ -1,13 +1,13 @@
 ---
 id: US-019
 title: buscar cualquier cosa de la campaña
-status: ready            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante, despues]
 product_features: [F09]
 milestone: M1a
-spec: null
+spec: "004"
 features: []
 created: 2026-12-02
 ---

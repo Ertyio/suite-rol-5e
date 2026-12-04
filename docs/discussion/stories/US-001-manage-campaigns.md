@@ -1,13 +1,13 @@
 ---
 id: US-001
 title: gestionar mis campañas
-status: ready            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
 product_features: [F01]
 milestone: M1a
-spec: null
+spec: "004"
 features: []
 created: 2026-12-02
 ---
@@ -35,10 +35,11 @@ cuadernos o wikis distintas. Todo lo que registre en la app pertenece a una camp
 4. Dado una campaña, cuando cambio su nombre, entonces el nuevo nombre se ve en la lista y dentro de la campaña.
 5. Dado una campaña con contenido, cuando pido eliminarla, entonces la app me indica cuántos elementos contiene y solo la elimina si confirmo escribiendo su nombre.
 6. Dado que intento crear una campaña sin nombre, entonces la app no la crea y me indica que el nombre es obligatorio.
+7. Dado que ya existe la campaña "La Costa Rota", cuando creo otra o renombro una con ese nombre, entonces la app no lo permite y me indica que ya existe una campaña con ese nombre.
 
 ## Alcance
 
-- Nombre obligatorio; descripción breve opcional.
+- Nombre obligatorio y único; descripción breve opcional.
 - Lista de campañas, apertura, renombrado y eliminación con confirmación.
 - Separación total del contenido entre campañas.
 
