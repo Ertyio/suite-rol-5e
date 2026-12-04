@@ -69,7 +69,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; spec 001 scenarios still run)
   - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on missing endpoints (say so in the report)
-- **Status:** in-progress
+- **Status:** done
 
 ## T04 — Persistence infrastructure: index, campaign databases, migration 2
 
