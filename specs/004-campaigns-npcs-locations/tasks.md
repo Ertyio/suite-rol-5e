@@ -51,7 +51,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh core` and `scripts/test.sh` exit 0
   - [ ] `NameKey` tests include "Elira" = "elira" = " Élira " and a table of accented names
-- **Status:** in-progress
+- **Status:** done
 
 ## T03 — Feature files and Cucumber step definitions
 
@@ -87,7 +87,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh adapters/persistence-sqlite` and `scripts/test.sh` exit 0
   - [ ] Tests: F6 refusal leaves the file byte-identical; migration 1 → 2 of the fake schema; transaction rollback
-- **Status:** todo
+- **Status:** in-progress
 
 ## T05 — Campaign REST, problem mapping and the composition root
 
