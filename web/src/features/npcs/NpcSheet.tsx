@@ -7,6 +7,7 @@ import { $api } from "../../api/client";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import type { components } from "../../api/schema";
 import { parseProblem } from "../../api/problems";
+import { FrequentedLocations } from "./FrequentedLocations";
 import { RolesInput } from "./RolesInput";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
 import { npcLabel } from "./npcLabel";
@@ -197,6 +198,7 @@ function NpcForm({
             suggestions={suggestions.data ?? []}
             error={state.fieldErrors.roles}
           />
+          <FrequentedLocations campaignId={campaignId} npcId={npc.id} />
         </Stack>
       </Box>
       {state.duplicate && (

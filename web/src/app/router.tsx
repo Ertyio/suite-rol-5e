@@ -10,7 +10,7 @@ import {
 import { NotFoundPage } from "./NotFoundPage";
 import { CampaignShell } from "./CampaignShell";
 import { CampaignListPage } from "../features/campaigns/CampaignListPage";
-import { SectionPlaceholder } from "../features/campaigns/SectionPlaceholder";
+import { LocationsPage } from "../features/locations/LocationsPage";
 import { NpcsPage } from "../features/npcs/NpcsPage";
 
 const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFoundPage });
@@ -44,7 +44,7 @@ const npcsRoute = createRoute({
 const locationsRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: "locations/{-$locationId}",
-  component: () => <SectionPlaceholder section="locations" />,
+  component: LocationsPage,
 });
 
 const routeTree = rootRoute.addChildren([

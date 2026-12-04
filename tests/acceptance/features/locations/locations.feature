@@ -77,7 +77,7 @@ Característica: Ubicaciones
     Cuando consulto la ubicación "Puerto Gris"
     Entonces la ubicación no contiene otras ubicaciones
 
-  @ui @FR-017 @T12 @pending
+  @ui @FR-017 @T12
   Escenario: Mover una ubicación arrastrándola en el árbol
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Reino de Marea"
@@ -169,7 +169,7 @@ Característica: Ubicaciones
       | Muelle     |
       | tienda     |
 
-  @ui @FR-020 @T12 @pending
+  @ui @FR-020 @T12
   Escenario: Desplegar y plegar el árbol de ubicaciones
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "La Sirena Varada" dentro de "Puerto Gris"
@@ -181,7 +181,7 @@ Característica: Ubicaciones
     Cuando pliego "Puerto Gris" con el teclado
     Entonces no veo "La Sirena Varada"
 
-  @ui @FR-027 @T12 @pending
+  @ui @FR-027 @T12
   Escenario: Un cambio en la ficha de la ubicación se guarda al salir del campo
     Dado que existe la ubicación "Puerto Gris"
     Cuando abro la ficha de la ubicación "Puerto Gris", escribo "Puerto pesquero" en la descripción y salgo del campo

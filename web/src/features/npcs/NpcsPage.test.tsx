@@ -46,6 +46,7 @@ function stubApi(
         npcs.map((npc) => ({ id: npc.id, name: npc.name, disambiguator: npc.disambiguator })),
       );
     if (url.pathname === `${base}/npc-roles`) return Response.json(["mercader"]);
+    if (url.pathname.endsWith("/frequented-locations")) return Response.json([]);
     const match = url.pathname.match(/\/npcs\/([^/]+)$/);
     if (match && request.method === "GET") {
       const npc = npcs.find((n) => n.id === match[1]);
