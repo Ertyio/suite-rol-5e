@@ -45,7 +45,7 @@ written in Spanish; code, specs and technical documents are in English
 - Node.js as pinned in [`.nvmrc`](.nvmrc) (for example via [nvm](https://github.com/nvm-sh/nvm)).
 - Optional: [gitleaks](https://github.com/gitleaks/gitleaks) (the pre-commit hook only warns without it).
 - For end-to-end tests, the system libraries of Chromium, installed once:
-  `cd web && sudo npx playwright install-deps chromium`.
+  `scripts/install-browser-deps.sh` (uses `sudo`).
 
 ### Set up
 
