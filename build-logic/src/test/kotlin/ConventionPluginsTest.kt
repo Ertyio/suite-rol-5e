@@ -27,15 +27,13 @@ class ConventionPluginsTest {
                 repositories {
                     mavenCentral()
                 }
-                versionCatalogs {
-                    create("libs") {
-                        from(files("${catalog.invariantSeparatorsPath}"))
-                    }
-                }
             }
             rootProject.name = "sample"
             """.trimIndent() + "\n",
         )
+        // Gradle imports gradle/libs.versions.toml as `libs` by itself. A copy keeps the absolute path of the
+        // checkout out of the generated settings file, where ktlint rejected it on long worktree paths.
+        catalog.copyTo(File(projectDir, "gradle/libs.versions.toml"))
         // Keep the nested build small: several builds may share the machine.
         write(
             "gradle.properties",
