@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Alert, Loader, Stack, Text, Title } from "@mantine/core";
+import { Alert, Loader, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import classes from "./SystemInfoPage.module.css";
@@ -9,8 +9,7 @@ export function SystemInfoPage() {
   const { data, isPending, isError } = $api.useQuery("get", "/api/system/info");
 
   return (
-    <Stack className={classes.page} component="main">
-      <Title order={1}>{t("app.title")}</Title>
+    <Stack className={classes.page} component="footer">
       {isPending && (
         <Stack align="center" role="status">
           <Loader />
