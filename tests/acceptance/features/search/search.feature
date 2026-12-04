@@ -212,6 +212,29 @@ Característica: Búsqueda directa
     Cuando busco "Alria"
     Entonces los resultados no incluyen a "Elira"
 
+  @api @FR-024 @T06 @pending
+  Escenario: Las palabras pueden coincidir en campos distintos
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Elira" con el distintivo "del puerto"
+    Y que existe el PNJ "Capitana Ines" con la descripción "Navega siempre con la marea alta"
+    Cuando busco "elira puerto"
+    Entonces los resultados incluyen a "Elira (del puerto)"
+    Y los resultados no incluyen a "Elira"
+    Cuando busco "ines marea"
+    Entonces los resultados incluyen a "Capitana Ines"
+
+  @api @FR-030 @T06 @pending
+  Escenario: Las palabras comunes se ignoran
+    Dado que existe la ubicación "Bahía del Faro"
+    Cuando busco "el faro de la bahía"
+    Entonces los resultados incluyen a "Bahía del Faro"
+
+  @api @FR-030 @T06 @pending
+  Escenario: Buscar solo palabras comunes las busca igualmente
+    Dado que existe la ubicación "El Lago Negro"
+    Cuando busco "el"
+    Entonces los resultados incluyen a "El Lago Negro"
+
   @ui @FR-027 @FR-028 @T13 @pending
   Escenario: Abrir la búsqueda con el atajo de teclado sin perder la pantalla
     Dado que existe el PNJ "Elira"

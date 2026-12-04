@@ -61,7 +61,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | `GET /campaigns/{campaignId}/location-types?prefix=` | Type suggestions | FR-018 |
 | `PUT` · `DELETE …/npcs/{npcId}/frequented-locations/{locationId}` | Add / remove a frequents link | FR-021 |
 | `POST …/locations/{locationId}/npcs` · `GET …/locations/{locationId}/npcs?includeContained=` | Create an NPC from a location · NPCs of a location | FR-022, FR-023 |
-| `GET /campaigns/{campaignId}/search?q=` | Direct search | FR-024, FR-025, FR-029 |
+| `GET /campaigns/{campaignId}/search?q=` | Direct search | FR-024, FR-025, FR-029, FR-030 |
 
 ## 3. Out of scope
 
@@ -136,7 +136,8 @@ values are trimmed; a name made only of spaces is empty.
 
 | ID | Requirement (EARS) | Story |
 |----|--------------------|-------|
-| FR-024 | When the game master searches a text, the system shall return up to 50 NPCs and locations whose name, disambiguator, description, motivations or tags contain words starting with the searched words, ignoring case and accents; results matching in the name come before those matching only in other fields. | US-019-1, -4, -5 |
+| FR-024 | When the game master searches a text, the system shall return up to 50 NPCs and locations in which every searched word matches the beginning of a word of their name, disambiguator, description, motivations or tags, ignoring case and accents; the words may match in different fields of the same entity. Results whose searched words all match in the name or disambiguator come before the rest. | US-019-1, -4, -5, -10 |
+| FR-030 | When the searched text contains a common word of the stop-word list (§8) and at least one word that is not in it, the system shall ignore the common words; when every searched word is in the list, the system shall search them as usual. | US-019-11 |
 | FR-025 | Each result shall show its type, name and disambiguator; when the match is not in the name, it shall name the field and show a fragment with the match highlighted. Choosing a result opens its sheet. | US-019 (text match) |
 | FR-029 | When a searched word of 4 or more characters is misspelled, the system shall also return the entities that have an indexed word within the allowed edit distance of it, comparing the searched word with the beginnings of each indexed word whose length differs from the searched word's by at most the allowed edits (1 edit for words of 4-7 characters, 2 for 8 or more; an insertion, deletion, substitution or swap of two adjacent letters is one edit; case and accents ignored). Exact and prefix matches always come before approximate-only matches, and an approximate result is marked as such (when the match is not in the name, its fragment highlights the approximated word). With several searched words, each word must match, exactly or approximately. | US-019-9 |
 | FR-026 | Every create or update of an NPC or a location shall update its search document in the same transaction as the write, so a search right after the write finds the new values and no longer finds the old ones. | ADR-0010 |
@@ -198,6 +199,7 @@ only in the interface, plus one short journey):
 | FR-024, FR-025 | "Buscar sin distinguir mayúsculas"; "Buscar sin distinguir tildes"; "El nombre va antes que el texto"; "Se indica la coincidencia en el texto" |
 | FR-026 | "Tras renombrar, la búsqueda encuentra el nombre nuevo y no el antiguo" |
 | FR-029 | "Encontrar un nombre mal escrito"; "Encontrar un nombre a medio escribir con una errata"; "Lo exacto va antes que lo aproximado"; "Las palabras cortas no se buscan de forma aproximada"; "Dos erratas en una palabra corta no encuentran nada" |
+| FR-024, FR-030 (amendment) | "Las palabras pueden coincidir en campos distintos"; "Las palabras comunes se ignoran"; "Buscar solo palabras comunes las busca igualmente" |
 | FR-027, FR-028 | `@ui` "Abrir la búsqueda con el atajo de teclado sin perder la pantalla" |
 | Journey | `@ui` "Crear Puerto Gris, crear Elira desde allí y encontrarla buscando" |
 | NFR-001-NFR-003, NFR-005 | Architecture tests, unit tests, OpenAPI drift check |
@@ -261,6 +263,19 @@ only in the interface, plus one short journey):
   of `PATCH` is a generic object (absent field = unchanged, documented in the route KDoc); campaign content
   counts stay `0` until the NPC and location repositories exist (T07, T08); the problem mapping lives in one
   shared StatusPages block in `adapters/rest`.
+- T06 search details, confirmed by the owner on 2026-12-04: name and disambiguator come from the search index
+  rows (search needs no describer); secret and blank fields are not indexed; a fuzzy candidate is an indexed
+  word, not already prefix-matched, one of whose beginnings (length of the searched word ± the allowed edits)
+  is within the allowed distance ("Brato" finds "Bartolomeo"); fragments are at most 120 characters around the
+  first match, ellipses included.
+- **Words across fields and stop words (amendment at the owner's request, 2026-12-04):** the owner decided that
+  the searched words may match in different fields of the same entity (FR-024) and that too-common words are
+  ignored (FR-030, owner's examples "del", "la", "el", "en"). **Pending owner confirmation:** the stop-word
+  list (Spanish only): articles `el la los las lo un una unos unas`; prepositions and contractions `a al de
+  del en con por para sin sobre entre hacia desde hasta`; conjunctions `y e o u ni que`; compared after
+  folding case and accents; only the query is filtered (the index keeps every word, so no re-index); a
+  query made only of stop words is searched as usual (so typing "el" still finds "El Lago Negro"); the list
+  is a constant of `features/search`, not configurable in this spec.
 
 ## 9. Open questions
 
@@ -275,3 +290,5 @@ only in the interface, plus one short journey):
   `build-logic` TestKit tests (catalog copied into the sample projects; commit `ea5abdf`)
 - 2026-12-04 — fuzzy search thresholds of §8 confirmed by the owner
 - 2026-12-04 — T05 contract details of §8 confirmed by the owner
+- 2026-12-04 — T06 search details of §8 confirmed by the owner; amended at the owner's request: searched words
+  may match in different fields (FR-024) and common words are ignored (FR-030, US-019 criteria 10 and 11)

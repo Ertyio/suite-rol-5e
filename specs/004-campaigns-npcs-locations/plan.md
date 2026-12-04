@@ -151,9 +151,11 @@ repository's `findByNameKey`. Every write use case calls its search indexer insi
 `migrations/1.sqm`): `campaign(id PK, name, name_key UNIQUE, description?, created_at INTEGER, last_used_at INTEGER)`.
 `last_used_at = created_at` on creation (spec §8).
 
-**Search query**: each searched word becomes a quoted prefix term (`"eli"*`, quotes escaped); entities whose
-`name`/`disambiguator` rows match come first, then the rest, each group by `bm25`; for non-name matches the
-best row's field and `highlight()` output (converted to `{text, highlighted}` parts, fragment ≤ 120
+**Search query**: stop words (FR-030, spec §8) are dropped unless every searched word is one; each remaining
+word becomes a quoted prefix term (`"eli"*`, quotes escaped). An entity matches when every word matches some
+row of that entity (words may match in different fields; amendment of 2026-12-04); entities whose words all
+match in their `name`/`disambiguator` rows come first, then the rest, each group by `bm25`; for non-name
+matches the best row's field and `highlight()` output (converted to `{text, highlighted}` parts, fragment ≤ 120
 characters) are returned.
 
 **Fuzzy search (FR-029, amendment)**: `2.sqm` also creates `search_vocab` (`fts5vocab(search_entry, 'row')`).

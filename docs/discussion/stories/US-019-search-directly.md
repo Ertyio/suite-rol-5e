@@ -38,11 +38,14 @@ lo relacionado se explora desde la ficha (US-020).
 7. Dado cualquier pantalla de la campaña, cuando uso el atajo de teclado de búsqueda, entonces se abre la búsqueda sin perder lo que estaba viendo.
 8. Dado una campaña con 2.000 elementos, cuando busco, entonces los resultados aparecen en menos de 300 ms.
 9. Dado el PNJ Elira, cuando busco "Elria" o "Eliar" (mal escrito), entonces la app la encuentra, marcada como coincidencia aproximada y después de las coincidencias exactas.
+10. Dado el PNJ Elira con el distintivo "del puerto", cuando busco "elira puerto", entonces la encuentro aunque cada palabra esté en un campo distinto.
+11. Dado la ubicación "Bahía del Faro", cuando busco "el faro de la bahía", entonces la encuentro: las palabras demasiado comunes ("el", "de", "la"…) se ignoran.
 
 ## Alcance
 
 - Búsqueda de texto en nombres, descripciones, motivaciones, partes secretas, notas y etiquetas.
 - Filtros por tipo; insensible a mayúsculas y tildes; nombre antes que texto.
+- Las palabras buscadas pueden estar en campos distintos de la misma entidad; las palabras demasiado comunes se ignoran.
 - Búsqueda aproximada: tolera erratas en las palabras buscadas (los nombres no siempre se recuerdan bien escritos).
 - Atajo de teclado global dentro de la campaña.
 
