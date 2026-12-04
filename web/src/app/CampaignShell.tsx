@@ -1,15 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { AppShell, Alert, Group, Loader, NavLink, Text, TextInput, Title } from "@mantine/core";
+import { useHotkeys } from "@mantine/hooks";
 import { Link, Outlet, useParams } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../api/client";
 import { parseProblem } from "../api/problems";
+import { SearchOverlay } from "../features/search/SearchOverlay";
 import { NotFoundPage } from "./NotFoundPage";
 
 /** Frame of an open campaign: top bar (name, search box, AI slot), side bar and the content outlet. */
 export function CampaignShell() {
   const { t } = useTranslation();
   const { campaignId } = useParams({ strict: false });
+  const [searching, setSearching] = useState(false);
+  // Ctrl+K / Cmd+K opens the search from anywhere, also while typing in a field (FR-027).
+  useHotkeys([["mod+K", () => setSearching(true)]], [], true);
   const { data, isPending, error } = $api.useQuery("get", "/api/campaigns/{campaignId}", {
     params: { path: { campaignId: campaignId ?? "" } },
   });
@@ -42,9 +48,15 @@ export function CampaignShell() {
               {data.name}
             </Title>
           </Group>
-          {/* T13 turns this box into the search overlay trigger. */}
           <TextInput
             readOnly
+            onClick={() => setSearching(true)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setSearching(true);
+              }
+            }}
             aria-label={t("shell.search")}
             placeholder={t("shell.searchPlaceholder")}
             data-testid="search-box"
@@ -78,6 +90,7 @@ export function CampaignShell() {
       <AppShell.Main component="main">
         <Outlet />
       </AppShell.Main>
+      <SearchOverlay campaignId={data.id} opened={searching} onClose={() => setSearching(false)} />
     </AppShell>
   );
 }

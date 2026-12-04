@@ -12,7 +12,7 @@ Característica: Un mundo conectado
   Como DM
   Quiero crear ubicaciones y PNJs enlazados y encontrarlos buscando
 
-  @ui @FR-001 @FR-015 @FR-021 @FR-022 @FR-024 @FR-027 @T13 @pending
+  @ui @FR-001 @FR-015 @FR-021 @FR-022 @FR-024 @FR-027 @T13
   Escenario: Crear Puerto Gris, crear Elira desde allí y encontrarla buscando
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

@@ -191,5 +191,25 @@
       "confirm": "Continuar con este distintivo",
       "cancel": "Cancelar"
     }
+  },
+  "search": {
+    "title": "Buscar",
+    "input": "Texto a buscar",
+    "results": "Resultados de la búsqueda",
+    "empty": "Sin resultados.",
+    "error": "No se pudo buscar.",
+    "approximate": "(aproximado)",
+    "types": {
+      "npc": "PNJ",
+      "location": "Ubicación"
+    },
+    "fields": {
+      "name": "Nombre",
+      "disambiguator": "Distintivo",
+      "description": "Descripción",
+      "motivations": "Motivaciones",
+      "tags": "Etiquetas",
+      "locations": "Ubicaciones"
+    }
   }
 }
