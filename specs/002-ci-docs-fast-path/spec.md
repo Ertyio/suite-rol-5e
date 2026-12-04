@@ -1,7 +1,7 @@
 ---
 id: "002"
 slug: ci-docs-fast-path
-status: in-progress      # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: []              # developer-facing CI change: no user stories
 adrs: [ADR-0006, ADR-0011, ADR-0012, ADR-0014]
 branch: spec/002-ci-docs-fast-path
@@ -99,3 +99,8 @@ None.
 
 - 2026-12-04 — created (draft) from the owner's answers to doc 20
 - 2026-12-04 — approved by the owner, including the ADR-0012 amendment text of §8
+- 2026-12-04 — implemented: PR #4 merged into `main` as `b4daf15` (tag `cp/002-ci-docs-fast-path/merged`);
+  the full path (FR-005) was proven by CI run 47242640840; the docs-only path (FR-004, NFR-001) is proven
+  by the closing PR, which changes only this file
+- 2026-12-04 — docs-only path verified: CI run 47319926554 on `be76d16` (PR #5) decided `docs-only`; `build`
+  ran only the documentation checks and took 4 s (NFR-001: ≤ 2 min) and PR #5 was mergeable (FR-004)
