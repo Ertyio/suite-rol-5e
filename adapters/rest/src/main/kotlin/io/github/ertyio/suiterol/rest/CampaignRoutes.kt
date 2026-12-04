@@ -110,12 +110,12 @@ private fun JsonObject.text(key: String): String? =
     }
 
 /**
- * The path parameter as an id; a malformed one throws [InvalidCampaignId] so [installProblemDetails] answers
+ * The path parameter as an id; a malformed one throws [MalformedPathId] so [installProblemDetails] answers
  * 404 `not-found` exactly as for an unknown campaign (responding here would be replaced by the status handler).
  */
 internal fun ApplicationCall.campaignIdOrNotFound(): CampaignId {
     val id = parameters["campaignId"].toCampaignId()
-    return id ?: throw InvalidCampaignId()
+    return id ?: throw MalformedPathId("campaignId")
 }
 
 /** Routes of `/api/campaigns` (FR-001 to FR-008). Business errors are mapped by [installProblemDetails]. */

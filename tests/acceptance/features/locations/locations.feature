@@ -272,6 +272,17 @@ Característica: Ubicaciones
     Y el problema es "not-found"
 
   @api @FR-009 @T07
+  Esquema del escenario: Una ubicación con un identificador mal formado no se encuentra
+    Cuando hago una petición "<método>" a "<ruta>" con una ubicación de identificador mal formado
+    Entonces la respuesta tiene el estado 404
+    Y el problema es "not-found"
+
+    Ejemplos:
+      | método | ruta                                                |
+      | GET    | /api/campaigns/{campaignId}/locations/{locationId}  |
+      | PATCH  | /api/campaigns/{campaignId}/locations/{locationId}  |
+
+  @api @FR-009 @T07
   Escenario: Las ubicaciones de una campaña no aparecen en otra
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la campaña "Tumbas de Sal"

@@ -5,6 +5,7 @@ import io.cucumber.datatable.DataTable
 import io.cucumber.java.es.Cuando
 import io.cucumber.java.es.Dado
 import io.cucumber.java.es.Entonces
+import io.ktor.http.HttpMethod
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -135,6 +136,15 @@ class LocationSteps {
                     .toString(),
             ),
         )
+
+    @Cuando("hago una petición {string} a {string} con una ubicación de identificador mal formado")
+    fun requestWithMalformedLocationId(
+        method: String,
+        path: String,
+    ) = world().request(
+        HttpMethod.parse(method),
+        path.replace("{campaignId}", world().campaignId()).replace("{locationId}", "x"),
+    )
 
     @Cuando("consulto los tipos de ubicación que empiezan por {string}")
     fun suggestTypes(prefix: String) =

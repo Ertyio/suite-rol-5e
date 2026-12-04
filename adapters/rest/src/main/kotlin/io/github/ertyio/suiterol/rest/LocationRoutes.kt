@@ -112,11 +112,10 @@ private suspend inline fun <reified T : Any> ApplicationCall.receiveLocationBody
         throw MalformedBody()
     }
 
-private suspend fun ApplicationCall.locationIdOrNotFound(): Uuid? {
-    val id = parameters["locationId"]?.let { runCatching { Uuid.parse(it) }.getOrNull() }
-    if (id == null) respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
-    return id
-}
+/** The `{locationId}` path parameter as an id; a malformed one throws [MalformedPathId] (404 `not-found`). */
+private fun ApplicationCall.locationIdOrNotFound(): Uuid =
+    parameters["locationId"]?.let { runCatching { Uuid.parse(it) }.getOrNull() }
+        ?: throw MalformedPathId("locationId")
 
 /** Maps the errors of the locations to problems (FR-009, FR-013, FR-019); called by [installProblemDetails]. */
 internal fun StatusPagesConfig.locationProblems() {
@@ -156,7 +155,7 @@ fun Route.locationRoutes(gateway: CampaignGateway) {
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign.
      */
     get("/api/campaigns/{campaignId}/locations") {
-        val id = call.campaignIdOrNotFound() ?: return@get
+        val id = call.campaignIdOrNotFound()
         call.respond(gateway.inCampaign(id) { it.locations.tree().map { node -> node.toDto() } })
     }
 
@@ -173,7 +172,7 @@ fun Route.locationRoutes(gateway: CampaignGateway) {
      *  - 409 application/problem+json [DuplicateNameProblem] `duplicate-name`: the name is already used.
      */
     post("/api/campaigns/{campaignId}/locations") {
-        val id = call.campaignIdOrNotFound() ?: return@post
+        val id = call.campaignIdOrNotFound()
         val body = call.receiveLocationBody<CreateLocationRequest>()
         val new =
             NewLocation(
@@ -196,8 +195,8 @@ fun Route.locationRoutes(gateway: CampaignGateway) {
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or location.
      */
     get("/api/campaigns/{campaignId}/locations/{locationId}") {
-        val id = call.campaignIdOrNotFound() ?: return@get
-        val locationId = call.locationIdOrNotFound() ?: return@get
+        val id = call.campaignIdOrNotFound()
+        val locationId = call.locationIdOrNotFound()
         call.respond(gateway.inCampaign(id) { it.locations.get(locationId) }.toDto())
     }
 
@@ -215,8 +214,8 @@ fun Route.locationRoutes(gateway: CampaignGateway) {
      *  - 409 application/problem+json [DuplicateNameProblem] `duplicate-name`, or `location-cycle` (no `matches`).
      */
     patch("/api/campaigns/{campaignId}/locations/{locationId}") {
-        val id = call.campaignIdOrNotFound() ?: return@patch
-        val locationId = call.locationIdOrNotFound() ?: return@patch
+        val id = call.campaignIdOrNotFound()
+        val locationId = call.locationIdOrNotFound()
         val changes = call.receiveLocationBody<JsonObject>().toChanges()
         call.respond(gateway.inCampaign(id) { it.locations.update(locationId, changes) }.toDto())
     }
@@ -235,7 +234,7 @@ fun Route.locationRoutes(gateway: CampaignGateway) {
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign.
      */
     get("/api/campaigns/{campaignId}/location-types") {
-        val id = call.campaignIdOrNotFound() ?: return@get
+        val id = call.campaignIdOrNotFound()
         val prefix = call.request.queryParameters["prefix"].orEmpty()
         call.respond(gateway.inCampaign(id) { it.locations.typeSuggestions(prefix) })
     }
