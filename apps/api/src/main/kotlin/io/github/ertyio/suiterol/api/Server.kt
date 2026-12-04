@@ -5,6 +5,7 @@ import io.github.ertyio.suiterol.rest.AppInfo
 import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.campaignRoutes
 import io.github.ertyio.suiterol.rest.installProblemDetails
+import io.github.ertyio.suiterol.rest.locationRoutes
 import io.github.ertyio.suiterol.rest.searchRoutes
 import io.github.ertyio.suiterol.rest.systemRoutes
 import io.ktor.serialization.kotlinx.json.json
@@ -33,6 +34,7 @@ fun Application.apiModule(
         systemRoutes { appInfo }
         gateway?.let {
             campaignRoutes(it)
+            locationRoutes(it)
             searchRoutes(it)
         }
         web?.let { staticWebRoutes(it) }
