@@ -350,6 +350,8 @@ only in the interface, plus one short journey):
   name group; 150 ms debounce, blank text sends nothing; first result active, Up/Down wrap, Enter or click opens
   the sheet and closes, Escape closes; Ctrl/Cmd+K works while typing in a field; the top bar box opens it on
   click, Enter or Space; each opening starts empty and closing returns the focus.
+- Review fix, wording **confirmed by the owner on 2026-12-04**: the `location-cycle` message (FR-019) reads
+  "Una ubicación no puede estar dentro de sí misma ni de una de las ubicaciones que contiene."
 
 ## 9. Open questions
 
@@ -379,3 +381,4 @@ only in the interface, plus one short journey):
   at a time from an "Añadir ubicación" button
 - 2026-12-04 — T14 search text separator and the "Añadir ubicación" selector detail of §8 confirmed by the owner
 - 2026-12-04 — T12 and T13 web details of §8 confirmed by the owner after trying the app
+- 2026-12-04 — wording of the location-cycle message (review fix) confirmed by the owner
