@@ -31,4 +31,26 @@ class CompositionTest {
             assertEquals(1, contents[EntityType.NPC])
         }
     }
+
+    @Test
+    fun `links NPCs to locations, creating one from a location and reading the relative paths`() {
+        Composition(Files.createTempDirectory("suite-composition-links-test")).use { composition ->
+            val campaign = composition.campaigns.create("La Costa Rota", null)
+            val port = composition.inCampaign(campaign.id) { it.locations.create(NewLocation("Puerto Gris")) }.location
+            val newInn = NewLocation("La Sirena Varada", parentId = port.id)
+            val inn = composition.inCampaign(campaign.id) { it.locations.create(newInn) }.location
+            val elira = composition.inCampaign(campaign.id) { it.npcs.createAtLocation(inn.id, NewNpc("Elira")) }
+
+            val frequented = composition.inCampaign(campaign.id) { it.links.frequentedLocations(elira.id) }
+            assertEquals(listOf(inn.id), frequented.map { it.location.ref.id })
+            assertEquals(listOf("Puerto Gris", "La Sirena Varada"), frequented.single().path.map { it.name })
+
+            val below = composition.inCampaign(campaign.id) { it.links.npcsOfLocation(port.id, true) }
+            assertEquals(listOf("La Sirena Varada"), below.single().relativePath.map { it.name })
+            assertEquals(emptyList(), composition.inCampaign(campaign.id) { it.links.npcsOfLocation(port.id, false) })
+
+            composition.inCampaign(campaign.id) { it.links.removeFrequents(elira.id, inn.id) }
+            assertEquals(emptyList(), composition.inCampaign(campaign.id) { it.links.frequentedLocations(elira.id) })
+        }
+    }
 }

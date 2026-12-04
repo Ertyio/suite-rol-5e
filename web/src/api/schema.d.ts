@@ -537,6 +537,117 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/locations/{locationId}/npcs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The NPCs that frequent a location; with `includeContained=true` also those of every location below it, one
+         *     entry per location the NPC frequents.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    includeContained?: string;
+                };
+                header?: never;
+                path: {
+                    campaignId: string;
+                    locationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The NPCs, each with its location and relative path. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NpcAtLocationDto"][];
+                    };
+                };
+                /** @description `validation-failed`: `includeContained` is not a boolean. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or location. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    locationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The created NPC. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NpcDto"];
+                    };
+                };
+                /** @description `validation-failed`: a field is invalid. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or location. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `duplicate-name`: the name is already used. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["DuplicateNameProblem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{campaignId}/location-types": {
         parameters: {
             query?: never;
@@ -799,6 +910,135 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/npcs/{npcId}/frequented-locations/{locationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Say that an NPC frequents a location. Doing it again changes nothing. The link is visible to the game master
+         *     only.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    npcId: string;
+                    locationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The NPC frequents the location. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign, NPC or location. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Say that an NPC no longer frequents a location. Removing a link that does not exist changes nothing. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    npcId: string;
+                    locationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The NPC does not frequent the location. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/npcs/{npcId}/frequented-locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The locations an NPC frequents, ordered alphabetically, each with its path. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    npcId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The locations, each with its path. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FrequentedLocationDto"][];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or NPC. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{campaignId}/npc-roles": {
         parameters: {
             query?: never;
@@ -1001,13 +1241,11 @@ export interface components {
             name: string;
             disambiguator?: string | null;
         };
-        /** CreateNpcRequest */
-        CreateNpcRequest: {
-            name?: string;
-            disambiguator?: string | null;
-            description?: string | null;
-            motivations?: string | null;
-            roles?: string[] | null;
+        /** NpcAtLocationDto */
+        NpcAtLocationDto: {
+            npc: components["schemas"]["NpcRefDto"];
+            location: components["schemas"]["LocationRefDto"];
+            relativePath: components["schemas"]["LocationRefDto"][];
         };
         /** NpcDto */
         NpcDto: {
@@ -1017,6 +1255,19 @@ export interface components {
             description?: string | null;
             motivations?: string | null;
             roles: string[];
+        };
+        /** CreateNpcRequest */
+        CreateNpcRequest: {
+            name?: string;
+            disambiguator?: string | null;
+            description?: string | null;
+            motivations?: string | null;
+            roles?: string[] | null;
+        };
+        /** FrequentedLocationDto */
+        FrequentedLocationDto: {
+            location: components["schemas"]["LocationRefDto"];
+            path: components["schemas"]["LocationRefDto"][];
         };
         /** FragmentPartDto */
         FragmentPartDto: {
