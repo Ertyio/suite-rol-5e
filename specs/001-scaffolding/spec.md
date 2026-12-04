@@ -117,9 +117,9 @@ not versioned. ADRs win over this table if they ever disagree.
 | FR-014 | The architecture tests shall fail when: a feature imports another feature; a feature's `domain` imports its `application`; `domain`/`application` code imports anything outside the Kotlin stdlib, `kotlinx.*` and the listed exceptions; any module other than `adapters/persistence-sqlite` imports SQLDelight or SQL drivers; any module or package uses a forbidden name (`common`, `shared`, `utils`, `helpers`, `misc`). Each rule is proven by a test fixture that violates it. | ADR-0002, TD-07, TD-08 |
 | FR-015 | If a dependency has a licence outside the allowlist or an unknown licence, the licence check shall fail and name the dependency and its licence. | TD-18, ADR-0008 |
 | FR-016 | When a commit message subject is not a Conventional Commit, the `commit-msg` hook shall reject it; when the `Refs:` footer is missing, it shall warn. The `pre-commit` hook shall run `scripts/check-docs.sh`, gitleaks, the SPDX check and the format check on staged files, and reject the commit if gitleaks finds a secret. | TD-22, ADR-0006, ADR-0013 |
-| FR-017 | When an agent tries to edit `LICENSE`, an ADR with `status: accepted` or a published migration, the Claude Code hook shall block the edit; after an allowed edit of a source file, it shall format that file. | TD-22, ADR-0008, ADR-0010, ADR-0011 |
+| FR-017 | When an agent tries to edit `LICENSE`, an ADR with `status: accepted` or a published migration, the Claude Code hook shall block the edit; when an agent edits a file inside a task worktree (branch `task/<scope>/<nn-slug>`), the hook shall block the edit unless the file matches the task's "Allowed files" in `specs/<scope>/tasks.md` of the session branch or is the task's report; after an allowed edit of a source file, it shall format that file. | TD-22, ADR-0008, ADR-0010, ADR-0011 |
 | FR-018 | When a branch is pushed, CI shall scan the new commits with gitleaks and run `scripts/setup.sh`, `scripts/test.sh` and `scripts/test.sh e2e`, cancelling an older run of the same branch; nightly and on demand it shall run `scripts/test.sh mutation` without blocking. No workflow uses `pull_request_target`; steps needing secrets are skipped for forks. | ADR-0012, ADR-0013 |
-| FR-019 | The repository shall define the sub-agents `test-writer`, `implementer`, `reviewer` and `researcher` with the models of TD-21 and tool restrictions: `reviewer` read-only; `test-writer` limited to test sources and step definitions; `implementer` limited to its task's allowed files. | TD-21 |
+| FR-019 | The repository shall define the sub-agents `test-writer`, `implementer`, `reviewer` and `researcher` with the models of TD-21 and tool restrictions: `reviewer` read-only; `test-writer` limited to test sources and step definitions; `implementer` limited to its task's allowed files. The path limits are enforced for the edit tools by the hook of FR-017; shell commands are covered by the instructions and by the orchestrator's verification. | TD-21 |
 | FR-020 | When the developer runs `scripts/dev.sh`, the system shall start the backend and the Vite dev server with `/api` proxied, and stop both on Ctrl+C. | TD-19 |
 | FR-021 | When the orchestrator runs `scripts/branch.sh pr <session>`, the system shall push the session branch and open a draft pull request to `main` filled from the repository template (spec, tag range, reports, review); if one is already open, it shall print its URL instead. | TD-23, ADR-0014 |
 
@@ -138,7 +138,8 @@ not versioned. ADRs win over this table if they ever disagree.
 
 Executable scenarios (source of truth for "done"):
 
-- `tests/acceptance/features/system/system-info.feature` — tags `@spec-001`
+- `tests/acceptance/features/system/system-info.feature` — tags `@spec-001`; scenarios tagged `@api`
+  run in Cucumber-JVM, scenarios tagged `@ui` run in Playwright (Cucumber excludes `@ui`)
 - `web/e2e/system-info.spec.ts` (Playwright) — cites the scenario it covers
 
 Requirements without a behaviour visible through the app are verified by automated checks or by the
@@ -149,15 +150,15 @@ review checklist, as listed.
 | FR-005 | Scenario "Consultar la información del sistema" |
 | FR-006 | Scenario "Una ruta desconocida de la API responde con un problema" |
 | FR-007, FR-008 | Unit tests of configuration resolution in `apps/api` |
-| FR-009, FR-010 | Playwright "La página de inicio muestra el nombre y la versión" (production build) |
+| FR-009, FR-010 | Scenario `@ui` "La página de inicio muestra el nombre y la versión", run by Playwright on the production build; `react/jsx-no-literals` and a unit test of the page title (FR-010 i18n) |
 | FR-011 | Drift test (fails on a deliberately modified copy in its own test) |
 | FR-012 | Type-check test fixture that uses a non-existent field (expected to fail compilation) |
 | FR-013 | Integration tests of `adapters/persistence-sqlite` in a temporary folder |
 | FR-014 | Konsist tests with violating fixtures |
 | FR-015 | Licence check run against a fixture with a disallowed licence |
 | FR-001-FR-004, FR-016, FR-020 | CI run on the branch + review checklist (clean clone, run twice, wrong-version simulation) |
-| FR-017, FR-019 | Review checklist: attempt each blocked edit; inspect agent files |
-| FR-018 | Green CI runs on `spec/001-scaffolding` for the push and manual mutation workflows |
+| FR-017, FR-019 | Hook tests (`.claude/hooks/*.test.mjs`) for every blocked path and the task-scope rule; review checklist: inspect agent files |
+| FR-018 | Green CI run on `spec/001-scaffolding` for the push workflow; the nightly workflow dispatched by hand on `main` right after the merge (GitHub only dispatches workflows on the default branch) |
 | FR-021 | The spec 001 pull request itself is opened with `scripts/branch.sh pr`; running it again prints the same URL |
 
 ## 7. Domain terms
@@ -186,7 +187,8 @@ None. M0 introduces no domain concepts.
 - `tests/core/` and `tests/specific/` (created before the stack was chosen) are removed: unit tests
   live in each module's `src/test`; the feature-template tags `@core`/`@specific` are replaced by the
   test level that runs the scenario (`@api` for Cucumber-JVM). See open question 2.
-- Hooks block the paths listed in FR-017 only.
+- Hooks block the paths listed in FR-017 only (amended on 2026-12-03, owner decision R05: FR-017 also blocks
+  edits outside the task's allowed files in a task worktree).
 
 Added later; confirmed by the owner on 2026-12-03:
 
@@ -195,6 +197,17 @@ Added later; confirmed by the owner on 2026-12-03:
 - The ArcMutate key lives in a gitignored local file and in a GitHub Actions secret; the build picks
   ArcMutate when the key is present and plain PIT otherwise.
 - `README.md` contents listed in §2.2 (Docs).
+
+Added after the review; confirmed by the owner on 2026-12-03 (decisions R01-R08):
+
+- A POM that declares several licences is read as a choice (OR): the dependency passes if one of them is
+  allowed (e.g. Logback, EPL-1.0 or LGPL-2.1). A dependency whose licences must all apply gets an
+  exception with its reason in `config/licences/`.
+- ArcMutate (proprietary, free licence for open-source projects, used only by the nightly CI and locally,
+  never distributed) is covered by the ADR-0008 amendment for build/test tools. Its licence is registered
+  for the root package `io.github.ertyio`, which covers `io.github.ertyio.suiterol` (plan §8).
+- The `<title>` of the page is set from the i18n catalog at startup; ESLint `react/jsx-no-literals`
+  (`eslint-plugin-react`, MIT, development only) rejects literal text in JSX.
 
 ## 9. Open questions
 
@@ -224,3 +237,13 @@ Added later; confirmed by the owner on 2026-12-03:
   dependency-license-report plugin breaks the configuration cache) and covers the modules' runtime and test
   classpaths, not the build-logic or tool classpaths; ESLint 9 and TypeScript 5.9 stay pinned until their
   plugins support the next major (review at the start of M1a); `npm audit` findings are triaged in the review
+- 2026-12-03 — review (`docs/reports/001-scaffolding/2026-12-03-all-review.md`): changes requested; T15 fixes the
+  findings that need no owner decision (F1-F5, F7, F12-F14, F16 via C06)
+- 2026-12-03 — owner decisions R01-R08 on the review (T16): R01 a database newer than the app and the migration
+  path test (F6) move to the first spec of M1a; R02 page title from i18n and `react/jsx-no-literals`; R03 the
+  Playwright scenario is a `@ui` scenario of `system-info.feature` (§6), Cucumber excludes `@ui`; R04 the
+  nightly workflow is dispatched on `main` right after the merge (§6, FR-018); R05 FR-017 and FR-019 amended:
+  the hook enforces the task's allowed files; R06 several POM licences are read as OR (§8); R07
+  `scripts/install-browser-deps.sh` replaces the direct `node`/`npx` calls in CI and the README (ADR-0012);
+  R08 ArcMutate covered by the ADR-0008 amendment, root package `io.github.ertyio` (§8). The nightly workflow
+  hands the `ARCMUTATE_LICENCE` secret to ArcMutate through the gitignored key file

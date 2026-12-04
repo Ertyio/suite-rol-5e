@@ -320,5 +320,57 @@ test commit is signed (ADR-0014). Never disable commit signing; if it fails, sto
   - [ ] Each of F1, F2 reproduced first, then fixed: the injected fault fails `scripts/test.sh` (and is removed)
   - [ ] `scripts/test.sh all` exits 0; `scripts/test.sh` passes with Gradle `--offline` after `setup.sh`
   - [ ] Report written
-- **Status:** todo
+- **Status:** done
 
+
+## T16 — Owner decisions on the review (R02, R03, R05-R07, ArcMutate key in CI)
+
+- **Branch / worktree:** `task/001-scaffolding/16-review-decisions`
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** T15; spec amendment of 2026-12-03 (changelog entry "owner decisions R01-R08")
+- **Read first:** spec FR-010, FR-017, FR-018, FR-019, §6 and §8 (as amended); `system-info.feature` (new `@ui`
+  scenario); the review findings F8, F9, F11, F14, F15; ADR-0012 §3; `.claude/hooks/guard.mjs` and its tests
+- **Scope:**
+  - R02 (F8): the page `<title>` comes from the i18n catalog (`document.title` set at startup; no literal title text
+    in `web/index.html`), with a unit test; add `eslint-plugin-react` (MIT, dev only) and enable
+    `react/jsx-no-literals` for `web/src/**` (tests excluded); fix any literal it finds.
+  - R03 (F9): `web/e2e/system-info.spec.ts` cites the `@ui` scenario "La página de inicio muestra el nombre y la
+    versión" of `tests/acceptance/features/system/system-info.feature` (the scenario already exists).
+  - R05 (F11): a new rule in `.claude/hooks/guard.mjs` (FR-017 as amended). When the edited file's git work tree is
+    on a branch `task/<scope>/<nn>-<slug>` with `<scope>` = `NNN-slug`: read `specs/<scope>/tasks.md` from the ref
+    `spec/<scope>` (never the work tree copy, which the agent could edit); take the block `## T<nn> — …`; the
+    patterns are the backtick spans of its "Allowed files" item (up to the next top-level `- **` item), relative to
+    the repository root, with `*` (within a segment), `**` (any depth) and `{a,b}`; a trailing `/` means the whole
+    folder. Also allowed: the task's report `docs/reports/<scope>/*-T<nn>-report.md`. Not allowed: anything else,
+    with a message naming the task and its patterns. Blocked as well, with a clear message: a task branch whose
+    tasks file, task block or "Allowed files" cannot be found, and task branches of a phase scope. Any other
+    branch (main checkout, session branches, detached HEAD) and files outside a git work tree stay unrestricted.
+    Tests in `guard.test.mjs` with a temporary repository (session branch + task worktree). Document the pattern
+    syntax in `docs/templates/tasks.md`, one line in `CLAUDE.md` (Sessions and sub-agents) and one line in the
+    `implementer` and `test-writer` agent files.
+  - R06 (F14): `config/licences/README.md` explains both allowlists, exceptions, and that several licences in one
+    POM are read as a choice (OR), with the exception route when all must apply.
+  - R07 (F15): `scripts/install-browser-deps.sh` (prints the pinned Playwright version for the CI cache key, and
+    installs Chromium's system libraries with `sudo`); `ci.yml` and `README.md` use it instead of `node`/`npx`.
+  - ArcMutate key: when `ARCMUTATE_LICENCE` is non-empty and no key file exists at the repository root, the
+    `mutation` level of `scripts/test.sh` writes it to `arcmutate-licence.txt` (mode 600, never printed) before
+    running; update the comments in `nightly.yml` and `suite.mutation.gradle.kts` accordingly.
+- **Out of scope:** F6 (moved to M1a); the OR semantics in code (only documented); `npm audit` advisories (C06,
+  M1a); ESLint/TypeScript major versions (C04, M1a); new licences in the allowlists (report them instead).
+- **Allowed files:**
+  - `web/index.html`, `web/src/**`, `web/eslint.config.{js,mjs,ts}`, `web/package.json`, `web/package-lock.json`
+  - `web/e2e/system-info.spec.ts`
+  - `.claude/hooks/guard.mjs`, `.claude/hooks/guard.test.mjs`, `.claude/agents/{implementer,test-writer}.md`,
+    `CLAUDE.md`, `docs/templates/tasks.md`
+  - `config/licences/README.md`
+  - `scripts/install-browser-deps.sh`, `.github/workflows/{ci,nightly}.yml`, `README.md`
+  - `scripts/test.sh`, `build-logic/src/main/kotlin/suite.mutation.gradle.kts`
+- **Done when:**
+  - [ ] An injected literal text in a component makes `scripts/test.sh web` fail (removed afterwards)
+  - [ ] Hook tests cover: allowed pattern, `**` and `{a,b}`, the task report, a blocked path, a tasks file edited
+        only in the work tree (ignored), missing task block, phase task branch, session branch and main unrestricted
+  - [ ] A dummy `ARCMUTATE_LICENCE` with no key file creates `arcmutate-licence.txt` with mode 600 and does not
+        print it (file removed afterwards; never read or touch a real key file)
+  - [ ] `scripts/test.sh all` exits 0; `scripts/check-docs.sh` exits 0
+  - [ ] Report written
+- **Status:** in-progress
