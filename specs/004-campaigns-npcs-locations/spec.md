@@ -324,11 +324,12 @@ only in the interface, plus one short journey):
   successful save clears every field error of the sheet; a failed roles save keeps the roles shown.
 - T14 details, confirmed by the owner on 2026-12-04: renaming or moving a location reindexes the NPCs that
   frequent it (or a location inside it) even when only the case changes; an NPC that frequents no location has
-  no `locations` field in its search document.
+  no `locations` field in its search document; the `locations` text joins the entries ("Name Disambiguator") with
+  ", " (internal search text, not an input; a comma inside a name only shows in the result fragment).
 - **Adding frequented locations (owner's decision, 2026-12-04):** on the NPC sheet the game master adds
   locations one at a time: an "Añadir ubicación" button shows a single field to choose one location; there is
-  no list of locations separated by commas, because location names may contain commas. Agent-introduced detail
-  (not yet confirmed): the field is a searchable selector of existing locations, like "Inside", and choosing
+  no list of locations separated by commas, because location names may contain commas. Agent-introduced detail,
+  **confirmed by the owner on 2026-12-04**: the field is a searchable selector of existing locations, like "Inside", and choosing
   one saves it at once (FR-027); creating a new location from that field is not part of this spec.
 
 ## 9. Open questions
@@ -357,3 +358,4 @@ only in the interface, plus one short journey):
 - 2026-12-04 — automatic saving details of §8 confirmed by the owner
 - 2026-12-04 — T11 rework and T14 details of §8 confirmed; owner's decision: frequented locations are added one
   at a time from an "Añadir ubicación" button
+- 2026-12-04 — T14 search text separator and the "Añadir ubicación" selector detail of §8 confirmed by the owner
