@@ -119,7 +119,7 @@ repository's `findByNameKey`. Every write use case calls its search indexer insi
 | Suggestions | `GET npc-roles?prefix=` / `location-types?prefix=` → `[string]`, at most 20, sorted |
 | Frequents | `PUT` / `DELETE …/npcs/{npcId}/frequented-locations/{locationId}` → 204; `GET …/npcs/{npcId}/frequented-locations` → `[{location: EntityRef, path: [EntityRef]}]` |
 | NPCs of a location | `GET …/locations/{id}/npcs?includeContained=false` → `[{npc: EntityRef, location: EntityRef, relativePath: [EntityRef]}]`; `POST …/locations/{id}/npcs` (NPC create body) → 201 `Npc` |
-| Search | `GET search?q=` → `{results: [{type: "NPC"\|"LOCATION", id, name, disambiguator?, matchedField?, fragment?: [{text, highlighted}]}]}`; empty `q` → no results |
+| Search | `GET search?q=` → `{results: [{type: "NPC"\|"LOCATION", id, name, disambiguator?, matchedField?, fragment?: [{text, highlighted}], approximate: boolean}]}`; empty `q` → no results (FR-029 amendment: `approximate`) |
 | Problems | `type: urn:suite-rol-5e:problem:<slug>`; `validation-failed` 400 + `errors: [{field, code}]`; `duplicate-name` 409 + `matches: [EntityRef]`; `campaign-name-taken`, `campaign-newer-version`, `location-cycle` 409; `deletion-not-confirmed` 400; `not-found` 404 |
 
 ### 2.7 Web
@@ -155,6 +155,12 @@ repository's `findByNameKey`. Every write use case calls its search indexer insi
 `name`/`disambiguator` rows match come first, then the rest, each group by `bm25`; for non-name matches the
 best row's field and `highlight()` output (converted to `{text, highlighted}` parts, fragment ≤ 120
 characters) are returned.
+
+**Fuzzy search (FR-029, amendment)**: `2.sqm` also creates `search_vocab` (`fts5vocab(search_entry, 'row')`).
+For each searched word of ≥ 4 characters, `features/search` reads the candidate terms from `search_vocab`
+(through `SearchIndexStore`), keeps those whose beginning is within the allowed optimal-string-alignment
+distance of the folded word (pure Kotlin), and runs a second FTS query with those terms. Entities found only
+that way are returned after the exact/prefix ones, with `approximate = true`.
 
 **F6**: `SqliteDatabases.open` reads `PRAGMA user_version` first and throws `NewerSchemaVersion` without
 creating, migrating or writing when it is greater than the schema version.

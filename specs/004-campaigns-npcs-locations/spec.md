@@ -36,7 +36,8 @@ Decisions taken by the owner for this spec: doc 21 (S05-A: F6) and doc 22 (Q01-Q
 - **Frequents** (US-009): `FREQUENTS` links in `features/links`; creating an NPC from a location links
   it in the same transaction; NPCs of contained locations on request.
 - **Search** (US-019, partial, doc 22 Q01-A): criteria 1 (case), 4 (name before text), 5 (accents) and
-  7 (keyboard shortcut), plus the "match in the text" indication, over NPCs and locations.
+  7 (keyboard shortcut), plus the "match in the text" indication, over NPCs and locations; and
+  **approximate (fuzzy) search** for misspelled words (owner request of 2026-12-04, US-019-9).
 - **Architecture:** `core/campaign`, `core/entity-graph` (only `NPC`, `LOCATION`, `FREQUENTS` and
   `Visibility`, doc 22 Q09-A), `features/{npcs,locations,links,search}`, their persistence in
   `adapters/persistence-sqlite`, REST routes in `adapters/rest`, wiring in `apps/api`.
@@ -60,7 +61,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | `GET /campaigns/{campaignId}/location-types?prefix=` | Type suggestions | FR-018 |
 | `PUT` · `DELETE …/npcs/{npcId}/frequented-locations/{locationId}` | Add / remove a frequents link | FR-021 |
 | `POST …/locations/{locationId}/npcs` · `GET …/locations/{locationId}/npcs?includeContained=` | Create an NPC from a location · NPCs of a location | FR-022, FR-023 |
-| `GET /campaigns/{campaignId}/search?q=` | Direct search | FR-024, FR-025 |
+| `GET /campaigns/{campaignId}/search?q=` | Direct search | FR-024, FR-025, FR-029 |
 
 ## 3. Out of scope
 
@@ -137,6 +138,7 @@ values are trimmed; a name made only of spaces is empty.
 |----|--------------------|-------|
 | FR-024 | When the game master searches a text, the system shall return up to 50 NPCs and locations whose name, disambiguator, description, motivations or tags contain words starting with the searched words, ignoring case and accents; results matching in the name come before those matching only in other fields. | US-019-1, -4, -5 |
 | FR-025 | Each result shall show its type, name and disambiguator; when the match is not in the name, it shall name the field and show a fragment with the match highlighted. Choosing a result opens its sheet. | US-019 (text match) |
+| FR-029 | When a searched word of 4 or more characters is misspelled, the system shall also return the entities that have an indexed word within the allowed edit distance of it, comparing the searched word with the beginnings of each indexed word whose length differs from the searched word's by at most the allowed edits (1 edit for words of 4-7 characters, 2 for 8 or more; an insertion, deletion, substitution or swap of two adjacent letters is one edit; case and accents ignored). Exact and prefix matches always come before approximate-only matches, and an approximate result is marked as such (when the match is not in the name, its fragment highlights the approximated word). With several searched words, each word must match, exactly or approximately. | US-019-9 |
 | FR-026 | Every create or update of an NPC or a location shall update its search document in the same transaction as the write, so a search right after the write finds the new values and no longer finds the old ones. | ADR-0010 |
 
 ### Web shell (doc 22 Q07-A)
@@ -195,6 +197,7 @@ only in the interface, plus one short journey):
 | FR-023 | "Ver los PNJs de las ubicaciones contenidas" |
 | FR-024, FR-025 | "Buscar sin distinguir mayúsculas"; "Buscar sin distinguir tildes"; "El nombre va antes que el texto"; "Se indica la coincidencia en el texto" |
 | FR-026 | "Tras renombrar, la búsqueda encuentra el nombre nuevo y no el antiguo" |
+| FR-029 | "Encontrar un nombre mal escrito"; "Encontrar un nombre a medio escribir con una errata"; "Lo exacto va antes que lo aproximado"; "Las palabras cortas no se buscan de forma aproximada"; "Dos erratas en una palabra corta no encuentran nada" |
 | FR-027, FR-028 | `@ui` "Abrir la búsqueda con el atajo de teclado sin perder la pantalla" |
 | Journey | `@ui` "Crear Puerto Gris, crear Elira desde allí y encontrarla buscando" |
 | NFR-001-NFR-003, NFR-005 | Architecture tests, unit tests, OpenAPI drift check |
@@ -244,6 +247,15 @@ only in the interface, plus one short journey):
 - **New:** story US-001 gains criterion 7 (unique campaign name) and US-008's scope mentions drag and
   drop, so the stories match the owner's answers Q04-C and Q06-B.
 
+- T03 contract details, confirmed by the owner on 2026-12-04: the relative path of an NPC of a contained
+  location runs from just below the open location down to the NPC's location; a multi-word search needs
+  every word; a repeated role or type tag keeps its first spelling.
+- **Fuzzy search (amendment, pending the owner's confirmation):** the thresholds of FR-029 (no fuzzy below
+  4 characters, 1 edit up to 7, 2 from 8), comparing with the beginning of indexed words (so a half-typed
+  word with a typo still matches), adjacent swaps counting as one edit, and approximate results always after
+  exact and prefix ones. Implemented with the FTS5 vocabulary table (`fts5vocab`) and an edit distance
+  computed in `features/search`; no new dependency.
+
 ## 9. Open questions
 
 - None.
@@ -252,3 +264,6 @@ only in the interface, plus one short journey):
 
 - 2026-12-04 — created (draft) from the owner's answers to doc 22 (and doc 21 S05)
 - 2026-12-04 — approved by the owner, including the §8 assumptions marked **New**
+- 2026-12-04 — amended at the owner's request: approximate (fuzzy) search, FR-029 and US-019 criterion 9;
+  T03 contract details confirmed (§8). Also at the owner's request, outside this spec's scope, a fix of the
+  `build-logic` TestKit tests (catalog copied into the sample projects; commit `ea5abdf`)

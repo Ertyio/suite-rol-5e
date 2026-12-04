@@ -37,11 +37,13 @@ lo relacionado se explora desde la ficha (US-020).
 6. Dado que busco un texto que solo está en una parte secreta, entonces el resultado aparece y se indica que la coincidencia es en la parte secreta.
 7. Dado cualquier pantalla de la campaña, cuando uso el atajo de teclado de búsqueda, entonces se abre la búsqueda sin perder lo que estaba viendo.
 8. Dado una campaña con 2.000 elementos, cuando busco, entonces los resultados aparecen en menos de 300 ms.
+9. Dado el PNJ Elira, cuando busco "Elria" o "Eliar" (mal escrito), entonces la app la encuentra, marcada como coincidencia aproximada y después de las coincidencias exactas.
 
 ## Alcance
 
 - Búsqueda de texto en nombres, descripciones, motivaciones, partes secretas, notas y etiquetas.
 - Filtros por tipo; insensible a mayúsculas y tildes; nombre antes que texto.
+- Búsqueda aproximada: tolera erratas en las palabras buscadas (los nombres no siempre se recuerdan bien escritos).
 - Atajo de teclado global dentro de la campaña.
 
 ## Fuera de alcance

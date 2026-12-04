@@ -150,6 +150,68 @@ Característica: Búsqueda directa
     Y busco "elira"
     Entonces los resultados incluyen a "Elira"
 
+  @api @FR-029 @T06 @pending
+  Esquema del escenario: Encontrar un nombre mal escrito
+    Dado que existe el PNJ "Elira"
+    Y que existe la ubicación "Puerto Gris"
+    Cuando busco "<texto>"
+    Entonces los resultados incluyen a "<resultado>"
+    Y el resultado "<resultado>" es aproximado
+
+    Ejemplos:
+      | texto    | resultado   |
+      | Elria    | Elira       |
+      | Eliar    | Elira       |
+      | Ellira   | Elira       |
+      | Elra     | Elira       |
+      | Pueto    | Puerto Gris |
+      | Puertto  | Puerto Gris |
+
+  @api @FR-029 @T06 @pending
+  Escenario: Encontrar un nombre a medio escribir con una errata
+    Dado que existe el PNJ "Bartolomeo"
+    Cuando busco "Brato"
+    Entonces los resultados incluyen a "Bartolomeo"
+    Y el resultado "Bartolomeo" es aproximado
+
+  @api @FR-029 @T06 @pending
+  Escenario: Las palabras largas admiten dos erratas
+    Dado que existe la ubicación "Ventormenta"
+    Cuando busco "Vemtormemta"
+    Entonces los resultados incluyen a "Ventormenta"
+    Y el resultado "Ventormenta" es aproximado
+
+  @api @FR-029 @T06 @pending
+  Escenario: Lo exacto va antes que lo aproximado
+    Dado que existe el PNJ "Mara"
+    Y que existe el PNJ "Marta"
+    Cuando busco "Marta"
+    Entonces el primer resultado es "Marta"
+    Y el resultado "Marta" no es aproximado
+    Y el resultado "Mara" es aproximado
+    Y el resultado "Marta" aparece antes que "Mara"
+
+  @api @FR-029 @FR-025 @T06 @pending
+  Escenario: Una errata en el texto se resalta en el fragmento
+    Dado que existe la ubicación "Puerto Gris" con la descripción "Puerto de pescadores"
+    Cuando busco "pescaderes"
+    Entonces los resultados incluyen a "Puerto Gris"
+    Y el resultado "Puerto Gris" es aproximado
+    Y el resultado "Puerto Gris" indica la coincidencia en "description"
+    Y el fragmento del resultado "Puerto Gris" resalta "pescadores"
+
+  @api @FR-029 @T06 @pending
+  Escenario: Las palabras cortas no se buscan de forma aproximada
+    Dado que existe el PNJ "Ana"
+    Cuando busco "Ama"
+    Entonces los resultados no incluyen a "Ana"
+
+  @api @FR-029 @T06 @pending
+  Escenario: Dos erratas en una palabra corta no encuentran nada
+    Dado que existe el PNJ "Elira"
+    Cuando busco "Alria"
+    Entonces los resultados no incluyen a "Elira"
+
   @ui @FR-027 @FR-028 @T13 @pending
   Escenario: Abrir la búsqueda con el atajo de teclado sin perder la pantalla
     Dado que existe el PNJ "Elira"

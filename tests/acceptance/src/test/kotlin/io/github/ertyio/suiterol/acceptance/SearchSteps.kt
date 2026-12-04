@@ -64,6 +64,13 @@ class SearchSteps {
         assertTrue(field == null || field is JsonNull, "result '$key' should be a name match, has field $field")
     }
 
+    @Entonces("el resultado {string} es aproximado")
+    fun resultApproximate(key: String) =
+        assertTrue(result(key).getValue("approximate").jsonPrimitive.boolean, "result '$key' should be approximate")
+
+    @Entonces("el resultado {string} no es aproximado")
+    fun resultExact(key: String) = assertTrue(!result(key).getValue("approximate").jsonPrimitive.boolean, "result '$key' should be exact")
+
     /** Some part of the fragment is highlighted and contains [text] (ignoring case). */
     @Entonces("el fragmento del resultado {string} resalta {string}")
     fun fragmentHighlights(
