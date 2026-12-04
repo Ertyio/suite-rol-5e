@@ -11,6 +11,7 @@ import { NotFoundPage } from "./NotFoundPage";
 import { CampaignShell } from "./CampaignShell";
 import { CampaignListPage } from "../features/campaigns/CampaignListPage";
 import { SectionPlaceholder } from "../features/campaigns/SectionPlaceholder";
+import { NpcsPage } from "../features/npcs/NpcsPage";
 
 const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFoundPage });
 
@@ -37,7 +38,7 @@ const campaignIndexRoute = createRoute({
 const npcsRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: "npcs/{-$npcId}",
-  component: () => <SectionPlaceholder section="npcs" />,
+  component: NpcsPage,
 });
 
 const locationsRoute = createRoute({

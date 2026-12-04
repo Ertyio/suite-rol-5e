@@ -69,5 +69,49 @@
     "error": "No se pudo cargar la campaña.",
     "npcs": "PNJs",
     "locations": "Ubicaciones"
+  },
+  "npcs": {
+    "title": "PNJs",
+    "list": {
+      "label": "Lista de PNJs",
+      "loading": "Cargando los PNJs…",
+      "error": "No se pudieron cargar los PNJs.",
+      "empty": "Todavía no hay PNJs. Crea el primero."
+    },
+    "create": {
+      "open": "Nuevo PNJ",
+      "title": "Nuevo PNJ",
+      "submit": "Crear",
+      "cancel": "Cancelar"
+    },
+    "fields": {
+      "name": "Nombre",
+      "disambiguator": "Distintivo",
+      "description": "Descripción",
+      "motivations": "Motivaciones",
+      "roles": "Roles",
+      "rolesHelp": "Escribe un rol y pulsa Intro. Se sugieren los ya usados en la campaña.",
+      "removeRole": "Quitar el rol {{role}}"
+    },
+    "sheet": {
+      "label": "Ficha de {{name}}",
+      "none": "Elige un PNJ de la lista o crea uno nuevo.",
+      "loading": "Cargando la ficha…",
+      "notFound": "No se encontró ese PNJ.",
+      "error": "No se pudo cargar la ficha.",
+      "save": "Guardar",
+      "saved": "Cambios guardados."
+    },
+    "duplicate": {
+      "title": "Ya existe un PNJ con ese nombre",
+      "intro": "Estos PNJs ya se llaman así. Puedes abrir uno de ellos o continuar y añadir un distintivo al nuevo.",
+      "open": "Abrir",
+      "openNamed": "Abrir {{name}}",
+      "disambiguator": "Distintivo del nuevo PNJ",
+      "disambiguatorHelp": "Por ejemplo, «del puerto».",
+      "confirm": "Continuar con este distintivo",
+      "cancel": "Cancelar",
+      "invalid": "Ese distintivo no es válido."
+    }
   }
 }
