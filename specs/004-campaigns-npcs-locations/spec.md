@@ -296,7 +296,8 @@ only in the interface, plus one short journey):
   feature off, is recorded as a future improvement in roadmap §5).
 - **NPCs found by their locations (amendment at the owner's request, 2026-12-04):** the owner decided that a
   game master may search an NPC by its name plus a location (FR-031), that locations containing the frequented
-  one count, and that these matches stay out of the name group. Agent-introduced details: the NPC's search
+  one count, and that these matches stay out of the name group. Agent-introduced details, confirmed by the owner
+  on 2026-12-04: the NPC's search
   document gains a field `locations` holding the names and disambiguators of every frequented location and of
   all their containing locations, each once; it is never secret; it is rebuilt inside the transaction of the
   write that changes it (FR-026), through ports wired in the composition root; the web names the field
@@ -323,3 +324,4 @@ only in the interface, plus one short journey):
 - 2026-12-04 — T08 NPC details and the search ranking details of §8 confirmed by the owner
 - 2026-12-04 — amended at the owner's request: NPCs found by the locations they frequent (FR-031, FR-026,
   US-019 criterion 12); new task T14
+- 2026-12-04 — details of the FR-031 amendment (§8) confirmed by the owner
