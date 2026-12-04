@@ -327,6 +327,268 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The root locations with their contained ones. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LocationNodeDto"][];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create a location, at the root or inside `parentId`. A name equal (ignoring case, accents and extra spaces)
+         *     to another location's is refused unless a disambiguator that is not yet used with that name is given.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateLocationRequest"];
+                };
+            };
+            responses: {
+                /** @description The created location. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LocationDto"];
+                    };
+                };
+                /** @description `validation-failed`: a field is invalid. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or parent. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `duplicate-name`: the name is already used. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["DuplicateNameProblem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/locations/{locationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a location with its path from the root and its directly contained locations. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    locationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The location. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LocationDto"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or location. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a location. The body is a JSON object with optional `name`, `disambiguator`, `description`, `types`
+         *     and `parentId`: an absent member is unchanged and `null` clears it; `parentId: null` moves the location (with
+         *     its contained locations) to the root.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    locationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["JsonElement"];
+                    };
+                };
+            };
+            responses: {
+                /** @description The updated location. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LocationDto"];
+                    };
+                };
+                /** @description `validation-failed`: a field is invalid. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign, location or parent. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `duplicate-name`, or `location-cycle` (no `matches`). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["DuplicateNameProblem"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/location-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Type tags already used in the campaign that start with `prefix` (ignoring case and accents), sorted,
+         *     at most 20.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    prefix?: string;
+                };
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The tags. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string[];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{campaignId}/search": {
         parameters: {
             query?: never;
@@ -432,6 +694,45 @@ export interface components {
         };
         /** JsonElement */
         JsonElement: Record<string, never>;
+        /** LocationNodeDto */
+        LocationNodeDto: {
+            id: string;
+            name: string;
+            disambiguator?: string | null;
+            children: components["schemas"]["LocationNodeDto"][];
+        };
+        /** CreateLocationRequest */
+        CreateLocationRequest: {
+            name?: string;
+            disambiguator?: string | null;
+            description?: string | null;
+            types?: string[] | null;
+            parentId?: string | null;
+        };
+        /** LocationRefDto */
+        LocationRefDto: {
+            id: string;
+            name: string;
+            disambiguator?: string | null;
+        };
+        /** LocationDto */
+        LocationDto: {
+            id: string;
+            name: string;
+            disambiguator?: string | null;
+            description?: string | null;
+            types: string[];
+            parentId?: string | null;
+            path: components["schemas"]["LocationRefDto"][];
+            children: components["schemas"]["LocationRefDto"][];
+        };
+        /** DuplicateNameProblem */
+        DuplicateNameProblem: {
+            type: string;
+            title: string;
+            status: number;
+            matches: components["schemas"]["LocationRefDto"][];
+        };
         /** FragmentPartDto */
         FragmentPartDto: {
             text: string;

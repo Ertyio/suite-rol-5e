@@ -16,7 +16,7 @@ Característica: Ubicaciones
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-015 @FR-016 @T07 @pending
+  @api @FR-015 @FR-016 @T07
   Escenario: Crear una ubicación sin ubicación superior
     Cuando creo la ubicación "Puerto Gris"
     Entonces la respuesta tiene el estado 201
@@ -29,7 +29,7 @@ Característica: Ubicaciones
     Entonces la raíz del árbol de ubicaciones es, en este orden:
       | Puerto Gris |
 
-  @api @FR-015 @FR-016 @T07 @pending
+  @api @FR-015 @FR-016 @T07
   Escenario: Crear una ubicación dentro de otra y ver su ruta
     Dado que existe la ubicación "Puerto Gris"
     Cuando creo la ubicación "La Sirena Varada" dentro de "Puerto Gris"
@@ -42,7 +42,7 @@ Característica: Ubicaciones
     Cuando consulto la ubicación "La Sirena Varada"
     Entonces la ruta de la ubicación es "Puerto Gris › La Sirena Varada"
 
-  @api @FR-016 @T07 @pending
+  @api @FR-016 @T07
   Escenario: La ruta recorre todos los niveles
     Dado que existe la ubicación "Reino de Marea"
     Y que existe la ubicación "Puerto Gris" dentro de "Reino de Marea"
@@ -50,7 +50,7 @@ Característica: Ubicaciones
     Cuando consulto la ubicación "La Sirena Varada"
     Entonces la ruta de la ubicación es "Reino de Marea › Puerto Gris › La Sirena Varada"
 
-  @api @FR-017 @T07 @pending
+  @api @FR-017 @T07
   Escenario: Mover una ubicación con sus contenidas
     Dado que existe la ubicación "Reino de Marea"
     Y que existe la ubicación "Puerto Gris"
@@ -64,7 +64,7 @@ Característica: Ubicaciones
     Cuando consulto la ubicación "Reino de Marea"
     Entonces las ubicaciones contenidas son "Puerto Gris"
 
-  @api @FR-017 @T07 @pending
+  @api @FR-017 @T07
   Escenario: Mover una ubicación a la raíz
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "La Sirena Varada" dentro de "Puerto Gris"
@@ -89,7 +89,7 @@ Característica: Ubicaciones
     Cuando arrastro "Puerto Gris" al área de la raíz del árbol
     Entonces "Puerto Gris" vuelve a la raíz del árbol
 
-  @api @FR-018 @T07 @pending
+  @api @FR-018 @T07
   Escenario: Completar una ubicación con descripción y tipos
     Dado que existe la ubicación "Puerto Gris"
     Cuando completo la ubicación "Puerto Gris" con la descripción "Puerto de pescadores y contrabandistas" y los tipos "ciudad; puerto "
@@ -98,14 +98,14 @@ Característica: Ubicaciones
     Entonces el campo "description" de la respuesta es "Puerto de pescadores y contrabandistas"
     Y la lista "types" de la respuesta contiene exactamente "ciudad; puerto"
 
-  @api @FR-018 @T07 @pending
+  @api @FR-018 @T07
   Escenario: Los tipos repetidos se guardan una sola vez
     Dado que existe la ubicación "Puerto Gris"
     Cuando completo la ubicación "Puerto Gris" con la descripción "Puerto" y los tipos "ciudad;  Ciudad ;ciudad"
     Entonces la respuesta tiene el estado 200
     Y la lista "types" de la respuesta tiene 1 elementos
 
-  @api @FR-018 @T07 @pending
+  @api @FR-018 @T07
   Escenario: Sugerencias de tipos de ubicación
     Dado que existe la ubicación "Puerto Gris" con los tipos "ciudad; puerto"
     Y que existe la ubicación "La Sirena Varada" con los tipos "taberna"
@@ -117,14 +117,14 @@ Característica: Ubicaciones
     Cuando consulto los tipos de ubicación que empiezan por "z"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-018 @T07 @pending
+  @api @FR-018 @T07
   Escenario: Un tipo nuevo se acepta aunque no se haya usado
     Dado que existe la ubicación "Puerto Gris" con los tipos "ciudad"
     Cuando creo la ubicación "Faro del Cuervo" con los tipos "atalaya"
     Entonces la respuesta tiene el estado 201
     Y la lista "types" de la respuesta contiene exactamente "atalaya"
 
-  @api @FR-019 @T07 @pending
+  @api @FR-019 @T07
   Escenario: Una ubicación no puede quedar dentro de sí misma
     Dado que existe la ubicación "Puerto Gris"
     Cuando muevo la ubicación "Puerto Gris" dentro de sí misma
@@ -133,7 +133,7 @@ Característica: Ubicaciones
     Cuando consulto la ubicación "Puerto Gris"
     Entonces la ubicación no tiene ubicación superior
 
-  @api @FR-019 @T07 @pending
+  @api @FR-019 @T07
   Escenario: Ni dentro de una de sus contenidas
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "La Sirena Varada" dentro de "Puerto Gris"
@@ -149,7 +149,7 @@ Característica: Ubicaciones
     Cuando consulto la ubicación "Puerto Gris"
     Entonces la ubicación no tiene ubicación superior
 
-  @api @FR-020 @T07 @pending
+  @api @FR-020 @T07
   Escenario: El árbol ordena cada nivel sin distinguir mayúsculas ni tildes
     Dado que existe la ubicación "Zafiro"
     Y que existe la ubicación "bahía del Faro"
@@ -181,7 +181,7 @@ Característica: Ubicaciones
     Cuando pliego "Puerto Gris" con el teclado
     Entonces no veo "La Sirena Varada"
 
-  @api @FR-013 @T07 @pending
+  @api @FR-013 @T07
   Escenario: Ubicación con el mismo nombre
     Dado que existe la ubicación "Puerto Gris"
     Cuando creo la ubicación "puerto gris"
@@ -191,7 +191,7 @@ Característica: Ubicaciones
     Cuando consulto el árbol de ubicaciones
     Entonces la respuesta tiene 1 elementos
 
-  @api @FR-013 @FR-014 @T07 @pending
+  @api @FR-013 @FR-014 @T07
   Escenario: Dos ubicaciones con el mismo nombre se distinguen con un distintivo
     Dado que existe la ubicación "Puerto Gris"
     Cuando creo la ubicación "Puerto Gris" con el distintivo "de la costa norte"
@@ -205,7 +205,7 @@ Característica: Ubicaciones
       | Puerto Gris                     |
       | Puerto Gris (de la costa norte) |
 
-  @api @FR-014 @T07 @pending
+  @api @FR-014 @T07
   Escenario: El distintivo se muestra en la ruta
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Puerto Gris" con el distintivo "de la costa norte"
@@ -213,7 +213,7 @@ Característica: Ubicaciones
     Cuando consulto la ubicación "La Sirena Varada"
     Entonces la ruta de la ubicación es "Puerto Gris (de la costa norte) › La Sirena Varada"
 
-  @api @FR-013 @T07 @pending
+  @api @FR-013 @T07
   Escenario: Renombrar una ubicación con el nombre de otra se rechaza
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Bahía del Faro"
@@ -228,7 +228,7 @@ Característica: Ubicaciones
     Cuando creo el PNJ "Puerto Gris"
     Entonces la respuesta tiene el estado 201
 
-  @api @FR-002 @T07 @pending
+  @api @FR-002 @T07
   Escenario: No se crea una ubicación sin nombre
     Cuando intento crear un elemento de tipo "ubicación" con el nombre ""
     Entonces la respuesta tiene el estado 400
@@ -237,7 +237,7 @@ Característica: Ubicaciones
     Cuando consulto el árbol de ubicaciones
     Entonces la respuesta es una lista vacía
 
-  @api @FR-002 @T07 @pending
+  @api @FR-002 @T07
   Esquema del escenario: Un campo de ubicación demasiado largo se rechaza
     Cuando intento crear una ubicación con el campo "<campo>" de <longitud> caracteres
     Entonces la respuesta tiene el estado 400
@@ -253,7 +253,7 @@ Característica: Ubicaciones
       | description   | 10001    |
       | types         | 41       |
 
-  @api @FR-009 @T07 @pending
+  @api @FR-009 @T07
   Esquema del escenario: Las ubicaciones de una campaña desconocida responden con un problema
     Cuando hago una petición "<método>" a "<ruta>" con una campaña desconocida
     Entonces la respuesta tiene el estado 404
@@ -265,13 +265,13 @@ Característica: Ubicaciones
       | POST   | /api/campaigns/{campaignId}/locations            |
       | GET    | /api/campaigns/{campaignId}/location-types?prefix=a |
 
-  @api @FR-009 @T07 @pending
+  @api @FR-009 @T07
   Escenario: Una ubicación desconocida responde con un problema
     Cuando consulto una ubicación desconocida
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-009 @T07 @pending
+  @api @FR-009 @T07
   Escenario: Las ubicaciones de una campaña no aparecen en otra
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la campaña "Tumbas de Sal"
