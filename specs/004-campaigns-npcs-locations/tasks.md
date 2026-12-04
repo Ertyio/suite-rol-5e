@@ -254,7 +254,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `web/src/`, `web/e2e/`
   - `tests/acceptance/features/search/search.feature`, `tests/acceptance/features/journeys/connected-world.feature`
 - **Done when:**
-  - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; `grep -r @pending tests/acceptance/features` finds nothing
+  - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no tag line has `@pending` (`grep -rn '^ *@.*@pending' tests/acceptance/features` finds nothing; the header comment of each feature mentions the tag)
 - **Status:** todo
 
 ## T14 — Search NPCs by the locations they frequent (amendment)
