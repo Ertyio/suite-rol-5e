@@ -1,12 +1,12 @@
 ---
 id: "002"
 slug: ci-docs-fast-path
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: []              # developer-facing CI change: no user stories
 adrs: [ADR-0006, ADR-0011, ADR-0012, ADR-0014]
 branch: spec/002-ci-docs-fast-path
 owner_session: ci-docs-fast-path
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-04) # human approval is required before status: approved
 ---
 
 # Spec 002 — CI fast path for documentation-only branches
@@ -98,3 +98,4 @@ None.
 ## 10. Changelog
 
 - 2026-12-04 — created (draft) from the owner's answers to doc 20
+- 2026-12-04 — approved by the owner, including the ADR-0012 amendment text of §8
