@@ -222,7 +222,7 @@ Característica: Ubicaciones
     Y el problema es "duplicate-name"
     Y el problema lista como coincidencia a "Puerto Gris"
 
-  @api @FR-013 @T08 @pending
+  @api @FR-013 @T08
   Escenario: Un PNJ y una ubicación pueden llamarse igual
     Dado que existe la ubicación "Puerto Gris"
     Cuando creo el PNJ "Puerto Gris"

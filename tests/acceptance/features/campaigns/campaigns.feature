@@ -235,7 +235,7 @@ Característica: Campañas
     Cuando escribo "La Costa Rota" como confirmación
     Entonces el botón de eliminar está activado
 
-  @api @FR-009 @T08 @pending
+  @api @FR-009 @T08
   Escenario: Lo creado en una campaña no aparece en otra
     Dado que existe la campaña "La Costa Rota"
     Y que existe el PNJ "Elira"
