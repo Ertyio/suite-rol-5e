@@ -3,8 +3,9 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import es from "../src/i18n/es.json" with { type: "json" };
 
-// Scenario "La página de inicio muestra el nombre y la versión" (spec 001 §6, system-info.feature)
-// on the production build served by Ktor: FR-009 (static serving, index.html fallback) and
+// @ui scenario "La página de inicio muestra el nombre y la versión" of
+// tests/acceptance/features/system/system-info.feature (spec 001 §6), run on the production build
+// served by Ktor: FR-009 (static serving, index.html fallback) and
 // FR-010 (the page shows what GET /api/system/info returns).
 
 const gradleVersion = /^version=(.+)$/m.exec(readFileSync("../gradle.properties", "utf8"))?.[1];
@@ -18,6 +19,7 @@ test("the home page shows the name and the version served by the API", async ({
 
   await page.goto("/");
 
+  await expect(page).toHaveTitle(es.app.title);
   await expect(page.getByTestId("system-name")).toHaveText(info.name);
   await expect(page.getByTestId("system-version")).toHaveText(gradleVersion ?? "");
 });
