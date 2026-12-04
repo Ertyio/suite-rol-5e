@@ -1,7 +1,7 @@
 ---
 id: "003"
 slug: dependency-maintenance
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: []              # developer-facing maintenance: no user stories
 adrs: [ADR-0002, ADR-0008, ADR-0012]
 branch: spec/003-dependency-maintenance
@@ -112,3 +112,7 @@ None.
 
 - 2026-12-04 — created (draft) from the owner's answers to doc 21
 - 2026-12-04 — approved by the owner, including the §8 assumptions
+- 2026-12-04 — implemented: PR #6 merged into `main` as `287b517` (tag `cp/003-dependency-maintenance/merged`);
+  CI run 47327600506 on `main` passed. After the Gradle dependency submission (run 47327599866), GitHub
+  closed every alert by itself: 0 open, 31 Maven and 22 npm alerts in state `fixed`; nothing is left for the
+  owner to dismiss (§8)
