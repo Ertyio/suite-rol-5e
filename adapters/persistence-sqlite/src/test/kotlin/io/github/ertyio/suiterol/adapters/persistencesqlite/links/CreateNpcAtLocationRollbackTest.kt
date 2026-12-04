@@ -14,6 +14,7 @@ import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.features.links.application.AddFrequents
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
+import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
 import io.github.ertyio.suiterol.features.links.domain.Link
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpc
@@ -59,7 +60,13 @@ class CreateNpcAtLocationRollbackTest {
         val links = SqliteLinkRepository(connection.database)
         val directory = KnownEntities(locationExists)
         val addFrequents =
-            AddFrequents(if (failingWrite) FailingLinks(links) else links, directory, transactions, Clock.System)
+            AddFrequents(
+                if (failingWrite) FailingLinks(links) else links,
+                directory,
+                transactions,
+                Clock.System,
+                FrequentsChanged {},
+            )
         val linker = NpcLocationLinker { npc, location -> addFrequents(npc, location) }
         val indexer = NpcSearchIndexer(IndexDocument(searchStore)::invoke)
         val create = CreateNpc(npcs, indexer, transactions, Clock.System)

@@ -163,7 +163,7 @@ class UpdateLocation(
     private val indexer: LocationSearchIndexer,
     private val transactions: TransactionRunner,
     private val clock: Clock,
-    private val renamedOrMoved: LocationRenamedOrMoved = LocationRenamedOrMoved {},
+    private val renamedOrMoved: LocationRenamedOrMoved,
 ) {
     /**
      * Throws `InvalidFields`, [LocationNotFound] (location or new parent), [LocationCycle] or

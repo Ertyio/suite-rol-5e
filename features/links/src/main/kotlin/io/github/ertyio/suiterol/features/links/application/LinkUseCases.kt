@@ -34,7 +34,7 @@ class AddFrequents(
     private val directory: EntityDirectory,
     private val transactions: TransactionRunner,
     private val clock: Clock,
-    private val frequentsChanged: FrequentsChanged = FrequentsChanged {},
+    private val frequentsChanged: FrequentsChanged,
 ) {
     /** Throws [EntityNotFound] when the NPC or the location does not exist; nothing is stored then. */
     operator fun invoke(
@@ -64,7 +64,7 @@ class AddFrequents(
 class RemoveFrequents(
     private val repository: LinkRepository,
     private val transactions: TransactionRunner,
-    private val frequentsChanged: FrequentsChanged = FrequentsChanged {},
+    private val frequentsChanged: FrequentsChanged,
 ) {
     operator fun invoke(
         npcId: Uuid,

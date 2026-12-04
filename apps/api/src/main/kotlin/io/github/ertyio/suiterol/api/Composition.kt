@@ -116,12 +116,7 @@ class Composition(
     internal fun <T> withDescribers(
         campaignId: CampaignId,
         block: (Map<EntityType, EntityDescriber>) -> T,
-    ): T =
-        databases.withCampaign(campaignId) { connection ->
-            val locationRepository = SqliteLocationRepository(connection.database)
-            val npcRepository = SqliteNpcRepository(connection.database)
-            block(describersOf(npcRepository, locationRepository) { emptyList() })
-        }
+    ): T = databases.withCampaign(campaignId) { connection -> block(CampaignWiring(connection, clock).describers) }
 
     override fun close() {
         databases.close()
@@ -204,7 +199,7 @@ private class CampaignWiring(
     private val npcRepository = SqliteNpcRepository(connection.database)
     private val linkRepository = SqliteLinkRepository(connection.database)
     private val frequentedNames = FrequentedLocationNames { npcId -> frequentedLocationNames(links, npcId) }
-    private val describers = describersOf(npcRepository, locationRepository, frequentedNames)
+    val describers = describersOf(npcRepository, locationRepository, frequentedNames)
     private val directory = EntityDirectory { ref -> describers[ref.type]?.summary(ref.id) }
     private val reindexer = SearchReindexer(describers, index)
     private val tree = LocationHierarchy { locations }

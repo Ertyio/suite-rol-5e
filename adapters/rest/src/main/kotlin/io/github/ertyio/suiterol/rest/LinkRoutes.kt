@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.features.links.domain.NpcAtLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.plugins.statuspages.StatusPagesConfig
+import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
@@ -147,7 +148,14 @@ fun Route.linkRoutes(gateway: CampaignGateway) {
     post("/api/campaigns/{campaignId}/locations/{locationId}/npcs") {
         val id = call.campaignIdOrNotFound()
         val locationId = call.locationIdOrNotFound()
-        val body = call.receiveNpcBody<CreateNpcRequest>()
+        // Received here, not through receiveNpcBody: the OpenAPI plugin does not always see the body type
+        // through an inline helper of another file, which made the generated contract unstable.
+        val body =
+            try {
+                call.receive<CreateNpcRequest>()
+            } catch (_: Exception) {
+                throw MalformedBody()
+            }
         val new = NewNpc(body.name, body.disambiguator, body.description, body.motivations, body.roles.orEmpty())
         val npc = gateway.inCampaign(id) { it.npcs.createAtLocation(locationId, new) }
         call.respond(HttpStatusCode.Created, npc.toDto())

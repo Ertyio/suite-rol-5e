@@ -53,6 +53,12 @@ class CompositionTest {
             assertEquals(listOf("La Sirena Varada"), below.single().relativePath.map { it.name })
             assertEquals(emptyList(), composition.inCampaign(campaign.id) { it.links.npcsOfLocation(port.id, false) })
 
+            composition.withDescribers(campaign.id) { describers ->
+                val document = describers.getValue(EntityType.NPC).searchDocument(elira.id)
+                val locations = document?.fields?.singleOrNull { it.key == "locations" }?.text
+                assertEquals("Puerto Gris, La Sirena Varada", locations)
+            }
+
             composition.inCampaign(campaign.id) { it.links.removeFrequents(elira.id, inn.id) }
             assertEquals(emptyList(), composition.inCampaign(campaign.id) { it.links.frequentedLocations(elira.id) })
         }
