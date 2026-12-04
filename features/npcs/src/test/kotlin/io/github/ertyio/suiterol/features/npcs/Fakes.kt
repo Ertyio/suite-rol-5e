@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.features.npcs
+
+import io.github.ertyio.suiterol.core.campaign.domain.NameKey
+import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
+import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
+import io.github.ertyio.suiterol.features.npcs.application.CreateNpc
+import io.github.ertyio.suiterol.features.npcs.application.GetNpc
+import io.github.ertyio.suiterol.features.npcs.application.ListNpcs
+import io.github.ertyio.suiterol.features.npcs.application.NewNpc
+import io.github.ertyio.suiterol.features.npcs.application.NpcRepository
+import io.github.ertyio.suiterol.features.npcs.application.NpcSearchIndexer
+import io.github.ertyio.suiterol.features.npcs.application.SuggestNpcRoles
+import io.github.ertyio.suiterol.features.npcs.application.UpdateNpc
+import io.github.ertyio.suiterol.features.npcs.domain.Npc
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
+
+class FakeRepository : NpcRepository {
+    val rows = linkedMapOf<Uuid, Npc>()
+
+    override fun insert(npc: Npc) {
+        rows[npc.id] = npc
+    }
+
+    override fun update(npc: Npc) {
+        rows[npc.id] = npc
+    }
+
+    override fun find(id: Uuid): Npc? = rows[id]
+
+    override fun findByNameKey(key: NameKey): List<Npc> = rows.values.filter { NameKey.of(it.name) == key }
+
+    override fun all(): List<Npc> = rows.values.toList()
+
+    override fun allRoles(): List<String> = rows.values.flatMap { it.roles }.distinct()
+
+    override fun count(): Int = rows.size
+}
+
+class RecordingIndexer : NpcSearchIndexer {
+    val documents = mutableListOf<SearchDocument>()
+
+    override fun index(document: SearchDocument) {
+        documents += document
+    }
+}
+
+class CountingTransactions : TransactionRunner {
+    var runs = 0
+
+    override fun <T> inTransaction(block: () -> T): T {
+        runs++
+        return block()
+    }
+}
+
+object FixedClock : Clock {
+    override fun now(): Instant = Instant.parse("2026-01-01T10:00:00Z")
+}
+
+/** The use cases over in-memory fakes. */
+class World {
+    val repository = FakeRepository()
+    val indexer = RecordingIndexer()
+    val transactions = CountingTransactions()
+    val create = CreateNpc(repository, indexer, transactions, FixedClock)
+    val update = UpdateNpc(repository, indexer, transactions, FixedClock)
+    val get = GetNpc(repository)
+    val list = ListNpcs(repository)
+    val suggestions = SuggestNpcRoles(repository)
+
+    fun add(
+        name: String,
+        disambiguator: String? = null,
+        roles: List<String> = emptyList(),
+    ): Uuid = create(NewNpc(name, disambiguator, roles = roles)).id
+}

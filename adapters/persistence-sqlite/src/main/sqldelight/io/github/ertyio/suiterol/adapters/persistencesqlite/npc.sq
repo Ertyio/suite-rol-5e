@@ -1,0 +1,34 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+insertNpc:
+INSERT INTO npc(id, name, name_key, disambiguator, disambiguator_key, description, motivations, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateNpc:
+UPDATE npc
+SET name = ?, name_key = ?, disambiguator = ?, disambiguator_key = ?, description = ?, motivations = ?, updated_at = ?
+WHERE id = ?;
+
+selectById:
+SELECT * FROM npc WHERE id = ?;
+
+selectByNameKey:
+SELECT * FROM npc WHERE name_key = ?;
+
+selectAll:
+SELECT * FROM npc;
+
+countAll:
+SELECT count(*) FROM npc;
+
+deleteRoles:
+DELETE FROM npc_role WHERE npc_id = ?;
+
+insertRole:
+INSERT INTO npc_role(npc_id, role, role_key) VALUES (?, ?, ?);
+
+allRoleRows:
+SELECT npc_id, role FROM npc_role ORDER BY rowid;
+
+distinctRoles:
+SELECT DISTINCT role FROM npc_role;
