@@ -312,6 +312,53 @@
           }
         }
       }
+    },
+    "/api/campaigns/{campaignId}/search": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The results.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -499,6 +546,82 @@
       "JsonElement": {
         "type": "object",
         "title": "JsonElement"
+      },
+      "FragmentPartDto": {
+        "type": "object",
+        "title": "FragmentPartDto",
+        "required": [
+          "text",
+          "highlighted"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "highlighted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SearchResultDto": {
+        "type": "object",
+        "title": "SearchResultDto",
+        "required": [
+          "type",
+          "id",
+          "name",
+          "approximate"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matchedField": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fragment": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FragmentPartDto"
+            }
+          },
+          "approximate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SearchResponse": {
+        "type": "object",
+        "title": "SearchResponse",
+        "required": [
+          "results"
+        ],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResultDto"
+            }
+          }
+        }
       }
     }
   }

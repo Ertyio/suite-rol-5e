@@ -5,6 +5,7 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.CampaignDatabases
 import io.github.ertyio.suiterol.adapters.persistencesqlite.IndexDatabase
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignCatalog
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorage
+import io.github.ertyio.suiterol.adapters.persistencesqlite.search.SqliteSearchIndexStore
 import io.github.ertyio.suiterol.core.campaign.application.CampaignContents
 import io.github.ertyio.suiterol.core.campaign.application.CampaignNotFound
 import io.github.ertyio.suiterol.core.campaign.application.CreateCampaign
@@ -15,6 +16,7 @@ import io.github.ertyio.suiterol.core.campaign.application.OpenCampaign
 import io.github.ertyio.suiterol.core.campaign.application.UpdateCampaign
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.features.search.application.SearchEntities
 import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.CampaignServices
 import io.github.ertyio.suiterol.rest.CampaignUseCases
@@ -56,7 +58,14 @@ class Composition(
         block: (CampaignServices) -> T,
     ): T {
         catalog.find(campaignId) ?: throw CampaignNotFound(campaignId)
-        return databases.withCampaign(campaignId) { _ -> block(object : CampaignServices {}) }
+        return databases.withCampaign(campaignId) { connection ->
+            val searchStore = SqliteSearchIndexStore(connection.database, connection.driver)
+            block(
+                object : CampaignServices {
+                    override val search = SearchEntities(searchStore)
+                },
+            )
+        }
     }
 
     override fun close() {

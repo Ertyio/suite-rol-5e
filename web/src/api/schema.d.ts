@@ -327,6 +327,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                };
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The results. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SearchResponse"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -384,6 +432,25 @@ export interface components {
         };
         /** JsonElement */
         JsonElement: Record<string, never>;
+        /** FragmentPartDto */
+        FragmentPartDto: {
+            text: string;
+            highlighted: boolean;
+        };
+        /** SearchResultDto */
+        SearchResultDto: {
+            type: string;
+            id: string;
+            name: string;
+            disambiguator?: string | null;
+            matchedField?: string | null;
+            fragment?: components["schemas"]["FragmentPartDto"][] | null;
+            approximate: boolean;
+        };
+        /** SearchResponse */
+        SearchResponse: {
+            results: components["schemas"]["SearchResultDto"][];
+        };
     };
     responses: never;
     parameters: never;

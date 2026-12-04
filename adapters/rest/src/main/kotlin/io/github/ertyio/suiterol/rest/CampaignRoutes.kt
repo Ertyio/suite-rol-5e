@@ -110,7 +110,7 @@ private fun JsonObject.text(key: String): String? =
     }
 
 /** The path parameter as an id, or a 404 `not-found` problem (already sent) when it is not a valid id. */
-private suspend fun ApplicationCall.campaignIdOrNotFound(): CampaignId? {
+internal suspend fun ApplicationCall.campaignIdOrNotFound(): CampaignId? {
     val id = parameters["campaignId"].toCampaignId()
     if (id == null) respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
     return id

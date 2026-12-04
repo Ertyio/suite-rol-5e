@@ -116,7 +116,7 @@ Característica: Búsqueda directa
     Y busco "elira"
     Entonces los resultados incluyen a "Elira"
 
-  @api @FR-009 @T06 @pending
+  @api @FR-009 @T06
   Escenario: Buscar en una campaña desconocida responde con un problema
     Cuando hago una petición "GET" a "/api/campaigns/{campaignId}/search?q=elira" con una campaña desconocida
     Entonces la respuesta tiene el estado 404
