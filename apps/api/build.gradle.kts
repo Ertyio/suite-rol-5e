@@ -23,6 +23,13 @@ application {
 
 dependencies {
     implementation(project(":adapters:rest"))
+    implementation(project(":adapters:persistence-sqlite"))
+    implementation(project(":core:entity-graph"))
+    implementation(project(":core:campaign"))
+    implementation(project(":features:locations"))
+    implementation(project(":features:npcs"))
+    implementation(project(":features:links"))
+    implementation(project(":features:search"))
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.content.negotiation)

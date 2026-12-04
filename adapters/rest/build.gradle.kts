@@ -14,6 +14,12 @@ ktor {
 }
 
 dependencies {
+    implementation(project(":core:entity-graph"))
+    implementation(project(":core:campaign"))
+    implementation(project(":features:locations"))
+    implementation(project(":features:npcs"))
+    implementation(project(":features:links"))
+    implementation(project(":features:search"))
     api(libs.ktor.server.core)
     api(libs.ktor.server.routing.openapi)
     implementation(libs.ktor.server.status.pages)
