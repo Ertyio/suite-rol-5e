@@ -67,4 +67,4 @@ status: in-progress      # draft | approved | in-progress | done
   - `docs/reports/003-dependency-maintenance/*-T03-report.md`
 - **Done when:**
   - [ ] All 50 alerts listed; `scripts/check-docs.sh` exits 0
-- **Status:** in-progress
+- **Status:** done
