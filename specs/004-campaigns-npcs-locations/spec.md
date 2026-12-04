@@ -303,6 +303,15 @@ only in the interface, plus one short journey):
   write that changes it (FR-026), through ports wired in the composition root; the web names the field
   "Ubicaciones" (T13). The owner accepted that this narrows the out-of-scope "indirect results" of US-019 only
   for this case.
+- T09 link details, confirmed by the owner on 2026-12-04: removing a frequents link always answers `204`, even
+  for unknown ids; adding one, or reading links of an unknown NPC or location, answers `404`; `includeContained`
+  accepts only `true`/`false` (else `400`); the relative path of the asked-for location itself is empty; creating
+  an NPC from a location validates the NPC first; "NPCs of a location" sorts by name, disambiguator and path,
+  "locations an NPC frequents" by name; only the `GameMasterOnly` and `Party` visibilities are stored for now.
+- T11 web details, confirmed by the owner on 2026-12-04: list column on the left with "Nuevo PNJ" and the sheet
+  on its right (empty text "Elige un PNJ de la lista…"); creating asks only the name in a dialog and then opens
+  the new sheet; a custom roles input that keeps suggesting roles the NPC already has (`Enter` adds, `Backspace`
+  on empty removes the last one, no repeats); Spanish texts in the `npcs` group of the catalog.
 - **Saving sheets (owner's decision, 2026-12-04):** inside a campaign the sheets save automatically, because
   during play the game master needs lightness and few extra steps; creating, and editing a campaign from the
   home page, keep an explicit button (FR-027). **Pending owner confirmation** (agent-introduced): a text field
@@ -333,3 +342,4 @@ only in the interface, plus one short journey):
   US-019 criterion 12); new task T14
 - 2026-12-04 — details of the FR-031 amendment (§8) confirmed by the owner
 - 2026-12-04 — owner's decision: sheets save automatically, creation keeps an explicit button (FR-027)
+- 2026-12-04 — T09 link details and T11 web details of §8 confirmed by the owner
