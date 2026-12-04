@@ -75,6 +75,11 @@ expect pr-template docs-only --branch t-template t-template
 change t-workflow bash -c 'mkdir -p .github/workflows; echo x >.github/workflows/ci.yml'
 expect workflow full --branch t-workflow t-workflow
 
+# A docs-only commit on local main, not pushed: only the default-branch rule gives full.
+git checkout -q main
+echo b >>docs/a.md; git add -A; git commit -q -m "docs on main"
+expect default-branch-unpushed-docs full --branch main main
+git reset -q --hard origin/main
 expect default-branch full --branch main main
 git checkout -q main
 expect default-branch-current full
@@ -102,6 +107,13 @@ expect_exit usage-two-commits 2 a b
 # Exactly one stdout line.
 lines="$("$SCRIPT" --branch t-code t-code 2>/dev/null | wc -l)"
 if [[ "$lines" == 1 ]]; then echo "PASS one-stdout-line"; else echo "FAIL one-stdout-line ($lines)"; fails=$((fails + 1)); fi
+
+# FR-003 stderr: a base line, and at most 10 non-documentation paths.
+change t-many bash -c 'mkdir -p many; for i in $(seq 1 15); do echo x >many/f$i.kt; done'
+err="$("$SCRIPT" --branch t-many t-many 2>&1 >/dev/null)"
+listed="$(grep -c '^  many/' <<<"$err" || true)"
+if grep -q '^base: ' <<<"$err" && [[ "$listed" == 10 ]]; then echo "PASS stderr-base-and-path-limit"
+else echo "FAIL stderr-base-and-path-limit (listed $listed)"; fails=$((fails + 1)); fi
 
 if (( fails > 0 )); then echo "FAILED: $fails case(s)"; exit 1; fi
 echo OK

@@ -88,7 +88,10 @@ jobs:
         run: |
           set -euo pipefail
           mode="$(scripts/ci-changes.sh --base "origin/${DEFAULT_BRANCH}" --branch "$BRANCH")"
-          echo "mode=${mode}" >> "$GITHUB_OUTPUT"
+          case "$mode" in
+            docs-only|full) echo "mode=${mode}" >> "$GITHUB_OUTPUT" ;;
+            *) echo "unexpected ci-changes output: '${mode}'" >&2; exit 1 ;;
+          esac
 
       - name: Documentation checks
         if: steps.changes.outputs.mode == 'docs-only'

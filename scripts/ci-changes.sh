@@ -59,7 +59,10 @@ paths="$(git -c core.quotepath=off diff --name-only --no-renames "$merge_base" "
   || full "diff failed"
 [[ -n "$paths" ]] || full "no changes against the base"
 
-other="$(grep -vE "$DOC_REGEX" <<<"$paths" || true)"
+# grep exit 1 means no line selected (no non-documentation path); any other failure is doubt.
+grep_status=0
+other="$(grep -vE "$DOC_REGEX" <<<"$paths")" || grep_status=$?
+(( grep_status <= 1 )) || full "grep failed (exit $grep_status)"
 if [[ -z "$other" ]]; then
   echo "docs-only (every changed path is documentation)" >&2
   echo docs-only
