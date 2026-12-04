@@ -5,6 +5,7 @@ import pluginRouter from "@tanstack/eslint-plugin-router";
 import prettier from "eslint-config-prettier";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import playwright from "eslint-plugin-playwright";
+import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import testingLibrary from "eslint-plugin-testing-library";
 import vitest from "@vitest/eslint-plugin";
@@ -31,6 +32,13 @@ export default tseslint.config(
   {
     files: ["**/*.{ts,tsx,js}"],
     languageOptions: { globals: { ...globals.browser } },
+  },
+  {
+    // User-visible text comes from the i18n catalog (FR-010); tests are excluded.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx"],
+    plugins: { react },
+    rules: { "react/jsx-no-literals": "error" },
   },
   // Two blocks: spreading a shared config into the same object would overwrite its plugins and rules.
   {
