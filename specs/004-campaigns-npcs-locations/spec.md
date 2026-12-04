@@ -1,7 +1,7 @@
 ---
 id: "004"
 slug: campaigns-npcs-locations
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: [US-001, US-005, US-008, US-009, US-019]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010]
 branch: spec/004-campaigns-npcs-locations
@@ -382,3 +382,6 @@ only in the interface, plus one short journey):
 - 2026-12-04 — T14 search text separator and the "Añadir ubicación" selector detail of §8 confirmed by the owner
 - 2026-12-04 — T12 and T13 web details of §8 confirmed by the owner after trying the app
 - 2026-12-04 — wording of the location-cycle message (review fix) confirmed by the owner
+- 2026-12-04 — implemented: PR #8 merged into `main` as `9bf7ea3` (tag `cp/004-campaigns-npcs-locations/merged`);
+  CI run 47390513352 on `main` passed. Stories US-001, US-005, US-008 and US-009 are done; US-019 stays
+  `in-spec` (partial here, §3)
