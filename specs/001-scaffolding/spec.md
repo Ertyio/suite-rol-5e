@@ -1,7 +1,7 @@
 ---
 id: "001"
 slug: scaffolding
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: []              # M0 has no user stories: it is developer-facing scaffolding
 adrs: [ADR-0001, ADR-0002, ADR-0004, ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013, ADR-0014]
 branch: spec/001-scaffolding
@@ -247,3 +247,6 @@ Added after the review; confirmed by the owner on 2026-12-03 (decisions R01-R08)
   `scripts/install-browser-deps.sh` replaces the direct `node`/`npx` calls in CI and the README (ADR-0012);
   R08 ArcMutate covered by the ADR-0008 amendment, root package `io.github.ertyio` (§8). The nightly workflow
   hands the `ARCMUTATE_LICENCE` secret to ArcMutate through the gitignored key file
+- 2026-12-04 — re-check approved (`docs/reports/001-scaffolding/2026-12-04-all-review.md`); PR #2 merged into `main`
+  (`11235a1`, tag `cp/001-scaffolding/merged`); nightly workflow dispatched on `main`: green with plain PIT
+  (run 47237999902, no ArcMutate secret yet). Status: implemented

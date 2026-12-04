@@ -45,7 +45,7 @@ date: 2026-12-04
 | F3, F4, F5, F7, F12-F14, F16 | closed | — | fixed in T15 (C06 for F16); checksum, worker cap, 512m test heap, SPDX check exit 0 | — |
 | F6 | deferred | — | owner R01: first spec of M1a | — |
 | F8, F9, F11, F14 (OR), F15 | closed | — | fixed in T16 (R02, R03, R05, R06, R07) | — |
-| F10 | open until merge | `.github/workflows/nightly.yml` | dispatch by hand on `main` right after the merge (R04) | — |
+| F10 | closed after merge | `.github/workflows/nightly.yml` | dispatched on `main` after the merge (R04): run 47237999902 green, plain PIT, `mutation-reports` uploaded | — |
 | N1 | minor | `.claude/hooks/guard.mjs` | the task-scope rule sees only the edit tools; a sub-agent can still write with Bash or edit the main checkout | keep the orchestrator's verification; revisit in M1a if it happens |
 | N2 | minor | `scripts/setup.sh` | an empty Gradle home needs about 1.3 GB and several minutes; TestKit builds do not get `--offline` | none for M0 |
 
