@@ -228,8 +228,9 @@ status: in-progress      # draft | approved | in-progress | done
 - **Depends on:** T09, T11
 - **Read first:** spec 004 FR-013-FR-023, NFR-006; plan 004 §2.6, §2.7, §5; US-008, US-009; `web/src/features/npcs/`; `tests/acceptance/features/locations/locations.feature`, `tests/acceptance/features/links/frequents.feature`
 - **Scope:**
-  - Location tree (expand/collapse, keyboard, native drag and drop onto nodes and a root area, cycle message), sheet edited in place with path, children, "Inside" searchable selector, type tags with suggestions, duplicate-name dialog
+  - Location tree (expand/collapse, keyboard, native drag and drop onto nodes and a root area, cycle message), sheet edited in place and saved automatically like the NPC sheet (FR-027, spec §8 "Saving sheets") with path, children, "Inside" searchable selector, type tags with suggestions, duplicate-name dialog
   - Frequents: locations on the NPC sheet (add/remove), NPCs on the location sheet with "include contained locations", "create NPC here"
+  - Replace the `page.route` injection of content counts in the T10 e2e delete spec with real NPCs and locations
   - Vitest tests; Playwright specs for the `@T12` `@ui` scenarios; remove their `@pending`
 - **Out of scope:** search overlay.
 - **Allowed files:**

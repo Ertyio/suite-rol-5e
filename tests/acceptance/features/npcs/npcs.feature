@@ -115,6 +115,13 @@ Característica: PNJs
     Entonces se sugiere el rol "mercader"
     Y puedo añadir el rol "cartógrafa" aunque no se haya usado
 
+  @ui @FR-027 @T11 @pending
+  Escenario: Un cambio en la ficha del PNJ se guarda al salir del campo
+    Dado que existe el PNJ "Elira"
+    Cuando abro la ficha del PNJ "Elira", escribo "Vende mapas falsos" en la descripción y salgo del campo
+    Entonces se indica que se ha guardado, sin pulsar ningún botón
+    Y al recargar la página la descripción del PNJ "Elira" es "Vende mapas falsos"
+
   @api @FR-013 @T08
   Escenario: Aviso de PNJ con el mismo nombre
     Dado que existe el PNJ "Elira"

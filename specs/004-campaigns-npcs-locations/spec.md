@@ -147,7 +147,7 @@ values are trimmed; a name made only of spaces is empty.
 
 | ID | Requirement (EARS) | Story |
 |----|--------------------|-------|
-| FR-027 | The home page shall be the campaign list. Inside a campaign, the web shall show a top bar (campaign name, search box, and an empty area on the right reserved for the future AI menu), a side bar with the sections "PNJs" and "Ubicaciones", and in each section the list with the selected sheet next to it, edited in place. All visible texts come from the Spanish i18n catalog. | Q07-A, US-001 |
+| FR-027 | The home page shall be the campaign list. Inside a campaign, the web shall show a top bar (campaign name, search box, and an empty area on the right reserved for the future AI menu), a side bar with the sections "PNJs" and "Ubicaciones", and in each section the list with the selected sheet next to it, edited in place: each change of a sheet is saved without a save button, when the field loses focus (tags and selectors as soon as they change). Creating a campaign, an NPC or a location, and editing a campaign from the home page, use a dialog with an explicit button. All visible texts come from the Spanish i18n catalog. | Q07-A, US-001 |
 | FR-028 | When the game master presses `Ctrl+K` (`⌘K` on macOS) on any campaign screen, the web shall open the search in an overlay; closing it shall leave the screen as it was. | US-019-7 |
 
 ## 5. Non-functional requirements
@@ -303,6 +303,13 @@ only in the interface, plus one short journey):
   write that changes it (FR-026), through ports wired in the composition root; the web names the field
   "Ubicaciones" (T13). The owner accepted that this narrows the out-of-scope "indirect results" of US-019 only
   for this case.
+- **Saving sheets (owner's decision, 2026-12-04):** inside a campaign the sheets save automatically, because
+  during play the game master needs lightness and few extra steps; creating, and editing a campaign from the
+  home page, keep an explicit button (FR-027). **Pending owner confirmation** (agent-introduced): a text field
+  saves when it loses focus or on `Enter` in a one-line field, only if its value changed; `Escape` restores the
+  last saved value; roles, type tags and the "Inside" selector save as soon as they change; a short, unobtrusive
+  "Guardado" mark shows on success; on failure the value typed stays in the field with the message next to it;
+  renaming into a duplicate name opens the duplicate-name dialog, and cancelling it restores the saved name.
 
 ## 9. Open questions
 
@@ -325,3 +332,4 @@ only in the interface, plus one short journey):
 - 2026-12-04 — amended at the owner's request: NPCs found by the locations they frequent (FR-031, FR-026,
   US-019 criterion 12); new task T14
 - 2026-12-04 — details of the FR-031 amendment (§8) confirmed by the owner
+- 2026-12-04 — owner's decision: sheets save automatically, creation keeps an explicit button (FR-027)

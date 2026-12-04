@@ -181,6 +181,13 @@ Característica: Ubicaciones
     Cuando pliego "Puerto Gris" con el teclado
     Entonces no veo "La Sirena Varada"
 
+  @ui @FR-027 @T12 @pending
+  Escenario: Un cambio en la ficha de la ubicación se guarda al salir del campo
+    Dado que existe la ubicación "Puerto Gris"
+    Cuando abro la ficha de la ubicación "Puerto Gris", escribo "Puerto pesquero" en la descripción y salgo del campo
+    Entonces se indica que se ha guardado, sin pulsar ningún botón
+    Y al recargar la página la descripción de la ubicación "Puerto Gris" es "Puerto pesquero"
+
   @api @FR-013 @T07
   Escenario: Ubicación con el mismo nombre
     Dado que existe la ubicación "Puerto Gris"
