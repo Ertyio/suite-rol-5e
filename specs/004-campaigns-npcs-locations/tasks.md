@@ -106,7 +106,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/campaigns/campaigns.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T05` scenario is `@pending`
-- **Status:** in-progress
+- **Status:** done
 
 ## T06 — Search backend
 
@@ -126,7 +126,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/search/search.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh` and `scripts/test.sh acceptance` exit 0
-- **Status:** todo
+- **Status:** in-progress
 
 ## T07 — Locations backend
 
@@ -202,7 +202,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/campaigns/campaigns.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0 (spec 001 e2e unchanged and passing)
-- **Status:** todo
+- **Status:** in-progress
 
 ## T11 — Web: NPCs section
 
