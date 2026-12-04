@@ -219,7 +219,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/npcs/npcs.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0
-- **Status:** in-progress
+- **Status:** done
 
 ## T12 — Web: locations section and frequents
 
