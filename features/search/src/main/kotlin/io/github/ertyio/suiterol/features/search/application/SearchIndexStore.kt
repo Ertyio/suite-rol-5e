@@ -12,7 +12,8 @@ data class TermAlternative(
     val prefix: Boolean,
 )
 
-/** The best matching field of an entity: [parts] is the whole field text with the matches highlighted. */
+/** The best matching field of an entity: [parts] is the whole field text with the matches highlighted
+ * (empty when [field] is in the name group). */
 data class IndexHit(
     val ref: EntityRef,
     val name: String,
@@ -30,9 +31,11 @@ interface SearchIndexStore {
     fun remove(ref: EntityRef)
 
     /**
-     * The entities having a field that matches every searched word, i.e. one of the alternatives of each
-     * element of [words]. One hit per entity, with its best field: one of [nameFields] first, then the
-     * best ranked. Entities with a hit in [nameFields] come before the others. At most [limit] hits.
+     * The entities in which every element of [words] (one of its alternatives) matches some field, the
+     * words possibly in different fields. Entities whose words all match in [nameFields] come first, then
+     * the others, each group by relevance. One hit per entity: for the name group any of its [nameFields]
+     * (parts may be empty), otherwise the best field outside [nameFields] with its highlighted parts.
+     * At most [limit] hits.
      */
     fun find(
         words: List<List<TermAlternative>>,

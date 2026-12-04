@@ -54,11 +54,38 @@ class SqliteSearchIndexStoreTest {
         }
 
     @Test
-    fun `every word must match in the same field`() =
+    fun `every word must match some field of the entity`() =
         withStore { store ->
             index(store, EntityType.NPC, "name" to "Elira Vance")
             index(store, EntityType.NPC, "name" to "Elira Gris")
             assertEquals(listOf("Elira Vance"), store.find(prefix("elira", "van"), setOf("name"), 50).map { it.name })
+        }
+
+    @Test
+    fun `words match in different fields and name and disambiguator count as the name group`() =
+        withStore { store ->
+            val nameGroup = setOf("name", "disambiguator")
+            index(store, EntityType.NPC, "name" to "Elira")
+            val withDisambiguator = index(store, EntityType.NPC, "name" to "Elira", "disambiguator" to "del puerto")
+            val inText = index(store, EntityType.NPC, "name" to "Marea", "description" to "elira llega al puerto")
+            val hits = store.find(prefix("elira", "puerto"), nameGroup, 50)
+            assertEquals(listOf(withDisambiguator, inText), hits.map { it.ref })
+            assertEquals("del puerto", hits[0].disambiguator)
+            assertEquals("description", hits[1].field)
+            index(store, EntityType.NPC, "name" to "Capitana Ines", "description" to "Navega con la marea alta")
+            val ines = store.find(prefix("ines", "marea"), nameGroup, 50).single()
+            assertEquals("description", ines.field)
+            assertEquals(FragmentPart("marea", true), ines.parts.single { it.highlighted })
+        }
+
+    @Test
+    fun `search ignores stop words unless the query has only stop words`() =
+        withStore { store ->
+            index(store, EntityType.LOCATION, "name" to "Bahía del Faro")
+            index(store, EntityType.LOCATION, "name" to "El Lago Negro")
+            val search = SearchEntities(store)
+            assertEquals(listOf("Bahía del Faro"), search("el faro de la bahía").map { it.name })
+            assertEquals(listOf("El Lago Negro"), search("el").map { it.name })
         }
 
     @Test

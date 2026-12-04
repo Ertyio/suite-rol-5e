@@ -37,15 +37,23 @@ private class FakeStore : SearchIndexStore {
         findCalls += words
         val hits =
             documents.mapNotNull { (ref, fields) ->
-                val row =
-                    fields.firstOrNull { field ->
+                fun rowFor(alternatives: List<TermAlternative>) =
+                    fields.filter { field ->
                         val tokens = field.text.lowercase().split(" ")
-                        words.all { alternatives ->
-                            alternatives.any { a -> tokens.any { matches(a, it) } }
-                        }
-                    } ?: return@mapNotNull null
+                        alternatives.any { a -> tokens.any { matches(a, it) } }
+                    }
+                val perWord = words.map { rowFor(it) }
+                if (perWord.any { it.isEmpty() }) return@mapNotNull null
+                val allInName = perWord.all { rows -> rows.any { it.key in nameFields } }
+                val row =
+                    if (allInName) {
+                        perWord[0].first { it.key in nameFields }
+                    } else {
+                        perWord.flatten().first { it.key !in nameFields }
+                    }
                 val name = fields.first { it.key == "name" }.text
-                IndexHit(ref, name, null, row.key, listOf(FragmentPart(row.text, true)))
+                val disambiguator = fields.firstOrNull { it.key == "disambiguator" }?.text
+                IndexHit(ref, name, disambiguator, row.key, listOf(FragmentPart(row.text, true)))
             }
         return hits.sortedBy { it.field !in nameFields }.take(limit)
     }
@@ -71,12 +79,14 @@ class SearchEntitiesTest {
     private fun add(
         name: String,
         description: String? = null,
+        disambiguator: String? = null,
         secret: String? = null,
     ): EntityRef {
         val ref = EntityRef(EntityType.NPC, Uuid.random())
         val fields =
             listOfNotNull(
                 SearchField("name", name, false),
+                disambiguator?.let { SearchField("disambiguator", it, false) },
                 description?.let { SearchField("description", it, false) },
                 secret?.let { SearchField("description", it, true) },
             )
@@ -147,5 +157,49 @@ class SearchEntitiesTest {
         add("Marta")
         add("Mara")
         assertEquals(listOf("Marta"), search("marta", limit = 1).map { it.name })
+    }
+
+    @Test
+    fun `words may match in different fields of the same entity`() {
+        add("Capitana Ines", description = "Navega con la marea alta")
+        add("Ines Gris", description = "Pescadora")
+        val result = search("ines marea").single()
+        assertEquals("Capitana Ines", result.name)
+        assertEquals("description", result.matchedField)
+    }
+
+    @Test
+    fun `words across name and disambiguator are a name match and the plain name does not match`() {
+        add("Elira")
+        add("Elira", disambiguator = "puerto")
+        add("Marea", description = "elira puerto")
+        val results = search("elira puerto")
+        assertEquals(2, results.size)
+        assertEquals("puerto", results[0].disambiguator)
+        assertNull(results[0].matchedField)
+        assertEquals("Marea", results[1].name)
+        assertEquals("description", results[1].matchedField)
+    }
+
+    @Test
+    fun `stop words are dropped when other words exist`() {
+        add("Bahia del Faro")
+        assertEquals(listOf("Bahia del Faro"), search("el faro de la bahia").map { it.name })
+        assertEquals(listOf("faro", "bahia"), store.findCalls.first().map { it.first().term })
+    }
+
+    @Test
+    fun `stop words are compared folding case and accents`() {
+        add("Faro")
+        search("DEL Faro Él Sobre")
+        assertEquals(listOf("faro"), store.findCalls.first().map { it.first().term })
+    }
+
+    @Test
+    fun `a query of only stop words is searched as usual`() {
+        add("El Lago Negro")
+        assertEquals(listOf("El Lago Negro"), search("el").map { it.name })
+        search("De LA")
+        assertEquals(listOf("de", "la"), store.findCalls.last().map { it.first().term })
     }
 }

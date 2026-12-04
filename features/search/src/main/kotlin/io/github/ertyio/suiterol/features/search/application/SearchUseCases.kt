@@ -9,6 +9,7 @@ import io.github.ertyio.suiterol.features.search.domain.fuzzyCandidates
 import io.github.ertyio.suiterol.features.search.domain.minimumTermLength
 import io.github.ertyio.suiterol.features.search.domain.searchedWords
 import io.github.ertyio.suiterol.features.search.domain.trimFragment
+import io.github.ertyio.suiterol.features.search.domain.withoutStopWords
 
 /** Maximum number of results of a search (FR-024). */
 const val MAX_RESULTS = 50
@@ -46,8 +47,9 @@ class RemoveDocument(
 }
 
 /**
- * Direct search (FR-024, FR-025, FR-029): every searched word must match the beginning of an indexed word;
- * name matches come first; then the entities that match only approximately.
+ * Direct search (FR-024, FR-025, FR-029, FR-030): stop words are ignored; every remaining word must match
+ * the beginning of an indexed word of the entity, in any of its fields; name matches come first; then the
+ * entities that match only approximately.
  */
 class SearchEntities(
     private val store: SearchIndexStore,
@@ -56,7 +58,7 @@ class SearchEntities(
         query: String,
         limit: Int = MAX_RESULTS,
     ): List<SearchResult> {
-        val words = searchedWords(query)
+        val words = withoutStopWords(searchedWords(query))
         if (words.isEmpty()) return emptyList()
         val exact = store.find(words.map { listOf(TermAlternative(it, prefix = true)) }, NAME_GROUP, limit)
         val results = exact.map { it.toResult(approximate = false) }

@@ -18,3 +18,22 @@ fun searchedWords(text: String): List<String> =
         .filter { it.isNotEmpty() }
         .map { NameKey.of(it).value }
         .distinct()
+
+/**
+ * Very common Spanish words that are ignored in a query that has other words (FR-030): articles,
+ * prepositions and contractions, conjunctions. Folded (lowercase, no diacritics) like the searched words.
+ */
+val STOP_WORDS: Set<String> =
+    (
+        "el la los las lo un una unos unas " +
+            "a al de del en con por para sin sobre entre hacia desde hasta " +
+            "y e o u ni que"
+    ).split(" ").toSet()
+
+/**
+ * [words] (already folded) without the stop words, unless every word is one: then they are searched as usual.
+ */
+fun withoutStopWords(words: List<String>): List<String> {
+    val rest = words.filter { it !in STOP_WORDS }
+    return rest.ifEmpty { words }
+}
