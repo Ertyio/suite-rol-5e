@@ -274,4 +274,4 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/search/search.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh`, `scripts/test.sh acceptance` exit 0; no `@T14` scenario is `@pending`
-- **Status:** todo
+- **Status:** in-progress
