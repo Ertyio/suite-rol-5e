@@ -126,7 +126,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/search/search.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh` and `scripts/test.sh acceptance` exit 0
-- **Status:** in-progress
+- **Status:** done
 
 ## T07 — Locations backend
 
@@ -145,7 +145,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/locations/locations.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/locations`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T07` scenario is `@pending`
-- **Status:** todo
+- **Status:** in-progress
 
 ## T08 — NPCs backend
 
