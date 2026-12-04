@@ -29,4 +29,4 @@ status: in-progress      # draft | approved | in-progress | done
   - [ ] `scripts/ci-changes.sh --base origin/main` on this task branch prints `full` (it changes scripts) with the paths on stderr
   - [ ] `scripts/test.sh` exits 0 and shows `PASS ci-scripts`; `scripts/check-docs.sh` exits 0
   - [ ] Report written with `scripts/new-doc.sh report 002-ci-docs-fast-path T01`
-- **Status:** in-progress   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
