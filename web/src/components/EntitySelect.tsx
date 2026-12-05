@@ -10,10 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../api/client";
 import type { components } from "../api/schema";
-import { LocationCreateModal } from "../features/locations/LocationCreateModal";
-import { NpcCreateModal } from "../features/npcs/NpcCreateModal";
-import { OrgCreateModal } from "../features/organizations/OrgCreateModal";
-import { PcCreateModal } from "../features/player-characters/PcCreateModal";
+import { useCreateEntity, type CreatableKind } from "./CreateEntityContext";
 import { InactiveMark } from "./InactiveMark";
 
 type Node = components["schemas"]["LocationNodeDto"];
@@ -32,7 +29,7 @@ export function pathLabel(path: { name: string; disambiguator?: string | null }[
 export type EntityKind = "location" | "npc" | "pc" | "organization" | "member";
 
 /** Types a selector can create from the typed text (FR-027). */
-export type CreatableKind = "npc" | "pc" | "organization" | "location";
+export type { CreatableKind } from "./CreateEntityContext";
 
 const CREATE_PREFIX = "__create:";
 
@@ -92,6 +89,7 @@ export function EntitySelect({
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState<{ kind: CreatableKind; name: string } | null>(null);
+  const renderCreate = useCreateEntity();
   const path = { path: { campaignId } };
   const locations = $api.useQuery(
     "get",
@@ -149,7 +147,8 @@ export function EntitySelect({
   );
 
   const typed = search.trim();
-  const createKey = creatable.join(",");
+  // Without a provider of the creation dialogs, nothing is offered for creation.
+  const createKey = renderCreate ? creatable.join(",") : "";
   // Create entries only with typed text, after the matching entities (FR-027).
   const data = useMemo(() => {
     if (typed === "" || createKey === "") return options;
@@ -209,38 +208,14 @@ export function EntitySelect({
         error={error}
         ref={input}
       />
-      {creating?.kind === "npc" && (
-        <NpcCreateModal
-          campaignId={campaignId}
-          initialName={creating.name}
-          onClose={() => setCreating(null)}
-          onOpenNpc={done}
-        />
-      )}
-      {creating?.kind === "pc" && (
-        <PcCreateModal
-          campaignId={campaignId}
-          initialName={creating.name}
-          onClose={() => setCreating(null)}
-          onOpenPc={(id) => done(id)}
-        />
-      )}
-      {creating?.kind === "organization" && (
-        <OrgCreateModal
-          campaignId={campaignId}
-          initialName={creating.name}
-          onClose={() => setCreating(null)}
-          onOpenOrganization={done}
-        />
-      )}
-      {creating?.kind === "location" && (
-        <LocationCreateModal
-          campaignId={campaignId}
-          initialName={creating.name}
-          onClose={() => setCreating(null)}
-          onOpenLocation={done}
-        />
-      )}
+      {creating &&
+        renderCreate?.({
+          kind: creating.kind,
+          campaignId,
+          name: creating.name,
+          onCreated: done,
+          onClose: () => setCreating(null),
+        })}
     </>
   );
 }
