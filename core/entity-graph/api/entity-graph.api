@@ -18,15 +18,17 @@ public final class io/github/ertyio/suiterol/core/entitygraph/EntityRef {
 }
 
 public final class io/github/ertyio/suiterol/core/entitygraph/EntitySummary {
-	public fun <init> (Lio/github/ertyio/suiterol/core/entitygraph/EntityRef;Ljava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Lio/github/ertyio/suiterol/core/entitygraph/EntityRef;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/ertyio/suiterol/core/entitygraph/EntityRef;Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Lio/github/ertyio/suiterol/core/entitygraph/EntityRef;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/ertyio/suiterol/core/entitygraph/EntityRef;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun copy (Lio/github/ertyio/suiterol/core/entitygraph/EntityRef;Ljava/lang/String;Ljava/lang/String;)Lio/github/ertyio/suiterol/core/entitygraph/EntitySummary;
-	public static synthetic fun copy$default (Lio/github/ertyio/suiterol/core/entitygraph/EntitySummary;Lio/github/ertyio/suiterol/core/entitygraph/EntityRef;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ertyio/suiterol/core/entitygraph/EntitySummary;
+	public final fun component4 ()Z
+	public final fun copy (Lio/github/ertyio/suiterol/core/entitygraph/EntityRef;Ljava/lang/String;Ljava/lang/String;Z)Lio/github/ertyio/suiterol/core/entitygraph/EntitySummary;
+	public static synthetic fun copy$default (Lio/github/ertyio/suiterol/core/entitygraph/EntitySummary;Lio/github/ertyio/suiterol/core/entitygraph/EntityRef;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lio/github/ertyio/suiterol/core/entitygraph/EntitySummary;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDisambiguator ()Ljava/lang/String;
+	public final fun getInactive ()Z
 	public final fun getName ()Ljava/lang/String;
 	public final fun getRef ()Lio/github/ertyio/suiterol/core/entitygraph/EntityRef;
 	public fun hashCode ()I
@@ -36,15 +38,21 @@ public final class io/github/ertyio/suiterol/core/entitygraph/EntitySummary {
 public final class io/github/ertyio/suiterol/core/entitygraph/EntityType : java/lang/Enum {
 	public static final field LOCATION Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static final field NPC Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
+	public static final field ORGANIZATION Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
+	public static final field PC Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static fun values ()[Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 }
 
 public final class io/github/ertyio/suiterol/core/entitygraph/LinkKind : java/lang/Enum {
+	public static final field ATTITUDE_TOWARDS Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
 	public static final field FREQUENTS Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
+	public static final field MEMBER_OF Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
+	public static final field OPERATES_IN Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
+	public final fun admits (Lio/github/ertyio/suiterol/core/entitygraph/EntityType;Lio/github/ertyio/suiterol/core/entitygraph/EntityType;)Z
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getSourceType ()Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
+	public final fun getSourceTypes ()Ljava/util/Set;
 	public final fun getTargetType ()Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
 	public static fun values ()[Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
@@ -80,38 +88,5 @@ public final class io/github/ertyio/suiterol/core/entitygraph/SearchField {
 
 public abstract interface class io/github/ertyio/suiterol/core/entitygraph/TransactionRunner {
 	public abstract fun inTransaction (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
-}
-
-public abstract interface class io/github/ertyio/suiterol/core/entitygraph/Visibility {
-	public static final field Companion Lio/github/ertyio/suiterol/core/entitygraph/Visibility$Companion;
-}
-
-public final class io/github/ertyio/suiterol/core/entitygraph/Visibility$Characters : io/github/ertyio/suiterol/core/entitygraph/Visibility {
-	public fun <init> (Ljava/util/Set;)V
-	public final fun component1 ()Ljava/util/Set;
-	public final fun copy (Ljava/util/Set;)Lio/github/ertyio/suiterol/core/entitygraph/Visibility$Characters;
-	public static synthetic fun copy$default (Lio/github/ertyio/suiterol/core/entitygraph/Visibility$Characters;Ljava/util/Set;ILjava/lang/Object;)Lio/github/ertyio/suiterol/core/entitygraph/Visibility$Characters;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getRefs ()Ljava/util/Set;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class io/github/ertyio/suiterol/core/entitygraph/Visibility$Companion {
-	public final fun getDEFAULT ()Lio/github/ertyio/suiterol/core/entitygraph/Visibility;
-}
-
-public final class io/github/ertyio/suiterol/core/entitygraph/Visibility$GameMasterOnly : io/github/ertyio/suiterol/core/entitygraph/Visibility {
-	public static final field INSTANCE Lio/github/ertyio/suiterol/core/entitygraph/Visibility$GameMasterOnly;
-	public fun equals (Ljava/lang/Object;)Z
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class io/github/ertyio/suiterol/core/entitygraph/Visibility$Party : io/github/ertyio/suiterol/core/entitygraph/Visibility {
-	public static final field INSTANCE Lio/github/ertyio/suiterol/core/entitygraph/Visibility$Party;
-	public fun equals (Ljava/lang/Object;)Z
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
 }
 

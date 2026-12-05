@@ -24,6 +24,8 @@ include(
     ":features:locations",
     ":features:npcs",
     ":features:links",
+    ":features:player-characters",
+    ":features:organizations",
     ":features:search",
     ":apps:api",
     ":adapters:rest",

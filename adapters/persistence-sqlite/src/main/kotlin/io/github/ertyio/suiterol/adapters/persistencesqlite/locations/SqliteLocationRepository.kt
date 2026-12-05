@@ -96,6 +96,7 @@ private fun row(
     parentId: String?,
     createdAt: Long,
     updatedAt: Long,
+    secret: String?,
 ) = Location(
     id = Uuid.parse(id),
     name = name,

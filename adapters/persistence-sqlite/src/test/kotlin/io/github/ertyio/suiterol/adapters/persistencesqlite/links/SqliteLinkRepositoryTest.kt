@@ -7,7 +7,6 @@ import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
-import io.github.ertyio.suiterol.core.entitygraph.Visibility
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
 import io.github.ertyio.suiterol.features.links.domain.Link
 import java.nio.file.Files
@@ -33,13 +32,11 @@ class SqliteLinkRepositoryTest {
     private fun frequents(
         npc: Uuid,
         location: Uuid,
-        visibility: Visibility = Visibility.GameMasterOnly,
     ) = Link(
         Uuid.generateV7(),
         LinkKind.FREQUENTS,
         EntityRef(EntityType.NPC, npc),
         EntityRef(EntityType.LOCATION, location),
-        visibility,
         now,
     )
 
@@ -96,12 +93,21 @@ class SqliteLinkRepositoryTest {
         }
 
     @Test
-    fun `keeps the visibility`() =
+    fun `keeps the attitude and the note`() =
         withRepository { repository ->
             val npc = Uuid.generateV7()
-            repository.insertIfAbsent(frequents(npc, Uuid.generateV7(), Visibility.Party))
-            repository.insertIfAbsent(frequents(npc, Uuid.generateV7()))
-            val visibilities = repository.fromSource(LinkKind.FREQUENTS, npc).map { it.visibility }
-            assertEquals(setOf<Visibility>(Visibility.Party, Visibility.GameMasterOnly), visibilities.toSet())
+            val pc = Uuid.generateV7()
+            val link =
+                Link(
+                    Uuid.generateV7(),
+                    LinkKind.ATTITUDE_TOWARDS,
+                    EntityRef(EntityType.NPC, npc),
+                    EntityRef(EntityType.PC, pc),
+                    now,
+                    attitude = "TRUSTS",
+                    note = "Owes a favour",
+                )
+            assertTrue(repository.insertIfAbsent(link))
+            assertEquals(listOf(link), repository.fromSource(LinkKind.ATTITUDE_TOWARDS, npc))
         }
 }
