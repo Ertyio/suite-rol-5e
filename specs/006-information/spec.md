@@ -1,7 +1,7 @@
 ---
 id: "006"
 slug: information
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: [US-013, US-025, US-026]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/006-information
@@ -291,3 +291,4 @@ From doc 28 (accepted):
   assumptions of §8 confirmed
 - 2026-12-05 — owner's manual test (doc 29): everything works, no changes; the doubtful points of the build (the "Título"
   field and toolbar button, bundle size, wording) are kept
+- 2026-12-05 — merged into `main` (PR #13); status `implemented`
