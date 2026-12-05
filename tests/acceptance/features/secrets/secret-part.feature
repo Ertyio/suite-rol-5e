@@ -16,7 +16,7 @@ Característica: Parte secreta
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Guardar la parte secreta de un PNJ aparte de la descripción
     Dado que existe el PNJ "Elira" con la descripción "Mercader del puerto"
     Cuando indico la parte secreta "Es la espía del Culto del Abismo" del elemento de tipo "PNJ" "Elira"
@@ -28,7 +28,7 @@ Característica: Parte secreta
     Y consulto el elemento de tipo "PNJ" "Elira"
     Entonces el campo "secret" de la respuesta es "Es la espía del Culto del Abismo"
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Guardar la parte secreta de una ubicación aparte de la descripción
     Dado que existe la ubicación "Puerto Gris" con la descripción "Puerto de pescadores"
     Cuando indico la parte secreta "Bajo el muelle hay una cripta" del elemento de tipo "ubicación" "Puerto Gris"
@@ -46,7 +46,7 @@ Característica: Parte secreta
     Entonces el campo "secret" de la respuesta es "Su líder es el alcalde"
     Y el campo "description" de la respuesta es "Pescadores devotos"
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: La parte secreta es opcional y se puede borrar
     Dado que existe el PNJ "Elira"
     Cuando consulto el elemento de tipo "PNJ" "Elira"
@@ -57,7 +57,7 @@ Característica: Parte secreta
     Cuando consulto el elemento de tipo "PNJ" "Elira"
     Entonces el campo "secret" de la respuesta no existe
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Esquema del escenario: Una parte secreta demasiado larga se rechaza
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"

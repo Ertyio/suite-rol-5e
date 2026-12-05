@@ -42,6 +42,7 @@ internal fun JsonObject.toChanges(): LocationChanges =
         name = if ("name" in this) Change.Set(optionalText("name").orEmpty()) else Change.Keep,
         disambiguator = if ("disambiguator" in this) Change.Set(optionalText("disambiguator")) else Change.Keep,
         description = if ("description" in this) Change.Set(optionalText("description")) else Change.Keep,
+        secret = if ("secret" in this) Change.Set(optionalText("secret")) else Change.Keep,
         types = if ("types" in this) Change.Set(optionalTexts("types")) else Change.Keep,
         parentId =
             if ("parentId" in this) {

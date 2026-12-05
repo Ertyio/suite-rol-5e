@@ -156,4 +156,30 @@ class SqliteSearchIndexStoreTest {
             assertEquals(FragmentPart("pescadores", true), byText.fragment!!.single { it.highlighted })
             assertNull(search("Alria").firstOrNull())
         }
+
+    @Test
+    fun `indexes secret fields outside the name group and filters by type before the limit`() =
+        withStore { store ->
+            repeat(3) { index(store, EntityType.NPC, "name" to "Marinero $it") }
+            val place = index(store, EntityType.LOCATION, "name" to "Muelle marinero")
+            val spy = EntityRef(EntityType.NPC, Uuid.random())
+            IndexDocument(store)(
+                SearchDocument(
+                    spy,
+                    listOf(SearchField("name", "Elira", false), SearchField("secret", "Conoce a Bran", true)),
+                ),
+            )
+            index(store, EntityType.NPC, "name" to "Bran")
+            val hits = store.find(prefix("bran"), setOf("name", "disambiguator"), 50)
+            assertEquals(listOf("Bran", "Elira"), hits.map { it.name })
+            assertEquals("secret", hits[1].field)
+            val places = setOf(EntityType.LOCATION)
+            assertEquals(listOf(place), store.find(prefix("marinero"), setOf("name"), 1, places).map { it.ref })
+            assertEquals(
+                emptyList(),
+                store.find(prefix("bran"), setOf("name"), 50, setOf(EntityType.LOCATION)),
+            )
+            val both = setOf(EntityType.NPC, EntityType.LOCATION)
+            assertEquals(3, store.find(prefix("marinero"), setOf("name"), 3, both).size)
+        }
 }

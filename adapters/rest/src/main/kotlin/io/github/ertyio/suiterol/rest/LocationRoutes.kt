@@ -54,6 +54,8 @@ data class LocationDto(
     val name: String,
     val disambiguator: String? = null,
     val description: String? = null,
+    /** The secret part, stored apart from the description; at most 10,000 characters. */
+    val secret: String? = null,
     /** Type tags, trimmed and without repeats. */
     val types: List<String>,
     /** The location it is inside; absent at the root. */
@@ -99,6 +101,7 @@ private fun LocationDetails.toDto() =
         name = location.name,
         disambiguator = location.disambiguator,
         description = location.description,
+        secret = location.secret,
         types = location.types,
         parentId = location.parentId?.toString(),
         path = path.map { it.toDto() },
@@ -201,9 +204,9 @@ fun Route.locationRoutes(gateway: CampaignGateway) {
     }
 
     /*
-     * Change a location. The body is a JSON object with optional `name`, `disambiguator`, `description`, `types`
-     * and `parentId`: an absent member is unchanged and `null` clears it; `parentId: null` moves the location (with
-     * its contained locations) to the root.
+     * Change a location. The body is a JSON object with optional `name`, `disambiguator`, `description`, `secret`,
+     * `types` and `parentId`: an absent member is unchanged and `null` clears it; `parentId: null` moves the
+     * location (with its contained locations) to the root.
      *
      * Tag: Locations
      *

@@ -475,9 +475,9 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Change a location. The body is a JSON object with optional `name`, `disambiguator`, `description`, `types`
-         *     and `parentId`: an absent member is unchanged and `null` clears it; `parentId: null` moves the location (with
-         *     its contained locations) to the root.
+         * Change a location. The body is a JSON object with optional `name`, `disambiguator`, `description`, `secret`,
+         *     `types` and `parentId`: an absent member is unchanged and `null` clears it; `parentId: null` moves the
+         *     location (with its contained locations) to the root.
          */
         patch: {
             parameters: {
@@ -711,10 +711,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The NPCs of the campaign, ordered alphabetically ignoring case and accents. */
+        /**
+         * The NPCs of the campaign, ordered alphabetically ignoring case and accents, optionally filtered by party
+         *     stance and narrative status (both must match).
+         */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    partyStance?: string;
+                    narrativeStatus?: string;
+                };
                 header?: never;
                 path: {
                     campaignId: string;
@@ -723,13 +729,22 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The NPCs as id, name and disambiguator. */
+                /** @description The NPCs as id, name, disambiguator, party stance and narrative status. */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["NpcRefDto"][];
+                    };
+                };
+                /** @description `validation-failed`: a filter value is not valid. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
                     };
                 };
                 /** @description `not-found`: unknown campaign. */
@@ -854,7 +869,8 @@ export interface paths {
         head?: never;
         /**
          * Change an NPC. The body is a JSON object with optional `name`, `disambiguator`, `description`,
-         *     `motivations` and `roles`: an absent member is unchanged and `null` clears it.
+         *     `motivations`, `roles`, `partyStance`, `narrativeStatus` and `secret`: an absent member is unchanged and
+         *     `null` clears it.
          */
         patch: {
             parameters: {
@@ -1106,6 +1122,7 @@ export interface paths {
             parameters: {
                 query?: {
                     q?: string;
+                    type?: string;
                 };
                 header?: never;
                 path: {
@@ -1122,6 +1139,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["SearchResponse"];
+                    };
+                };
+                /** @description `validation-failed`: a `type` is not valid. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
                     };
                 };
                 /** @description `not-found`: unknown campaign. */
@@ -1227,6 +1253,7 @@ export interface components {
             name: string;
             disambiguator?: string | null;
             description?: string | null;
+            secret?: string | null;
             types: string[];
             parentId?: string | null;
             path: components["schemas"]["EntityRefDto"][];
@@ -1244,6 +1271,8 @@ export interface components {
             id: string;
             name: string;
             disambiguator?: string | null;
+            partyStance?: string | null;
+            narrativeStatus?: string | null;
         };
         /** NpcAtLocationDto */
         NpcAtLocationDto: {
@@ -1267,6 +1296,9 @@ export interface components {
             description?: string | null;
             motivations?: string | null;
             roles: string[];
+            partyStance?: string | null;
+            narrativeStatus?: string | null;
+            secret?: string | null;
         };
         /** FrequentedLocationDto */
         FrequentedLocationDto: {

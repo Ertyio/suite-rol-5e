@@ -33,10 +33,13 @@ private class FakeStore : SearchIndexStore {
         words: List<List<TermAlternative>>,
         nameFields: Set<String>,
         limit: Int,
+        types: Set<EntityType>,
     ): List<IndexHit> {
         findCalls += words
         val hits =
             documents.mapNotNull { (ref, fields) ->
+                if (types.isNotEmpty() && ref.type !in types) return@mapNotNull null
+
                 fun rowFor(alternatives: List<TermAlternative>) =
                     fields.filter { field ->
                         val tokens = field.text.lowercase().split(" ")
@@ -88,7 +91,7 @@ class SearchEntitiesTest {
                 SearchField("name", name, false),
                 disambiguator?.let { SearchField("disambiguator", it, false) },
                 description?.let { SearchField("description", it, false) },
-                secret?.let { SearchField("description", it, true) },
+                secret?.let { SearchField("secret", it, true) },
             )
         index(SearchDocument(ref, fields))
         return ref
@@ -115,9 +118,39 @@ class SearchEntitiesTest {
     }
 
     @Test
-    fun `secret fields and blank fields are not indexed`() {
-        val ref = add("Elira", secret = "traidora")
-        assertEquals(listOf("name"), store.documents.getValue(ref).map { it.key })
+    fun `secret fields are indexed and blank fields are not`() {
+        val ref = add("Elira", description = " ", secret = "traidora")
+        assertEquals(listOf("name", "secret"), store.documents.getValue(ref).map { it.key })
+    }
+
+    @Test
+    fun `a secret match is never a name match and comes after name matches`() {
+        add("Elira", secret = "conoce a bran")
+        add("Bran")
+        val results = search("bran")
+        assertEquals(listOf("Bran", "Elira"), results.map { it.name })
+        assertNull(results[0].matchedField)
+        assertEquals("secret", results[1].matchedField)
+    }
+
+    @Test
+    fun `the type filter keeps only the chosen types, also for approximate matches`() {
+        add("Elira")
+        val location = EntityRef(EntityType.LOCATION, Uuid.random())
+        index(SearchDocument(location, listOf(SearchField("name", "Elira", false))))
+        val other = EntityRef(EntityType.LOCATION, Uuid.random())
+        index(SearchDocument(other, listOf(SearchField("name", "Elora", false))))
+        assertEquals(listOf(location), search("elira", setOf(EntityType.LOCATION)).take(1).map { it.ref })
+        assertEquals(listOf(location, other), search("elira", setOf(EntityType.LOCATION)).map { it.ref })
+        assertEquals(2, search("elira", setOf(EntityType.NPC, EntityType.LOCATION)).size - 1)
+    }
+
+    @Test
+    fun `the type filter applies before the limit`() {
+        repeat(3) { add("Marinero $it") }
+        val location = EntityRef(EntityType.LOCATION, Uuid.random())
+        index(SearchDocument(location, listOf(SearchField("name", "Muelle marinero", false))))
+        assertEquals(listOf(location), search("marinero", setOf(EntityType.LOCATION), limit = 1).map { it.ref })
     }
 
     @Test

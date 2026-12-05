@@ -18,12 +18,12 @@ data class FragmentPartDto(
 /** One search result. */
 @Serializable
 data class SearchResultDto(
-    /** `NPC` or `LOCATION`. */
+    /** `NPC`, `PC`, `LOCATION` or `ORGANIZATION`. */
     val type: String,
     val id: String,
     val name: String,
     val disambiguator: String? = null,
-    /** Field of the match (`description`, `motivations` or `tags`), absent when the name matched. */
+    /** Field of the match (`description`, `motivations`, `tags`, `locations`, `secret`…), absent for a name match. */
     val matchedField: String? = null,
     /** Up to 120 characters of the matched field, absent when the name matched. */
     val fragment: List<FragmentPartDto>? = null,
@@ -57,24 +57,33 @@ private fun SearchResult.toDto() =
 /** Routes of the direct search (FR-024, FR-025, FR-029). */
 fun Route.searchRoutes(gateway: CampaignGateway) {
     /*
-     * Search the NPCs and locations of a campaign: every searched word must match the beginning of a word of
-     * the name, disambiguator, description, motivations or tags, ignoring case and accents. Name matches come
-     * first, then text matches, then approximate ones (words of 4 or more characters with a typo). An empty
-     * `q` returns no results. At most 50 results.
+     * Search the entities of a campaign: every searched word must match the beginning of a word of
+     * the name, disambiguator, description, motivations, tags or secret part, ignoring case and accents. Name
+     * matches come first, then text matches, then approximate ones (words of 4 or more characters with a
+     * typo). An empty `q` returns no results. At most 50 results.
      *
      * Tag: Search
      *
      * Parameters:
      *  - q [query] The text to search.
+     *  - type [query] Entity type to keep (`NPC`, `PC`, `LOCATION`, `ORGANIZATION`); repeat it for several, absent
+     *    keeps every type. The filter applies before the limit of 50 results.
      *
      * Responses:
      *  - 200 application/json [SearchResponse] The results.
+     *  - 400 application/problem+json [ValidationProblem] `validation-failed`: a `type` is not valid.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign.
      */
     get("/api/campaigns/{campaignId}/search") {
         val id = call.campaignIdOrNotFound()
         val query = call.request.queryParameters["q"].orEmpty()
-        val results = gateway.inCampaign(id) { it.search(query) }
+        val types =
+            call.request.queryParameters
+                .getAll("type")
+                .orEmpty()
+                .map { name -> EntityType.entries.firstOrNull { it.name == name } ?: throw MalformedBody() }
+                .toSet()
+        val results = gateway.inCampaign(id) { it.search(query, types) }
         call.respond(SearchResponse(results.map { it.toDto() }))
     }
 }

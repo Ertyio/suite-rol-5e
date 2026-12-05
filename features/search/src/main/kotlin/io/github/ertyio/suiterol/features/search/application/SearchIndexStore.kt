@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.features.search.application
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.search.domain.FragmentPart
 
@@ -35,12 +36,13 @@ interface SearchIndexStore {
      * words possibly in different fields. Entities whose words all match in [nameFields] come first, then
      * the others, each group by relevance. One hit per entity: for the name group any of its [nameFields]
      * (parts may be empty), otherwise the best field outside [nameFields] with its highlighted parts.
-     * At most [limit] hits.
+     * Only entities whose type is in [types] (every type when empty), applied before the [limit]. At most [limit] hits.
      */
     fun find(
         words: List<List<TermAlternative>>,
         nameFields: Set<String>,
         limit: Int,
+        types: Set<EntityType> = emptySet(),
     ): List<IndexHit>
 
     /** The distinct folded terms of the index that are at least [minLength] characters long. */
