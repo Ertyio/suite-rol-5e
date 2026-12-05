@@ -167,7 +167,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Out of scope:** PC and organization sections, routes and sheets, and opening PC or organization results (T07); the organization blocks of NPC and location sheets (T07).
 - **Allowed files:**
   - `web/src/`, `web/e2e/`
-  - `tests/acceptance/features/npcs/npc-dimensions.feature`, `tests/acceptance/features/secrets/secret-part.feature`, `tests/acceptance/features/search/search.feature`
+  - `tests/acceptance/features/npcs/npc-dimensions.feature`, `tests/acceptance/features/secrets/secret-part.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/features/links/attitudes.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T06` scenario is `@pending`
 - **Status:** in-progress
