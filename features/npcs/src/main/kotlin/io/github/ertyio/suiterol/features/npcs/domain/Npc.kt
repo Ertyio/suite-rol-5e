@@ -39,10 +39,10 @@ data class Npc(
             buildList {
                 add(SearchField("name", name, secret = false))
                 disambiguator?.let { add(SearchField("disambiguator", it, secret = false)) }
-                description?.let { add(SearchField("description", it, secret = false)) }
+                description?.let { add(SearchField("description", it, secret = false, markdown = true)) }
                 motivations?.let { add(SearchField("motivations", it, secret = false)) }
                 if (roles.isNotEmpty()) add(SearchField("tags", roles.joinToString(", "), secret = false))
-                secret?.let { add(SearchField("secret", it, secret = true)) }
+                secret?.let { add(SearchField("secret", it, secret = true, markdown = true)) }
                 if (locationNames.isNotEmpty()) {
                     add(SearchField("locations", locationNames.joinToString(", "), secret = false))
                 }

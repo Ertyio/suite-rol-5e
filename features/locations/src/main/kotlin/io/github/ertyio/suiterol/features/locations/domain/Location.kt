@@ -32,9 +32,9 @@ data class Location(
             buildList {
                 add(SearchField("name", name, secret = false))
                 disambiguator?.let { add(SearchField("disambiguator", it, secret = false)) }
-                description?.let { add(SearchField("description", it, secret = false)) }
+                description?.let { add(SearchField("description", it, secret = false, markdown = true)) }
                 if (types.isNotEmpty()) add(SearchField("tags", types.joinToString(", "), secret = false))
-                secret?.let { add(SearchField("secret", it, secret = true)) }
+                secret?.let { add(SearchField("secret", it, secret = true, markdown = true)) }
             },
         )
 }

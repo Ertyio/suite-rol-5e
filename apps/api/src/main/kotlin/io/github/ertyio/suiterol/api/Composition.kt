@@ -294,7 +294,7 @@ private class CampaignWiring(
     private val plainText = MarkdownPlainText()
     private val searchStore = SqliteSearchIndexStore(connection.database, connection.driver)
     private val index = IndexDocument(searchStore, plainText)
-    private val indexEntity: (SearchDocument) -> Unit = { index(it.withMarkdownTexts()) }
+    private val indexEntity: (SearchDocument) -> Unit = { index(it) }
     private val transactions = SqliteTransactionRunner(connection.database)
     private val locationRepository = SqliteLocationRepository(connection.database)
     private val npcRepository = SqliteNpcRepository(connection.database)
@@ -455,15 +455,6 @@ private class InfoItemIndexer(
 
     override fun remove(ref: EntityRef) = remove.invoke(ref)
 }
-
-/**
- * Marks the long texts of NPCs, locations, organizations and player characters (description, secret part, bonds)
- * as Markdown so that the index stores them as plain text (FR-018). The domain documents do not mark them.
- */
-private fun SearchDocument.withMarkdownTexts(): SearchDocument =
-    copy(fields = fields.map { if (it.key in MARKDOWN_KEYS) it.copy(markdown = true) else it })
-
-private val MARKDOWN_KEYS = setOf("description", "secret", "bonds")
 
 /** The `ABOUT` links as `information` sees them, over the `links` use cases (ADR-0002: no feature imports another). */
 private class LinkedAbout(
