@@ -101,6 +101,10 @@ tasks merge with conflicting regenerated files, the orchestrator regenerates the
 
 Removing a link that does not exist answers 204, as in spec 004.
 
+Campaign counts (FR-026): `GET /api/campaigns/{campaignId}` → `contents` gains `pcs` and `organizations`
+(integers, next to `npcs` and `locations`). `CampaignContents.counts` in `apps/api` adds `EntityType.PC` and
+`EntityType.ORGANIZATION` from the new repositories' `count()`; `core/campaign` does not change (T03).
+
 ### 2.6 Web
 
 | Area | Contract |
@@ -206,3 +210,5 @@ As in plan 004 §4, with tag `@spec-005`:
   sheet's collapsibles.
 - The performance test lives in `apps/api` and runs in the normal test suite.
 - Shared web components go to the existing `web/src/components/` folder.
+- FR-026 (added 2026-12-05): the counts come from `count()` queries in the new `.sq` files, wired in
+  `apps/api`; no `core/campaign` change.

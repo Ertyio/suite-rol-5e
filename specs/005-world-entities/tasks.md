@@ -73,20 +73,21 @@ status: in-progress      # draft | approved | in-progress | done
 - **Branch / worktree:** `task/005-world-entities/03-pcs-organizations` (create with `scripts/branch.sh task 005-world-entities 03-pcs-organizations`)
 - **Agent / model tier:** implementer · Sonnet
 - **Depends on:** T01, T02
-- **Read first:** spec 005 §4 preamble, FR-001-FR-003, FR-012, FR-013, FR-017, FR-019, FR-023, §8; plan 005 §2.3-§2.5, §3; US-004, US-010; `features/npcs/` (the pattern to follow); `adapters/rest/src/main/kotlin/io/github/ertyio/suiterol/rest/NpcRoutes.kt`; `apps/api/src/main/kotlin/io/github/ertyio/suiterol/api/Composition.kt`; `tests/acceptance/features/player-characters/player-characters.feature`, `tests/acceptance/features/organizations/organizations.feature`
+- **Read first:** spec 005 §4 preamble, FR-001-FR-003, FR-012, FR-013, FR-017, FR-019, FR-023, FR-026, §8; plan 005 §2.3-§2.5, §3; US-004, US-010; `features/npcs/` (the pattern to follow); `adapters/rest/src/main/kotlin/io/github/ertyio/suiterol/rest/NpcRoutes.kt`; `apps/api/src/main/kotlin/io/github/ertyio/suiterol/api/Composition.kt`; `tests/acceptance/features/player-characters/player-characters.feature`, `tests/acceptance/features/organizations/organizations.feature`
 - **Scope:**
   - `features/player-characters`: PC model; create (active), get, list, update with merge semantics (including `active`); duplicate-name rule; `PcDescriber` (summary with `inactive`; fields `name`, `disambiguator`, `player`, `description`, `bonds`); indexing through `PcSearchIndexer` inside the write transaction; unit tests
   - `features/organizations`: organization model with type tags (the rules and suggestions of NPC roles), secret part and duplicate-name rule; `OrganizationDescriber` (with the `secret` field marked secret); `OrganizationSearchIndexer`; unit tests
   - Persistence: `playerCharacter.sq` and `organization.sq` (the tables already exist in `3.sqm`), repositories and integration tests
   - Routes of plan §2.5 for PCs, organizations and `organization-types`; `CampaignServices` accessors; wiring in `apps/api` (describer registry, indexers → search); regenerate the contract files
+  - Campaign content counts (FR-026, plan §2.5): `contents.pcs` and `contents.organizations` from `count()` queries, wired in `apps/api`; write the `@api` FR-026 scenario in `campaigns/campaigns.feature` (`@spec-005 @FR-026 @T03 @api`) and its steps, and the `@ui` one tagged `@T07 @pending`
   - Remove `@pending` from the `@T03` scenarios once they pass
-- **Out of scope:** attitudes, memberships, highlights and the `organizations` search field (T05); search changes (T04); campaign content counts; web.
+- **Out of scope:** attitudes, memberships, highlights and the `organizations` search field (T05); search changes (T04); web.
 - **Allowed files:**
   - `features/player-characters/src/`, `features/organizations/src/`
   - `adapters/persistence-sqlite/src/main/sqldelight/**/playerCharacter.sq`, `adapters/persistence-sqlite/src/main/sqldelight/**/organization.sq`
   - `adapters/persistence-sqlite/src/main/kotlin/**/playercharacters/`, `adapters/persistence-sqlite/src/main/kotlin/**/organizations/`, `adapters/persistence-sqlite/src/test/kotlin/**/playercharacters/`, `adapters/persistence-sqlite/src/test/kotlin/**/organizations/`
   - `adapters/rest/src/`, `apps/api/src/`, `openapi/openapi.json`, `web/src/api/schema.d.ts`
-  - `tests/acceptance/features/player-characters/player-characters.feature`, `tests/acceptance/features/organizations/organizations.feature`, `tests/acceptance/features/secrets/secret-part.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/src/test/kotlin/`
+  - `tests/acceptance/features/player-characters/player-characters.feature`, `tests/acceptance/features/organizations/organizations.feature`, `tests/acceptance/features/secrets/secret-part.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/features/campaigns/campaigns.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/player-characters`, `scripts/test.sh features/organizations`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T03` scenario is `@pending`
 - **Status:** todo
@@ -176,7 +177,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Branch / worktree:** `task/005-world-entities/07-web-pcs-organizations` (create with `scripts/branch.sh task 005-world-entities 07-web-pcs-organizations`)
 - **Agent / model tier:** implementer · Sonnet
 - **Depends on:** T06
-- **Read first:** spec 005 FR-001-FR-005, FR-012-FR-016, FR-024, FR-025, NFR-006, §8 ("PC sheet" and the organization assumptions); plan 005 §2.6; US-004, US-010; `web/src/app/`; `web/src/components/`; `web/src/features/npcs/`, `web/src/features/locations/`; `tests/acceptance/features/player-characters/player-characters.feature`, `tests/acceptance/features/links/memberships.feature`, `tests/acceptance/features/journeys/connected-world.feature`
+- **Read first:** spec 005 FR-001-FR-005, FR-012-FR-016, FR-024-FR-026, NFR-006, §8 ("PC sheet" and the organization assumptions); plan 005 §2.6; US-004, US-010; `web/src/app/`; `web/src/components/`; `web/src/features/npcs/`, `web/src/features/locations/`; `tests/acceptance/features/player-characters/player-characters.feature`, `tests/acceptance/features/links/memberships.feature`, `tests/acceptance/features/journeys/connected-world.feature`
 - **Scope:**
   - Routes and side bar of plan §2.6 ("PJs", "PNJs", "Ubicaciones", "Organizaciones"); opening PC and organization results from the search overlay
   - `EntitySelect` (generalizes and replaces `LocationSelect`) and `RelationItem` (collapsible with header, star and body) in `web/src/components/`
@@ -196,11 +197,12 @@ status: in-progress      # draft | approved | in-progress | done
     - "opera en": "Añadir ubicación", with paths
     - `SecretPart`
   - "Organizaciones" block on the NPC sheet; organizations block on the location sheet with "Incluir las ubicaciones contenidas"
+  - Delete campaign dialog: the four counts in the order PJs, PNJs, Ubicaciones, Organizaciones (FR-026)
   - i18n keys; Vitest tests; Playwright specs for the `@T07` `@ui` scenarios and the grown journey, driven by keyboard where they apply (NFR-006); remove their `@pending`
 - **Out of scope:** tabs or highlights on other sheets; deleting PCs or organizations; portraits (empty slot only).
 - **Allowed files:**
   - `web/src/`, `web/e2e/`
-  - `tests/acceptance/features/player-characters/player-characters.feature`, `tests/acceptance/features/links/memberships.feature`, `tests/acceptance/features/journeys/connected-world.feature`
+  - `tests/acceptance/features/player-characters/player-characters.feature`, `tests/acceptance/features/links/memberships.feature`, `tests/acceptance/features/journeys/connected-world.feature`, `tests/acceptance/features/campaigns/campaigns.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0
   - [ ] No tag line has `@pending` (`grep -rn '^ *@.*@pending' tests/acceptance/features` finds nothing)

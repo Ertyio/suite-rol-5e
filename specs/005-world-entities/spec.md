@@ -95,6 +95,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | `PUT` · `DELETE …/organizations/{organizationId}/members/{memberId}` · `GET …/organizations/{organizationId}/members` · `GET …/npcs/{npcId}/organizations` · `GET …/player-characters/{pcId}/organizations` | Memberships | FR-014 |
 | `PUT` · `DELETE …/organizations/{organizationId}/locations/{locationId}` · `GET …/organizations/{organizationId}/locations` · `GET …/locations/{locationId}/organizations?includeContained=` | Where it operates | FR-015 |
 | `GET /search?q=&type=` | Direct search with a type filter | FR-019-FR-023 |
+| `GET /campaigns/{campaignId}` (outside the campaign prefix) | Content counts also of PCs and organizations | FR-026 |
 
 ## 3. Out of scope
 
@@ -182,6 +183,12 @@ New limits: player ≤ 120 characters; PC bonds and every secret part ≤ 10,000
 | FR-022 | When the game master searches for an NPC or a PC, the system shall also match the searched words against the names and disambiguators of the organizations it belongs to ("elira gremio" finds the Elira who is a member of the Gremio de la Marea). Such matches are not name matches: the result goes after the name matches and names the field "Organizaciones". | Q09-A |
 | FR-023 | Every create or update of a PC, an organization, or a secret part, and every write that changes what FR-022 indexes (adding or removing a membership, renaming an organization or changing its disambiguator), shall update the affected search documents in the same transaction as the write. | ADR-0010 |
 
+### Campaign deletion (US-001, spec 004 FR-008)
+
+| ID | Requirement | Source |
+|----|-------------|--------|
+| FR-026 | A campaign's content counts (spec 004 FR-007, FR-008) shall also include its PCs, active and inactive, and its organizations: the API returns them with the NPC and location counts, and the delete dialog shows the four counts in the order PCs, NPCs, locations, organizations. | US-001-5 (owner, 2026-12-05) |
+
 ## 5. Non-functional requirements
 
 | ID | Requirement (measurable) |
@@ -209,6 +216,7 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 - `tests/acceptance/features/secrets/secret-part.feature`
 - `tests/acceptance/features/search/search.feature` (new scenarios)
 - `tests/acceptance/features/journeys/connected-world.feature` (`@ui`, the M1a "sin mapas" journey grows)
+- `tests/acceptance/features/campaigns/campaigns.feature` (new FR-026 scenarios)
 
 | Requirement | Scenario(s) (titles may be refined when the `.feature` files are written) |
 |-------------|------------------------------------------------------------------------------|
@@ -230,6 +238,7 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 | FR-020 | "Encontrar un texto que solo está en la parte secreta" |
 | FR-021 | "Filtrar la búsqueda por ubicaciones"; "Filtrar por varios tipos"; `@ui` "El filtro de tipo se mantiene mientras la búsqueda está abierta" |
 | FR-022, FR-023 | "Encontrar un PNJ por su organización"; "Tras quitar al miembro, ya no se encuentra por ella"; "Tras renombrar la organización, se encuentra por el nombre nuevo" |
+| FR-026 | "La campaña cuenta también sus PJs y organizaciones"; `@ui` "El diálogo de eliminar muestra los PJs y las organizaciones" |
 | Journey | `@ui` "Registrar a Kael, ver la desconfianza de Elira y encontrar al Gremio de la Marea" |
 | NFR-001-NFR-003, NFR-005 | Architecture tests, unit tests, migration test, OpenAPI drift check |
 | NFR-004 | Automated performance test of the search |
@@ -300,6 +309,9 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
   - the tabs of spec 005 are "Destacadas", "Ficha", "PNJs" and "Organizaciones". Later specs add theirs
     (free relations, spec 5; common knowledge, spec 3; diary, M1b), and their relations can also be
     highlighted when the owner decides so.
+- **New (FR-026, pending the owner's confirmation):** inactive PCs are counted with the active ones, in a
+  single "PJs" count; the API adds the fields `contents.pcs` and `contents.organizations`; the dialog
+  shows a zero count the same way spec 004 shows it for NPCs and locations.
 
 ## 9. Open questions
 
@@ -312,3 +324,6 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
   right; the PC sheet groups its relations in tabs with collapsibles and a default "Destacadas" tab
   (FR-024, FR-025, US-004 criteria 7 and 8)
 - 2026-12-05 — approved by the owner, including the "PC sheet" assumptions of §8
+- 2026-12-05 — amended with the owner's approval (open question of the handoff, answer A): the campaign
+  content counts and the delete dialog include PCs and organizations (FR-026, §6, §8); work in T03 (API) and
+  T07 (dialog)
