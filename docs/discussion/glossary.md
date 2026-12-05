@@ -52,6 +52,7 @@
 | Relación libre | `FreeRelation` | Vínculo con etiqueta de texto entre dos entidades cualesquiera ("hermana de"), con descripción opcional. |
 | Participación | `Participation` | Presencia de una entidad en un acontecimiento o previsión en una escena. |
 | Mención / referencia | `Mention` | Vínculo creado al escribir `@Nombre` en un texto. No implica relación. |
+| Vínculo de información | `LinkKind.ABOUT` | Referencia que el DM crea a mano desde una información hacia una entidad de la que trata ("trata de Puerto Gris"). Como la mención, no implica relación entre las entidades de una misma información ni transmite conocimiento. |
 | Conocimiento | `Knowledge` | Lo que un personaje ha recibido dentro de la ficción: su conocimiento común y sus revelaciones. La ficha de un PJ no es conocimiento. Que no haya registro no significa que no lo sepa. |
 | Registro de conocimiento | `KnowledgeRecord` | Constancia de que una información o una parte secreta se reveló a un personaje: copia del texto, momento y sesión en que ocurrió. No se reescribe al cambiar el mundo; se retira o se rectifica con otra revelación (ADR-0015). |
 | Revelación | `Revelation` | Acción de comunicar una información o una parte secreta a uno o varios personajes concretos; crea un registro por destinatario, que va a su diario. "Los PJs activos" o "los participantes" son atajos que se convierten en personajes concretos. |

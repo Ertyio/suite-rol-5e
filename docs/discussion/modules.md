@@ -77,7 +77,7 @@ conserva esa procedencia.
 | **Relación del mundo** (tipada) | PNJ *frecuenta* ubicación; PNJ o PJ *miembro de* organización; organización *opera en* ubicación; ubicación *dentro de* ubicación; PNJ *actitud hacia* PJ | Campos de la ficha |
 | **Relación libre** | "Elira — hermana de — el capitán" (texto en cada sentido y descripción opcional: "se cartean desde jóvenes") | A mano, entre dos entidades cualesquiera |
 | **Participación** | PNJ presente en un acontecimiento o previsto en una escena | Al registrar el acontecimiento o la escena |
-| **Referencia** | Una información menciona `@Elira` | `@` en cualquier texto |
+| **Referencia** | Una información menciona `@Elira` o trata de Puerto Gris | `@` en cualquier texto, o a mano desde una información (vínculo de información) |
 
 - Una referencia no implica relación: dos PNJs mencionados en la misma información no se conocen por ello.
 - **Los vínculos son del DM:** ninguno tiene visibilidad ni transmite conocimiento (ADR-0015). Si un PJ
