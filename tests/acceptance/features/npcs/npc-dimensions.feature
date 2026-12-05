@@ -16,7 +16,7 @@ Característica: Dimensiones de un PNJ
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-006 @T04 @pending
+  @api @FR-006 @T04
   Escenario: Un PNJ nuevo no tiene relación ni estado
     Cuando creo el PNJ "Elira"
     Entonces la respuesta tiene el estado 201
@@ -26,7 +26,7 @@ Característica: Dimensiones de un PNJ
     Entonces el campo "partyStance" de la respuesta no existe
     Y el campo "narrativeStatus" de la respuesta no existe
 
-  @api @FR-007 @T04 @pending
+  @api @FR-007 @T04
   Escenario: Indicar que un PNJ es aliado
     Dado que existe el PNJ "Elira"
     Cuando indico que el PNJ "Elira" tiene la relación con la party "Aliado"
@@ -36,7 +36,7 @@ Característica: Dimensiones de un PNJ
     Entonces el campo "partyStance" de la respuesta es "ALLY"
     Y el campo "narrativeStatus" de la respuesta no existe
 
-  @api @FR-007 @T04 @pending
+  @api @FR-007 @T04
   Escenario: Indicar que un PNJ ha muerto
     Dado que existe el PNJ "Elira"
     Cuando indico que el PNJ "Elira" tiene el estado narrativo "Muerto"
@@ -46,7 +46,7 @@ Característica: Dimensiones de un PNJ
     Entonces el campo "narrativeStatus" de la respuesta es "DEAD"
     Y el campo "partyStance" de la respuesta no existe
 
-  @api @FR-007 @T04 @pending
+  @api @FR-007 @T04
   Esquema del escenario: Todas las relaciones con la party se pueden indicar
     Dado que existe el PNJ "Elira"
     Cuando indico que el PNJ "Elira" tiene la relación con la party "<relación>"
@@ -61,7 +61,7 @@ Característica: Dimensiones de un PNJ
       | Ex-acompañante   | FORMER_COMPANION |
       | Enemigo          | ENEMY            |
 
-  @api @FR-007 @T04 @pending
+  @api @FR-007 @T04
   Esquema del escenario: Todos los estados narrativos se pueden indicar
     Dado que existe el PNJ "Elira"
     Cuando indico que el PNJ "Elira" tiene el estado narrativo "<estado>"
@@ -75,7 +75,7 @@ Característica: Dimensiones de un PNJ
       | Desaparecido | MISSING |
       | Muerto       | DEAD    |
 
-  @api @FR-007 @T04 @pending
+  @api @FR-007 @T04
   Escenario: Volver a dejar sin indicar
     Dado que existe el PNJ "Elira"
     Y que el PNJ "Elira" tiene la relación con la party "Enemigo"
@@ -87,7 +87,7 @@ Característica: Dimensiones de un PNJ
     Entonces el campo "partyStance" de la respuesta no existe
     Y el campo "narrativeStatus" de la respuesta no existe
 
-  @api @FR-008 @T04 @pending
+  @api @FR-008 @T04
   Escenario: La lista de PNJs trae la relación y el estado de cada uno
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Brunilda"
@@ -97,7 +97,7 @@ Característica: Dimensiones de un PNJ
     Entonces en la lista, el PNJ "Elira" tiene la relación con la party "Aliado" y el estado narrativo "Herido"
     Y en la lista, el PNJ "Brunilda" tiene la relación con la party "Sin indicar" y el estado narrativo "Sin indicar"
 
-  @api @FR-009 @T04 @pending
+  @api @FR-009 @T04
   Escenario: Filtrar PNJs por relación con la party
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Brunilda"
@@ -110,7 +110,7 @@ Característica: Dimensiones de un PNJ
     Y la lista no contiene a "Brunilda"
     Y la lista no contiene a "Marla"
 
-  @api @FR-009 @T04 @pending
+  @api @FR-009 @T04
   Escenario: Filtrar por relación y estado a la vez
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Brunilda"
@@ -128,7 +128,7 @@ Característica: Dimensiones de un PNJ
     Cuando filtro los PNJs por estado narrativo "Vivo"
     Entonces la respuesta tiene 2 elementos
 
-  @api @FR-009 @T04 @pending
+  @api @FR-009 @T04
   Escenario: Filtrar los PNJs sin estado
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Brunilda"
@@ -139,7 +139,7 @@ Característica: Dimensiones de un PNJ
     Cuando filtro los PNJs por relación con la party "Sin indicar" y estado narrativo "Todos"
     Entonces la respuesta tiene 2 elementos
 
-  @api @FR-009 @T04 @pending
+  @api @FR-009 @T04
   Escenario: Sin filtros se listan todos los PNJs
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Brunilda"

@@ -356,7 +356,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Gremio de la Marea"
     Y el resultado "Gremio de la Marea" no indica campo de coincidencia
 
-  @spec-005 @api @FR-020 @T04 @pending
+  @spec-005 @api @FR-020 @T04
   Escenario: Encontrar un texto que solo está en la parte secreta
     Dado que existe el PNJ "Elira" con la descripción "Mercader del puerto"
     Y que el elemento de tipo "PNJ" "Elira" tiene la parte secreta "Es la espía del Culto del Abismo"
@@ -377,7 +377,7 @@ Característica: Búsqueda directa
     Cuando busco "alcalde"
     Entonces el resultado "Culto del Abismo" indica la coincidencia en "secret"
 
-  @spec-005 @api @FR-020 @T04 @pending
+  @spec-005 @api @FR-020 @T04
   Escenario: Una coincidencia en la parte secreta nunca cuenta como del nombre
     Dado que existe el PNJ "Bran"
     Y que existe el PNJ "Elira"
@@ -388,7 +388,7 @@ Característica: Búsqueda directa
     Y el resultado "Elira" indica la coincidencia en "secret"
     Y el resultado "Bran" aparece antes que "Elira"
 
-  @spec-005 @api @FR-020 @T04 @pending
+  @spec-005 @api @FR-020 @T04
   Escenario: Quitar la parte secreta la quita de la búsqueda
     Dado que existe el PNJ "Elira"
     Y que el elemento de tipo "PNJ" "Elira" tiene la parte secreta "Es la espía del Culto del Abismo"
@@ -421,7 +421,7 @@ Característica: Búsqueda directa
     Y los resultados no incluyen a "Puerto Gris"
     Y los resultados no incluyen a "Gris Brunilda"
 
-  @spec-005 @api @FR-021 @T04 @pending
+  @spec-005 @api @FR-021 @T04
   Escenario: El filtro por tipo se aplica antes del límite de 50 resultados
     Dado que existen 51 PNJs con el nombre base "Marinero"
     Y que existe la ubicación "Muelle del Marinero"

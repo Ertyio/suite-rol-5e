@@ -19,11 +19,13 @@ data class Location(
     val parentId: Uuid?,
     val createdAt: Instant,
     val updatedAt: Instant,
+    /** The secret part, stored apart from the description (FR-017). */
+    val secret: String? = null,
 ) {
     /** The reference shown in paths, children and the tree (FR-014). */
     fun toRef(): LocationRef = LocationRef(id, name, disambiguator)
 
-    /** The search document: name, disambiguator, description and tags (FR-026). */
+    /** The search document: name, disambiguator, description, tags and secret part (FR-020, FR-026). */
     fun toSearchDocument(): SearchDocument =
         SearchDocument(
             EntityRef(EntityType.LOCATION, id),
@@ -32,6 +34,7 @@ data class Location(
                 disambiguator?.let { add(SearchField("disambiguator", it, secret = false)) }
                 description?.let { add(SearchField("description", it, secret = false)) }
                 if (types.isNotEmpty()) add(SearchField("tags", types.joinToString(", "), secret = false))
+                secret?.let { add(SearchField("secret", it, secret = true)) }
             },
         )
 }

@@ -102,4 +102,15 @@ class SqliteLocationRepositoryTest {
             assertEquals(emptyList(), repository.allTypes())
         }
     }
+
+    @Test
+    fun `stores, reads back and clears the secret part`() =
+        withRepository { repository ->
+            val port = location("Puerto Gris").copy(secret = "Hay una cripta")
+            repository.insert(port)
+            assertEquals(port, repository.find(port.id))
+            val cleared = port.copy(secret = null)
+            repository.update(cleared)
+            assertEquals(cleared, repository.find(port.id))
+        }
 }

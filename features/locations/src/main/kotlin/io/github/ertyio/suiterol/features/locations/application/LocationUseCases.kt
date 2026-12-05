@@ -37,6 +37,7 @@ data class NewLocation(
     val description: String? = null,
     val types: List<String> = emptyList(),
     val parentId: Uuid? = null,
+    val secret: String? = null,
 )
 
 /** Requested changes of a location; a [Change.Keep] field is left as it is. */
@@ -46,6 +47,7 @@ data class LocationChanges(
     val description: Change<String?> = Change.Keep,
     val types: Change<List<String>> = Change.Keep,
     val parentId: Change<Uuid?> = Change.Keep,
+    val secret: Change<String?> = Change.Keep,
 )
 
 private fun LocationRepository.detailsOf(location: Location): LocationDetails {
@@ -82,6 +84,7 @@ private class Validated(
     val disambiguator: String?,
     val description: String?,
     val types: List<String>,
+    val secret: String?,
 )
 
 private fun validate(
@@ -89,6 +92,7 @@ private fun validate(
     disambiguator: String?,
     description: String?,
     types: List<String>,
+    secret: String?,
 ): Validated =
     TextRules.validate {
         Validated(
@@ -96,6 +100,7 @@ private fun validate(
             optional("disambiguator", disambiguator, TextRules.DISAMBIGUATOR_MAX),
             optional("description", description, TextRules.LONG_TEXT_MAX),
             tags("types", types, TextRules.TAG_MAX),
+            optional("secret", secret, TextRules.LONG_TEXT_MAX),
         )
     }
 
@@ -108,7 +113,7 @@ class CreateLocation(
 ) {
     /** Throws `InvalidFields`, [LocationNotFound] (unknown parent) or [DuplicateLocationName]. */
     operator fun invoke(new: NewLocation): LocationDetails {
-        val valid = validate(new.name, new.disambiguator, new.description, new.types)
+        val valid = validate(new.name, new.disambiguator, new.description, new.types, new.secret)
         return transactions.inTransaction {
             new.parentId?.let { repository.requireLocation(it) }
             val matches = repository.sameNameAs(valid.name, valid.disambiguator, except = null)
@@ -124,6 +129,7 @@ class CreateLocation(
                     new.parentId,
                     now,
                     now,
+                    valid.secret,
                 )
             repository.insert(location)
             indexer.index(location.toSearchDocument())
@@ -181,6 +187,7 @@ class UpdateLocation(
                     if (changes.disambiguator is Change.Set) changes.disambiguator.value else current.disambiguator,
                     if (changes.description is Change.Set) changes.description.value else current.description,
                     (changes.types as? Change.Set)?.value ?: current.types,
+                    if (changes.secret is Change.Set) changes.secret.value else current.secret,
                 )
             val parentId = if (changes.parentId is Change.Set) changes.parentId.value else current.parentId
             if (parentId != current.parentId) checkParent(id, parentId)
@@ -194,6 +201,7 @@ class UpdateLocation(
                     disambiguator = valid.disambiguator,
                     description = valid.description,
                     types = valid.types,
+                    secret = valid.secret,
                     parentId = parentId,
                     updatedAt = clock.now(),
                 )

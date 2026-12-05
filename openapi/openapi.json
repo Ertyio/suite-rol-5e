@@ -474,7 +474,7 @@
         "tags": [
           "Locations"
         ],
-        "summary": "Change a location. The body is a JSON object with optional `name`, `disambiguator`, `description`, `types`\nand `parentId`: an absent member is unchanged and `null` clears it; `parentId: null` moves the location (with\nits contained locations) to the root.",
+        "summary": "Change a location. The body is a JSON object with optional `name`, `disambiguator`, `description`, `secret`,\n`types` and `parentId`: an absent member is unchanged and `null` clears it; `parentId: null` moves the\nlocation (with its contained locations) to the root.",
         "parameters": [
           {
             "name": "campaignId",
@@ -814,7 +814,7 @@
         "tags": [
           "NPCs"
         ],
-        "summary": "The NPCs of the campaign, ordered alphabetically ignoring case and accents.",
+        "summary": "The NPCs of the campaign, ordered alphabetically ignoring case and accents, optionally filtered by party\nstance and narrative status (both must match).",
         "parameters": [
           {
             "name": "campaignId",
@@ -823,11 +823,25 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "partyStance",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "narrativeStatus",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "The NPCs as id, name and disambiguator.",
+            "description": "The NPCs as id, name, disambiguator, party stance and narrative status.",
             "content": {
               "application/json": {
                 "schema": {
@@ -835,6 +849,16 @@
                   "items": {
                     "$ref": "#/components/schemas/NpcRefDto"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a filter value is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
                 }
               }
             }
@@ -903,7 +927,7 @@
         "tags": [
           "NPCs"
         ],
-        "summary": "Change an NPC. The body is a JSON object with optional `name`, `disambiguator`, `description`,\n`motivations` and `roles`: an absent member is unchanged and `null` clears it.",
+        "summary": "Change an NPC. The body is a JSON object with optional `name`, `disambiguator`, `description`,\n`motivations`, `roles`, `partyStance`, `narrativeStatus` and `secret`: an absent member is unchanged and\n`null` clears it.",
         "parameters": [
           {
             "name": "campaignId",
@@ -1718,6 +1742,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1727,6 +1758,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a `type` is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
                 }
               }
             }
@@ -2055,6 +2096,12 @@
               "null"
             ]
           },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "types": {
             "type": "array",
             "items": {
@@ -2123,6 +2170,18 @@
             "type": "string"
           },
           "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partyStance": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "narrativeStatus": {
             "type": [
               "string",
               "null"
@@ -2227,6 +2286,24 @@
             "items": {
               "type": "string"
             }
+          },
+          "partyStance": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "narrativeStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

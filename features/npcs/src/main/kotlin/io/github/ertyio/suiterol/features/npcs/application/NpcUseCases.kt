@@ -5,9 +5,12 @@ import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.campaign.domain.TextRules
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
+import io.github.ertyio.suiterol.features.npcs.domain.DimensionFilter
 import io.github.ertyio.suiterol.features.npcs.domain.MAX_SUGGESTIONS
+import io.github.ertyio.suiterol.features.npcs.domain.NarrativeStatus
 import io.github.ertyio.suiterol.features.npcs.domain.Npc
 import io.github.ertyio.suiterol.features.npcs.domain.NpcRef
+import io.github.ertyio.suiterol.features.npcs.domain.PartyStance
 import io.github.ertyio.suiterol.features.npcs.domain.npcOrder
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -38,6 +41,9 @@ data class NpcChanges(
     val description: Change<String?> = Change.Keep,
     val motivations: Change<String?> = Change.Keep,
     val roles: Change<List<String>> = Change.Keep,
+    val partyStance: Change<PartyStance?> = Change.Keep,
+    val narrativeStatus: Change<NarrativeStatus?> = Change.Keep,
+    val secret: Change<String?> = Change.Keep,
 )
 
 private fun NpcRepository.requireNpc(id: Uuid): Npc = find(id) ?: throw NpcNotFound(id)
@@ -62,22 +68,19 @@ private class Validated(
     val description: String?,
     val motivations: String?,
     val roles: List<String>,
+    val secret: String?,
 )
 
-private fun validate(
-    name: String,
-    disambiguator: String?,
-    description: String?,
-    motivations: String?,
-    roles: List<String>,
-): Validated =
+/** Trims and checks the texts of [raw] (a [Validated] holding untrimmed values). */
+private fun validate(raw: Validated): Validated =
     TextRules.validate {
         Validated(
-            required("name", name, TextRules.NAME_MAX),
-            optional("disambiguator", disambiguator, TextRules.DISAMBIGUATOR_MAX),
-            optional("description", description, TextRules.LONG_TEXT_MAX),
-            optional("motivations", motivations, TextRules.LONG_TEXT_MAX),
-            tags("roles", roles, TextRules.TAG_MAX),
+            required("name", raw.name, TextRules.NAME_MAX),
+            optional("disambiguator", raw.disambiguator, TextRules.DISAMBIGUATOR_MAX),
+            optional("description", raw.description, TextRules.LONG_TEXT_MAX),
+            optional("motivations", raw.motivations, TextRules.LONG_TEXT_MAX),
+            tags("roles", raw.roles, TextRules.TAG_MAX),
+            optional("secret", raw.secret, TextRules.LONG_TEXT_MAX),
         )
     }
 
@@ -90,7 +93,7 @@ class CreateNpc(
 ) {
     /** Throws `InvalidFields` or [DuplicateNpcName]; nothing is saved then. */
     operator fun invoke(new: NewNpc): Npc {
-        val valid = validate(new.name, new.disambiguator, new.description, new.motivations, new.roles)
+        val valid = validate(Validated(new.name, new.disambiguator, new.description, new.motivations, new.roles, null))
         return transactions.inTransaction {
             val matches = repository.sameNameAs(valid.name, valid.disambiguator, except = null)
             if (matches.isNotEmpty()) throw DuplicateNpcName(matches)
@@ -140,11 +143,19 @@ class GetNpc(
     operator fun invoke(id: Uuid): Npc = repository.requireNpc(id)
 }
 
-/** FR-014: every NPC, ordered alphabetically ignoring case and accents. */
+/** FR-008, FR-009, FR-014: the NPCs matching both filters, ordered alphabetically ignoring case and accents. */
 class ListNpcs(
     private val repository: NpcRepository,
 ) {
-    operator fun invoke(): List<NpcRef> = repository.all().map { it.toRef() }.sortedWith(npcOrder)
+    operator fun invoke(
+        partyStance: DimensionFilter<PartyStance> = DimensionFilter.any(),
+        narrativeStatus: DimensionFilter<NarrativeStatus> = DimensionFilter.any(),
+    ): List<NpcRef> =
+        repository
+            .all()
+            .filter { partyStance.accepts(it.partyStance) && narrativeStatus.accepts(it.narrativeStatus) }
+            .map { it.toRef() }
+            .sortedWith(npcOrder)
 }
 
 /** FR-010, FR-011, FR-013, FR-026: changes values or roles of an NPC. */
@@ -164,11 +175,14 @@ class UpdateNpc(
             val current = repository.requireNpc(id)
             val valid =
                 validate(
-                    (changes.name as? Change.Set)?.value ?: current.name,
-                    if (changes.disambiguator is Change.Set) changes.disambiguator.value else current.disambiguator,
-                    if (changes.description is Change.Set) changes.description.value else current.description,
-                    if (changes.motivations is Change.Set) changes.motivations.value else current.motivations,
-                    (changes.roles as? Change.Set)?.value ?: current.roles,
+                    Validated(
+                        (changes.name as? Change.Set)?.value ?: current.name,
+                        if (changes.disambiguator is Change.Set) changes.disambiguator.value else current.disambiguator,
+                        if (changes.description is Change.Set) changes.description.value else current.description,
+                        if (changes.motivations is Change.Set) changes.motivations.value else current.motivations,
+                        (changes.roles as? Change.Set)?.value ?: current.roles,
+                        if (changes.secret is Change.Set) changes.secret.value else current.secret,
+                    ),
                 )
             if (renamed(current, valid)) {
                 val matches = repository.sameNameAs(valid.name, valid.disambiguator, except = id)
@@ -181,6 +195,15 @@ class UpdateNpc(
                     description = valid.description,
                     motivations = valid.motivations,
                     roles = valid.roles,
+                    secret = valid.secret,
+                    partyStance =
+                        if (changes.partyStance is Change.Set) changes.partyStance.value else current.partyStance,
+                    narrativeStatus =
+                        if (changes.narrativeStatus is Change.Set) {
+                            changes.narrativeStatus.value
+                        } else {
+                            current.narrativeStatus
+                        },
                     updatedAt = clock.now(),
                 )
             repository.update(updated)

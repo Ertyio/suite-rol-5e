@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 
 insertLocation:
-INSERT INTO location(id, name, name_key, disambiguator, disambiguator_key, description, parent_id, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO location(id, name, name_key, disambiguator, disambiguator_key, description, parent_id, created_at, updated_at, secret)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateLocation:
 UPDATE location
-SET name = ?, name_key = ?, disambiguator = ?, disambiguator_key = ?, description = ?, parent_id = ?, updated_at = ?
+SET name = ?, name_key = ?, disambiguator = ?, disambiguator_key = ?, description = ?, parent_id = ?, updated_at = ?, secret = ?
 WHERE id = ?;
 
 selectById:

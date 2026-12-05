@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 
 insertNpc:
-INSERT INTO npc(id, name, name_key, disambiguator, disambiguator_key, description, motivations, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO npc(id, name, name_key, disambiguator, disambiguator_key, description, motivations, created_at, updated_at, party_stance, narrative_status, secret)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateNpc:
 UPDATE npc
-SET name = ?, name_key = ?, disambiguator = ?, disambiguator_key = ?, description = ?, motivations = ?, updated_at = ?
+SET name = ?, name_key = ?, disambiguator = ?, disambiguator_key = ?, description = ?, motivations = ?, updated_at = ?, party_stance = ?, narrative_status = ?, secret = ?
 WHERE id = ?;
 
 selectById:
