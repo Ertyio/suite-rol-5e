@@ -309,9 +309,28 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
   - the tabs of spec 005 are "Destacadas", "Ficha", "PNJs" and "Organizaciones". Later specs add theirs
     (free relations, spec 5; common knowledge, spec 3; diary, M1b), and their relations can also be
     highlighted when the owner decides so.
-- **New (FR-026, pending the owner's confirmation):** inactive PCs are counted with the active ones, in a
+- **New (FR-026, confirmed by the owner on 2026-12-05):** inactive PCs are counted with the active ones, in a
   single "PJs" count; the API adds the fields `contents.pcs` and `contents.organizations`; the dialog
   shows a zero count the same way spec 004 shows it for NPCs and locations.
+- **Build assumptions of T01-T04 (from the task reports; confirmed by the owner on 2026-12-05):**
+  - API:
+    - in a `PATCH`, JSON `null` clears the secret part, the party stance and the narrative status;
+    - creating an NPC or a location does not take the new fields; they are set later with `PATCH` (FR-006);
+    - an invalid enum value (body or filter) or a non-boolean `active` answers `400 validation-failed` with no
+      field errors;
+    - an attitude with a note but no value answers `400`; a 501-character note answers `too-long` on `note`;
+    - highlighting another PC's link, or naming an unknown PC, organization or member, answers `404 not-found`;
+    - re-adding a removed membership or attitude does not bring its highlight back;
+    - the API lists PCs alphabetically, active and inactive mixed; the web groups them;
+    - search `matchedField` values: `player`, `bonds`, `description`, `tags`, `secret`, `organizations`.
+  - Internal:
+    - one partial unique index per link kind, plus an index on `source_id`;
+    - the duplicate-name rule is copied in each feature, not shared;
+    - the "version 2 database" of NFR-003 is the schema after `1.sqm` and `2.sqm`.
+  - Scenarios:
+    - T02 added scenarios beyond the §6 table (limits, `404`s, ownership of highlights, the PC sheet opening on
+      "Ficha" after creation);
+    - "Marcar un PJ como inactivo conserva su ficha" is implemented by T05, as it needs attitudes and memberships.
 
 ## 9. Open questions
 
@@ -327,3 +346,4 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 - 2026-12-05 — amended with the owner's approval (open question of the handoff, answer A): the campaign
   content counts and the delete dialog include PCs and organizations (FR-026, §6, §8); work in T03 (API) and
   T07 (dialog)
+- 2026-12-05 — owner confirmed the FR-026 assumptions and the build assumptions of T01-T04 (§8)
