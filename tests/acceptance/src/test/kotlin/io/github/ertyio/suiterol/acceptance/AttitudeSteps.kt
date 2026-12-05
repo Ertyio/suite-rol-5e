@@ -56,7 +56,10 @@ class AttitudeSteps {
         pc: String,
     ) = world().put(attitudePath(npc, pc), jsonObject("note" to note))
 
-    @Cuando("indico que el PNJ {string} tiene la actitud {string} hacia el PJ {string} con una nota de {int} caracteres")
+    @Cuando(
+        "indico que el PNJ {string} tiene la actitud {string} hacia el PJ {string} " +
+            "con una nota de {int} caracteres",
+    )
     fun setAttitudeWithLongNote(
         npc: String,
         attitude: String,
@@ -80,10 +83,16 @@ class AttitudeSteps {
     ) = world().delete(attitudePath(npc, pc))
 
     @Cuando("consulto las actitudes del PNJ {string}")
-    fun getNpcAttitudes(npc: String) = world().get(world().campaignPath("npcs", world().entityId("npc", npc), "attitudes"))
+    fun getNpcAttitudes(npc: String) =
+        world().get(
+            world().campaignPath("npcs", world().entityId("npc", npc), "attitudes"),
+        )
 
     @Cuando("consulto las actitudes hacia el PJ {string}")
-    fun getPcAttitudes(pc: String) = world().get(world().campaignPath("player-characters", world().entityId("pc", pc), "attitudes"))
+    fun getPcAttitudes(pc: String) =
+        world().get(
+            world().campaignPath("player-characters", world().entityId("pc", pc), "attitudes"),
+        )
 
     @Entonces("la lista de actitudes incluye al PJ {string} con la actitud {string}")
     fun npcSideHas(

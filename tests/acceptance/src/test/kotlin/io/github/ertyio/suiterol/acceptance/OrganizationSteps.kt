@@ -96,7 +96,10 @@ class OrganizationSteps {
     ) = patchEntity(Kind.ORGANIZATION, key, jsonObject("disambiguator" to disambiguator))
 
     @Cuando("consulto la organización {string}")
-    fun getOrganization(key: String) = world().get(world().campaignPath("organizations", world().entityId("organization", key)))
+    fun getOrganization(key: String) =
+        world().get(
+            world().campaignPath("organizations", world().entityId("organization", key)),
+        )
 
     @Cuando("consulto una organización desconocida")
     fun getUnknownOrganization() = world().get(world().campaignPath("organizations", randomId()))
@@ -105,5 +108,8 @@ class OrganizationSteps {
     fun listOrganizations() = world().get(world().campaignPath("organizations"))
 
     @Cuando("consulto los tipos de organización que empiezan por {string}")
-    fun suggestTypes(prefix: String) = world().get(world().campaignPath("organization-types") + "?prefix=" + urlEncode(prefix))
+    fun suggestTypes(prefix: String) =
+        world().get(
+            world().campaignPath("organization-types") + "?prefix=" + urlEncode(prefix),
+        )
 }

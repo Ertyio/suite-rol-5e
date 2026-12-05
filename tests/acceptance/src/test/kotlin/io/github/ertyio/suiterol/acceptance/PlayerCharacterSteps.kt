@@ -78,7 +78,12 @@ class PlayerCharacterSteps {
     fun pcListedActive(key: String) = assertEquals(true, listedActive(key), "'$key' should be active: ${world().body}")
 
     @Entonces("el PJ {string} figura como inactivo en la lista")
-    fun pcListedInactive(key: String) = assertEquals(false, listedActive(key), "'$key' should be inactive: ${world().body}")
+    fun pcListedInactive(key: String) =
+        assertEquals(
+            false,
+            listedActive(key),
+            "'$key' should be inactive: ${world().body}",
+        )
 
     private fun listedActive(key: String): Boolean {
         val entry = responseEntries().firstOrNull { ServerWorld.display(it) == key }

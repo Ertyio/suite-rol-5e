@@ -70,7 +70,12 @@ class MembershipSteps {
     @Cuando("añado a un PNJ desconocido como miembro de la organización {string}")
     fun addUnknownMember(organization: String) =
         world().put(
-            world().campaignPath("organizations", world().entityId("organization", organization), "members", randomId()),
+            world().campaignPath(
+                "organizations",
+                world().entityId("organization", organization),
+                "members",
+                randomId(),
+            ),
         )
 
     @Cuando("añado la ubicación {string} como miembro de la organización {string}")
@@ -96,10 +101,16 @@ class MembershipSteps {
         world().get(world().campaignPath("organizations", world().entityId("organization", organization), "members"))
 
     @Cuando("consulto las organizaciones del PNJ {string}")
-    fun getNpcOrganizations(npc: String) = world().get(world().campaignPath("npcs", world().entityId("npc", npc), "organizations"))
+    fun getNpcOrganizations(npc: String) =
+        world().get(
+            world().campaignPath("npcs", world().entityId("npc", npc), "organizations"),
+        )
 
     @Cuando("consulto las organizaciones del PJ {string}")
-    fun getPcOrganizations(pc: String) = world().get(world().campaignPath("player-characters", world().entityId("pc", pc), "organizations"))
+    fun getPcOrganizations(pc: String) =
+        world().get(
+            world().campaignPath("player-characters", world().entityId("pc", pc), "organizations"),
+        )
 
     @Cuando("indico que la organización {string} opera en la ubicación {string}")
     fun operatesIn(
@@ -127,7 +138,10 @@ class MembershipSteps {
     fun getOrganizationsOfLocation(location: String) = world().get(locationOrganizations(location) + "false")
 
     @Cuando("consulto las organizaciones de la ubicación {string} incluyendo las contenidas")
-    fun getOrganizationsOfLocationWithContained(location: String) = world().get(locationOrganizations(location) + "true")
+    fun getOrganizationsOfLocationWithContained(location: String) =
+        world().get(
+            locationOrganizations(location) + "true",
+        )
 
     @Entonces("la lista de miembros incluye al PNJ {string}")
     fun membersHaveNpc(npc: String) = member("NPC", npc)
@@ -142,7 +156,12 @@ class MembershipSteps {
     }
 
     @Entonces("el miembro {string} figura como inactivo")
-    fun memberInactive(key: String) = assertEquals("true", memberEntry(key).getValue("inactive").toString(), "inactive flag of '$key'")
+    fun memberInactive(key: String) =
+        assertEquals(
+            "true",
+            memberEntry(key).getValue("inactive").toString(),
+            "inactive flag of '$key'",
+        )
 
     @Entonces("el miembro {string} no figura como inactivo")
     fun memberActive(key: String) {
@@ -261,7 +280,10 @@ class MembershipSteps {
     }
 
     private fun memberEntry(key: String): JsonObject {
-        val found = responseEntries().map { it.getValue("member").jsonObject }.firstOrNull { ServerWorld.display(it) == key }
+        val found =
+            responseEntries()
+                .map { it.getValue("member").jsonObject }
+                .firstOrNull { ServerWorld.display(it) == key }
         return assertNotNull(found, "no member '$key' in ${world().body}")
     }
 
