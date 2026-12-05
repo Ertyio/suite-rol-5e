@@ -24,6 +24,9 @@ data class SearchResult(
     val fragment: List<FragmentPart>?,
     /** True when the entity was found only through approximate matching (FR-029). */
     val approximate: Boolean,
+    /** Marks of an information item (spec 006 FR-016); false for every other entity. */
+    val draft: Boolean = false,
+    val rumor: Boolean = false,
 )
 
 /**
@@ -33,9 +36,13 @@ data class SearchResult(
  */
 class IndexDocument(
     private val store: SearchIndexStore,
+    private val plainText: PlainText = PlainText { it },
 ) {
     operator fun invoke(document: SearchDocument) {
-        val indexed = document.fields.filter { it.text.isNotBlank() }
+        val indexed =
+            document.fields
+                .map { if (it.markdown) it.copy(text = plainText.convert(it.text), markdown = false) else it }
+                .filter { it.text.isNotBlank() }
         store.replace(SearchDocument(document.ref, indexed))
     }
 }
@@ -55,6 +62,7 @@ class RemoveDocument(
  */
 class SearchEntities(
     private val store: SearchIndexStore,
+    private val summaries: ResultSummaries = ResultSummaries { emptyMap() },
 ) {
     operator fun invoke(
         query: String,
@@ -66,7 +74,25 @@ class SearchEntities(
         val exact = store.find(words.map { listOf(TermAlternative(it, prefix = true)) }, NAME_GROUP, limit, types)
         val results = exact.map { it.toResult(approximate = false) }
         val approximate = if (results.size >= limit) emptyList() else approximateOnly(words, exact, types, limit)
-        return (results + approximate).take(limit)
+        return withSummaries((results + approximate).take(limit))
+    }
+
+    /**
+     * Takes the name and the marks of information items from their summaries, in one batch: an untitled item has
+     * no `name` row in the index. Other entities are not looked up.
+     */
+    private fun withSummaries(results: List<SearchResult>): List<SearchResult> {
+        val refs = results.filter { it.ref.type == EntityType.INFORMATION }.map { it.ref }
+        if (refs.isEmpty()) return results
+        val found = summaries.of(refs)
+        return results.map { result ->
+            val summary = found[result.ref] ?: return@map result
+            result.copy(
+                name = result.name.ifBlank { summary.name },
+                draft = summary.draft,
+                rumor = summary.rumor,
+            )
+        }
     }
 
     private fun approximateOnly(

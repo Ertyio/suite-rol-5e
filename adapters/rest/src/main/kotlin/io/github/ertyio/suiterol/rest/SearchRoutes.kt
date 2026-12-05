@@ -18,7 +18,7 @@ data class FragmentPartDto(
 /** One search result. */
 @Serializable
 data class SearchResultDto(
-    /** `NPC`, `PC`, `LOCATION` or `ORGANIZATION`. */
+    /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION` or `INFORMATION`. */
     val type: String,
     val id: String,
     val name: String,
@@ -29,6 +29,10 @@ data class SearchResultDto(
     val fragment: List<FragmentPartDto>? = null,
     /** True when the entity was found only through approximate matching. */
     val approximate: Boolean,
+    /** Information items only: not yet canon. False for every other type. */
+    val draft: Boolean,
+    /** Information items only: a belief that may be false. False for every other type. */
+    val rumor: Boolean,
 )
 
 /** Body of `GET /api/campaigns/{campaignId}/search`. */
@@ -53,6 +57,8 @@ private fun SearchResult.toDto() =
         matchedField = matchedField,
         fragment = fragment?.map { FragmentPartDto(it.text, it.highlighted) },
         approximate = approximate,
+        draft = draft,
+        rumor = rumor,
     )
 
 /** Routes of the direct search (FR-024, FR-025, FR-029). */
@@ -67,8 +73,8 @@ fun Route.searchRoutes(gateway: CampaignGateway) {
      *
      * Parameters:
      *  - q [query] The text to search.
-     *  - type [query] Entity type to keep (`NPC`, `PC`, `LOCATION`, `ORGANIZATION`); repeat it for several, absent
-     *    keeps every type. The filter applies before the limit of 50 results.
+     *  - type [query] Entity type to keep (`NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`); repeat it for
+     *    several, absent keeps every type. The filter applies before the limit of 50 results.
      *
      * Responses:
      *  - 200 application/json [SearchResponse] The results.

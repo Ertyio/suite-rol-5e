@@ -541,7 +541,7 @@ Característica: Búsqueda directa
     Cuando busco "lucía"
     Entonces los resultados incluyen a "Kael"
 
-  @spec-006 @api @FR-016 @T04 @pending
+  @spec-006 @api @FR-016 @T04
   Escenario: Encontrar una información por su texto
     Dado que existe la información "Valther vende mapas falsos en el muelle"
     Cuando busco "mapas"
@@ -551,7 +551,7 @@ Característica: Búsqueda directa
     Y el resultado "Valther vende mapas falsos en el muelle" indica la coincidencia en "text"
     Y el fragmento del resultado "Valther vende mapas falsos en el muelle" resalta "mapas"
 
-  @spec-006 @api @FR-016 @T04 @pending
+  @spec-006 @api @FR-016 @T04
   Escenario: Encontrar una información por su título
     Dado que existe la información "Vende copias falsas en el muelle" con el título "Los mapas de Valther"
     Cuando busco "mapas"
@@ -559,7 +559,7 @@ Característica: Búsqueda directa
     Y el resultado "Los mapas de Valther" es de tipo "INFORMATION"
     Y el resultado "Los mapas de Valther" no indica campo de coincidencia
 
-  @spec-006 @api @FR-016 @T04 @pending
+  @spec-006 @api @FR-016 @T04
   Escenario: El título va antes que el texto
     Dado que existe la información "Valther guarda un mapa del faro"
     Y que existe la información "Vende copias falsas" con el título "Mapa del muelle"
@@ -567,7 +567,7 @@ Característica: Búsqueda directa
     Entonces el primer resultado es "Mapa del muelle"
     Y el resultado "Mapa del muelle" aparece antes que "Valther guarda un mapa del faro"
 
-  @spec-006 @api @FR-017 @T04 @pending
+  @spec-006 @api @FR-017 @T04
   Escenario: Filtrar la búsqueda por información
     Dado que existe la información "Valther vende mapas falsos"
     Y que existe el PNJ "Mapas Viejos"
@@ -584,14 +584,14 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Valther vende mapas falsos"
     Y los resultados incluyen a "Mapas Viejos"
 
-  @spec-006 @api @FR-016 @FR-017 @T04 @pending
+  @spec-006 @api @FR-016 @FR-017 @T04
   Escenario: El filtro de búsqueda acepta INFORMATION
     Dado que existe la información "Valther vende mapas falsos"
     Cuando busco "mapas" filtrando por los tipos "información"
     Entonces la respuesta tiene el estado 200
     Y hay 1 resultados
 
-  @spec-006 @api @FR-016 @T04 @pending
+  @spec-006 @api @FR-016 @T04
   Escenario: La búsqueda no excluye borradores ni rumores
     Dado que existe la información "Valther vende mapas falsos"
     Y que existe la información "Valther cobra por los mapas"
@@ -601,7 +601,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Valther vende mapas falsos"
     Y los resultados incluyen a "Valther cobra por los mapas"
 
-  @spec-006 @api @FR-018 @T04 @pending
+  @spec-006 @api @FR-018 @T04
   Escenario: Encontrar una palabra en negrita
     Dado que existe la información "El Gremio esconde un **tesoro** bajo el faro" con el título "El tesoro del faro"
     Cuando busco "tesoro"
@@ -609,7 +609,7 @@ Característica: Búsqueda directa
     Cuando busco "esconde"
     Entonces el resultado "El tesoro del faro" indica la coincidencia en "text"
 
-  @spec-006 @api @FR-018 @T04 @pending
+  @spec-006 @api @FR-018 @T04
   Escenario: Encontrar una palabra en negrita de la descripción de un PNJ
     Dado que existe el PNJ "Elira" con la descripción "Guarda un **tesoro** del Gremio de la Marea"
     Cuando busco "tesoro"
@@ -617,7 +617,7 @@ Característica: Búsqueda directa
     Y el resultado "Elira" indica la coincidencia en "description"
     Y el fragmento del resultado "Elira" resalta "tesoro"
 
-  @spec-006 @api @FR-018 @T04 @pending
+  @spec-006 @api @FR-018 @T04
   Escenario: El fragmento no muestra la sintaxis Markdown
     Dado que existe la información con el título "Lo que se dice del faro" y el texto:
       """
@@ -632,7 +632,7 @@ Característica: Búsqueda directa
     Y el fragmento del resultado "Lo que se dice del faro" no contiene "]("
     Y el fragmento del resultado "Lo que se dice del faro" no contiene "##"
 
-  @spec-006 @api @FR-019 @T04 @pending
+  @spec-006 @api @FR-019 @T04
   Escenario: Una información vinculada no hace que la entidad coincida con su texto
     Dado que existe el PNJ "Elira"
     Y que existe la información "Elira guarda un tesoro bajo el faro"
@@ -644,7 +644,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Elira"
     Y el resultado "Elira" es de tipo "NPC"
 
-  @spec-006 @api @FR-018 @FR-021 @T04 @pending
+  @spec-006 @api @FR-018 @FR-021 @T04
   Escenario: Editar o eliminar una información actualiza la búsqueda
     Dado que existe la información "Valther vende mapas falsos"
     Cuando cambio el texto de la información "Valther vende mapas falsos" a "Valther vende brújulas"
