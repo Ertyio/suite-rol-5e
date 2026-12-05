@@ -1,6 +1,6 @@
 ---
 spec: "005"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 005 World entities

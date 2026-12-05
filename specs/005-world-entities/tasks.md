@@ -1,6 +1,6 @@
 ---
 spec: "005"
-status: draft            # draft | approved | in-progress | done
+status: approved         # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 005 World entities
