@@ -142,7 +142,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh apps/api`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@api` scenario is `@pending`
   - [ ] The performance test passes locally, and the report lists its medians
-- **Status:** in-progress
+- **Status:** done
 
 ## T06 — Web: NPC dimensions, attitudes, secret part and search filters
 
@@ -170,7 +170,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/npcs/npc-dimensions.feature`, `tests/acceptance/features/secrets/secret-part.feature`, `tests/acceptance/features/search/search.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T06` scenario is `@pending`
-- **Status:** todo
+- **Status:** in-progress
 
 ## T07 — Web: PCs and organizations, the PC sheet tabs, selectors and the journey
 

@@ -331,6 +331,12 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
     - T02 added scenarios beyond the §6 table (limits, `404`s, ownership of highlights, the PC sheet opening on
       "Ficha" after creation);
     - "Marcar un PJ como inactivo conserva su ficha" is implemented by T05, as it needs attitudes and memberships.
+- **Build assumptions of T05 (confirmed by the owner on 2026-12-05):**
+  - removing a highlight answers `404` only when the link exists and the PC is not one of its ends; a link that
+    no longer exists answers `204`;
+  - an attitude `PUT` without `value` answers `400` on field `value`; an unknown value answers `400` without fields;
+  - changing an attitude keeps its link, so its highlight stays;
+  - an NPC's attitudes list active PCs first, then inactive ones.
 
 ## 9. Open questions
 
@@ -347,3 +353,4 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
   content counts and the delete dialog include PCs and organizations (FR-026, §6, §8); work in T03 (API) and
   T07 (dialog)
 - 2026-12-05 — owner confirmed the FR-026 assumptions and the build assumptions of T01-T04 (§8)
+- 2026-12-05 — owner confirmed the build assumptions of T05 (§8)
