@@ -10,17 +10,19 @@ import { useNpcWrite } from "./useNpcWrite";
 interface Props {
   campaignId: string;
   onClose: () => void;
+  /** Name the dialog opens with (creating from a selector, FR-027). */
+  initialName?: string;
   /** Called with the id of the created NPC, or of the existing one the user chose to open. */
   onOpenNpc: (npcId: string) => void;
 }
 
 /** Creates an NPC with only its name (FR-010); on a repeated name offers the duplicate dialog (FR-013). */
-export function NpcCreateModal({ campaignId, onClose, onOpenNpc }: Props) {
+export function NpcCreateModal({ campaignId, initialName, onClose, onOpenNpc }: Props) {
   const { t } = useTranslation();
   const create = $api.useMutation("post", "/api/campaigns/{campaignId}/npcs");
   const invalidate = useInvalidateNpcs();
   const { state, fail, reset } = useNpcWrite();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName ?? "");
   const [disambiguator, setDisambiguator] = useState("");
 
   async function submit(withDisambiguator: string) {

@@ -228,7 +228,8 @@ test("a member is added with the searchable selector, inactive PCs are marked an
   await page.keyboard.press("Enter");
   await page.keyboard.type("eli");
   const options = page.getByRole("option");
-  await expect(options).toHaveText(["Elira"]);
+  // The create entries (FR-027) follow the matching entities.
+  await expect(options).toHaveText(["Elira", /^Crear PNJ/, /^Crear PJ/]);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   const members = page.getByTestId("organization-members");
@@ -237,7 +238,7 @@ test("a member is added with the searchable selector, inactive PCs are marked an
   await add.focus();
   await page.keyboard.press("Enter");
   await page.keyboard.type("l");
-  await expect(options).toHaveText(["Kael", "LyraInactivo"]);
+  await expect(options).toHaveText(["Kael", "LyraInactivo", /^Crear PNJ/, /^Crear PJ/]);
   await expect(options.nth(1).getByTestId("inactive-mark")).toHaveText("Inactivo");
   await page.keyboard.press("Escape");
 

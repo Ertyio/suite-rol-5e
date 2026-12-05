@@ -10,17 +10,19 @@ import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 interface Props {
   campaignId: string;
   onClose: () => void;
+  /** Name the dialog opens with (creating from a selector, FR-027). */
+  initialName?: string;
   /** Called with the id of the created PC, or of the existing one the user chose to open (`created` tells which). */
   onOpenPc: (pcId: string, created: boolean) => void;
 }
 
 /** Creates a PC with only its name (FR-001); on a repeated name offers the duplicate dialog. */
-export function PcCreateModal({ campaignId, onClose, onOpenPc }: Props) {
+export function PcCreateModal({ campaignId, initialName, onClose, onOpenPc }: Props) {
   const { t } = useTranslation();
   const create = $api.useMutation("post", "/api/campaigns/{campaignId}/player-characters");
   const invalidate = useInvalidateWorld();
   const { state, fail, reset } = useEntityWrite();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName ?? "");
   const [disambiguator, setDisambiguator] = useState("");
 
   async function submit(withDisambiguator: string) {

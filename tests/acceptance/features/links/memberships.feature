@@ -214,7 +214,7 @@ Característica: Miembros de una organización y dónde opera
     Cuando quito a "Elira" con el botón "×"
     Entonces la ficha ya no muestra a "Elira"
 
-  @ui @FR-027 @T08 @pending
+  @ui @FR-027 @T08
   Escenario: Crear un miembro nuevo desde el selector
     Cuando abro la ficha de la organización "Gremio de la Marea"
     Y pulso "Añadir miembro" y escribo "Brunilda"
@@ -225,7 +225,7 @@ Característica: Miembros de una organización y dónde opera
     Entonces la ficha muestra a "Brunilda" entre los miembros con un enlace a su ficha
     Y sigo en la ficha de la organización "Gremio de la Marea"
 
-  @ui @FR-027 @T08 @pending
+  @ui @FR-027 @T08
   Escenario: Crear una organización nueva desde la ficha de un PNJ
     Dado que existe el PNJ "Elira"
     Cuando abro la ficha del PNJ "Elira"
@@ -234,14 +234,14 @@ Característica: Miembros de una organización y dónde opera
     Entonces el bloque "Organizaciones" de "Elira" muestra "Hermandad del Faro"
     Y la organización "Hermandad del Faro" existe
 
-  @ui @FR-027 @T08 @pending
+  @ui @FR-027 @T08
   Escenario: Crear una ubicación nueva donde opera la organización
     Cuando abro la ficha de la organización "Gremio de la Marea"
     Y pulso "Añadir ubicación" y escribo "Muelle Viejo"
     Y elijo "Crear ubicación «Muelle Viejo»" y guardo el diálogo
     Entonces "Muelle Viejo" aparece donde opera la organización
 
-  @ui @FR-027 @T08 @pending
+  @ui @FR-027 @T08
   Escenario: Un nombre repetido al crear desde el selector pide distintivo
     Dado que existe el PNJ "Elira"
     Cuando abro la ficha de la organización "Gremio de la Marea"
