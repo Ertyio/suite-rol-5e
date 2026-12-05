@@ -1,6 +1,6 @@
 ---
 spec: "005"
-status: approved         # draft | approved | in-progress | done
+status: in-progress      # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 005 World entities
@@ -43,7 +43,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh core`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0 (spec 004 scenarios unchanged and passing)
   - [ ] No production or test source mentions visibility (`grep -rn -i visibility --include=*.kt --include=*.sq core features adapters apps` finds nothing)
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** in-progress   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Feature files and Cucumber step definitions
 
@@ -66,7 +66,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; spec 001 and 004 scenarios still run)
   - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on missing endpoints or fields (say so in the report)
-- **Status:** todo
+- **Status:** in-progress
 
 ## T03 — Player characters and organizations backend
 
