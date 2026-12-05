@@ -2530,6 +2530,15 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInfoItemRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "The created item.",
@@ -2762,6 +2771,18 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "the stored item is unchanged.",
@@ -4015,6 +4036,27 @@
             "items": {
               "$ref": "#/components/schemas/AboutEntityDto"
             }
+          }
+        }
+      },
+      "CreateInfoItemRequest": {
+        "type": "object",
+        "title": "CreateInfoItemRequest",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "aboutEntityId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

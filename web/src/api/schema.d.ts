@@ -2359,7 +2359,11 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateInfoItemRequest"];
+                };
+            };
             responses: {
                 /** @description is saved. */
                 200: {
@@ -2494,7 +2498,13 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["JsonElement"];
+                    };
+                };
+            };
             responses: {
                 /** @description the stored item is unchanged. */
                 200: {
@@ -2942,6 +2952,12 @@ export interface components {
             rumor: boolean;
             updatedAt: string;
             about: components["schemas"]["AboutEntityDto"][];
+        };
+        /** CreateInfoItemRequest */
+        CreateInfoItemRequest: {
+            text?: string;
+            title?: string | null;
+            aboutEntityId?: string | null;
         };
         /** InfoItemDto */
         InfoItemDto: {
