@@ -67,4 +67,10 @@ related: [ADR-0001, ADR-0002, ADR-0004, ADR-0009, US-001, US-019, US-022]
 - Ubicación de la carpeta de datos en cada sistema operativo (spec de M0).
 - Cifrado de las bases de datos.
 - Sincronización con la nube o entre dispositivos (M5 / app nativa).
-- Búsqueda semántica o en lenguaje natural (M3).
+- Búsqueda semántica o en lenguaje natural (M4) (enmienda 2026-12-05: renumeración de hitos).
+
+## Enmiendas
+
+| Fecha | Cambio | Motivo | Origen |
+|-------|--------|--------|--------|
+| 2026-12-05 | Fuera de alcance: la búsqueda semántica o en lenguaje natural pasa de M3 a M4 | Los hitos se renumeran: M3 es Narrativa compartida y la IA pasa a M4 (`roadmap.md`); la decisión no cambia | Propietario, aceptación de ADR-0015 y del plan de hitos; registrada según ADR-0011, punto 1 |
