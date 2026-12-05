@@ -226,4 +226,4 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0
   - [ ] No tag line has `@pending` (`grep -rn '^ *@.*@pending' tests/acceptance/features` finds nothing)
-- **Status:** in-progress
+- **Status:** done
