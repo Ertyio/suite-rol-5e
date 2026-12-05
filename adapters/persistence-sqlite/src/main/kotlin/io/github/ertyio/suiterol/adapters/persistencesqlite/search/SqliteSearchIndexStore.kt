@@ -68,13 +68,16 @@ class SqliteSearchIndexStore(
             }
         }
         // Name group first, then the best relevance; the sort is stable, so ties keep the order of the rows.
-        return candidates.entries
-            .filter { it.value.matchesEveryWord() }
-            .sortedWith(compareBy({ !it.value.allInName() }, { it.value.score() }))
-            .take(limit)
+        val hits =
+            candidates.entries
+                .filter { it.value.matchesEveryWord() }
+                .sortedWith(compareBy({ !it.value.allInName() }, { it.value.score() }))
+                .take(limit)
+        val labels = labelsOf(hits.map { it.key })
+        return hits
             .map { (ref, candidate) ->
-                val name = textOf(ref, "name").orEmpty()
-                val disambiguator = textOf(ref, "disambiguator")
+                val name = labels[ref to "name"].orEmpty()
+                val disambiguator = labels[ref to "disambiguator"]
                 if (candidate.allInName()) {
                     IndexHit(ref, name, disambiguator, candidate.nameField!!, emptyList())
                 } else {
@@ -177,10 +180,32 @@ class SqliteSearchIndexStore(
             }.value
     }
 
-    private fun textOf(
-        ref: EntityRef,
-        field: String,
-    ): String? = queries.fieldText(ref.type.name, ref.id.toString(), field).executeAsOneOrNull()?.text
+    /**
+     * The name and disambiguator of every entity of [refs], keyed by entity and field. The columns that identify a
+     * row are UNINDEXED, so any lookup by them scans the whole table: this reads them in one scan, not one per hit.
+     */
+    private fun labelsOf(refs: List<EntityRef>): Map<Pair<EntityRef, String>, String> {
+        if (refs.isEmpty()) return emptyMap()
+        val wanted = refs.toSet()
+        val ids = refs.map { it.id.toString() }.distinct()
+        return driver
+            .executeQuery(
+                null,
+                "SELECT entity_type, entity_id, field, text FROM search_entry " +
+                    "WHERE field IN ('name', 'disambiguator') AND entity_id IN (${ids.joinToString(",") { "?" }})",
+                { cursor ->
+                    val out = mutableMapOf<Pair<EntityRef, String>, String>()
+                    while (cursor.next().value) {
+                        val type = EntityType.valueOf(cursor.getString(0)!!)
+                        val ref = EntityRef(type, Uuid.parse(cursor.getString(1)!!))
+                        if (ref in wanted) out[ref to cursor.getString(2)!!] = cursor.getString(3)!!
+                    }
+                    QueryResult.Value(out)
+                },
+                ids.size,
+            ) { ids.forEachIndexed { index, id -> bindString(index, id) } }
+            .value
+    }
 
     /** A word matches through any of its alternatives; several words are joined with OR (callers check each). */
     private fun matchExpression(words: List<List<TermAlternative>>): String =

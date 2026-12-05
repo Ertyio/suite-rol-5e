@@ -5,6 +5,3 @@ DELETE FROM search_entry WHERE entity_type = ? AND entity_id = ?;
 
 insertField:
 INSERT INTO search_entry(entity_type, entity_id, field, text) VALUES (?, ?, ?, ?);
-
-fieldText:
-SELECT text FROM search_entry WHERE entity_type = ? AND entity_id = ? AND field = ?;
