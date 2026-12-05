@@ -11,6 +11,7 @@ import kotlin.uuid.Uuid
 /** Describes PCs to the rest of the system (ADR-0009): summary (marking the inactive ones) and search document. */
 class PcDescriber(
     private val repository: PcRepository,
+    private val organizationNames: PcOrganizationNames,
 ) : EntityDescriber {
     override val type: EntityType = EntityType.PC
 
@@ -19,5 +20,8 @@ class PcDescriber(
             EntitySummary(EntityRef(EntityType.PC, it.id), it.name, it.disambiguator, inactive = !it.active)
         }
 
-    override fun searchDocument(id: Uuid): SearchDocument? = repository.find(id)?.toSearchDocument()
+    override fun searchDocument(id: Uuid): SearchDocument? {
+        val pc = repository.find(id) ?: return null
+        return pc.toSearchDocument(organizationNames.of(id))
+    }
 }

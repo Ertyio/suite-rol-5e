@@ -18,7 +18,7 @@ Característica: Actitud de los PNJs hacia los PJs
     Y que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
 
-  @api @FR-010 @T05 @pending
+  @api @FR-010 @T05
   Escenario: Indicar que un PNJ desconfía de un PJ con una nota
     Cuando indico que el PNJ "Elira" tiene la actitud "Desconfía" hacia el PJ "Kael" con la nota "Le debe dinero"
     Entonces la respuesta tiene el estado 200
@@ -27,7 +27,7 @@ Característica: Actitud de los PNJs hacia los PJs
     Cuando consulto las actitudes del PNJ "Elira"
     Entonces la lista de actitudes incluye al PJ "Kael" con la actitud "Desconfía" y la nota "Le debe dinero"
 
-  @api @FR-010 @T05 @pending
+  @api @FR-010 @T05
   Escenario: Cambiar una actitud
     Dado que el PNJ "Elira" tiene la actitud "Desconfía" hacia el PJ "Kael" con la nota "Le debe dinero"
     Cuando indico que el PNJ "Elira" tiene la actitud "Hostil" hacia el PJ "Kael" con la nota "Lo ha traicionado"
@@ -36,14 +36,14 @@ Característica: Actitud de los PNJs hacia los PJs
     Entonces la respuesta tiene 1 elementos
     Y la lista de actitudes incluye al PJ "Kael" con la actitud "Hostil" y la nota "Lo ha traicionado"
 
-  @api @FR-010 @T05 @pending
+  @api @FR-010 @T05
   Escenario: Cambiar la actitud sin nota borra la nota anterior
     Dado que el PNJ "Elira" tiene la actitud "Desconfía" hacia el PJ "Kael" con la nota "Le debe dinero"
     Cuando indico que el PNJ "Elira" tiene la actitud "Neutral" hacia el PJ "Kael"
     Y consulto las actitudes del PNJ "Elira"
     Entonces la lista de actitudes incluye al PJ "Kael" con la actitud "Neutral" y sin nota
 
-  @api @FR-010 @T05 @pending
+  @api @FR-010 @T05
   Escenario: Sin indicar borra la actitud y su nota
     Dado que el PNJ "Elira" tiene la actitud "Confía" hacia el PJ "Kael" con la nota "Le salvó la vida"
     Cuando dejo sin indicar la actitud del PNJ "Elira" hacia el PJ "Kael"
@@ -56,12 +56,12 @@ Característica: Actitud de los PNJs hacia los PJs
     Y consulto las actitudes del PNJ "Elira"
     Entonces la lista de actitudes incluye al PJ "Kael" con la actitud "Neutral" y sin nota
 
-  @api @FR-010 @T05 @pending
+  @api @FR-010 @T05
   Escenario: Dejar sin indicar una actitud que no existe no falla
     Cuando dejo sin indicar la actitud del PNJ "Elira" hacia el PJ "Kael"
     Entonces la respuesta tiene el estado 204
 
-  @api @FR-010 @T05 @pending
+  @api @FR-010 @T05
   Escenario: Una nota sin actitud no se guarda
     Cuando indico una nota "Le debe dinero" del PNJ "Elira" hacia el PJ "Kael" sin actitud
     Entonces la respuesta tiene el estado 400
@@ -69,7 +69,7 @@ Característica: Actitud de los PNJs hacia los PJs
     Cuando consulto las actitudes del PNJ "Elira"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-010 @T05 @pending
+  @api @FR-010 @T05
   Escenario: Una nota demasiado larga se rechaza
     Cuando indico que el PNJ "Elira" tiene la actitud "Hostil" hacia el PJ "Kael" con una nota de 501 caracteres
     Entonces la respuesta tiene el estado 400
@@ -78,13 +78,13 @@ Característica: Actitud de los PNJs hacia los PJs
     Cuando indico que el PNJ "Elira" tiene la actitud "Hostil" hacia el PJ "Kael" con una nota de 500 caracteres
     Entonces la respuesta tiene el estado 200
 
-  @api @FR-010 @T05 @pending
+  @api @FR-010 @T05
   Escenario: Una actitud hacia un PJ desconocido responde con un problema
     Cuando indico que el PNJ "Elira" tiene la actitud "Hostil" hacia un PJ desconocido
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-010 @FR-011 @T05 @pending
+  @api @FR-010 @FR-011 @T05
   Escenario: La actitud hacia un PJ inactivo se conserva
     Dado que el PNJ "Elira" tiene la actitud "Desconfía" hacia el PJ "Kael" con la nota "Le debe dinero"
     Y que existe el PJ "Lyra" inactivo
@@ -99,7 +99,7 @@ Característica: Actitud de los PNJs hacia los PJs
     Entonces el PJ "Kael" de la lista de actitudes no figura como inactivo
     Y la lista de actitudes incluye al PJ "Kael" con la actitud "Desconfía" y la nota "Le debe dinero"
 
-  @api @FR-004 @FR-011 @T05 @pending
+  @api @FR-004 @FR-011 @T05
   Escenario: Ver en el PJ la actitud de un PNJ
     Dado que existe el PNJ "Brunilda"
     Y que existe el PNJ "Marla"

@@ -3,6 +3,7 @@ package io.github.ertyio.suiterol.rest
 
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
+import io.github.ertyio.suiterol.features.links.application.LinkNotFound
 import io.github.ertyio.suiterol.features.links.domain.FrequentedLocation
 import io.github.ertyio.suiterol.features.links.domain.NpcAtLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
@@ -35,7 +36,7 @@ data class NpcAtLocationDto(
     val relativePath: List<EntityRefDto>,
 )
 
-private fun EntitySummary.toEntityRefDto() = EntityRefDto(ref.id.toString(), name, disambiguator)
+internal fun EntitySummary.toEntityRefDto() = EntityRefDto(ref.id.toString(), name, disambiguator)
 
 private fun EntitySummary.toNpcRefDto() = NpcRefDto(ref.id.toString(), name, disambiguator)
 
@@ -51,6 +52,9 @@ private fun NpcAtLocation.toDto(): NpcAtLocationDto {
 /** Maps the errors of the links to problems (FR-009); called by [installProblemDetails]. */
 internal fun StatusPagesConfig.linkProblems() {
     exception<EntityNotFound> { call, _ ->
+        call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
+    }
+    exception<LinkNotFound> { call, _ ->
         call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
     }
 }

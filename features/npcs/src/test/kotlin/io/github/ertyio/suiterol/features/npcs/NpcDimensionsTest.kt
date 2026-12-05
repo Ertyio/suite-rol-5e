@@ -78,7 +78,7 @@ class NpcDimensionsTest {
         assertEquals(true, field.secret)
         assertEquals(
             "Es la espía",
-            NpcDescriber(world.repository, world.locationNames)
+            NpcDescriber(world.repository, world.locationNames, world.organizationNames)
                 .searchDocument(id)!!
                 .fields
                 .single {

@@ -73,7 +73,9 @@ class OrganizationUseCasesTest {
     private val repository = FakeRepository()
     private val indexer = RecordingIndexer()
     private val create = CreateOrganization(repository, indexer, ImmediateTransactions, FixedClock)
-    private val update = UpdateOrganization(repository, indexer, ImmediateTransactions, FixedClock)
+    private val renamed = mutableListOf<Uuid>()
+    private val update =
+        UpdateOrganization(repository, indexer, { renamed += it }, ImmediateTransactions, FixedClock)
 
     private fun fieldErrors(block: () -> Unit): List<FieldError> = assertFailsWith<InvalidFields> { block() }.errors
 
@@ -193,5 +195,18 @@ class OrganizationUseCasesTest {
             document?.fields?.map { it.key to it.secret },
         )
         assertEquals("Culto", OrganizationDescriber(repository).summary(organization.id)?.name)
+    }
+
+    @Test
+    fun `a change of name or disambiguator tells the members to reindex, nothing else does`() {
+        val organization = create(NewOrganization("Gremio de la Marea"))
+        update(organization.id, OrganizationChanges(description = Change.Set("Comerciantes")))
+        update(organization.id, OrganizationChanges(types = Change.Set(listOf("gremio"))))
+        assertEquals(emptyList(), renamed)
+        update(organization.id, OrganizationChanges(name = Change.Set("Hermandad del Faro")))
+        update(organization.id, OrganizationChanges(disambiguator = Change.Set("de Ventormenta")))
+        assertEquals(listOf(organization.id, organization.id), renamed)
+        update(organization.id, OrganizationChanges(disambiguator = Change.Set("de Ventormenta")))
+        assertEquals(2, renamed.size)
     }
 }

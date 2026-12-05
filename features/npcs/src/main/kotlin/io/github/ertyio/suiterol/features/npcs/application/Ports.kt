@@ -50,3 +50,12 @@ fun interface FrequentedLocationNames {
     /** Empty when the NPC frequents nothing or does not exist. */
     fun of(npcId: Uuid): List<String>
 }
+
+/**
+ * The names of the organizations an NPC belongs to, each once (FR-022); wired to `links` in `apps/api`. An
+ * organization with a disambiguator is written "Name Disambiguator".
+ */
+fun interface MemberOrganizationNames {
+    /** Empty when the NPC belongs to no organization or does not exist. */
+    fun of(npcId: Uuid): List<String>
+}

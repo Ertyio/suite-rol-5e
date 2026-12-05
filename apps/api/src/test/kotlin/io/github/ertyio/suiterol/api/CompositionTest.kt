@@ -9,7 +9,9 @@ import io.github.ertyio.suiterol.features.locations.application.NewLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
 import io.github.ertyio.suiterol.features.npcs.application.NpcChanges
 import io.github.ertyio.suiterol.features.organizations.application.NewOrganization
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationChanges
 import io.github.ertyio.suiterol.features.playercharacters.application.NewPc
+import io.github.ertyio.suiterol.features.playercharacters.application.PcChanges
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -70,6 +72,41 @@ class CompositionTest {
 
             composition.inCampaign(campaign.id) { it.links.removeFrequents(elira.id, inn.id) }
             assertEquals(emptyList(), composition.inCampaign(campaign.id) { it.links.frequentedLocations(elira.id) })
+        }
+    }
+
+    @Test
+    fun `memberships and organization renames update the search documents of NPCs and PCs in the same transaction`() {
+        Composition(Files.createTempDirectory("suite-composition-members-test")).use { composition ->
+            val id = composition.campaigns.create("La Costa Rota", null).id
+            val elira = composition.inCampaign(id) { it.npcs.create(NewNpc("Elira")) }
+            val kael = composition.inCampaign(id) { it.playerCharacters.create(NewPc("Kael")) }
+            val gremio = composition.inCampaign(id) { it.organizations.create(NewOrganization("Gremio de la Marea")) }
+            composition.inCampaign(id) { it.links.addMember(gremio.id, elira.id) }
+            composition.inCampaign(id) { it.links.addMember(gremio.id, kael.id) }
+
+            val byOrganization = composition.found(id, "elira gremio").single()
+            assertEquals(elira.id, byOrganization.ref.id)
+            assertEquals("organizations", byOrganization.matchedField)
+            assertEquals(listOf(kael.id), composition.found(id, "kael marea").map { it.ref.id })
+
+            val rename = OrganizationChanges(name = Change.Set("Hermandad del Faro"))
+            composition.inCampaign(id) { it.organizations.update(gremio.id, rename) }
+            assertEquals(listOf(elira.id), composition.found(id, "elira hermandad").map { it.ref.id })
+            assertEquals(listOf(kael.id), composition.found(id, "kael hermandad").map { it.ref.id })
+            assertEquals(emptyList(), composition.found(id, "elira gremio"))
+
+            val disambiguate = OrganizationChanges(disambiguator = Change.Set("de Ventormenta"))
+            composition.inCampaign(id) { it.organizations.update(gremio.id, disambiguate) }
+            assertEquals(listOf(elira.id), composition.found(id, "elira ventormenta").map { it.ref.id })
+
+            // Updating the PC itself keeps what its organizations contribute.
+            composition.inCampaign(id) { it.playerCharacters.update(kael.id, PcChanges(player = Change.Set("Marta"))) }
+            assertEquals(listOf(kael.id), composition.found(id, "kael ventormenta").map { it.ref.id })
+
+            composition.inCampaign(id) { it.links.removeMember(gremio.id, elira.id) }
+            assertEquals(emptyList(), composition.found(id, "elira ventormenta"))
+            assertEquals(listOf(elira.id), composition.found(id, "elira").map { it.ref.id })
         }
     }
 

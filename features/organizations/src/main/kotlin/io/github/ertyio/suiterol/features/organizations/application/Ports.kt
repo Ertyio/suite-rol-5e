@@ -28,6 +28,15 @@ interface OrganizationRepository {
     fun count(): Int
 }
 
+/**
+ * Called inside the write transaction after an organization's name or disambiguator changed, so the search documents
+ * of its members, which index both (FR-022, FR-023), are rebuilt; wired to `links` in `apps/api`. The write is
+ * already visible to the callee.
+ */
+fun interface OrganizationRenamed {
+    fun renamed(organizationId: Uuid)
+}
+
 /** Keeps the search document of an organization in sync; wired to the search feature in `apps/api` (FR-023). */
 fun interface OrganizationSearchIndexer {
     fun index(document: SearchDocument)

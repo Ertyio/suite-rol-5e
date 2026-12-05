@@ -130,6 +130,7 @@ class ListOrganizations(
 class UpdateOrganization(
     private val repository: OrganizationRepository,
     private val indexer: OrganizationSearchIndexer,
+    private val organizationRenamed: OrganizationRenamed,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
@@ -163,6 +164,9 @@ class UpdateOrganization(
                 )
             repository.update(updated)
             indexer.index(updated.toSearchDocument())
+            if (current.name != updated.name || current.disambiguator != updated.disambiguator) {
+                organizationRenamed.renamed(id)
+            }
             updated
         }
 

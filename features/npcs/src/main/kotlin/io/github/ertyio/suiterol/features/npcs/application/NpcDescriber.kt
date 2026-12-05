@@ -12,11 +12,13 @@ import kotlin.uuid.Uuid
 class NpcDescriber(
     private val repository: NpcRepository,
     private val locationNames: FrequentedLocationNames,
+    private val organizationNames: MemberOrganizationNames,
 ) : EntityDescriber {
     override val type: EntityType = EntityType.NPC
 
     override fun summary(id: Uuid): EntitySummary? =
         repository.find(id)?.let { EntitySummary(EntityRef(EntityType.NPC, it.id), it.name, it.disambiguator) }
 
-    override fun searchDocument(id: Uuid): SearchDocument? = repository.find(id)?.toSearchDocument(locationNames.of(id))
+    override fun searchDocument(id: Uuid): SearchDocument? =
+        repository.find(id)?.toSearchDocument(locationNames.of(id), organizationNames.of(id))
 }

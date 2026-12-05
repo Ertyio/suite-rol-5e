@@ -452,7 +452,7 @@ Característica: Búsqueda directa
     Cuando elijo el filtro "Todos" con el teclado
     Entonces veo "Gris Gremio" con el distintivo "Organización"
 
-  @spec-005 @api @FR-022 @T05 @pending
+  @spec-005 @api @FR-022 @T05
   Escenario: Encontrar un PNJ por su organización
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Elira" con el distintivo "de la montaña"
@@ -463,7 +463,7 @@ Característica: Búsqueda directa
     Y el resultado "Elira" indica la coincidencia en "organizations"
     Y los resultados no incluyen a "Elira (de la montaña)"
 
-  @spec-005 @api @FR-022 @T05 @pending
+  @spec-005 @api @FR-022 @T05
   Escenario: Encontrar un PJ por su organización
     Dado que existe el PJ "Kael"
     Y que existe la organización "Gremio de la Marea"
@@ -473,7 +473,7 @@ Característica: Búsqueda directa
     Y el resultado "Kael" es de tipo "PC"
     Y el resultado "Kael" indica la coincidencia en "organizations"
 
-  @spec-005 @api @FR-022 @T05 @pending
+  @spec-005 @api @FR-022 @T05
   Escenario: Lo que coincide en el nombre va antes que lo que coincide en sus organizaciones
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PNJ "Bran"
@@ -482,7 +482,7 @@ Característica: Búsqueda directa
     Cuando busco "bran gremio"
     Entonces el resultado "Bran (del gremio)" aparece antes que "Bran"
 
-  @spec-005 @api @FR-022 @FR-023 @T05 @pending
+  @spec-005 @api @FR-022 @FR-023 @T05
   Escenario: Tras quitar al miembro, ya no se encuentra por ella
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio de la Marea"
@@ -491,7 +491,7 @@ Característica: Búsqueda directa
     Y busco "elira gremio"
     Entonces los resultados no incluyen a "Elira"
 
-  @spec-005 @api @FR-022 @FR-023 @T05 @pending
+  @spec-005 @api @FR-022 @FR-023 @T05
   Escenario: Tras añadir al miembro, se encuentra por la organización de inmediato
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio de la Marea"
@@ -499,7 +499,7 @@ Característica: Búsqueda directa
     Y busco "elira gremio"
     Entonces los resultados incluyen a "Elira"
 
-  @spec-005 @api @FR-022 @FR-023 @T05 @pending
+  @spec-005 @api @FR-022 @FR-023 @T05
   Escenario: Tras renombrar la organización, se encuentra por el nombre nuevo
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -514,7 +514,7 @@ Característica: Búsqueda directa
     Cuando busco "elira gremio"
     Entonces los resultados no incluyen a "Elira"
 
-  @spec-005 @api @FR-022 @FR-023 @T05 @pending
+  @spec-005 @api @FR-022 @FR-023 @T05
   Escenario: Tras cambiar el distintivo de la organización, se encuentra por el distintivo nuevo
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio de la Marea"

@@ -17,7 +17,7 @@ Característica: Miembros de una organización y dónde opera
     Y que existe la campaña "La Costa Rota"
     Y que existe la organización "Gremio de la Marea"
 
-  @api @FR-014 @T05 @pending
+  @api @FR-014 @T05
   Escenario: Añadir un PNJ como miembro
     Dado que existe el PNJ "Elira"
     Cuando añado al PNJ "Elira" como miembro de la organización "Gremio de la Marea"
@@ -27,7 +27,7 @@ Característica: Miembros de una organización y dónde opera
     Cuando consulto las organizaciones del PNJ "Elira"
     Entonces la lista de organizaciones incluye a "Gremio de la Marea"
 
-  @api @FR-014 @T05 @pending
+  @api @FR-014 @T05
   Escenario: Añadir un PJ como miembro
     Dado que existe el PJ "Kael"
     Cuando añado al PJ "Kael" como miembro de la organización "Gremio de la Marea"
@@ -37,7 +37,7 @@ Característica: Miembros de una organización y dónde opera
     Cuando consulto las organizaciones del PJ "Kael"
     Entonces la lista de organizaciones incluye a "Gremio de la Marea"
 
-  @api @FR-014 @T05 @pending
+  @api @FR-014 @T05
   Escenario: Hacerse miembro desde la ficha del PNJ
     Dado que existe el PNJ "Elira"
     Cuando añado la organización "Gremio de la Marea" al PNJ "Elira"
@@ -45,7 +45,7 @@ Característica: Miembros de una organización y dónde opera
     Cuando consulto los miembros de la organización "Gremio de la Marea"
     Entonces la lista de miembros incluye al PNJ "Elira"
 
-  @api @FR-014 @T05 @pending
+  @api @FR-014 @T05
   Escenario: Hacerse miembro desde la ficha del PJ
     Dado que existe el PJ "Kael"
     Cuando añado la organización "Gremio de la Marea" al PJ "Kael"
@@ -53,7 +53,7 @@ Característica: Miembros de una organización y dónde opera
     Cuando consulto los miembros de la organización "Gremio de la Marea"
     Entonces la lista de miembros incluye al PJ "Kael"
 
-  @api @FR-014 @T05 @pending
+  @api @FR-014 @T05
   Escenario: Añadir otra vez al mismo miembro no duplica el vínculo
     Dado que existe el PNJ "Elira"
     Y que el PNJ "Elira" es miembro de la organización "Gremio de la Marea"
@@ -64,7 +64,7 @@ Característica: Miembros de una organización y dónde opera
     Cuando consulto las organizaciones del PNJ "Elira"
     Entonces la respuesta tiene 1 elementos
 
-  @api @FR-014 @T05 @pending
+  @api @FR-014 @T05
   Escenario: Quitar un miembro
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -81,13 +81,13 @@ Característica: Miembros de una organización y dónde opera
     Cuando consulto las organizaciones del PJ "Kael"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-014 @T05 @pending
+  @api @FR-014 @T05
   Escenario: Quitar a quien no es miembro no falla
     Dado que existe el PNJ "Elira"
     Cuando quito al PNJ "Elira" de la organización "Gremio de la Marea"
     Entonces la respuesta tiene el estado 204
 
-  @api @FR-014 @T05 @pending
+  @api @FR-014 @T05
   Escenario: No se puede añadir un miembro desconocido ni una ubicación
     Dado que existe la ubicación "Puerto Gris"
     Cuando añado a un PNJ desconocido como miembro de la organización "Gremio de la Marea"
@@ -97,7 +97,7 @@ Característica: Miembros de una organización y dónde opera
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-013 @T05 @pending
+  @api @FR-013 @T05
   Escenario: Los miembros van primero los PNJs y luego los PJs
     Dado que existe el PNJ "Zoe"
     Y que existe el PNJ "Brunilda"
@@ -114,7 +114,7 @@ Característica: Miembros de una organización y dónde opera
       | Kael     |
       | Marta    |
 
-  @api @FR-005 @T05 @pending
+  @api @FR-005 @T05
   Escenario: Los PJs inactivos se marcan al elegir miembros
     Dado que existe el PJ "Ágata" inactivo
     Y que existe el PJ "Zoe"
@@ -130,7 +130,7 @@ Característica: Miembros de una organización y dónde opera
     Y el miembro "Ágata" figura como inactivo
     Y el miembro "Zoe" no figura como inactivo
 
-  @api @FR-004 @FR-024 @T05 @pending
+  @api @FR-004 @FR-024 @T05
   Escenario: La ficha del PJ muestra sus organizaciones sin su parte secreta
     Dado que existe el PJ "Kael"
     Y que existe la organización "Culto del Abismo" con los tipos "culto" y la descripción "Adoran lo que duerme bajo el mar"
@@ -140,7 +140,7 @@ Característica: Miembros de una organización y dónde opera
     Entonces la organización "Culto del Abismo" de la lista tiene los tipos "culto" y la descripción "Adoran lo que duerme bajo el mar"
     Y la respuesta no contiene el texto "Su líder es el alcalde"
 
-  @api @FR-015 @T05 @pending
+  @api @FR-015 @T05
   Escenario: Indicar dónde opera una organización
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Muelle Viejo" dentro de "Puerto Gris"
@@ -151,7 +151,7 @@ Característica: Miembros de una organización y dónde opera
     Cuando consulto las organizaciones de la ubicación "Muelle Viejo"
     Entonces la lista incluye a la organización "Gremio de la Marea" en la ubicación "Muelle Viejo"
 
-  @api @FR-015 @T05 @pending
+  @api @FR-015 @T05
   Escenario: Indicar dónde opera otra vez no duplica el vínculo
     Dado que existe la ubicación "Puerto Gris"
     Y que la organización "Gremio de la Marea" opera en la ubicación "Puerto Gris"
@@ -162,7 +162,7 @@ Característica: Miembros de una organización y dónde opera
     Cuando consulto las organizaciones de la ubicación "Puerto Gris"
     Entonces la respuesta tiene 1 elementos
 
-  @api @FR-015 @T05 @pending
+  @api @FR-015 @T05
   Escenario: Quitar una ubicación donde opera
     Dado que existe la ubicación "Puerto Gris"
     Y que la organización "Gremio de la Marea" opera en la ubicación "Puerto Gris"
@@ -173,14 +173,14 @@ Característica: Miembros de una organización y dónde opera
     Cuando consulto las organizaciones de la ubicación "Puerto Gris"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-015 @T05 @pending
+  @api @FR-015 @T05
   Escenario: Una organización desconocida no puede operar en una ubicación
     Dado que existe la ubicación "Puerto Gris"
     Cuando indico que una organización desconocida opera en la ubicación "Puerto Gris"
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-015 @T05 @pending
+  @api @FR-015 @T05
   Escenario: Ver las organizaciones de las ubicaciones contenidas
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Muelle Viejo" dentro de "Puerto Gris"

@@ -35,6 +35,71 @@ data class NpcAtLocation(
     val relativePath: List<EntitySummary>,
 )
 
+/** The longest note of an attitude (FR-010). */
+const val NOTE_MAX = 500
+
+/** The value of an attitude (FR-010): Confía, Neutral, Desconfía, Hostil. "Sin indicar" is no link. */
+enum class AttitudeValue { TRUSTS, NEUTRAL, DISTRUSTS, HOSTILE }
+
+/** An attitude of an NPC as the NPC's sheet shows it: [pc] is the PC it is directed at (FR-011). */
+data class AttitudeOfNpc(
+    val linkId: Uuid,
+    val pc: EntitySummary,
+    val value: AttitudeValue,
+    val note: String?,
+)
+
+/** An attitude towards a PC as the PC's sheet shows it; [highlighted] says whether that PC marked it (FR-025). */
+data class AttitudeTowardsPc(
+    val linkId: Uuid,
+    val npc: EntitySummary,
+    val value: AttitudeValue,
+    val note: String?,
+    val highlighted: Boolean,
+)
+
+/** A member of an organization; its type is in `member.ref.type` (NPC or PC) and `member.inactive` marks PCs. */
+data class OrganizationMember(
+    val linkId: Uuid,
+    val member: EntitySummary,
+)
+
+/** An organization an NPC belongs to. */
+data class OrganizationOfNpc(
+    val linkId: Uuid,
+    val organization: EntitySummary,
+)
+
+/** The types and the description of an organization, as `links` shows them on a PC's sheet (never its secret part). */
+data class OrganizationInfo(
+    val types: List<String>,
+    val description: String?,
+)
+
+/** An organization a PC belongs to, with what its collapsible shows (FR-024) and the PC's highlight (FR-025). */
+data class OrganizationOfPc(
+    val linkId: Uuid,
+    val organization: EntitySummary,
+    val types: List<String>,
+    val description: String?,
+    val highlighted: Boolean,
+)
+
+/** A location where an organization operates, with its [path] from the root of the location tree. */
+data class LocationOfOrganization(
+    val linkId: Uuid,
+    val location: EntitySummary,
+    val path: List<EntitySummary>,
+)
+
+/** An organization operating at [location]; [relativePath] is as in [NpcAtLocation]. */
+data class OrganizationAtLocation(
+    val linkId: Uuid,
+    val organization: EntitySummary,
+    val location: EntitySummary,
+    val relativePath: List<EntitySummary>,
+)
+
 private fun key(text: String?): String = NameKey.of(text.orEmpty()).value
 
 /** Orders summaries alphabetically ignoring case and accents, then by disambiguator and id. */
