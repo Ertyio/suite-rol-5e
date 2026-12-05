@@ -154,7 +154,7 @@ New limits: player ≤ 120 characters; PC bonds and every secret part ≤ 10,000
 | ID | Requirement (EARS) | Story |
 |----|--------------------|-------|
 | FR-010 | When the game master sets an NPC's attitude towards a PC (Confía, Neutral, Desconfía, Hostil) with an optional note, the system shall store one `ATTITUDE_TOWARDS` link (NPC → PC) with the value and the note in `features/links`. Setting it again shall replace the value and the note, so there is at most one attitude per NPC and PC. Setting it back to "Sin indicar" shall delete the link and its note. A note without a value shall not be saved. | US-007-1, -3, -4 |
-| FR-011 | An NPC's sheet shall have a block "Actitud hacia los PJs" with one row per PC: a value selector ("Sin indicar" and the four values) and a note. Rows of active PCs come first; rows of inactive PCs follow, marked "Inactivo" and also editable. A PC without an attitude shows "Sin indicar" and appears as nothing on its own sheet. | US-007-1, -3, -5 (Q05-A) |
+| FR-011 | An NPC's sheet shall have a block "Actitud hacia los PJs" with one row per PC: a value selector ("Sin indicar" and the four values) and a note. Rows of active PCs come first; rows of inactive PCs follow, marked "Inactivo" and also editable. A PC without an attitude shows "Sin indicar" and appears as nothing on its own sheet. When the row has a note, choosing "Sin indicar" shall first ask for confirmation ("se borrarán la actitud y su nota"); cancelling keeps the value and the note. Without a note it asks nothing. | US-007-1, -3, -5 (Q05-A); confirmation: owner, 2026-12-05 |
 
 ### Organizations (US-010)
 
@@ -165,6 +165,7 @@ New limits: player ≤ 120 characters; PC bonds and every secret part ≤ 10,000
 | FR-014 | When the game master adds an NPC or a PC as a member, from the organization's sheet ("Añadir miembro") or from the NPC's or PC's sheet ("Añadir organización"), the system shall store one `MEMBER_OF` link (member → organization). Adding it again shall not duplicate it, and removing it from either side shall delete it. Both sheets shall show the change. | US-010-2, -4, -5, -6 |
 | FR-015 | When the game master adds a location where an organization operates, from the organization's sheet ("Añadir ubicación") or from the location's sheet ("Añadir organización"), the system shall store one `OPERATES_IN` link (organization → location), with the same rules as FR-014. A location's sheet shall list the organizations operating directly in it. On request ("Incluir las ubicaciones contenidas") it shall also list those operating in every location below it, each with the path of its location relative to the open one, once per location. | US-010-3 (Q08-B) |
 | FR-016 | The "Añadir …" controls of FR-014 and FR-015 shall be the searchable selector of spec 004 ("Añadir ubicación"): it omits the entities already linked, and choosing one saves it at once. Each linked entity shall link to its sheet and have a "×" button that removes the link. | Q08 |
+| FR-027 | Every "Añadir …" selector of FR-014, FR-015 and spec 004 FR-022 (frequented locations) shall also offer, for the typed text, "Crear <tipo> «texto»": "Crear PNJ" and "Crear PJ" in "Añadir miembro", "Crear organización" in "Añadir organización", "Crear ubicación" in "Añadir ubicación". Choosing it opens that type's creation dialog with the name filled in, with the duplicate-name flow of spec 004 FR-013 and FR-014; saving creates the entity and links it at once, and the game master stays on the current sheet. | Owner's manual test, 2026-12-05 |
 
 ### Secret part (US-011)
 
@@ -228,11 +229,13 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 | FR-005 | "Los PJs inactivos se marcan al elegir miembros" |
 | FR-006, FR-007 | "Un PNJ nuevo no tiene relación ni estado"; "Indicar que un PNJ es aliado"; "Indicar que un PNJ ha muerto"; "Volver a dejar sin indicar" |
 | FR-008, FR-009 | "Filtrar PNJs por relación con la party"; "Filtrar por relación y estado a la vez"; "Filtrar los PNJs sin estado"; `@ui` "Los distintivos de relación y estado se ven en el listado" |
+| FR-011 | `@ui` "Sin indicar pide confirmación antes de borrar la nota"; `@ui` "Sin indicar no pide confirmación si no hay nota" |
 | FR-010 | "Indicar que un PNJ desconfía de un PJ con una nota"; "Cambiar una actitud"; "Sin indicar borra la actitud y su nota"; "Una nota sin actitud no se guarda"; "La actitud hacia un PJ inactivo se conserva" |
 | FR-012, FR-013 | "Crear una organización solo con su nombre"; "Sugerencias de tipos de organización"; "Organización con el mismo nombre" |
 | FR-014 | "Añadir un PNJ como miembro"; "Añadir un PJ como miembro"; "Hacerse miembro desde la ficha del PNJ"; "Quitar un miembro" |
 | FR-015 | "Indicar dónde opera una organización"; "Ver las organizaciones de las ubicaciones contenidas" |
 | FR-016 | `@ui` "Añadir un miembro con el selector buscable" |
+| FR-027 | `@ui` "Crear un miembro nuevo desde el selector"; "Crear una organización nueva desde la ficha de un PNJ"; "Crear una ubicación nueva donde opera la organización"; "Un nombre repetido al crear desde el selector pide distintivo" |
 | FR-017, FR-018 | "Guardar la parte secreta aparte de la descripción"; `@ui` "La parte secreta se abre plegada cada vez" |
 | FR-019 | "Encontrar un PJ por su jugador"; "Encontrar una organización por su tipo" |
 | FR-020 | "Encontrar un texto que solo está en la parte secreta" |
@@ -242,7 +245,7 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 | Journey | `@ui` "Registrar a Kael, ver la desconfianza de Elira y encontrar al Gremio de la Marea" |
 | NFR-001-NFR-003, NFR-005 | Architecture tests, unit tests, migration test, OpenAPI drift check |
 | NFR-004 | Automated performance test of the search |
-| NFR-006 | `@ui` scenarios driven by keyboard where they apply + review checklist |
+| NFR-006 | `@ui` scenarios driven by keyboard where they apply + review checklist; the owner's manual keyboard check moves to M5 (owner, 2026-12-05) |
 | NFR-007, NFR-008 | Licence check, task reports, CI run of the branch |
 
 ## 7. Domain terms
@@ -349,6 +352,22 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
   - search type buttons "Todos / PNJ / PJ / Ubicación / Organización", one at a time; secret fragments show the
     lock and the block colours;
   - until T07, PC and organization results are listed but do not open.
+- **Build assumptions of T07, seen by the game master (confirmed by the owner on 2026-12-05):**
+  - a campaign still opens on "PNJs";
+  - the "Inactivos (n)" group unfolds by itself when the open PC is inactive;
+  - the wording of the empty "Destacadas" tab is the agent's; highlights are ordered attitudes, then organizations;
+  - relation items show the star; the "×" appears only on organizations (attitudes are changed on the NPC sheet);
+  - the organization sheet order is name, disambiguator, description, "Tipos", "Miembros", "Opera en", secret part;
+  - the delete dialog always shows the four counts.
+- **Owner's manual test of 2026-12-05** (`docs/initial-drafts/27-spec-005-manual-tests.md`, gitignored):
+  - FR-027 (create from the selectors) and the confirmation of FR-011 are added to this spec (task T08);
+  - several notes per attitude go to a new story, US-033 (milestone to be decided), out of this spec;
+  - the manual check of keyboard-only use moves to M5; NFR-006 and its automated keyboard scenarios stay.
+- **New (FR-027 and FR-011 confirmation, to be confirmed by the owner with the T08 assumptions):**
+  - a location created from a selector is created at the root of the location tree;
+  - the create entries appear only when there is typed text, after the matching entities;
+  - "Añadir miembro" offers both "Crear PNJ" and "Crear PJ";
+  - the confirmation is a small dialog with "Cancelar" and "Borrar"; cancelling restores the previous value.
 
 ## 9. Open questions
 
@@ -367,3 +386,5 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 - 2026-12-05 — owner confirmed the FR-026 assumptions and the build assumptions of T01-T04 (§8)
 - 2026-12-05 — owner confirmed the build assumptions of T05 (§8)
 - 2026-12-05 — owner confirmed the build assumptions of T06 (§8)
+- 2026-12-05 — owner's manual test: FR-027 added and FR-011 amended (confirmation before "Sin indicar" deletes a
+  note), task T08; several notes per attitude to US-033; manual keyboard check to M5; T07 assumptions confirmed (§8)

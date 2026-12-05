@@ -207,3 +207,23 @@ status: in-progress      # draft | approved | in-progress | done
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0
   - [ ] No tag line has `@pending` (`grep -rn '^ *@.*@pending' tests/acceptance/features` finds nothing)
 - **Status:** done
+
+## T08 — Web: create from the selectors and confirm "Sin indicar" (owner's manual test)
+
+- **Branch / worktree:** `task/005-world-entities/08-create-from-selectors` (create with `scripts/branch.sh task 005-world-entities 08-create-from-selectors`)
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** T07
+- **Read first:** spec 005 FR-011, FR-014-FR-016, FR-027, §8 (T07 assumptions, owner's manual test, the FR-027 **New** assumptions); spec 004 FR-013, FR-014, FR-022; `web/src/components/EntitySelect.tsx`; the creation dialogs in `web/src/features/*/`; `web/src/features/npcs/AttitudeBlock.tsx`; `tests/acceptance/features/links/memberships.feature`, `tests/acceptance/features/links/attitudes.feature`; report T07
+- **Scope:**
+  - `EntitySelect`: "Crear <tipo> «texto»" entries for the typed text (FR-027), opening the creation dialog of that type with the name filled in and the duplicate-name flow; on save, create and link at once and stay on the sheet
+  - Every "Añadir …" selector: members (NPC and PC), organizations of an NPC, a PC and a location, locations where an organization operates, frequented locations of an NPC
+  - Attitude rows: confirmation before "Sin indicar" deletes an attitude with a note; cancelling restores the value (FR-011)
+  - i18n keys; Vitest tests; Playwright specs for the `@T08` `@ui` scenarios; remove their `@pending`
+- **Out of scope:** several notes per attitude (US-033); backend or API changes (creation and linking use the existing routes); keyboard work beyond what the scenarios drive.
+- **Allowed files:**
+  - `web/src/`, `web/e2e/`
+  - `tests/acceptance/features/links/memberships.feature`, `tests/acceptance/features/links/attitudes.feature`
+- **Done when:**
+  - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0
+  - [ ] No tag line has `@pending` (`grep -rn '^ *@.*@pending' tests/acceptance/features` finds nothing)
+- **Status:** in-progress

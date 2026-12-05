@@ -124,3 +124,22 @@ Característica: Actitud de los PNJs hacia los PJs
     Cuando elijo "Hostil" y escribo la nota "Lo ha traicionado" en la fila de "Lyra"
     Y recargo la página
     Entonces la fila de "Lyra" muestra "Hostil" y la nota "Lo ha traicionado"
+
+  @ui @FR-011 @T08 @pending
+  Escenario: Sin indicar pide confirmación antes de borrar la nota
+    Dado que el PNJ "Elira" tiene la actitud "Desconfía" hacia el PJ "Kael" con la nota "Le pilló mintiendo"
+    Cuando abro la ficha del PNJ "Elira"
+    Y elijo "Sin indicar" en la fila de "Kael"
+    Entonces se me pide confirmar que se borrarán la actitud y su nota
+    Cuando cancelo
+    Entonces la fila de "Kael" sigue mostrando "Desconfía" y la nota "Le pilló mintiendo"
+    Cuando elijo "Sin indicar" en la fila de "Kael" y confirmo
+    Entonces la fila de "Kael" muestra "Sin indicar" y la nota vacía
+
+  @ui @FR-011 @T08 @pending
+  Escenario: Sin indicar no pide confirmación si no hay nota
+    Dado que el PNJ "Elira" tiene la actitud "Confía" hacia el PJ "Kael"
+    Cuando abro la ficha del PNJ "Elira"
+    Y elijo "Sin indicar" en la fila de "Kael"
+    Entonces no se me pide confirmación
+    Y la fila de "Kael" muestra "Sin indicar"
