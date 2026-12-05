@@ -16,7 +16,7 @@ Característica: Organizaciones
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Crear una organización solo con su nombre
     Cuando creo la organización "Gremio de la Marea"
     Entonces la respuesta tiene el estado 201
@@ -28,7 +28,7 @@ Característica: Organizaciones
     Cuando consulto la lista de organizaciones
     Entonces la lista contiene a "Gremio de la Marea"
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Completar la ficha de una organización
     Dado que existe la organización "Gremio de la Marea"
     Cuando completo la organización "Gremio de la Marea" con la descripción "Comerciantes del puerto" y los tipos "gremio; comercio ;Gremio;gremio "
@@ -38,7 +38,7 @@ Característica: Organizaciones
     Y la lista "types" de la respuesta contiene exactamente "gremio; comercio"
     Y la lista "types" de la respuesta tiene 2 elementos
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Sugerencias de tipos de organización
     Dado que existe la organización "Gremio de la Marea" con los tipos "gremio; comercio"
     Y que existe la organización "Culto del Abismo" con los tipos "culto; comercio"
@@ -50,14 +50,14 @@ Característica: Organizaciones
     Cuando consulto los tipos de organización que empiezan por "z"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Un tipo nuevo se acepta aunque no se haya usado
     Dado que existe la organización "Gremio de la Marea" con los tipos "gremio"
     Cuando creo la organización "Casa Vance" con los tipos "casa noble"
     Entonces la respuesta tiene el estado 201
     Y la lista "types" de la respuesta contiene exactamente "casa noble"
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Organización con el mismo nombre
     Dado que existe la organización "Gremio de la Marea"
     Cuando creo la organización "Gremio de la Marea"
@@ -72,7 +72,7 @@ Característica: Organizaciones
     Y la lista contiene a "Gremio de la Marea (de Ventormenta)"
     Y la respuesta tiene 2 elementos
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: La lista de organizaciones va en orden alfabético sin distinguir mayúsculas ni tildes
     Dado que existe la organización "Zafiro Negro"
     Y que existe la organización "culto del Abismo"
@@ -85,7 +85,7 @@ Característica: Organizaciones
       | culto del Abismo  |
       | Zafiro Negro      |
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: No se crea una organización sin nombre
     Cuando intento crear un elemento de tipo "organización" con el nombre ""
     Entonces la respuesta tiene el estado 400
@@ -94,7 +94,7 @@ Característica: Organizaciones
     Cuando consulto la lista de organizaciones
     Entonces la respuesta es una lista vacía
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Esquema del escenario: Un campo demasiado largo se rechaza
     Cuando intento crear una organización con el campo "<campo>" de <longitud> caracteres
     Entonces la respuesta tiene el estado 400
@@ -108,7 +108,7 @@ Característica: Organizaciones
       | description   | 10001    |
       | types         | 41       |
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Consultar una organización desconocida responde con un problema
     Cuando consulto una organización desconocida
     Entonces la respuesta tiene el estado 404

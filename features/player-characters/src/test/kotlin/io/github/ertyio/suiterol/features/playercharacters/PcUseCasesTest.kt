@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.features.playercharacters
+
+import io.github.ertyio.suiterol.core.campaign.application.Change
+import io.github.ertyio.suiterol.core.campaign.domain.FieldError
+import io.github.ertyio.suiterol.core.campaign.domain.FieldErrorCode
+import io.github.ertyio.suiterol.core.campaign.domain.InvalidFields
+import io.github.ertyio.suiterol.core.campaign.domain.NameKey
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
+import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
+import io.github.ertyio.suiterol.features.playercharacters.application.CreatePc
+import io.github.ertyio.suiterol.features.playercharacters.application.DuplicatePcName
+import io.github.ertyio.suiterol.features.playercharacters.application.GetPc
+import io.github.ertyio.suiterol.features.playercharacters.application.ListPcs
+import io.github.ertyio.suiterol.features.playercharacters.application.NewPc
+import io.github.ertyio.suiterol.features.playercharacters.application.PcChanges
+import io.github.ertyio.suiterol.features.playercharacters.application.PcDescriber
+import io.github.ertyio.suiterol.features.playercharacters.application.PcNotFound
+import io.github.ertyio.suiterol.features.playercharacters.application.PcRepository
+import io.github.ertyio.suiterol.features.playercharacters.application.PcSearchIndexer
+import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
+import io.github.ertyio.suiterol.features.playercharacters.domain.PlayerCharacter
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
+
+private class FakeRepository : PcRepository {
+    val rows = linkedMapOf<Uuid, PlayerCharacter>()
+
+    override fun insert(pc: PlayerCharacter) {
+        rows[pc.id] = pc
+    }
+
+    override fun update(pc: PlayerCharacter) {
+        rows[pc.id] = pc
+    }
+
+    override fun find(id: Uuid): PlayerCharacter? = rows[id]
+
+    override fun findByNameKey(key: NameKey): List<PlayerCharacter> = rows.values.filter { NameKey.of(it.name) == key }
+
+    override fun all(): List<PlayerCharacter> = rows.values.toList()
+
+    override fun count(): Int = rows.size
+}
+
+private class RecordingIndexer : PcSearchIndexer {
+    val documents = mutableListOf<SearchDocument>()
+
+    override fun index(document: SearchDocument) {
+        documents += document
+    }
+}
+
+private class CountingTransactions : TransactionRunner {
+    var runs = 0
+
+    override fun <T> inTransaction(block: () -> T): T {
+        runs++
+        return block()
+    }
+}
+
+private object FixedClock : Clock {
+    override fun now(): Instant = Instant.parse("2026-01-01T10:00:00Z")
+}
+
+class PcUseCasesTest {
+    private val repository = FakeRepository()
+    private val indexer = RecordingIndexer()
+    private val transactions = CountingTransactions()
+    private val create = CreatePc(repository, indexer, transactions, FixedClock)
+    private val update = UpdatePc(repository, indexer, transactions, FixedClock)
+
+    private fun fieldErrors(block: () -> Unit): List<FieldError> = assertFailsWith<InvalidFields> { block() }.errors
+
+    @Test
+    fun `creates an active PC with only a name and indexes it in the transaction`() {
+        val pc = create(NewPc("  Kael "))
+        assertEquals("Kael", pc.name)
+        assertTrue(pc.active)
+        assertNull(pc.player)
+        assertEquals(pc, GetPc(repository)(pc.id))
+        assertEquals(1, transactions.runs)
+        assertEquals(
+            EntityType.PC,
+            indexer.documents
+                .single()
+                .ref.type,
+        )
+    }
+
+    @Test
+    fun `an empty name and long fields are rejected and nothing is saved`() {
+        assertEquals(listOf(FieldError("name", FieldErrorCode.REQUIRED)), fieldErrors { create(NewPc(" ")) })
+        val long = "x".repeat(10_001)
+        assertEquals(
+            listOf(
+                FieldError("name", FieldErrorCode.TOO_LONG),
+                FieldError("disambiguator", FieldErrorCode.TOO_LONG),
+                FieldError("player", FieldErrorCode.TOO_LONG),
+                FieldError("description", FieldErrorCode.TOO_LONG),
+                FieldError("bonds", FieldErrorCode.TOO_LONG),
+            ),
+            fieldErrors { create(NewPc("x".repeat(121), "x".repeat(61), "x".repeat(121), long, long)) },
+        )
+        assertEquals(0, repository.rows.size)
+        assertEquals(0, indexer.documents.size)
+    }
+
+    @Test
+    fun `the same name is a duplicate unless the disambiguator is new`() {
+        val first = create(NewPc("Kael"))
+        val error = assertFailsWith<DuplicatePcName> { create(NewPc(" KAEL ")) }
+        assertEquals(listOf(first.id), error.matches.map { it.id })
+        create(NewPc("Kael", "el joven"))
+        assertFailsWith<DuplicatePcName> { create(NewPc("kael", "El Joven")) }
+    }
+
+    @Test
+    fun `update merges, absent is kept and null clears and active toggles`() {
+        val pc = create(NewPc("Kael", player = "Marta", description = "Guerrero"))
+        val changed = update(pc.id, PcChanges(description = Change.Set(null), bonds = Change.Set("Hermano de Elira")))
+        assertEquals("Marta", changed.player)
+        assertNull(changed.description)
+        assertEquals("Hermano de Elira", changed.bonds)
+        assertTrue(changed.active)
+        assertEquals(false, update(pc.id, PcChanges(active = false)).active)
+        assertEquals("Marta", repository.find(pc.id)?.player)
+        assertEquals(true, update(pc.id, PcChanges(active = true)).active)
+    }
+
+    @Test
+    fun `update reindexes and validates`() {
+        val pc = create(NewPc("Kael"))
+        update(pc.id, PcChanges(player = Change.Set("Lucía")))
+        assertTrue(
+            indexer.documents
+                .last()
+                .fields
+                .any { it.key == "player" && it.text == "Lucía" },
+        )
+        assertEquals(
+            listOf(FieldError("bonds", FieldErrorCode.TOO_LONG)),
+            fieldErrors { update(pc.id, PcChanges(bonds = Change.Set("x".repeat(10_001)))) },
+        )
+        assertFailsWith<PcNotFound> { update(Uuid.generateV7(), PcChanges()) }
+    }
+
+    @Test
+    fun `renaming into another PC's name is a duplicate, keeping the own name is not`() {
+        create(NewPc("Kael"))
+        val lyra = create(NewPc("Lyra"))
+        assertFailsWith<DuplicatePcName> { update(lyra.id, PcChanges(name = Change.Set("kael"))) }
+        update(lyra.id, PcChanges(name = Change.Set("LYRA")))
+    }
+
+    @Test
+    fun `the list is alphabetical ignoring case and accents, active or not`() {
+        create(NewPc("Zoe"))
+        val agata = create(NewPc("Ágata"))
+        create(NewPc("bruno"))
+        update(agata.id, PcChanges(active = false))
+        val listed = ListPcs(repository)()
+        assertEquals(listOf("Ágata", "bruno", "Zoe"), listed.map { it.name })
+        assertEquals(listOf(false, true, true), listed.map { it.active })
+    }
+
+    @Test
+    fun `the describer marks inactive PCs and exposes the search fields`() {
+        val pc = create(NewPc("Kael", "el joven", "Marta", "Guerrero", "Hermano de Elira"))
+        val describer = PcDescriber(repository)
+        assertEquals(false, describer.summary(pc.id)?.inactive)
+        update(pc.id, PcChanges(active = false))
+        assertEquals(true, describer.summary(pc.id)?.inactive)
+        assertEquals(
+            listOf("name", "disambiguator", "player", "description", "bonds"),
+            describer.searchDocument(pc.id)?.fields?.map { it.key },
+        )
+        assertNull(describer.summary(Uuid.generateV7()))
+    }
+}

@@ -37,7 +37,7 @@ Característica: Parte secreta
     Entonces el campo "secret" de la respuesta es "Bajo el muelle hay una cripta"
     Y el campo "description" de la respuesta es "Puerto de pescadores"
 
-  @api @FR-017 @T03 @pending
+  @api @FR-017 @T03
   Escenario: Guardar la parte secreta de una organización aparte de la descripción
     Dado que existe la organización "Culto del Abismo" con la descripción "Pescadores devotos"
     Cuando indico la parte secreta "Su líder es el alcalde" del elemento de tipo "organización" "Culto del Abismo"
@@ -73,7 +73,7 @@ Característica: Parte secreta
       | PNJ       | Elira       |
       | ubicación | Puerto Gris |
 
-  @api @FR-017 @T03 @pending
+  @api @FR-017 @T03
   Escenario: Una parte secreta de organización demasiado larga se rechaza
     Dado que existe la organización "Culto del Abismo"
     Cuando indico una parte secreta de 10001 caracteres en el elemento de tipo "organización" "Culto del Abismo"
@@ -82,7 +82,7 @@ Característica: Parte secreta
     Cuando indico una parte secreta de 10000 caracteres en el elemento de tipo "organización" "Culto del Abismo"
     Entonces la respuesta tiene el estado 200
 
-  @api @FR-017 @T03 @pending
+  @api @FR-017 @T03
   Escenario: Un PJ no tiene parte secreta
     Dado que existe el PJ "Kael"
     Cuando consulto el elemento de tipo "PJ" "Kael"
