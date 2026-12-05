@@ -3,11 +3,11 @@ package io.github.ertyio.suiterol.features.links
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
-import io.github.ertyio.suiterol.core.entitygraph.Visibility
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
 class LinkUseCasesTest {
@@ -23,7 +23,8 @@ class LinkUseCasesTest {
         assertEquals(elira, link.source.id)
         assertEquals(EntityType.LOCATION, link.target.type)
         assertEquals(port, link.target.id)
-        assertEquals(Visibility.GameMasterOnly, link.visibility)
+        assertNull(link.attitude)
+        assertNull(link.note)
     }
 
     @Test

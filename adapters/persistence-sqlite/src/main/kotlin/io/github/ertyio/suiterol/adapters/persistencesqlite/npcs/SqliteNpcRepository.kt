@@ -91,6 +91,9 @@ private fun row(
     motivations: String?,
     createdAt: Long,
     updatedAt: Long,
+    partyStance: String?,
+    narrativeStatus: String?,
+    secret: String?,
 ) = Npc(
     id = Uuid.parse(id),
     name = name,

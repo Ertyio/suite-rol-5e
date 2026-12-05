@@ -5,18 +5,18 @@ import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
-import io.github.ertyio.suiterol.core.entitygraph.Visibility
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-/** A typed link between two entities (ADR-0009 section 2); [visibility] defaults to game master only (FR-021). */
+/** A typed link between two entities (ADR-0009 section 2). [attitude] and [note] are used by attitude links only. */
 data class Link(
     val id: Uuid,
     val kind: LinkKind,
     val source: EntityRef,
     val target: EntityRef,
-    val visibility: Visibility,
     val createdAt: Instant,
+    val attitude: String? = null,
+    val note: String? = null,
 )
 
 /** A location an NPC frequents, with its [path] from the root of the location tree (itself last). */

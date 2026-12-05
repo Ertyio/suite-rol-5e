@@ -43,6 +43,8 @@ private fun SearchResult.toDto() =
             when (ref.type) {
                 EntityType.NPC -> "NPC"
                 EntityType.LOCATION -> "LOCATION"
+                EntityType.PC -> "PC"
+                EntityType.ORGANIZATION -> "ORGANIZATION"
             },
         id = ref.id.toString(),
         name = name,

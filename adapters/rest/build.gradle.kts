@@ -19,6 +19,8 @@ dependencies {
     implementation(project(":features:locations"))
     implementation(project(":features:npcs"))
     implementation(project(":features:links"))
+    implementation(project(":features:player-characters"))
+    implementation(project(":features:organizations"))
     implementation(project(":features:search"))
     api(libs.ktor.server.core)
     api(libs.ktor.server.routing.openapi)

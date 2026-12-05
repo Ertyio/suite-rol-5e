@@ -1,0 +1,77 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Schema changes of spec 005 (plan 005 section 3): NPC and location secrets, PCs, organizations and links
+-- without visibility (ADR-0015). 1.sqm and 2.sqm stay untouched.
+ALTER TABLE npc ADD COLUMN party_stance TEXT;
+ALTER TABLE npc ADD COLUMN narrative_status TEXT;
+ALTER TABLE npc ADD COLUMN secret TEXT;
+
+ALTER TABLE location ADD COLUMN secret TEXT;
+
+CREATE TABLE player_character (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL,
+    disambiguator TEXT,
+    disambiguator_key TEXT,
+    player TEXT,
+    description TEXT,
+    bonds TEXT,
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX player_character_name_key ON player_character(name_key);
+
+CREATE TABLE organization (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL,
+    disambiguator TEXT,
+    disambiguator_key TEXT,
+    description TEXT,
+    secret TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX organization_name_key ON organization(name_key);
+
+CREATE TABLE organization_type (
+    organization_id TEXT NOT NULL REFERENCES organization(id),
+    type TEXT NOT NULL,
+    type_key TEXT NOT NULL,
+    PRIMARY KEY (organization_id, type_key)
+);
+
+-- Recreate link without the visibility columns and with attitude and note (no foreign keys across features).
+CREATE TABLE link_new (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    source_type TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    target_type TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    attitude TEXT,
+    note TEXT
+);
+INSERT INTO link_new(id, kind, source_type, source_id, target_type, target_id, created_at)
+SELECT id, kind, source_type, source_id, target_type, target_id, created_at FROM link;
+DROP INDEX link_frequents_unique;
+DROP INDEX link_target_id;
+DROP TABLE link;
+ALTER TABLE link_new RENAME TO link;
+CREATE UNIQUE INDEX link_frequents_unique ON link(source_id, target_id) WHERE kind = 'FREQUENTS';
+CREATE UNIQUE INDEX link_member_of_unique ON link(source_id, target_id) WHERE kind = 'MEMBER_OF';
+CREATE UNIQUE INDEX link_operates_in_unique ON link(source_id, target_id) WHERE kind = 'OPERATES_IN';
+CREATE UNIQUE INDEX link_attitude_towards_unique ON link(source_id, target_id) WHERE kind = 'ATTITUDE_TOWARDS';
+CREATE INDEX link_target_id ON link(target_id);
+CREATE INDEX link_source_id ON link(source_id);
+
+-- Highlights a PC holds on its links; deleted with the link by the repository.
+CREATE TABLE link_highlight (
+    link_id TEXT NOT NULL,
+    holder_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (link_id, holder_id)
+);
+CREATE INDEX link_highlight_holder_id ON link_highlight(holder_id);

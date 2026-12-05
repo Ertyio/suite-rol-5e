@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 
 insertLink:
-INSERT INTO link(id, kind, source_type, source_id, target_type, target_id, visibility, visibility_characters, created_at)
+INSERT INTO link(id, kind, source_type, source_id, target_type, target_id, created_at, attitude, note)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 existsLink:

@@ -6,7 +6,6 @@ import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
-import io.github.ertyio.suiterol.core.entitygraph.Visibility
 import io.github.ertyio.suiterol.features.links.domain.FrequentedLocation
 import io.github.ertyio.suiterol.features.links.domain.Link
 import io.github.ertyio.suiterol.features.links.domain.NpcAtLocation
@@ -51,7 +50,6 @@ class AddFrequents(
                         LinkKind.FREQUENTS,
                         npcRef(npcId),
                         locationRef(locationId),
-                        Visibility.DEFAULT,
                         clock.now(),
                     ),
                 )
