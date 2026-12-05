@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.adapters.persistencesqlite
 
+import app.cash.sqldelight.db.AfterVersion
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.SqlSchema
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.exists
@@ -101,6 +103,31 @@ class SqliteDatabasesTest {
     }
 
     @Test
+    fun `a creation that fails halfway leaves no table behind`() {
+        assertFailsWith<IllegalStateException> { SqliteDatabases.open(folder, "fake.db", failingSchema(1)) }
+
+        SqliteDatabases.open(folder, "fake.db", fakeSchema(1)).use {
+            assertEquals(listOf(1L), it.longs("PRAGMA user_version"))
+            assertEquals(listOf("item"), it.strings("SELECT name FROM sqlite_master WHERE type = 'table'"))
+        }
+    }
+
+    @Test
+    fun `a migration that fails halfway keeps the previous version and data`() {
+        SqliteDatabases.open(folder, "fake.db", fakeSchema(1)).use {
+            it.execute(null, "INSERT INTO item(name) VALUES ('kept')", 0)
+        }
+
+        assertFailsWith<IllegalStateException> { SqliteDatabases.open(folder, "fake.db", failingSchema(2)) }
+
+        SqliteDatabases.open(folder, "fake.db", fakeSchema(1)).use {
+            assertEquals(listOf(1L), it.longs("PRAGMA user_version"))
+            assertEquals(listOf("item"), it.strings("SELECT name FROM sqlite_master WHERE type = 'table'"))
+            assertEquals(listOf("kept"), it.strings("SELECT name FROM item"))
+        }
+    }
+
+    @Test
     fun `refuses a newer database without touching the file`() {
         SqliteDatabases.open(folder, "fake.db", fakeSchema(2)).use {
             it.execute(null, "INSERT INTO item(name) VALUES ('x')", 0)
@@ -116,4 +143,27 @@ class SqliteDatabasesTest {
         val files = Files.list(folder).use { s -> s.map { p -> p.fileName.toString() }.toList() }
         assertEquals(listOf("fake.db"), files)
     }
+
+    /** Creates or migrates one table, then fails: nothing of it may remain. */
+    private fun failingSchema(version: Long): SqlSchema<QueryResult.Value<Unit>> =
+        object : SqlSchema<QueryResult.Value<Unit>> {
+            override val version: Long = version
+
+            override fun create(driver: SqlDriver): QueryResult.Value<Unit> {
+                driver.execute(null, "CREATE TABLE item (name TEXT NOT NULL)", 0)
+                driver.execute(null, "CREATE TABLE half (name TEXT)", 0)
+                error("creation failed")
+            }
+
+            override fun migrate(
+                driver: SqlDriver,
+                oldVersion: Long,
+                newVersion: Long,
+                vararg callbacks: AfterVersion,
+            ): QueryResult.Value<Unit> {
+                driver.execute(null, "CREATE TABLE half (name TEXT)", 0)
+                driver.execute(null, "DELETE FROM item", 0)
+                error("migration failed")
+            }
+        }
 }
