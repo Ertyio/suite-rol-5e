@@ -295,7 +295,7 @@ Característica: Campañas
       | GET    | /api/campaigns/{campaignId}           |
       | GET    | /api/campaigns/{campaignId}/search?q=a |
 
-  @spec-006 @api @FR-020 @T03 @pending
+  @spec-006 @api @FR-020 @T03
   Escenario: La campaña cuenta también su información
     Dado que existe la campaña "La Costa Rota"
     Y que existe la información "Valther vende mapas falsos"

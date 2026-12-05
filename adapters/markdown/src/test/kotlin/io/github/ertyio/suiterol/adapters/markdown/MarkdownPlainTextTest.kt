@@ -49,4 +49,12 @@ class MarkdownPlainTextTest {
     fun `escaped characters are unescaped`() {
         assertEquals("2 * 3 = 6", converter.convert("2 \\* 3 = 6"))
     }
+
+    @Test
+    fun `the same converter serves the ports of search and of information`() {
+        val search: io.github.ertyio.suiterol.features.search.application.PlainText = converter
+        val information: io.github.ertyio.suiterol.features.information.application.PlainText = converter
+        assertEquals("one two", search.convert("**one** two"))
+        assertEquals("one two", information.convert("**one** two"))
+    }
 }

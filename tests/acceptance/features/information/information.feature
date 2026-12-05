@@ -16,7 +16,7 @@ Característica: Información
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-001 @FR-008 @T03 @pending
+  @api @FR-001 @FR-008 @T03
   Escenario: Crear una información solo con el texto
     Cuando creo la información con el texto "Valther vende mapas falsos en el muelle"
     Entonces la respuesta tiene el estado 201
@@ -27,7 +27,7 @@ Característica: Información
     Cuando consulto la lista de información
     Entonces la lista de información contiene a "Valther vende mapas falsos en el muelle"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Una información sin texto no se guarda
     Cuando creo la información con el texto "   "
     Entonces la respuesta tiene el estado 400
@@ -35,7 +35,7 @@ Característica: Información
     Cuando consulto la lista de información
     Entonces la respuesta es una lista vacía
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Vaciar el texto de una información no la borra
     Dado que existe la información "Valther vende mapas falsos"
     Cuando vacío el texto de la información "Valther vende mapas falsos"
@@ -44,7 +44,7 @@ Característica: Información
     Cuando consulto la información "Valther vende mapas falsos"
     Entonces el campo "text" de la respuesta es "Valther vende mapas falsos"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Esquema del escenario: Los límites del título y del texto
     Cuando intento crear una información con el campo "<campo>" de <longitud> caracteres
     Entonces la respuesta tiene el estado <estado>
@@ -56,14 +56,14 @@ Característica: Información
       | text  | 20000    | 201    |
       | text  | 20001    | 400    |
 
-  @api @FR-001 @FR-008 @T03 @pending
+  @api @FR-001 @FR-008 @T03
   Escenario: Una información nueva es canon
     Cuando creo la información con el texto "El Gremio de la Marea controla el muelle"
     Entonces la respuesta tiene el estado 201
     Y el campo "draft" de la respuesta es "false"
     Y el campo "rumor" de la respuesta es "false"
 
-  @api @FR-002 @T03 @pending
+  @api @FR-002 @T03
   Escenario: Ponerle título a una información
     Cuando creo la información con el título "Los mapas de Valther" y el texto "Valther vende mapas falsos en el muelle"
     Entonces la respuesta tiene el estado 201
@@ -74,7 +74,7 @@ Característica: Información
     Y el campo "title" de la respuesta no existe
     Y el campo "displayName" de la respuesta es "Valther vende mapas falsos en el muelle"
 
-  @api @FR-002 @T03 @pending
+  @api @FR-002 @T03
   Escenario: Sin título se muestra el principio del texto
     Cuando creo la información con el texto "Se dice que bajo el faro de Puerto Gris hay una cámara sellada por el Gremio de la Marea"
     Entonces la respuesta tiene el estado 201
@@ -82,14 +82,14 @@ Característica: Información
     Cuando consulto la lista de información
     Entonces la lista de información contiene a "Se dice que bajo el faro de Puerto Gris hay una cámara…"
 
-  @api @FR-002 @T03 @pending
+  @api @FR-002 @T03
   Escenario: El principio del texto no muestra la sintaxis Markdown
     Cuando creo la información con el texto "**Valther** vende *mapas* falsos"
     Entonces la respuesta tiene el estado 201
     Y el campo "displayName" de la respuesta es "Valther vende mapas falsos"
     Y el campo "text" de la respuesta es "**Valther** vende *mapas* falsos"
 
-  @api @FR-005 @T03 @pending
+  @api @FR-005 @T03
   Escenario: Vincular una información a una ubicación
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la información "El faro lleva dos noches apagado"
@@ -100,14 +100,14 @@ Característica: Información
     Entonces en la lista de información, "El faro lleva dos noches apagado" trata de "Puerto Gris"
     Y en la lista de información, "El faro lleva dos noches apagado" trata de "Puerto Gris" de tipo "LOCATION"
 
-  @api @FR-004 @FR-005 @T03 @pending
+  @api @FR-004 @FR-005 @T03
   Escenario: Crear una información ya vinculada a una entidad
     Dado que existe el PNJ "Elira"
     Cuando creo la información con el texto "Elira debe dinero al Gremio" vinculada a la entidad de tipo "PNJ" "Elira"
     Entonces la respuesta tiene el estado 201
     Y la información "Elira debe dinero al Gremio" trata de la entidad de tipo "PNJ" "Elira"
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Crear una información vinculada a una entidad que no existe
     Cuando creo la información con el texto "Un rumor sin dueño" vinculada a una entidad desconocida
     Entonces la respuesta tiene el estado 404
@@ -115,7 +115,7 @@ Característica: Información
     Cuando consulto la lista de información
     Entonces la respuesta es una lista vacía
 
-  @api @FR-005 @T03 @pending
+  @api @FR-005 @T03
   Escenario: Vincular una información existente desde la ficha
     Dado que existe el PNJ "Valther"
     Y que existe la información "Valther vende mapas falsos"
@@ -124,7 +124,7 @@ Característica: Información
       | Entidad | PNJ Valther |
     Entonces la lista de información contiene a "Valther vende mapas falsos"
 
-  @api @FR-005 @T03 @pending
+  @api @FR-005 @T03
   Escenario: Vincular dos veces no duplica el vínculo
     Dado que existe la organización "Gremio de la Marea"
     Y que existe la información "El Gremio controla el muelle"
@@ -133,14 +133,14 @@ Característica: Información
     Entonces la respuesta tiene el estado 204
     Y la información "El Gremio controla el muelle" trata de 1 entidades
 
-  @api @FR-005 @T03 @pending
+  @api @FR-005 @T03
   Escenario: Una entidad desconocida no se puede vincular
     Dado que existe la información "El faro lleva dos noches apagado"
     Cuando vinculo la información "El faro lleva dos noches apagado" a una entidad desconocida
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-005 @FR-006 @T03 @pending
+  @api @FR-005 @FR-006 @T03
   Escenario: Desvincular desde cualquiera de los lados
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Elira"
@@ -160,14 +160,14 @@ Característica: Información
     Entonces la respuesta tiene el estado 200
     Y la lista "about" de la respuesta está vacía
 
-  @api @FR-005 @T03 @pending
+  @api @FR-005 @T03
   Escenario: Quitar un vínculo que no existe no es un error
     Dado que existe el PNJ "Elira"
     Y que existe la información "Elira vigila el faro"
     Cuando desvinculo la información "Elira vigila el faro" de la entidad de tipo "PNJ" "Elira"
     Entonces la respuesta tiene el estado 204
 
-  @api @FR-006 @T03 @pending
+  @api @FR-006 @T03
   Escenario: La ficha del PJ lista su información
     Dado que existe el PJ "Kael"
     Y que existe la información "Kael lleva la marca del Abismo"
@@ -184,7 +184,7 @@ Característica: Información
       | Kael debe una vida a Elira      |
       | Kael lleva la marca del Abismo  |
 
-  @api @FR-007 @T03 @pending
+  @api @FR-007 @T03
   Escenario: La misma información desde dos fichas
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"
@@ -201,7 +201,7 @@ Característica: Información
     Cuando consulto la lista de información
     Entonces la lista de información tiene 1 elementos
 
-  @api @FR-021 @T03 @pending
+  @api @FR-021 @T03
   Escenario: Eliminar una información borra sus vínculos pero no las entidades
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"
@@ -221,7 +221,7 @@ Característica: Información
     Cuando consulto el elemento de tipo "ubicación" "Puerto Gris"
     Entonces la respuesta tiene el estado 200
 
-  @api @FR-021 @T03 @pending
+  @api @FR-021 @T03
   Escenario: Eliminar una información desconocida
     Cuando elimino una información desconocida
     Entonces la respuesta tiene el estado 404
