@@ -10,6 +10,7 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 /** Persistence of the links of the open campaign. Implemented by the persistence adapter. */
+@Suppress("TooManyFunctions")
 interface LinkRepository {
     /** Stores [link] unless a link of the same kind between the same two entities exists; true when stored. */
     fun insertIfAbsent(link: Link): Boolean
@@ -58,6 +59,18 @@ interface LinkRepository {
         kind: LinkKind,
         sourceId: Uuid,
     ): List<Link>
+
+    /** The links of [kind] that start at any of [sourceIds], oldest first. */
+    fun fromSources(
+        kind: LinkKind,
+        sourceIds: Collection<Uuid>,
+    ): List<Link>
+
+    /** Removes every link of [kind] that starts at [sourceId] (with its highlights, if any). */
+    fun deleteFromSource(
+        kind: LinkKind,
+        sourceId: Uuid,
+    )
 
     /** The links of [kind] that end at any of [targetIds], in no particular order. */
     fun toTargets(

@@ -1,0 +1,224 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.features.information.application
+
+import io.github.ertyio.suiterol.core.campaign.application.Change
+import io.github.ertyio.suiterol.core.campaign.domain.TextRules
+import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
+import io.github.ertyio.suiterol.features.information.domain.InfoItem
+import io.github.ertyio.suiterol.features.information.domain.TEXT_MAX
+import io.github.ertyio.suiterol.features.information.domain.TITLE_MAX
+import kotlin.time.Clock
+import kotlin.uuid.Uuid
+
+/** The bundle of use cases the REST layer receives. */
+@Suppress("LongParameterList")
+class InformationUseCases(
+    val create: CreateInfoItem,
+    val get: GetInfoItem,
+    val update: UpdateInfoItem,
+    val list: ListInfoItems,
+    val link: LinkAbout,
+    val unlink: UnlinkAbout,
+    val delete: DeleteInfoItem,
+)
+
+/** An item with the name FR-002 gives it and the entities it is about. */
+data class InfoItemView(
+    val item: InfoItem,
+    val displayName: String,
+    val about: List<EntitySummary>,
+)
+
+/** Values of a new item; the text is validated and trimmed by [CreateInfoItem]. */
+data class NewInfoItem(
+    val text: String,
+    val title: String? = null,
+    val aboutEntityId: Uuid? = null,
+)
+
+/** Requested changes of an item; a [Change.Keep] field is left as it is. */
+data class InfoItemChanges(
+    val title: Change<String?> = Change.Keep,
+    val text: Change<String> = Change.Keep,
+    val draft: Change<Boolean> = Change.Keep,
+    val rumor: Change<Boolean> = Change.Keep,
+)
+
+/** The canon filter of the view (FR-013). */
+enum class CanonFilter { CANON, DRAFT }
+
+/** The filters of the view (FR-013); a null member does not filter. */
+data class InfoFilter(
+    val canon: CanonFilter? = null,
+    val rumor: Boolean? = null,
+    val linked: Boolean? = null,
+    val entityId: Uuid? = null,
+)
+
+private fun InfoItemRepository.require(id: Uuid): InfoItem = find(id) ?: throw InfoItemNotFound(id)
+
+private class Validated(
+    val title: String?,
+    val text: String,
+)
+
+private fun validate(
+    title: String?,
+    text: String,
+): Validated =
+    TextRules.validate {
+        Validated(optional("title", title, TITLE_MAX), required("text", text, TEXT_MAX))
+    }
+
+/** Builds the views of [items], reading their links in one query. */
+private fun viewsOf(
+    items: List<InfoItem>,
+    about: AboutLinks,
+    plain: PlainText,
+): List<InfoItemView> {
+    val targets = about.targetsOf(items.map { it.id })
+    return items.map { InfoItemView(it, it.displayName(plain::convert), targets[it.id].orEmpty()) }
+}
+
+/** FR-001, FR-004: creates an item from its text alone, optionally linked to one entity. */
+class CreateInfoItem(
+    private val repository: InfoItemRepository,
+    private val indexer: InfoSearchIndexer,
+    private val about: AboutLinks,
+    private val plain: PlainText,
+    private val transactions: TransactionRunner,
+    private val clock: Clock,
+) {
+    /**
+     * Throws `InvalidFields`, or the not-found error of `links` for an unknown [NewInfoItem.aboutEntityId]; nothing
+     * is saved then.
+     */
+    operator fun invoke(new: NewInfoItem): InfoItemView {
+        val valid = validate(new.title, new.text)
+        return transactions.inTransaction {
+            val now = clock.now()
+            val item = InfoItem(Uuid.generateV7(), valid.title, valid.text, false, false, now, now)
+            repository.insert(item)
+            indexer.index(item.toSearchDocument())
+            new.aboutEntityId?.let { about.add(item.id, it) }
+            viewsOf(listOf(item), about, plain).single()
+        }
+    }
+}
+
+/** An item with its links. */
+class GetInfoItem(
+    private val repository: InfoItemRepository,
+    private val about: AboutLinks,
+    private val plain: PlainText,
+) {
+    /** Throws [InfoItemNotFound]. */
+    operator fun invoke(id: Uuid): InfoItemView = viewsOf(listOf(repository.require(id)), about, plain).single()
+}
+
+/** FR-003, FR-009, FR-010: changes title, text or marks; any change moves the item to the top of the view. */
+class UpdateInfoItem(
+    private val repository: InfoItemRepository,
+    private val indexer: InfoSearchIndexer,
+    private val about: AboutLinks,
+    private val plain: PlainText,
+    private val transactions: TransactionRunner,
+    private val clock: Clock,
+) {
+    /** Throws `InvalidFields` or [InfoItemNotFound]; nothing changes then. */
+    operator fun invoke(
+        id: Uuid,
+        changes: InfoItemChanges,
+    ): InfoItemView =
+        transactions.inTransaction {
+            val current = repository.require(id)
+            val valid =
+                validate(
+                    if (changes.title is Change.Set) changes.title.value else current.title,
+                    (changes.text as? Change.Set)?.value ?: current.text,
+                )
+            val updated =
+                current.copy(
+                    title = valid.title,
+                    text = valid.text,
+                    draft = (changes.draft as? Change.Set)?.value ?: current.draft,
+                    rumor = (changes.rumor as? Change.Set)?.value ?: current.rumor,
+                    updatedAt = clock.now(),
+                )
+            repository.update(updated)
+            indexer.index(updated.toSearchDocument())
+            viewsOf(listOf(updated), about, plain).single()
+        }
+}
+
+/** FR-005, FR-010, FR-012: links an item to an entity; the item moves to the top, its marks stay. */
+class LinkAbout(
+    private val repository: InfoItemRepository,
+    private val about: AboutLinks,
+    private val transactions: TransactionRunner,
+    private val clock: Clock,
+) {
+    /** Throws [InfoItemNotFound] or the not-found error of `links`; linking twice changes nothing. */
+    operator fun invoke(
+        itemId: Uuid,
+        entityId: Uuid,
+    ) {
+        transactions.inTransaction {
+            val item = repository.require(itemId)
+            if (about.add(itemId, entityId)) repository.update(item.copy(updatedAt = clock.now()))
+        }
+    }
+}
+
+/** FR-005, FR-012: removes the link; removing one that does not exist changes nothing. */
+class UnlinkAbout(
+    private val repository: InfoItemRepository,
+    private val about: AboutLinks,
+    private val transactions: TransactionRunner,
+    private val clock: Clock,
+) {
+    /** Throws [InfoItemNotFound]. */
+    operator fun invoke(
+        itemId: Uuid,
+        entityId: Uuid,
+    ) {
+        transactions.inTransaction {
+            val item = repository.require(itemId)
+            if (about.remove(itemId, entityId)) repository.update(item.copy(updatedAt = clock.now()))
+        }
+    }
+}
+
+/** FR-006, FR-012, FR-013: the items of the campaign, filtered, the most recently changed first. */
+class ListInfoItems(
+    private val repository: InfoItemRepository,
+    private val about: AboutLinks,
+    private val plain: PlainText,
+) {
+    operator fun invoke(filter: InfoFilter = InfoFilter()): List<InfoItemView> {
+        val draft = filter.canon?.let { it == CanonFilter.DRAFT }
+        val ofEntity = filter.entityId?.let(about::itemsAbout)
+        val items = repository.all(draft, filter.rumor).filter { ofEntity == null || it.id in ofEntity }
+        val views = viewsOf(items, about, plain)
+        return if (filter.linked == null) views else views.filter { (it.about.isNotEmpty()) == filter.linked }
+    }
+}
+
+/** FR-021: deletes an item, its `ABOUT` links and its search document in one transaction. */
+class DeleteInfoItem(
+    private val repository: InfoItemRepository,
+    private val indexer: InfoSearchIndexer,
+    private val about: AboutLinks,
+    private val transactions: TransactionRunner,
+) {
+    /** Throws [InfoItemNotFound]; the linked entities are not changed. */
+    operator fun invoke(id: Uuid) {
+        transactions.inTransaction {
+            val item = repository.require(id)
+            about.removeAll(id)
+            repository.delete(id)
+            indexer.remove(item.ref)
+        }
+    }
+}

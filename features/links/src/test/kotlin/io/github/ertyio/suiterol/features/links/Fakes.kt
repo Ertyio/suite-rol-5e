@@ -6,6 +6,9 @@ import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
+import io.github.ertyio.suiterol.features.links.application.AboutSources
+import io.github.ertyio.suiterol.features.links.application.AboutTargets
+import io.github.ertyio.suiterol.features.links.application.AddAbout
 import io.github.ertyio.suiterol.features.links.application.AddFrequents
 import io.github.ertyio.suiterol.features.links.application.AddMember
 import io.github.ertyio.suiterol.features.links.application.AddOperatesIn
@@ -26,6 +29,8 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationDetails
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfLocation
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
+import io.github.ertyio.suiterol.features.links.application.RemoveAbout
+import io.github.ertyio.suiterol.features.links.application.RemoveAllAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
 import io.github.ertyio.suiterol.features.links.application.RemoveMember
@@ -101,6 +106,18 @@ class FakeLinks : LinkRepository {
         sourceId: Uuid,
     ): List<Link> = rows.filter { it.kind == kind && it.source.id == sourceId }
 
+    override fun fromSources(
+        kind: LinkKind,
+        sourceIds: Collection<Uuid>,
+    ): List<Link> = rows.filter { it.kind == kind && it.source.id in sourceIds }
+
+    override fun deleteFromSource(
+        kind: LinkKind,
+        sourceId: Uuid,
+    ) {
+        rows.removeAll { it.kind == kind && it.source.id == sourceId }
+    }
+
     override fun toTargets(
         kind: LinkKind,
         targetIds: Collection<Uuid>,
@@ -133,6 +150,8 @@ class FakeWorld :
         name: String,
         disambiguator: String? = null,
     ): Uuid = add(EntityType.ORGANIZATION, name, disambiguator)
+
+    fun information(name: String): Uuid = add(EntityType.INFORMATION, name, null)
 
     private fun add(
         type: EntityType,
@@ -221,4 +240,9 @@ class World {
     val organizationsOfLocation = OrganizationsOfLocation(links, entities, entities)
     val highlight = HighlightRelation(links, entities, transactions, FixedClock)
     val unhighlight = UnhighlightRelation(links, entities, transactions)
+    val addAbout = AddAbout(links, entities, transactions, FixedClock)
+    val removeAbout = RemoveAbout(links, transactions)
+    val aboutTargets = AboutTargets(links, entities)
+    val aboutSources = AboutSources(links)
+    val removeAllAbout = RemoveAllAbout(links, transactions)
 }
