@@ -19,6 +19,7 @@ import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import type { components } from "../../api/schema";
 import { parseProblem } from "../../api/problems";
+import { InformationBlock } from "../../components/InformationBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { AttitudeBlock } from "./AttitudeBlock";
 import { NARRATIVE_STATUSES, PARTY_STANCES } from "./npcDimensions";
@@ -257,6 +258,7 @@ function NpcForm({
           <FrequentedLocations campaignId={campaignId} npcId={npc.id} />
           <NpcOrganizations campaignId={campaignId} npcId={npc.id} />
           <AttitudeBlock campaignId={campaignId} npcId={npc.id} />
+          <InformationBlock campaignId={campaignId} entityId={npc.id} />
           <SecretPart>
             <RichTextEditor
               ariaLabel={t("secret.title")}

@@ -309,7 +309,7 @@ Característica: Campañas
     Y consulto la campaña "La Costa Rota"
     Entonces el campo "contents.information" de la respuesta es el número 1
 
-  @spec-006 @ui @FR-020 @T06 @pending
+  @spec-006 @ui @FR-020 @T06
   Escenario: El diálogo de eliminar muestra también la información
     Dado que existe la campaña "La Costa Rota" con 1 PJ, 2 PNJs, 1 ubicación, 1 organización y 3 informaciones
     Cuando pido eliminar la campaña "La Costa Rota" en la lista de campañas

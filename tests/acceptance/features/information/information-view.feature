@@ -57,7 +57,7 @@ Característica: Vista de información
     Entonces la respuesta tiene el estado 200
     Y la respuesta es una lista vacía
 
-  @ui @FR-012 @T06 @pending
+  @ui @FR-012 @T06
   Escenario: Abrir una información desde la vista
     Dado que abro la campaña "La Costa Rota" con la información "Valther vende mapas falsos"
     Cuando voy a la sección "Información"
@@ -153,7 +153,7 @@ Característica: Vista de información
     Entonces la lista de información tiene 2 elementos
     Y la lista de información no contiene a "El muelle es nuevo"
 
-  @ui @FR-013 @T06 @pending
+  @ui @FR-013 @T06
   Escenario: Ningún resultado ofrece quitar filtros
     Dado que abro la campaña "La Costa Rota" con la información "Valther vende mapas falsos"
     Cuando voy a la sección "Información"

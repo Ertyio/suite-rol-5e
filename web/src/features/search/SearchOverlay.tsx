@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import type { components } from "../../api/schema";
 import { InactiveMark } from "../../components/InactiveMark";
+import { InformationMarks } from "../../components/InformationMarks";
 import { LockIcon, SECRET_STYLE } from "../../components/SecretPart";
 import { npcLabel } from "../npcs/npcLabel";
 
@@ -20,6 +21,7 @@ const TYPE_FILTERS = [
   { type: "PC", label: "search.types.pc" },
   { type: "LOCATION", label: "search.types.location" },
   { type: "ORGANIZATION", label: "search.types.organization" },
+  { type: "INFORMATION", label: "search.types.information" },
 ] as const;
 
 const TYPE_BADGES: Record<string, { label: string; color: string }> = {
@@ -27,6 +29,7 @@ const TYPE_BADGES: Record<string, { label: string; color: string }> = {
   PC: { label: "search.types.pc", color: "grape" },
   LOCATION: { label: "search.types.location", color: "teal" },
   ORGANIZATION: { label: "search.types.organization", color: "orange" },
+  INFORMATION: { label: "search.types.information", color: "cyan" },
 };
 
 type Props = { campaignId: string; opened: boolean; onClose: () => void };
@@ -73,6 +76,11 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
       void navigate({
         to: "/campaigns/$campaignId/player-characters/{-$pcId}",
         params: { campaignId, pcId: result.id },
+      });
+    } else if (result.type === "INFORMATION") {
+      void navigate({
+        to: "/campaigns/$campaignId/information/{-$infoId}",
+        params: { campaignId, infoId: result.id },
       });
     } else if (result.type === "ORGANIZATION") {
       void navigate({
@@ -192,6 +200,7 @@ function ResultRow({ result, inactive }: { result: Result; inactive: boolean }) 
         </Badge>
         <Text fw={500}>{npcLabel(result)}</Text>
         {inactive && <InactiveMark />}
+        <InformationMarks draft={result.draft} rumor={result.rumor} />
         {result.approximate && (
           <Text size="xs" c="dimmed">
             {t("search.approximate")}

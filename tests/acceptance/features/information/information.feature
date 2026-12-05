@@ -226,7 +226,7 @@ Característica: Información
     Cuando elimino una información desconocida
     Entonces la respuesta tiene el estado 404
 
-  @ui @FR-021 @T06 @pending
+  @ui @FR-021 @T06
   Escenario: Eliminar una información pide confirmación
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y el PNJ "Elira"
     Y que existe la información "Elira vigila el faro de Puerto Gris" vinculada a "Puerto Gris" y a "Elira"
@@ -238,7 +238,7 @@ Característica: Información
     Y la lista de información no contiene "Elira vigila el faro de Puerto Gris"
     Y la ficha de "Elira" sigue existiendo
 
-  @ui @FR-021 @T06 @pending
+  @ui @FR-021 @T06
   Escenario: Cancelar no elimina nada
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y el PNJ "Elira"
     Y que existe la información "Elira vigila el faro de Puerto Gris" vinculada a "Puerto Gris" y a "Elira"
@@ -248,7 +248,7 @@ Característica: Información
     Entonces la ficha de "Elira vigila el faro de Puerto Gris" sigue abierta
     Y la ficha de "Puerto Gris" muestra "Elira vigila el faro de Puerto Gris" en su bloque "Información"
 
-  @ui @FR-003 @T06 @pending
+  @ui @FR-003 @T06
   Escenario: Vaciar el texto no borra la información
     Dado que abro la campaña "La Costa Rota" con la información "Valther vende mapas falsos"
     Cuando abro la información "Valther vende mapas falsos"
@@ -257,7 +257,7 @@ Característica: Información
     Cuando cierro y vuelvo a abrir la información "Valther vende mapas falsos"
     Entonces el texto de la ficha es "Valther vende mapas falsos"
 
-  @ui @FR-004 @T06 @pending
+  @ui @FR-004 @T06
   Escenario: Añadir información desde la ficha de un PNJ la deja vinculada
     Dado que abro la campaña "La Costa Rota" con el PNJ "Elira"
     Cuando abro la ficha de "Elira"
@@ -266,7 +266,7 @@ Característica: Información
     Entonces sigo en la ficha de "Elira"
     Y el bloque "Información" de la ficha de "Elira" muestra "Elira debe dinero al Gremio"
 
-  @ui @FR-004 @T06 @pending
+  @ui @FR-004 @T06
   Escenario: Crear una información desde su sección la abre
     Dado que abro la campaña "La Costa Rota"
     Cuando voy a la sección "Información" y pulso "Nueva información"

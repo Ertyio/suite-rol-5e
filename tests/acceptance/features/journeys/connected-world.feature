@@ -50,7 +50,7 @@ Característica: Un mundo conectado
     Cuando elijo el resultado "Gremio de la Marea"
     Entonces se abre la ficha de "Gremio de la Marea" y muestra a "Elira" entre sus miembros
 
-  @spec-006 @ui @FR-004 @FR-005 @FR-009 @FR-011 @FR-012 @FR-013 @FR-016 @T06 @pending
+  @spec-006 @ui @FR-004 @FR-005 @FR-009 @FR-011 @FR-012 @FR-013 @FR-016 @T06
   Escenario: Apuntar el rumor del puerto, vincularlo a Puerto Gris y encontrarlo desde la vista
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

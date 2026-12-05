@@ -100,7 +100,7 @@ Característica: Marcas de la información
     Entonces en la lista de información, "Kael es hijo de un noble" tiene "draft" igual a "true"
     Y en la lista de información, "Kael nació en Puerto Gris" tiene "rumor" igual a "true"
 
-  @api @FR-011 @T04 @pending
+  @api @FR-011 @T04
   Escenario: Las marcas se ven en la búsqueda
     Dado que existe la información "Valther guarda un mapa del faro"
     Y que existe la información "Valther cobra por sus mapas"
@@ -115,7 +115,7 @@ Característica: Marcas de la información
     Y el resultado "Valther odia el mar" tiene "draft" igual a "false"
     Y el resultado "Valther odia el mar" tiene "rumor" igual a "false"
 
-  @ui @FR-011 @T06 @pending
+  @ui @FR-011 @T06
   Escenario: Las marcas se distinguen en la ficha vinculada
     Dado que abro la campaña "La Costa Rota" con el PNJ "Elira"
     Y que existe la información "Elira vende secretos" vinculada a "Elira" y marcada como "Borrador"

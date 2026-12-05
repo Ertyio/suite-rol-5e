@@ -115,6 +115,7 @@ test("the PC sheet keeps its header and groups the relations in tabs with folded
     "Ficha",
     "PNJs (1)",
     "Organizaciones (1)",
+    "Información (0)",
   ]);
 
   await tabs.getByRole("tab", { name: "PNJs (1)" }).click();
