@@ -1,6 +1,6 @@
 ---
 spec: "006"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 006 Information
