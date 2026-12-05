@@ -1,6 +1,6 @@
 ---
 spec: "006"
-status: approved         # draft | approved | in-progress | done
+status: done             # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 006 Information
@@ -46,7 +46,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh core`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh adapters/markdown`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0 (spec 004 and 005 scenarios unchanged and passing)
   - [ ] The Gradle licence check passes with commonmark, and the report names it with its licence
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Feature files and Cucumber step definitions
 
@@ -68,7 +68,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; earlier scenarios still run)
   - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on missing endpoints or fields (say so in the report)
-- **Status:** todo
+- **Status:** done
 
 ## T03 — Information backend
 
@@ -92,7 +92,7 @@ status: approved         # draft | approved | in-progress | done
   - `tests/acceptance/features/information/`, `tests/acceptance/features/campaigns/campaigns.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/information`, `scripts/test.sh features/links`, `scripts/test.sh`, and `scripts/test.sh acceptance` exit 0; no `@T03` scenario is `@pending`
-- **Status:** todo
+- **Status:** done
 
 ## T04 — Search: plain-text indexing, information results and performance
 
@@ -116,7 +116,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/search`, `scripts/test.sh apps/api`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T04` scenario is `@pending`
   - [ ] The report lists the local medians of every query of the performance test
-- **Status:** todo
+- **Status:** done
 
 ## T05 — Web rich text editor
 
@@ -138,7 +138,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T05` scenario is `@pending`
   - [ ] The report names every added package and its licence
-- **Status:** todo
+- **Status:** done
 
 ## T06 — Web information: section, view, sheet, blocks and search
 
@@ -158,4 +158,4 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T06` scenario is `@pending`
   - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-006` scenario
-- **Status:** todo
+- **Status:** done
