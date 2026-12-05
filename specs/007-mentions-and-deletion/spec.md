@@ -1,12 +1,12 @@
 ---
 id: "007"
 slug: mentions-and-deletion
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-013, US-017, US-021, US-026]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/007-mentions-and-deletion
 owner_session: m1a
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-05) # human approval is required before status: approved
 ---
 
 # Spec 007 — Mentions and deletion: `@` mentions in long texts, their references, and deleting entities safely
@@ -195,7 +195,7 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 ## 8. Agent-introduced assumptions
 
 > The owner accepted the assumptions of doc 28 (6-10) and doc 30 on 2026-12-05; they are repeated here. Items
-> marked **New** were introduced while writing this spec and need the owner's confirmation.
+> marked **New** were introduced while writing this spec; the owner confirmed them on 2026-12-05.
 
 From doc 28 and doc 30 (accepted):
 
@@ -234,3 +234,4 @@ From doc 28 and doc 30 (accepted):
 
 - 2026-12-05 — created (draft) from the owner's answers to doc 28 (Q06-Q08, assumptions 6-10) and doc 30
   (Q01-Q03 and its assumptions)
+- 2026-12-05 — approved by the owner, with the **New** assumptions of §8
