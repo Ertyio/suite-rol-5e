@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
-import { LocationSelect, pathLabel, refLabel } from "../../components/LocationSelect";
+import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 
 const AFFECTED_PATHS = [
   "/api/campaigns/{campaignId}/npcs/{npcId}/frequented-locations",
@@ -76,8 +76,9 @@ export function FrequentedLocations({ campaignId, npcId }: Props) {
       {adding && (
         <Group align="flex-end" wrap="nowrap">
           <div style={{ flex: 1 }}>
-            <LocationSelect
+            <EntitySelect
               campaignId={campaignId}
+              kind="location"
               label={t("npcs.locations.select")}
               placeholder={t("npcs.locations.placeholder")}
               value={null}

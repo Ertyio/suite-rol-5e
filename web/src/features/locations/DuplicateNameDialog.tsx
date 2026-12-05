@@ -2,7 +2,7 @@
 import { Alert, Button, Group, List, Modal, Stack, Text, TextInput } from "@mantine/core";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { refLabel } from "../../components/LocationSelect";
+import { refLabel } from "../../components/EntitySelect";
 
 import type { DuplicateMatch } from "./useLocationWrite";
 

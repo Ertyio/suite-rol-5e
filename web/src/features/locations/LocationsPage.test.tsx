@@ -377,7 +377,12 @@ describe("LocationSheet", () => {
     expect(within(list).getByText("Brunilda")).toBeInTheDocument();
     expect(within(list).queryByText("Elira")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("checkbox", { name: "Incluir las ubicaciones contenidas" }));
+    // The organizations block has a control with the same name (spec 005 FR-015): pick the one of the NPCs.
+    await user.click(
+      within(screen.getByRole("region", { name: "PNJs que la frecuentan" })).getByRole("checkbox", {
+        name: "Incluir las ubicaciones contenidas",
+      }),
+    );
     expect(await screen.findByText("Elira")).toBeInTheDocument();
     expect(screen.getByText("en La Sirena Varada")).toBeInTheDocument();
 

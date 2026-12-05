@@ -63,13 +63,21 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
   const current = Math.min(active, Math.max(results.length - 1, 0));
 
   const choose = (result: Result) => {
-    // PC and organization sheets come with T07; until then their results are listed but not opened.
-    if (result.type !== "NPC" && result.type !== "LOCATION") return;
     onClose();
     if (result.type === "NPC") {
       void navigate({
         to: "/campaigns/$campaignId/npcs/{-$npcId}",
         params: { campaignId, npcId: result.id },
+      });
+    } else if (result.type === "PC") {
+      void navigate({
+        to: "/campaigns/$campaignId/player-characters/{-$pcId}",
+        params: { campaignId, pcId: result.id },
+      });
+    } else if (result.type === "ORGANIZATION") {
+      void navigate({
+        to: "/campaigns/$campaignId/organizations/{-$organizationId}",
+        params: { campaignId, organizationId: result.id },
       });
     } else {
       void navigate({

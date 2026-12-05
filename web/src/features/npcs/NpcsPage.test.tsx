@@ -62,6 +62,7 @@ function stubApi(
     if (url.pathname.endsWith("/frequented-locations")) return Response.json([]);
     if (url.pathname === `${base}/player-characters`) return Response.json([]);
     if (url.pathname.endsWith("/attitudes")) return Response.json([]);
+    if (url.pathname.endsWith("/organizations")) return Response.json([]);
     const match = url.pathname.match(/\/npcs\/([^/]+)$/);
     if (match && request.method === "GET") {
       const npc = npcs.find((n) => n.id === match[1]);

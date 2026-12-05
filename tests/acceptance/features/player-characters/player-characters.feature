@@ -125,7 +125,7 @@ Característica: Personajes jugadores
     Cuando consulto la lista de PJs
     Entonces el PJ "Kael" figura como activo en la lista
 
-  @ui @FR-002 @FR-003 @T07 @pending
+  @ui @FR-002 @FR-003 @T07
   Escenario: El grupo de inactivos aparece plegado
     Dado que existe el PJ "Kael"
     Y que existe el PJ "Lyra" inactivo
@@ -137,7 +137,7 @@ Característica: Personajes jugadores
     Cuando abro la ficha del PJ "Lyra" y marco "Activo"
     Entonces "Lyra" aparece entre los PJs activos
 
-  @ui @FR-024 @T07 @pending
+  @ui @FR-024 @T07
   Escenario: Las relaciones del PJ se agrupan en pestañas plegables
     Dado que existe el PJ "Kael"
     Y que existe el PNJ "Elira"
@@ -235,7 +235,7 @@ Característica: Personajes jugadores
     Cuando marco el PJ "Kael" como inactivo
     Entonces la actitud del PNJ "Elira" está destacada en el PJ "Kael"
 
-  @ui @FR-025 @T07 @pending
+  @ui @FR-025 @T07
   Escenario: La ficha del PJ se abre en Destacadas
     Dado que existe el PJ "Kael"
     Y que existe el PNJ "Elira"
@@ -248,7 +248,7 @@ Característica: Personajes jugadores
     Cuando quito la estrella de la relación con "Elira" en "Destacadas"
     Entonces la pestaña "Destacadas" explica cómo destacar una relación
 
-  @ui @FR-025 @T07 @pending
+  @ui @FR-025 @T07
   Escenario: Tras crear un PJ la ficha se abre en Ficha
     Cuando voy a la sección "PJs" y creo el PJ "Kael"
     Entonces se abre la ficha de "Kael" en la pestaña "Ficha"

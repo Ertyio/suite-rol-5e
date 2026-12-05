@@ -174,7 +174,11 @@ test("a location sheet lists its NPCs, with the contained ones on request, and c
 
   await page.goto(`/campaigns/${campaignId}/locations/${puerto}`);
   await expect(page.getByText("Ningún PNJ frecuenta esta ubicación.")).toBeVisible();
-  await page.getByLabel("Incluir las ubicaciones contenidas").check();
+  // The organizations block has a control with the same name (spec 005 FR-015): pick the one of the NPCs.
+  await page
+    .getByRole("region", { name: "PNJs que la frecuentan" })
+    .getByLabel("Incluir las ubicaciones contenidas")
+    .check();
   await expect(page.getByTestId("location-npcs")).toContainText("Elira");
   await expect(page.getByTestId("location-npcs")).toContainText("en La Sirena Varada");
 

@@ -3,7 +3,7 @@ import { ActionIcon, Box, Text } from "@mantine/core";
 import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { components } from "../../api/schema";
-import { refLabel } from "../../components/LocationSelect";
+import { refLabel } from "../../components/EntitySelect";
 
 type Node = components["schemas"]["LocationNodeDto"];
 

@@ -12,6 +12,8 @@ import { CampaignShell } from "./CampaignShell";
 import { CampaignListPage } from "../features/campaigns/CampaignListPage";
 import { LocationsPage } from "../features/locations/LocationsPage";
 import { NpcsPage } from "../features/npcs/NpcsPage";
+import { OrganizationsPage } from "../features/organizations/OrganizationsPage";
+import { PlayerCharactersPage } from "../features/player-characters/PlayerCharactersPage";
 
 const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFoundPage });
 
@@ -47,9 +49,27 @@ const locationsRoute = createRoute({
   component: LocationsPage,
 });
 
+const playerCharactersRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: "player-characters/{-$pcId}",
+  component: PlayerCharactersPage,
+});
+
+const organizationsRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: "organizations/{-$organizationId}",
+  component: OrganizationsPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
-  campaignRoute.addChildren([campaignIndexRoute, npcsRoute, locationsRoute]),
+  campaignRoute.addChildren([
+    campaignIndexRoute,
+    playerCharactersRoute,
+    npcsRoute,
+    locationsRoute,
+    organizationsRoute,
+  ]),
 ]);
 
 export function createAppRouter(history?: RouterHistory) {

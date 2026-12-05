@@ -150,7 +150,10 @@ describe("CampaignListPage", () => {
     const calls = stubApi([costa], (request) => {
       const { pathname } = new URL(request.url);
       if (request.method === "GET" && pathname === `/api/campaigns/${costa.id}`) {
-        return Response.json({ ...costa, contents: { npcs: 2, locations: 1 } });
+        return Response.json({
+          ...costa,
+          contents: { pcs: 0, npcs: 2, locations: 1, organizations: 0 },
+        });
       }
       if (request.method === "DELETE") return new Response(null, { status: 204 });
       return undefined;
@@ -160,7 +163,9 @@ describe("CampaignListPage", () => {
     await user.click(await screen.findByRole("button", { name: `Eliminar campaña ${costa.name}` }));
     const dialog = await screen.findByRole("dialog");
 
-    expect(await within(dialog).findByText("Contiene 2 PNJs y 1 ubicación.")).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText("Contiene 0 PJs, 2 PNJs, 1 ubicación y 0 organizaciones."),
+    ).toBeInTheDocument();
     const submit = within(dialog).getByRole("button", { name: es.campaigns.deleteDialog.submit });
     expect(submit).toBeDisabled();
     const input = within(dialog).getByLabelText(es.campaigns.deleteDialog.confirm);

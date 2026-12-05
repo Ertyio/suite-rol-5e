@@ -142,6 +142,32 @@ describe("SearchOverlay", () => {
     );
   });
 
+  it("opens a PC and an organization result with the keyboard (spec 005 FR-019)", async () => {
+    stub([
+      { type: "PC", id: "pc2", name: "Lyra", approximate: false },
+      { type: "ORGANIZATION", id: "org1", name: "Gremio de la Marea", approximate: false },
+    ]);
+    const user = userEvent.setup();
+    const { router } = renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "a");
+    await findResults();
+
+    await user.keyboard("{Enter}");
+    await vi.waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/player-characters/pc2`),
+    );
+
+    await user.keyboard("{Control>}k{/Control}");
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "a");
+    await findResults();
+    await user.keyboard("{ArrowDown}{Enter}");
+    await vi.waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/organizations/org1`),
+    );
+  });
+
   it("does not search an empty text", async () => {
     const queries = stub();
     const user = userEvent.setup();

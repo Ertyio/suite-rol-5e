@@ -67,6 +67,16 @@ export function CampaignShell() {
       </AppShell.Header>
       <AppShell.Navbar p="md" component="nav" aria-label={t("shell.sideBar")}>
         <NavLink
+          label={t("shell.pcs")}
+          renderRoot={(props) => (
+            <Link
+              {...props}
+              to="/campaigns/$campaignId/player-characters/{-$pcId}"
+              params={{ campaignId: data.id }}
+            />
+          )}
+        />
+        <NavLink
           label={t("shell.npcs")}
           renderRoot={(props) => (
             <Link
@@ -82,6 +92,16 @@ export function CampaignShell() {
             <Link
               {...props}
               to="/campaigns/$campaignId/locations/{-$locationId}"
+              params={{ campaignId: data.id }}
+            />
+          )}
+        />
+        <NavLink
+          label={t("shell.organizations")}
+          renderRoot={(props) => (
+            <Link
+              {...props}
+              to="/campaigns/$campaignId/organizations/{-$organizationId}"
               params={{ campaignId: data.id }}
             />
           )}

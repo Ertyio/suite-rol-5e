@@ -27,7 +27,7 @@ Característica: Un mundo conectado
     Entonces se abre la ficha de "Elira"
     Y la ficha de "Elira" muestra que frecuenta "Puerto Gris"
 
-  @spec-005 @ui @FR-002 @FR-010 @FR-011 @FR-014 @FR-019 @FR-024 @FR-025 @T07 @pending
+  @spec-005 @ui @FR-002 @FR-010 @FR-011 @FR-014 @FR-019 @FR-024 @FR-025 @T07
   Escenario: Registrar a Kael, ver la desconfianza de Elira y encontrar al Gremio de la Marea
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

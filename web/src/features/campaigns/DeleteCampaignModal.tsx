@@ -58,8 +58,12 @@ export function DeleteCampaignModal({
           {contents && (
             <Text data-testid="delete-contents">
               {t("campaigns.deleteDialog.contents", {
+                pcs: t("campaigns.deleteDialog.pcs", { count: contents.pcs }),
                 npcs: t("campaigns.deleteDialog.npcs", { count: contents.npcs }),
                 locations: t("campaigns.deleteDialog.locations", { count: contents.locations }),
+                organizations: t("campaigns.deleteDialog.organizations", {
+                  count: contents.organizations,
+                }),
               })}
             </Text>
           )}
