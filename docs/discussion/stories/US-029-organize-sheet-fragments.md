@@ -1,7 +1,7 @@
 ---
 id: US-029
 title: organizar un fragmento de una ficha como información
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: should         # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, despues]

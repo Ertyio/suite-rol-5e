@@ -1,7 +1,7 @@
 ---
 id: US-032
 title: ver y destacar los recuerdos recientes de un PJ
-status: draft            # draft | ready | in-spec | done | discarded
+status: ready            # draft | ready | in-spec | done | discarded
 priority: should         # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
