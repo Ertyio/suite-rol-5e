@@ -88,6 +88,7 @@ fun Application.installProblemDetails() {
         linkProblems()
         pcProblems()
         organizationProblems()
+        informationProblems()
         exception<Throwable> { call, cause ->
             call.application.environment.log
                 .error("Unhandled exception", cause)

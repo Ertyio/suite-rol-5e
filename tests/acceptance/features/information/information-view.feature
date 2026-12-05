@@ -16,7 +16,7 @@ Característica: Vista de información
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: La vista muestra toda la información, la más reciente primero
     Dado que existe el PNJ "Elira"
     Y que existe la información "Valther vende mapas falsos"
@@ -33,7 +33,7 @@ Característica: Vista de información
     Y en la lista de información, "El faro lleva dos noches apagado" trata de "Elira" de tipo "NPC"
     Y en la lista de información, "Valther vende mapas falsos" no trata de nada
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Cualquier cambio sube la información al principio
     Dado que existe la información "Valther vende mapas falsos"
     Y que existe la información "El faro lleva dos noches apagado"
@@ -51,7 +51,7 @@ Característica: Vista de información
       | Valther vende mapas auténticos   |
       | El Gremio controla el muelle     |
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Una campaña sin información tiene la vista vacía
     Cuando consulto la lista de información
     Entonces la respuesta tiene el estado 200
@@ -64,7 +64,7 @@ Característica: Vista de información
     Y elijo la fila "Valther vende mapas falsos"
     Entonces se abre la ficha de "Valther vende mapas falsos" en el panel lateral
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Escenario: Filtrar los borradores
     Dado que existe la información "Valther vende mapas falsos"
     Y que existe la información "Valther es un espía"
@@ -78,7 +78,7 @@ Característica: Vista de información
     Entonces la lista de información tiene 1 elementos
     Y la lista de información contiene a "Valther vende mapas falsos"
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Escenario: Filtrar los rumores
     Dado que existe la información "El faro está maldito"
     Y que existe la información "El faro tiene cuatro pisos"
@@ -92,7 +92,7 @@ Característica: Vista de información
     Entonces la lista de información tiene 1 elementos
     Y la lista de información contiene a "El faro tiene cuatro pisos"
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Escenario: Filtrar la información sin vincular
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la información "El faro está maldito"
@@ -107,7 +107,7 @@ Característica: Vista de información
     Entonces la lista de información tiene 1 elementos
     Y la lista de información contiene a "El faro está maldito"
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Escenario: Filtrar por una entidad
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Elira"
@@ -126,7 +126,7 @@ Característica: Vista de información
     Entonces la lista de información tiene 1 elementos
     Y la lista de información contiene a "Elira vigila el faro"
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Escenario: Combinar filtros
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la información "El faro está maldito"

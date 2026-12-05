@@ -16,7 +16,7 @@ Característica: Textos largos con formato
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-014 @T03 @pending
+  @api @FR-014 @T03
   Escenario: El formato se guarda como Markdown
     Cuando creo la información con el título "Los mapas de Valther" y el texto:
       """
@@ -39,7 +39,7 @@ Característica: Textos largos con formato
       Más en [el gremio](https://example.org/gremio)
       """
 
-  @api @FR-015 @T03 @pending
+  @api @FR-015 @T03
   Escenario: Un texto antiguo conserva sus saltos de línea
     Dado que existe el PNJ "Elira" con la descripción:
       """
@@ -55,7 +55,7 @@ Característica: Textos largos con formato
       Desconfía de los extraños.
       """
 
-  @api @FR-015 @NFR-007 @T03 @pending
+  @api @FR-015 @NFR-007 @T03
   Escenario: El HTML de un texto se guarda tal cual, como texto
     Cuando creo la información con el título "Aviso del muelle" y el texto:
       """

@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.api
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.features.information.application.NewInfoItem
 import io.github.ertyio.suiterol.features.locations.application.LocationChanges
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
@@ -39,11 +40,18 @@ class CompositionTest {
             assertEquals(listOf(kael.id), composition.inCampaign(campaign.id) { it.search("kael") }.map { it.ref.id })
             val foundGremio = composition.inCampaign(campaign.id) { it.search("gremio") }
             assertEquals(listOf(gremio.id), foundGremio.map { it.ref.id })
+            val note = composition.inCampaign(campaign.id) { it.information.create(NewInfoItem("Valther vende mapas")) }
+            assertEquals("Valther vende mapas", note.displayName)
+            assertEquals(
+                listOf(note.item.id),
+                composition.inCampaign(campaign.id) { it.search("mapas") }.map { it.ref.id },
+            )
             val contents = composition.campaigns.get(campaign.id).contents
             assertEquals(1, contents[EntityType.LOCATION])
             assertEquals(1, contents[EntityType.NPC])
             assertEquals(1, contents[EntityType.PC])
             assertEquals(1, contents[EntityType.ORGANIZATION])
+            assertEquals(1, contents[EntityType.INFORMATION])
         }
     }
 

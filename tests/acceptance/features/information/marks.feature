@@ -16,7 +16,7 @@ Característica: Marcas de la información
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Escenario: Marcar una información como borrador
     Dado que existe la información "Valther es en realidad un espía del Gremio"
     Cuando marco la información "Valther es en realidad un espía del Gremio" como borrador
@@ -25,7 +25,7 @@ Característica: Marcas de la información
     Y el campo "rumor" de la respuesta es "false"
     Y el campo "text" de la respuesta es "Valther es en realidad un espía del Gremio"
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Escenario: Quitar la marca de borrador
     Dado que existe la información "Valther es en realidad un espía del Gremio"
     Y que la información "Valther es en realidad un espía del Gremio" es un borrador
@@ -37,7 +37,7 @@ Característica: Marcas de la información
       | Canon | Canon |
     Entonces la lista de información contiene a "Valther es en realidad un espía del Gremio"
 
-  @api @FR-010 @T03 @pending
+  @api @FR-010 @T03
   Escenario: Editar o vincular no confirma el canon
     Dado que existe el PNJ "Valther"
     Y que existe la información "Valther es un espía"
@@ -58,7 +58,7 @@ Característica: Marcas de la información
     Entonces el campo "draft" de la respuesta es "true"
     Y el campo "rumor" de la respuesta es "true"
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Escenario: Marcar como creencia o rumor
     Dado que existe la información "En Puerto Gris dicen que el faro está maldito"
     Cuando marco la información "En Puerto Gris dicen que el faro está maldito" como rumor
@@ -68,7 +68,7 @@ Característica: Marcas de la información
     Cuando quito la marca de rumor a la información "En Puerto Gris dicen que el faro está maldito"
     Entonces el campo "rumor" de la respuesta es "false"
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Escenario: Las dos marcas a la vez
     Dado que existe la información "El Gremio planea hundir el muelle"
     Cuando marco la información "El Gremio planea hundir el muelle" como borrador
@@ -79,7 +79,7 @@ Característica: Marcas de la información
     Entonces el campo "draft" de la respuesta es "false"
     Y el campo "rumor" de la respuesta es "true"
 
-  @api @FR-011 @T03 @pending
+  @api @FR-011 @T03
   Escenario: Las marcas se ven en el listado y en las fichas
     Dado que existe el PJ "Kael"
     Y que existe la información "Kael es hijo de un noble"
