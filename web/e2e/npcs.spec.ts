@@ -91,5 +91,5 @@ test("a change in the NPC sheet is saved when leaving the field, without a butto
   await expect(page.getByRole("status").filter({ hasText: "Guardado" })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByLabel("Descripción")).toHaveValue("Vende mapas falsos");
+  await expect(page.getByLabel("Descripción")).toHaveText("Vende mapas falsos");
 });

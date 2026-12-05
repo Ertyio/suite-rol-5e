@@ -68,7 +68,7 @@ Característica: Textos largos con formato
       Cuidado con <script>alert('x')</script> y con [esto](javascript:alert(1))
       """
 
-  @ui @FR-014 @T05 @pending
+  @ui @FR-014 @T05
   Escenario: Dar formato con la barra
     Dado que abro la campaña "La Costa Rota" con el PNJ "Elira"
     Cuando abro la ficha de "Elira"
@@ -77,14 +77,14 @@ Característica: Textos largos con formato
     Cuando recargo la ficha de "Elira"
     Entonces la descripción sigue mostrando "Contrabandista" en negrita
 
-  @ui @FR-014 @T05 @pending
+  @ui @FR-014 @T05
   Escenario: Dar formato con atajos de Markdown
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris"
     Cuando abro la ficha de "Puerto Gris"
     Y escribo "## Faro" y una línea nueva y "- Cuatro pisos" en la descripción
     Entonces la descripción muestra el título "Faro" y una lista con "Cuatro pisos"
 
-  @ui @FR-015 @NFR-007 @T05 @pending
+  @ui @FR-015 @NFR-007 @T05
   Escenario: Un enlace javascript: no se sigue
     Dado que abro la campaña "La Costa Rota" con el PNJ "Elira" cuya descripción es "Mira [esto](javascript:alert(1)) y <script>alert(2)</script>"
     Cuando abro la ficha de "Elira"

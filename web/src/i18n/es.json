@@ -313,6 +313,20 @@
     "unfold": "Desplegar",
     "fold": "Plegar"
   },
+  "richText": {
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "h2": "Título",
+    "h3": "Subtítulo",
+    "bulletList": "Lista con viñetas",
+    "orderedList": "Lista numerada",
+    "link": "Enlace",
+    "unlink": "Quitar enlace",
+    "linkAddress": "Dirección del enlace",
+    "linkSave": "Guardar enlace",
+    "linkExternal": "Abrir en una pestaña nueva",
+    "linkInternal": "Abrir en la misma pestaña"
+  },
   "relation": {
     "star": "Destacar la relación con {{name}}",
     "unstar": "Quitar el destacado de la relación con {{name}}",

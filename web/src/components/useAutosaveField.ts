@@ -28,7 +28,7 @@ interface Options {
  * Autosave of one text field (spec 004 §8 "Saving sheets"): saves on blur, or on `Enter` in a one-line field,
  * only if the value changed; `Escape` restores the saved value. The queued task reads the latest typed value
  * when it runs, so text typed during a save is not lost. A failed save keeps the typed value.
- * Spread `inputProps` on a Mantine `TextInput` / `Textarea`.
+ * Spread `inputProps` on a Mantine `TextInput` / `Textarea`, or `editorProps` on the `RichTextEditor`.
  */
 export function useAutosaveField({ saved, save, queue, multiline = false, onRestore }: Options) {
   const [value, setValueState] = useState(saved);
@@ -59,10 +59,14 @@ export function useAutosaveField({ saved, save, queue, multiline = false, onRest
     [queue, save, setValue],
   );
 
+  function restore() {
+    setValue(savedRef.current);
+    onRestore?.();
+  }
+
   function onKeyDown(event: KeyboardEvent) {
     if (event.key === "Escape") {
-      setValue(savedRef.current);
-      onRestore?.();
+      restore();
     } else if (event.key === "Enter" && !multiline) {
       event.preventDefault();
       void commit();
@@ -74,6 +78,13 @@ export function useAutosaveField({ saved, save, queue, multiline = false, onRest
     setValue,
     /** Puts the saved value back (for instance when a duplicate-name dialog is cancelled). */
     reset: () => setValue(savedRef.current),
+    /** Props of the `RichTextEditor`: same saving rules, with `Enter` always writing a new line. */
+    editorProps: {
+      value,
+      onChange: setValue,
+      onBlur: () => void commit(),
+      onEscape: restore,
+    },
     inputProps: {
       value,
       onChange: (event: { currentTarget: { value: string } }) =>

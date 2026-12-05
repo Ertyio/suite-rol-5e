@@ -122,7 +122,7 @@ test("a change in the location sheet is saved when leaving the field, without a 
   await expect(page.getByRole("status").filter({ hasText: "Guardado" })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByLabel("Descripción")).toHaveValue("Puerto pesquero");
+  await expect(page.getByLabel("Descripción")).toHaveText("Puerto pesquero");
 });
 
 test("an NPC adds and removes frequented locations with one searchable selector (FR-021)", async ({

@@ -8,7 +8,6 @@ import {
   Stack,
   Tabs,
   Text,
-  Textarea,
   TextInput,
   Title,
 } from "@mantine/core";
@@ -20,6 +19,7 @@ import type { components } from "../../api/schema";
 import { DuplicateNameDialog } from "../../components/DuplicateNameDialog";
 import { refLabel } from "../../components/EntitySelect";
 import { PortraitSlot } from "../../components/PortraitSlot";
+import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
@@ -223,17 +223,15 @@ function PcForm({
                   {...player.inputProps}
                   error={state.fieldErrors.player}
                 />
-                <Textarea
+                <RichTextEditor
                   label={t("pcs.fields.description")}
-                  {...description.inputProps}
+                  {...description.editorProps}
                   error={state.fieldErrors.description}
-                  minRows={3}
                 />
-                <Textarea
+                <RichTextEditor
                   label={t("pcs.fields.bonds")}
-                  {...bonds.inputProps}
+                  {...bonds.editorProps}
                   error={state.fieldErrors.bonds}
-                  minRows={3}
                 />
               </Stack>
             </Tabs.Panel>
