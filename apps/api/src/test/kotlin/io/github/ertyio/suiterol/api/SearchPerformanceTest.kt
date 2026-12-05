@@ -10,6 +10,7 @@ import io.github.ertyio.suiterol.features.npcs.application.NpcChanges
 import io.github.ertyio.suiterol.features.organizations.application.NewOrganization
 import io.github.ertyio.suiterol.features.playercharacters.application.NewPc
 import io.github.ertyio.suiterol.rest.AppInfo
+import io.github.ertyio.suiterol.rest.CampaignServices
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
@@ -129,37 +130,48 @@ class SearchPerformanceTest {
         composition: Composition,
         campaign: CampaignId,
     ) {
-        val locations = mutableListOf<Uuid>()
-        val npcs = mutableListOf<Uuid>()
-        val pcs = mutableListOf<Uuid>()
-        val organizations = mutableListOf<Uuid>()
-        composition.inCampaignTransaction(campaign) { services ->
-            repeat(perType) { i ->
-                val parent = if (i >= given.size) locations[i % given.size] else null
-                val secret = if (i % 5 == 0) "El alcalde oculta un tesoro bajo el faro número $i" else null
-                locations +=
-                    services.locations
-                        .create(NewLocation(nameOf(given, i), parentId = parent, secret = secret))
-                        .location.id
-                val npc = services.npcs.create(NewNpc(nameOf(given, i), description = "Mercader del puerto $i"))
-                npcs += npc.id
-                if (i % 4 == 0) {
-                    services.npcs.update(npc.id, NpcChanges(secret = Change.Set("Vigila el faro en secreto $i")))
+        // Loaded in many small transactions, not one: each commit adds index segments, as real use does (review F2).
+        (0 until perType).chunked(BATCH).forEach { batch ->
+            composition.inCampaignTransaction(campaign) { services -> batch.forEach { i -> seedEntities(services, i) } }
+        }
+        (0 until perType).chunked(BATCH).forEach { batch ->
+            composition.inCampaignTransaction(campaign) { services ->
+                batch.forEach { i ->
+                    services.links.addFrequents(npcs[i], locations[i])
+                    services.links.addMember(organizations[i], npcs[i])
+                    services.links.addMember(organizations[(i + 1) % perType], pcs[i])
+                    services.links.addOperatesIn(organizations[i], locations[(i * 3) % perType])
+                    services.links.setAttitude(npcs[i], pcs[i], AttitudeValue.entries[i % 4], "Nota $i")
                 }
-                val newPc = NewPc(nameOf(given, i), player = "Jugador$i", description = "Guerrero errante")
-                pcs += services.playerCharacters.create(newPc).id
-                val kind = nameOf(organizationKinds, i)
-                val newOrganization = NewOrganization(kind, description = "Comercio", types = listOf("gremio"))
-                organizations += services.organizations.create(newOrganization).id
-            }
-            repeat(perType) { i ->
-                services.links.addFrequents(npcs[i], locations[i])
-                services.links.addMember(organizations[i], npcs[i])
-                services.links.addMember(organizations[(i + 1) % perType], pcs[i])
-                services.links.addOperatesIn(organizations[i], locations[(i * 3) % perType])
-                services.links.setAttitude(npcs[i], pcs[i], AttitudeValue.entries[i % 4], "Nota $i")
             }
         }
+    }
+
+    private val locations = mutableListOf<Uuid>()
+    private val npcs = mutableListOf<Uuid>()
+    private val pcs = mutableListOf<Uuid>()
+    private val organizations = mutableListOf<Uuid>()
+
+    private fun seedEntities(
+        services: CampaignServices,
+        i: Int,
+    ) {
+        val parent = if (i >= given.size) locations[i % given.size] else null
+        val secret = if (i % 5 == 0) "El alcalde oculta un tesoro bajo el faro número $i" else null
+        locations +=
+            services.locations
+                .create(NewLocation(nameOf(given, i), parentId = parent, secret = secret))
+                .location.id
+        val npc = services.npcs.create(NewNpc(nameOf(given, i), description = "Mercader del puerto $i"))
+        npcs += npc.id
+        if (i % 4 == 0) {
+            services.npcs.update(npc.id, NpcChanges(secret = Change.Set("Vigila el faro en secreto $i")))
+        }
+        val newPc = NewPc(nameOf(given, i), player = "Jugador$i", description = "Guerrero errante")
+        pcs += services.playerCharacters.create(newPc).id
+        val kind = nameOf(organizationKinds, i)
+        val newOrganization = NewOrganization(kind, description = "Comercio", types = listOf("gremio"))
+        organizations += services.organizations.create(newOrganization).id
     }
 
     private fun measure(
@@ -212,5 +224,6 @@ class SearchPerformanceTest {
         const val WARM_UP_RUNS = 3
         const val RUNS = 10
         val LIMIT = 300.milliseconds
+        const val BATCH = 10
     }
 }

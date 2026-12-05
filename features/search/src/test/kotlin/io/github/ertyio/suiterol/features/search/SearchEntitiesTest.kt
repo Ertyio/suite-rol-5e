@@ -142,7 +142,7 @@ class SearchEntitiesTest {
         index(SearchDocument(other, listOf(SearchField("name", "Elora", false))))
         assertEquals(listOf(location), search("elira", setOf(EntityType.LOCATION)).take(1).map { it.ref })
         assertEquals(listOf(location, other), search("elira", setOf(EntityType.LOCATION)).map { it.ref })
-        assertEquals(2, search("elira", setOf(EntityType.NPC, EntityType.LOCATION)).size - 1)
+        assertEquals(3, search("elira", setOf(EntityType.NPC, EntityType.LOCATION)).size)
     }
 
     @Test
