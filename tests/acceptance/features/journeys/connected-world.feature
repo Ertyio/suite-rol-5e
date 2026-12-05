@@ -26,3 +26,26 @@ Característica: Un mundo conectado
     Cuando elijo el resultado "Elira"
     Entonces se abre la ficha de "Elira"
     Y la ficha de "Elira" muestra que frecuenta "Puerto Gris"
+
+  @spec-005 @ui @FR-002 @FR-010 @FR-011 @FR-014 @FR-019 @FR-024 @FR-025 @T07 @pending
+  Escenario: Registrar a Kael, ver la desconfianza de Elira y encontrar al Gremio de la Marea
+    Dado que abro la página de inicio
+    Cuando creo la campaña "La Costa Rota" desde la lista de campañas
+    Y abro la campaña "La Costa Rota"
+    Entonces veo la barra lateral con "PJs", "PNJs", "Ubicaciones" y "Organizaciones", en ese orden
+    Cuando voy a la sección "PJs" y creo el PJ "Kael"
+    Entonces se abre la ficha de "Kael" en la pestaña "Ficha"
+    Cuando voy a la sección "PNJs" y creo el PNJ "Elira"
+    Y en el bloque "Actitud hacia los PJs" elijo "Desconfía" para "Kael" y escribo la nota "Le debe dinero"
+    Y voy a la sección "Organizaciones" y creo la organización "Gremio de la Marea"
+    Y añado a "Elira" como miembro desde la ficha de "Gremio de la Marea"
+    Y abro la ficha del PJ "Kael"
+    Entonces la pestaña "Destacadas" explica cómo destacar una relación
+    Cuando abro la pestaña "PNJs (1)"
+    Entonces veo la relación con "Elira" con la actitud "Desconfía"
+    Cuando pulso Ctrl+K y escribo "elira gremio"
+    Entonces veo el PNJ "Elira" como resultado
+    Cuando borro el texto y escribo "marea"
+    Entonces veo la organización "Gremio de la Marea" como resultado con el distintivo "Organización"
+    Cuando elijo el resultado "Gremio de la Marea"
+    Entonces se abre la ficha de "Gremio de la Marea" y muestra a "Elira" entre sus miembros
