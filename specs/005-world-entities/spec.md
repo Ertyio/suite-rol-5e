@@ -32,7 +32,11 @@ Decisions taken by the owner for this spec: doc 24, Q01-Q11 (2026-12-04 and 2026
   - a "PJs" section with the active PCs first and the inactive ones in a folded group;
   - a sheet with name, player, short description and free-text bonds;
   - an "Activo" checkbox that moves a PC between the groups without deleting anything;
-  - read-only the attitudes of NPCs towards the PC, and its organizations.
+  - the PC's relations in **tabs by type** ("PNJs" with the NPC attitudes towards it, read-only;
+    "Organizaciones"), one collapsible per relation, so the sheet does not overflow (owner's decision,
+    2026-12-05);
+  - a default tab **"Destacadas"** with the relations the game master freely marks as highlighted, to see
+    them at a glance during the session.
 
   The section and the sheet leave an empty slot for the portrait (doc 24 Q03).
 - **NPC dimensions** (US-006): party stance and narrative status on the NPC sheet, badges in the NPC
@@ -82,6 +86,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | Method and path (under `/api/campaigns/{campaignId}`) | Purpose | FR |
 |-------------------------------------------------------|---------|----|
 | `GET` · `POST /player-characters` · `GET` · `PATCH …/player-characters/{pcId}` | PCs (with `active`) | FR-001-FR-005 |
+| `PUT` · `DELETE …/player-characters/{pcId}/highlights/{linkId}` · `GET …/player-characters/{pcId}/highlights` | Highlighted relations of a PC | FR-025 |
 | `GET` · `POST /organizations` · `GET` · `PATCH …/organizations/{organizationId}` | Organizations | FR-012, FR-013 |
 | `GET /organization-types?prefix=` | Type tag suggestions | FR-012 |
 | `PATCH …/npcs/{npcId}` · `GET /npcs?partyStance=&narrativeStatus=` | Stance, status and secret part · filtered list | FR-007-FR-009, FR-017 |
@@ -105,6 +110,8 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 - The contextual navigation panel (US-020, spec 5); information items (spec 4).
 - Creating a new entity from a selector; remembering list or search filters.
 - Participants of a session and any grouping of PCs (M1b).
+- Tabs and highlighted relations on the sheets of NPCs, locations or organizations; reordering the
+  highlighted relations by hand; highlights tied to one session (session preparation, F17, M1b).
 
 ## 4. Functional requirements
 
@@ -127,8 +134,10 @@ New limits: player ≤ 120 characters; PC bonds and every secret part ≤ 10,000
 | FR-001 | When the game master creates a PC with only a name, the system shall save it as active; player, short description and bonds shall be optional and editable later. | US-004-1, -2 |
 | FR-002 | The "PJs" section shall list the active PCs first (name, disambiguator, player and an empty portrait slot), ordered alphabetically ignoring case and accents, and below them a folded group "Inactivos" with the inactive PCs in the same order. | US-004-4 (Q04) |
 | FR-003 | When the game master unchecks "Activo" on a PC's sheet, the PC shall move to the "Inactivos" group and keep its sheet, its attitudes and its memberships; checking it again shall move it back to the active PCs. | US-004-5, -6; US-007-5 |
-| FR-004 | A PC's sheet shall show, read-only, the attitudes of NPCs towards it (NPC with a link to its sheet, value and note), ordered by NPC name, and the organizations it belongs to. | US-004-3, US-007-2, US-010-5 |
+| FR-004 | A PC's sheet shall show, read-only, the attitudes of NPCs towards it (NPC with a link to its sheet, value and note), ordered by NPC name, and the organizations it belongs to, laid out as FR-024 says. | US-004-3, US-007-2, US-010-5 |
 | FR-005 | Wherever PCs are offered for choice (attitude rows, "Añadir miembro") or listed outside the "PJs" section (members of an organization, search results), active PCs shall come first and inactive PCs shall be marked "Inactivo". | Q04 |
+| FR-024 | A PC's sheet shall keep its header always visible: name, disambiguator, "Activo" and the portrait slot. Below it, the sheet shall have the tabs "Destacadas", "Ficha" (player, short description, bonds), "PNJs" (attitudes, FR-004) and "Organizaciones" (memberships, with "Añadir organización", FR-014), each relation tab showing its count. In "PNJs" and "Organizaciones" each relation is a collapsible, folded by default. Its header shows the NPC and the attitude value, or the organization and its type tags; its body shows the note, or the organization's short description, and a link to the sheet. The body never shows a secret part. | US-004-3, US-010-5 (owner, 2026-12-05) |
+| FR-025 | When the game master marks a relation of a PC as highlighted (a star in its collapsible header, in any tab), the system shall store the highlight for that PC. The "Destacadas" tab shall show the highlighted relations of every type, unfolded, and unmarking one shall remove it. A PC's sheet shall open on "Destacadas", except right after creating the PC, when it opens on "Ficha". With no highlighted relation, "Destacadas" shall explain how to highlight one. When a relation disappears (attitude set back to "Sin indicar", membership removed), its highlight shall disappear with it. | US-004-7, -8 (owner, 2026-12-05) |
 
 ### NPC dimensions (US-006)
 
@@ -206,6 +215,8 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 | FR-001 | "Crear un PJ solo con su nombre"; "Completar la ficha de un PJ"; "Un PJ con el mismo nombre que otro pide distintivo" |
 | FR-002, FR-003 | "Los PJs activos van primero y los inactivos aparte"; "Marcar un PJ como inactivo conserva su ficha"; "Reactivar un PJ"; `@ui` "El grupo de inactivos aparece plegado" |
 | FR-004, FR-011 | "Ver en el PJ la actitud de un PNJ" |
+| FR-024 | `@ui` "Las relaciones del PJ se agrupan en pestañas plegables" |
+| FR-025 | "Destacar una relación del PJ"; "Quitar el destacado"; "Al quitar la actitud desaparece su destacado"; `@ui` "La ficha del PJ se abre en Destacadas" |
 | FR-005 | "Los PJs inactivos se marcan al elegir miembros" |
 | FR-006, FR-007 | "Un PNJ nuevo no tiene relación ni estado"; "Indicar que un PNJ es aliado"; "Indicar que un PNJ ha muerto"; "Volver a dejar sin indicar" |
 | FR-008, FR-009 | "Filtrar PNJs por relación con la party"; "Filtrar por relación y estado a la vez"; "Filtrar los PNJs sin estado"; `@ui` "Los distintivos de relación y estado se ven en el listado" |
@@ -227,13 +238,16 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 
 ## 7. Domain terms
 
-No new terms. PJ activo / inactivo, relación con la party, estado narrativo, actitud hacia un PJ,
-organización and parte secreta are already in the glossary.
+- **Relación destacada** / `HighlightedRelation`: a relation of a PC that the game master marks to see it
+  at a glance on the PC's sheet during the session. Added to the glossary.
+- No other new terms: PJ activo / inactivo, relación con la party, estado narrativo, actitud hacia un PJ,
+  organización and parte secreta are already in the glossary.
 
 ## 8. Agent-introduced assumptions
 
 > The owner accepted the assumptions of doc 24 on 2026-12-05; they are repeated here. Items marked
-> **New** were introduced while writing this spec and need the owner's confirmation with the approval.
+> **New** were introduced while writing this spec; the owner confirmed them on 2026-12-05, except the
+> "PC sheet" group, written after that review, which needs confirmation with the approval.
 
 - The duplicate-name rule and the disambiguator (spec 004 FR-013, FR-014) apply to PCs and organizations.
 - Length limits are those of spec 004; the PC's bonds and every secret part take the description limit; an
@@ -249,8 +263,9 @@ organización and parte secreta are already in the glossary.
   an automated test, not in the browser.
 - The PC sheet lists the NPC attitudes towards it and its organizations; the NPC sheet its organizations;
   the location sheet the organizations operating in it.
-- The PC sheet is a single page, like the NPC sheet; the knowledge tabs come with spec 3 and M1b. The
-  organization and location sheets keep no slot for common knowledge.
+- ~~The PC sheet is a single page, like the NPC sheet.~~ Replaced by the owner's decision of 2026-12-05:
+  tabs by relation type and a "Destacadas" tab (FR-024, FR-025). The knowledge tabs come with spec 3 and
+  M1b; the organization and location sheets keep no slot for common knowledge.
 - The migration that drops the visibility columns is new and loses nothing (they only held the default);
   the API never exposed them, so the OpenAPI contract does not change because of it.
 - Principles check: "no" to the six questions (§2).
@@ -275,6 +290,16 @@ organización and parte secreta are already in the glossary.
   warm-up).
 - **New:** the attitude's value and note live in `link` (new attribute columns of migration 3), as
   ADR-0009 §2 foresees ("atributos según el tipo").
+- **New (PC sheet, owner's decision of 2026-12-05):**
+  - the header stays visible and the PC's own fields go to a "Ficha" tab;
+  - after creating a PC the sheet opens on "Ficha", to fill it in;
+  - relation tabs show their count ("PNJs (3)");
+  - highlighted relations are unfolded in "Destacadas" and ordered by type, then by name;
+  - a highlight belongs to the PC's sheet: an inactive PC keeps its highlights, and the NPC or the
+    organization at the other end is not marked;
+  - the tabs of spec 005 are "Destacadas", "Ficha", "PNJs" and "Organizaciones". Later specs add theirs
+    (free relations, spec 5; common knowledge, spec 3; diary, M1b), and their relations can also be
+    highlighted when the owner decides so.
 
 ## 9. Open questions
 
@@ -283,3 +308,6 @@ organización and parte secreta are already in the glossary.
 ## 10. Changelog
 
 - 2026-12-05 — created (draft) from the owner's answers to doc 24 (Q01-Q11 and its assumptions)
+- 2026-12-05 — owner's review: the rest of the spec and its assumptions (also those marked **New**) are
+  right; the PC sheet groups its relations in tabs with collapsibles and a default "Destacadas" tab
+  (FR-024, FR-025, US-004 criteria 7 and 8)
