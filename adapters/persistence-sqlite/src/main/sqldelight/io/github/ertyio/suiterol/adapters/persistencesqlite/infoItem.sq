@@ -1,0 +1,23 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+insertInfoItem:
+INSERT INTO info_item(id, title, text, draft, rumor, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+updateInfoItem:
+UPDATE info_item SET title = ?, text = ?, draft = ?, rumor = ?, updated_at = ? WHERE id = ?;
+
+selectInfoItemById:
+SELECT * FROM info_item WHERE id = ?;
+
+deleteInfoItem:
+DELETE FROM info_item WHERE id = ?;
+
+-- A null filter does not filter; the newest change comes first (ids are time-ordered UUIDv7).
+selectInfoItems:
+SELECT * FROM info_item
+WHERE (:draft IS NULL OR draft = :draft) AND (:rumor IS NULL OR rumor = :rumor)
+ORDER BY updated_at DESC, id DESC;
+
+countInfoItems:
+SELECT count(*) FROM info_item;

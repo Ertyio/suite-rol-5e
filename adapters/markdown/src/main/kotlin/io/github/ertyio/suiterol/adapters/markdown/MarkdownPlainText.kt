@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.adapters.markdown
 
-import io.github.ertyio.suiterol.features.search.application.PlainText
 import org.commonmark.node.BulletList
 import org.commonmark.node.Code
 import org.commonmark.node.FencedCodeBlock
@@ -17,15 +16,20 @@ import org.commonmark.node.Paragraph
 import org.commonmark.node.SoftLineBreak
 import org.commonmark.node.Text
 import org.commonmark.parser.Parser
+import io.github.ertyio.suiterol.features.information.application.PlainText as InformationPlainText
+import io.github.ertyio.suiterol.features.search.application.PlainText as SearchPlainText
 
 /**
  * Converts Markdown to plain text with commonmark (spec 006 FR-018).
  *
  * Emphasis, heading and list markers are dropped and a link keeps its text. Every line break is kept: soft and
  * hard breaks, and the end of each paragraph, heading and list item, become a newline. Raw HTML is never
- * interpreted: its tags come out as their literal text.
+ * interpreted: its tags come out as their literal text. It implements the `PlainText` port of `search` and that of
+ * `information` (a feature never imports another, so each declares its own).
  */
-class MarkdownPlainText : PlainText {
+class MarkdownPlainText :
+    SearchPlainText,
+    InformationPlainText {
     private val parser = Parser.builder().build()
 
     override fun convert(markdown: String): String {
