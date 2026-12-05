@@ -338,7 +338,11 @@ revela nada.
 - Conocimiento (F10): `knowledge` guarda bloques, asignaciones, entregas y revelaciones, y los consulta
   por personaje y por fuente; obtiene textos y nombres con puertos propios. Nada de eso son vínculos
   (ADR-0015).
-- Menciones: token `@[Nombre](entity:<uuid>)` en el Markdown de los textos.
+- Menciones: token `@[Nombre](entity:<uuid>)` en el Markdown de los textos. Al guardar un texto largo, su
+  módulo dueño sincroniza los vínculos `MENTION` (uno por entidad mencionada y campo) mediante un puerto propio
+  conectado a `links` en `apps/api`. Al renombrar, se reindexan los textos que mencionan; al eliminar una
+  entidad, sus menciones pasan a texto con su último nombre y se borran todos sus vínculos, en una sola
+  transacción (spec 007).
 
 ### Pendiente de las specs de cada incremento
 - **Editor de textos largos** (menciones `@`, fragmentos incrustados) → spec de información (M1a).

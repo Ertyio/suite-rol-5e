@@ -1,14 +1,14 @@
 ---
 id: US-021
 title: eliminar un elemento sin dejar vínculos rotos
-status: ready            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F11, F03, F05, F06, F07]
 milestone: M1a
-spec: null
+spec: "007"
 features: []
 created: 2026-12-02
 ---
