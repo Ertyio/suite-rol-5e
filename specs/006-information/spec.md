@@ -289,3 +289,5 @@ From doc 28 (accepted):
 - 2026-12-05 — created (draft) from the owner's answers to doc 28 (Q01-Q08 and its assumptions)
 - 2026-12-05 — approved by the owner: §9 answered (a), FR-021 deletes an information item; the **New**
   assumptions of §8 confirmed
+- 2026-12-05 — owner's manual test (doc 29): everything works, no changes; the doubtful points of the build (the "Título"
+  field and toolbar button, bundle size, wording) are kept
