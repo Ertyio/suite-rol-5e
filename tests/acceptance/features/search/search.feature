@@ -366,7 +366,7 @@ Característica: Búsqueda directa
     Y el resultado "Elira" indica la coincidencia en "secret"
     Y el fragmento del resultado "Elira" resalta "espía"
 
-  @spec-005 @api @FR-020 @T04 @pending
+  @spec-005 @api @FR-020 @T04
   Escenario: Se encuentra la parte secreta de ubicaciones y organizaciones
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la organización "Culto del Abismo"
@@ -396,7 +396,7 @@ Característica: Búsqueda directa
     Y busco "espía"
     Entonces los resultados no incluyen a "Elira"
 
-  @spec-005 @api @FR-021 @T04 @pending
+  @spec-005 @api @FR-021 @T04
   Escenario: Filtrar la búsqueda por ubicaciones
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Gris Brunilda"
@@ -408,7 +408,7 @@ Característica: Búsqueda directa
     Y los resultados incluyen a "Puerto Gris"
     Y el resultado "Puerto Gris" es de tipo "LOCATION"
 
-  @spec-005 @api @FR-021 @T04 @pending
+  @spec-005 @api @FR-021 @T04
   Escenario: Filtrar por varios tipos
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Gris Brunilda"
@@ -431,7 +431,7 @@ Característica: Búsqueda directa
     Cuando busco "marinero"
     Entonces hay 50 resultados
 
-  @spec-005 @api @FR-021 @T04 @pending
+  @spec-005 @api @FR-021 @T04
   Escenario: El filtro por tipo también vale para las coincidencias aproximadas
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Elira" con el distintivo "la joven"
