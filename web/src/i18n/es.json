@@ -50,7 +50,6 @@
       "title": "Eliminar campaña",
       "warning": "Se eliminará la campaña «{{name}}» con todo su contenido. No se puede deshacer.",
       "loading": "Comprobando el contenido de la campaña…",
-      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}} y {{organizations}}.",
       "pcs_one": "{{count}} PJ",
       "pcs_other": "{{count}} PJs",
       "npcs_one": "{{count}} PNJ",
@@ -62,7 +61,7 @@
       "confirm": "Escribe el nombre de la campaña para confirmar",
       "submit": "Eliminar definitivamente",
       "cancel": "Cancelar",
-      "contentsWithInformation": "Contiene {{pcs}}, {{npcs}}, {{locations}}, {{organizations}} y {{information}}.",
+      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}}, {{organizations}} y {{information}}.",
       "information_one": "{{count}} información",
       "information_other": "{{count}} informaciones"
     }
