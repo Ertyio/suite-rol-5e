@@ -35,6 +35,14 @@ status: draft            # draft | approved | superseded
 | Mutation | PIT (Kotlin), Stryker (web) | Test strength (report only) | `scripts/test.sh mutation` |
 | Coverage | Kover | Report only; thresholds defined per spec | part of `scripts/test.sh` |
 
+Rules for this section:
+
+- Any change to persistence (schema, migrations, transactions, adapters) also runs `scripts/test.sh e2e` in the task
+  that makes it, not only at the end: slow schema work shows up as e2e timeouts.
+- Wall-clock performance targets (NFRs with a time limit) are measured locally or in the nightly workflow, not as a
+  gate of every push: shared CI runners are slower and noisy. If one must run on every push, state the margin it
+  leaves on CI.
+
 ## 5. Risks and mitigations
 
 | Risk | Mitigation |
