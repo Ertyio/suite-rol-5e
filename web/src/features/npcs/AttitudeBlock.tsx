@@ -47,7 +47,9 @@ export function AttitudeBlock({ campaignId, npcId }: Props) {
 
   const title = t("npcs.attitudes.title");
   let body;
-  if (pcs.isPending || attitudes.isPending) {
+  // The rows copy the attitudes once, so they wait for a list read after opening the sheet: a cached one may
+  // predate a save that ended after the sheet was closed.
+  if (pcs.isPending || attitudes.isPending || !attitudes.isFetchedAfterMount) {
     body = (
       <Group role="status">
         <Loader size="sm" />

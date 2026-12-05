@@ -40,14 +40,16 @@ interface Props {
 /** Loads the sheet; the form below is keyed by id so its state restarts when another NPC is selected. */
 export function NpcSheet({ campaignId, npcId, onOpenNpc }: Props) {
   const { t } = useTranslation();
-  const { data, isPending, error } = $api.useQuery(
+  const { data, isPending, isFetchedAfterMount, error } = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/npcs/{npcId}",
     {
       params: { path: { campaignId, npcId } },
     },
   );
-  if (isPending && !error) {
+  // The form copies the entity once, so it waits for a read made after opening the sheet: a cached copy may
+  // predate a save that ended after the sheet was closed.
+  if ((isPending || !isFetchedAfterMount) && !error) {
     return (
       <Group role="status">
         <Loader size="sm" />

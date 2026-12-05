@@ -38,12 +38,14 @@ interface Props {
 /** Loads the sheet; the form below is keyed by id so its state restarts when another PC is selected. */
 export function PcSheet({ campaignId, pcId, openOnSheet, onOpenPc }: Props) {
   const { t } = useTranslation();
-  const { data, isPending, error } = $api.useQuery(
+  const { data, isPending, isFetchedAfterMount, error } = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/player-characters/{pcId}",
     { params: { path: { campaignId, pcId } } },
   );
-  if (isPending && !error) {
+  // The form copies the entity once, so it waits for a read made after opening the sheet: a cached copy may
+  // predate a save that ended after the sheet was closed.
+  if ((isPending || !isFetchedAfterMount) && !error) {
     return (
       <Group role="status">
         <Loader size="sm" />

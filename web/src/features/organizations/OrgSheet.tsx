@@ -27,12 +27,14 @@ interface Props {
 /** Loads the sheet; the form below is keyed by id so its state restarts when another organization is selected. */
 export function OrgSheet({ campaignId, organizationId, onOpenOrganization }: Props) {
   const { t } = useTranslation();
-  const { data, isPending, error } = $api.useQuery(
+  const { data, isPending, isFetchedAfterMount, error } = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/organizations/{organizationId}",
     { params: { path: { campaignId, organizationId } } },
   );
-  if (isPending && !error) {
+  // The form copies the entity once, so it waits for a read made after opening the sheet: a cached copy may
+  // predate a save that ended after the sheet was closed.
+  if ((isPending || !isFetchedAfterMount) && !error) {
     return (
       <Group role="status">
         <Loader size="sm" />

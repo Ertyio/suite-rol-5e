@@ -21,8 +21,8 @@ interface Props {
 
 /**
  * Locations an NPC frequents (FR-021, FR-023), each with its path, and removable. "Añadir ubicación" shows one
- * searchable selector of the existing locations; choosing one saves it at once (spec 004 §8). A location is
- * never created from here.
+ * searchable selector of the existing locations; choosing one saves it at once (spec 004 §8). It also offers
+ * "Crear ubicación «texto»", which creates the location at the root and links it (spec 005 FR-027).
  */
 export function FrequentedLocations({ campaignId, npcId }: Props) {
   const { t } = useTranslation();

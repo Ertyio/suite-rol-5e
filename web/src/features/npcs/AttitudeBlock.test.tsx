@@ -118,6 +118,59 @@ describe("AttitudeBlock", () => {
     await vi.waitFor(() => expect(reads()).toBeGreaterThan(before));
   });
 
+  it("shows the saved note when the sheet is reopened after closing it before the save ended", async () => {
+    let stored = { value: "DISTRUSTS", note: null as string | null };
+    let releasePut: () => void = () => {};
+    vi.stubGlobal("fetch", async (request: Request) => {
+      const url = new URL(request.url);
+      if (url.pathname === base)
+        return Response.json({
+          id: campaignId,
+          name: "La Costa Rota",
+          createdAt: "x",
+          lastUsedAt: "x",
+          contents: { npcs: 1, locations: 0 },
+        });
+      if (url.pathname === `${base}/npcs`) return Response.json([{ id: npcId, name: "Elira" }]);
+      if (url.pathname === `${base}/npcs/${npcId}`)
+        return Response.json({ id: npcId, name: "Elira", roles: [] });
+      if (url.pathname === `${base}/player-characters`) return Response.json(pcs);
+      if (url.pathname === `${base}/npcs/${npcId}/attitudes`)
+        return Response.json([{ linkId: "l1", pc: { ...pcs[0], inactive: false }, ...stored }]);
+      if (url.pathname === `${base}/npcs/${npcId}/attitudes/p1` && request.method === "PUT") {
+        const body = (await request.json()) as { value: string; note: string | null };
+        // The save ends only after the sheet has been closed.
+        await new Promise<void>((resolve) => (releasePut = resolve));
+        stored = body;
+        return Response.json({ linkId: "l1", pc: pcs[0], ...body });
+      }
+      if (url.pathname.endsWith("/locations")) return Response.json([]);
+      return Response.json([]);
+    });
+    const router = createAppRouter(
+      createMemoryHistory({ initialEntries: [`/campaigns/${campaignId}/npcs/${npcId}`] }),
+    );
+    render(<AppProviders router={router} />);
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText("Nota sobre Kael"), "Le debe dinero");
+    await user.tab();
+    await router.navigate({
+      to: "/campaigns/$campaignId/locations/{-$locationId}",
+      params: { campaignId },
+    });
+    await vi.waitFor(() => expect(screen.queryByTestId("attitude-block")).not.toBeInTheDocument());
+    releasePut();
+
+    await router.navigate({
+      to: "/campaigns/$campaignId/npcs/{-$npcId}",
+      params: { campaignId, npcId },
+    });
+    await vi.waitFor(() =>
+      expect(screen.getByLabelText("Nota sobre Kael")).toHaveValue("Le debe dinero"),
+    );
+  });
+
   it("deletes the attitude when set back to 'Sin indicar'", async () => {
     const calls = stub([
       { linkId: "l1", pc: { ...pcs[0], inactive: false }, value: "TRUSTS", note: "Le salvó" },
