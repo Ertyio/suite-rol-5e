@@ -16,7 +16,7 @@ Característica: Personajes jugadores
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Crear un PJ solo con su nombre
     Cuando creo el PJ "Kael"
     Entonces la respuesta tiene el estado 201
@@ -29,7 +29,7 @@ Característica: Personajes jugadores
     Cuando consulto la lista de PJs
     Entonces la lista contiene a "Kael"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Completar la ficha de un PJ
     Dado que existe el PJ "Kael"
     Cuando completo el PJ "Kael" con el jugador "Marta", la descripción "Guerrero errante" y los vínculos "Hermano de Elira"
@@ -40,7 +40,7 @@ Característica: Personajes jugadores
     Y el campo "bonds" de la respuesta es "Hermano de Elira"
     Y el campo "active" de la respuesta es "true"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Un PJ con el mismo nombre que otro pide distintivo
     Dado que existe el PJ "Kael"
     Cuando creo el PJ "Kael"
@@ -53,14 +53,14 @@ Característica: Personajes jugadores
     Cuando consulto la lista de PJs
     Entonces la respuesta tiene 2 elementos
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: No se crea un PJ sin nombre
     Cuando intento crear un elemento de tipo "PJ" con el nombre "  "
     Entonces la respuesta tiene el estado 400
     Y el problema es "validation-failed"
     Y el problema indica el campo "name" como "required"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Esquema del escenario: Un campo demasiado largo se rechaza
     Cuando intento crear un PJ con el campo "<campo>" de <longitud> caracteres
     Entonces la respuesta tiene el estado 400
@@ -77,13 +77,13 @@ Característica: Personajes jugadores
       | description   | 10001    |
       | bonds         | 10001    |
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Consultar un PJ desconocido responde con un problema
     Cuando consulto un PJ desconocido
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-002 @T03 @pending
+  @api @FR-002 @T03
   Escenario: Los PJs activos van primero y los inactivos aparte
     Dado que existe el PJ "Zoe"
     Y que existe el PJ "Ágata" inactivo
@@ -116,7 +116,7 @@ Característica: Personajes jugadores
     Cuando consulto las organizaciones del PJ "Kael"
     Entonces la lista de organizaciones incluye a "Gremio de la Marea"
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Reactivar un PJ
     Dado que existe el PJ "Kael" inactivo
     Cuando marco el PJ "Kael" como activo

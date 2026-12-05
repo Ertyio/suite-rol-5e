@@ -311,7 +311,7 @@ Característica: Búsqueda directa
 
   # --- Spec 005: PJs, organizaciones, partes secretas, filtro por tipo y organizaciones del PNJ ---
 
-  @spec-005 @api @FR-019 @T03 @pending
+  @spec-005 @api @FR-019 @T03
   Esquema del escenario: Encontrar un PJ por su jugador, su descripción o sus vínculos
     Dado que existe el PJ "Kael"
     Cuando completo el PJ "Kael" con el jugador "Marta Quiroga", la descripción "Guerrero errante" y los vínculos "Hermano de Elira"
@@ -327,7 +327,7 @@ Característica: Búsqueda directa
       | errante   | description |
       | hermano   | bonds       |
 
-  @spec-005 @api @FR-019 @T03 @pending
+  @spec-005 @api @FR-019 @T03
   Escenario: El nombre de un PJ va antes que el texto de otro
     Dado que existe el PJ "Kael"
     Y que existe el PNJ "Brunilda" con la descripción "Conoce a Kael desde niña"
@@ -336,7 +336,7 @@ Característica: Búsqueda directa
     Y el resultado "Kael" no indica campo de coincidencia
     Y el resultado "Brunilda" indica la coincidencia en "description"
 
-  @spec-005 @api @FR-019 @T03 @pending
+  @spec-005 @api @FR-019 @T03
   Esquema del escenario: Encontrar una organización por su tipo o su descripción
     Dado que existe la organización "Gremio de la Marea" con los tipos "gremio; comercio" y la descripción "Comerciantes del puerto"
     Cuando busco "<texto>"
@@ -349,7 +349,7 @@ Característica: Búsqueda directa
       | comercio    | tags        |
       | comerciantes | description |
 
-  @spec-005 @api @FR-019 @T03 @pending
+  @spec-005 @api @FR-019 @T03
   Escenario: Encontrar una organización por su nombre
     Dado que existe la organización "Gremio de la Marea"
     Cuando busco "marea"
@@ -523,7 +523,7 @@ Característica: Búsqueda directa
     Y busco "elira ventormenta"
     Entonces los resultados incluyen a "Elira"
 
-  @spec-005 @api @FR-023 @T03 @pending
+  @spec-005 @api @FR-023 @T03
   Escenario: Un PJ y una organización recién creados se encuentran de inmediato
     Cuando creo el PJ "Kael"
     Y busco "kael"
@@ -532,7 +532,7 @@ Característica: Búsqueda directa
     Y busco "gremio"
     Entonces los resultados incluyen a "Gremio de la Marea"
 
-  @spec-005 @api @FR-023 @T03 @pending
+  @spec-005 @api @FR-023 @T03
   Escenario: Tras cambiar la ficha de un PJ, la búsqueda encuentra el texto nuevo y no el antiguo
     Dado que existe el PJ "Kael" con el jugador "Marta"
     Cuando completo el PJ "Kael" con el jugador "Lucía", la descripción "Guerrero errante" y los vínculos "Hermano de Elira"

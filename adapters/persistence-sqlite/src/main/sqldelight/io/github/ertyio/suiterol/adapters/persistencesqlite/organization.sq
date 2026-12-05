@@ -1,0 +1,36 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+insertOrganization:
+INSERT INTO organization(
+    id, name, name_key, disambiguator, disambiguator_key, description, secret, created_at, updated_at
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateOrganization:
+UPDATE organization
+SET name = ?, name_key = ?, disambiguator = ?, disambiguator_key = ?, description = ?, secret = ?, updated_at = ?
+WHERE id = ?;
+
+selectById:
+SELECT * FROM organization WHERE id = ?;
+
+selectByNameKey:
+SELECT * FROM organization WHERE name_key = ?;
+
+selectAll:
+SELECT * FROM organization;
+
+countAll:
+SELECT count(*) FROM organization;
+
+deleteTypes:
+DELETE FROM organization_type WHERE organization_id = ?;
+
+insertType:
+INSERT INTO organization_type(organization_id, type, type_key) VALUES (?, ?, ?);
+
+allTypeRows:
+SELECT organization_id, type FROM organization_type ORDER BY rowid;
+
+distinctTypes:
+SELECT DISTINCT type FROM organization_type;

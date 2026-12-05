@@ -8,6 +8,8 @@ import io.github.ertyio.suiterol.features.locations.application.LocationChanges
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
 import io.github.ertyio.suiterol.features.npcs.application.NpcChanges
+import io.github.ertyio.suiterol.features.organizations.application.NewOrganization
+import io.github.ertyio.suiterol.features.playercharacters.application.NewPc
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,7 +24,7 @@ class CompositionTest {
             val newNpc = NewNpc("Elira", roles = listOf("mercader"))
             val npc = composition.inCampaign(campaign.id) { it.npcs.create(newNpc) }
             composition.withDescribers(campaign.id) { describers ->
-                assertEquals(setOf(EntityType.NPC, EntityType.LOCATION), describers.keys)
+                assertEquals(EntityType.entries.toSet(), describers.keys)
                 assertEquals("Puerto Gris", describers.getValue(EntityType.LOCATION).summary(location.id)?.name)
                 assertEquals("Elira", describers.getValue(EntityType.NPC).summary(npc.id)?.name)
             }
@@ -30,9 +32,16 @@ class CompositionTest {
             assertEquals(listOf(location.id), foundLocation.map { it.ref.id })
             val foundNpc = composition.inCampaign(campaign.id) { it.search("elira") }
             assertEquals(listOf(npc.id), foundNpc.map { it.ref.id })
+            val kael = composition.inCampaign(campaign.id) { it.playerCharacters.create(NewPc("Kael")) }
+            val gremio = composition.inCampaign(campaign.id) { it.organizations.create(NewOrganization("Gremio")) }
+            assertEquals(listOf(kael.id), composition.inCampaign(campaign.id) { it.search("kael") }.map { it.ref.id })
+            val foundGremio = composition.inCampaign(campaign.id) { it.search("gremio") }
+            assertEquals(listOf(gremio.id), foundGremio.map { it.ref.id })
             val contents = composition.campaigns.get(campaign.id).contents
             assertEquals(1, contents[EntityType.LOCATION])
             assertEquals(1, contents[EntityType.NPC])
+            assertEquals(1, contents[EntityType.PC])
+            assertEquals(1, contents[EntityType.ORGANIZATION])
         }
     }
 

@@ -10,6 +10,8 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRun
 import io.github.ertyio.suiterol.adapters.persistencesqlite.links.SqliteLinkRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.locations.SqliteLocationRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.npcs.SqliteNpcRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.organizations.SqliteOrganizationRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.playercharacters.SqlitePcRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.search.SqliteSearchIndexStore
 import io.github.ertyio.suiterol.core.campaign.application.CampaignContents
 import io.github.ertyio.suiterol.core.campaign.application.CampaignNotFound
@@ -55,6 +57,21 @@ import io.github.ertyio.suiterol.features.npcs.application.NpcSearchIndexer
 import io.github.ertyio.suiterol.features.npcs.application.NpcUseCases
 import io.github.ertyio.suiterol.features.npcs.application.SuggestNpcRoles
 import io.github.ertyio.suiterol.features.npcs.application.UpdateNpc
+import io.github.ertyio.suiterol.features.organizations.application.CreateOrganization
+import io.github.ertyio.suiterol.features.organizations.application.GetOrganization
+import io.github.ertyio.suiterol.features.organizations.application.ListOrganizations
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationDescriber
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationSearchIndexer
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationUseCases
+import io.github.ertyio.suiterol.features.organizations.application.SuggestOrganizationTypes
+import io.github.ertyio.suiterol.features.organizations.application.UpdateOrganization
+import io.github.ertyio.suiterol.features.playercharacters.application.CreatePc
+import io.github.ertyio.suiterol.features.playercharacters.application.GetPc
+import io.github.ertyio.suiterol.features.playercharacters.application.ListPcs
+import io.github.ertyio.suiterol.features.playercharacters.application.PcDescriber
+import io.github.ertyio.suiterol.features.playercharacters.application.PcSearchIndexer
+import io.github.ertyio.suiterol.features.playercharacters.application.PcUseCases
+import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
 import io.github.ertyio.suiterol.features.search.application.IndexDocument
 import io.github.ertyio.suiterol.features.search.application.SearchEntities
 import io.github.ertyio.suiterol.rest.CampaignGateway
@@ -87,6 +104,8 @@ class Composition(
                     mapOf(
                         EntityType.NPC to SqliteNpcRepository(connection.database).count(),
                         EntityType.LOCATION to SqliteLocationRepository(connection.database).count(),
+                        EntityType.PC to SqlitePcRepository(connection.database).count(),
+                        EntityType.ORGANIZATION to SqliteOrganizationRepository(connection.database).count(),
                     )
                 }
         }
@@ -178,10 +197,16 @@ private fun frequentedLocationNames(
 private fun describersOf(
     npcRepository: SqliteNpcRepository,
     locationRepository: SqliteLocationRepository,
+    pcRepository: SqlitePcRepository,
+    organizationRepository: SqliteOrganizationRepository,
     frequentedNames: FrequentedLocationNames,
 ): Map<EntityType, EntityDescriber> =
-    listOf<EntityDescriber>(NpcDescriber(npcRepository, frequentedNames), LocationDescriber(locationRepository))
-        .associateBy { it.type }
+    listOf<EntityDescriber>(
+        NpcDescriber(npcRepository, frequentedNames),
+        LocationDescriber(locationRepository),
+        PcDescriber(pcRepository),
+        OrganizationDescriber(organizationRepository),
+    ).associateBy { it.type }
 
 /**
  * The services of one campaign over its open database. The wiring is circular (renaming a location reindexes its
@@ -197,9 +222,12 @@ private class CampaignWiring(
     private val transactions = SqliteTransactionRunner(connection.database)
     private val locationRepository = SqliteLocationRepository(connection.database)
     private val npcRepository = SqliteNpcRepository(connection.database)
+    private val pcRepository = SqlitePcRepository(connection.database)
+    private val organizationRepository = SqliteOrganizationRepository(connection.database)
     private val linkRepository = SqliteLinkRepository(connection.database)
     private val frequentedNames = FrequentedLocationNames { npcId -> frequentedLocationNames(links, npcId) }
-    val describers = describersOf(npcRepository, locationRepository, frequentedNames)
+    val describers =
+        describersOf(npcRepository, locationRepository, pcRepository, organizationRepository, frequentedNames)
     private val directory = EntityDirectory { ref -> describers[ref.type]?.summary(ref.id) }
     private val reindexer = SearchReindexer(describers, index)
     private val tree = LocationHierarchy { locations }
@@ -210,6 +238,8 @@ private class CampaignWiring(
     override val locations: LocationUseCases = locationUseCases(clock)
     override val links: LinkUseCases = linkUseCases(clock)
     override val npcs: NpcUseCases = npcUseCases(clock)
+    override val playerCharacters: PcUseCases = pcUseCases(clock)
+    override val organizations: OrganizationUseCases = organizationUseCases(clock)
 
     private fun locationUseCases(clock: Clock): LocationUseCases {
         val indexer = LocationSearchIndexer(index::invoke)
@@ -253,6 +283,27 @@ private class CampaignWiring(
                     NpcLocationLinker { npcId, locationId -> links.addFrequents(npcId, locationId) },
                     transactions,
                 ),
+        )
+    }
+
+    private fun pcUseCases(clock: Clock): PcUseCases {
+        val indexer = PcSearchIndexer(index::invoke)
+        return PcUseCases(
+            create = CreatePc(pcRepository, indexer, transactions, clock),
+            get = GetPc(pcRepository),
+            list = ListPcs(pcRepository),
+            update = UpdatePc(pcRepository, indexer, transactions, clock),
+        )
+    }
+
+    private fun organizationUseCases(clock: Clock): OrganizationUseCases {
+        val indexer = OrganizationSearchIndexer(index::invoke)
+        return OrganizationUseCases(
+            create = CreateOrganization(organizationRepository, indexer, transactions, clock),
+            get = GetOrganization(organizationRepository),
+            list = ListOrganizations(organizationRepository),
+            update = UpdateOrganization(organizationRepository, indexer, transactions, clock),
+            typeSuggestions = SuggestOrganizationTypes(organizationRepository),
         )
     }
 }
