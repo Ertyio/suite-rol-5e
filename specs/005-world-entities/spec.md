@@ -86,7 +86,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | Method and path (under `/api/campaigns/{campaignId}`) | Purpose | FR |
 |-------------------------------------------------------|---------|----|
 | `GET` · `POST /player-characters` · `GET` · `PATCH …/player-characters/{pcId}` | PCs (with `active`) | FR-001-FR-005 |
-| `PUT` · `DELETE …/player-characters/{pcId}/highlights/{linkId}` · `GET …/player-characters/{pcId}/highlights` | Highlighted relations of a PC | FR-025 |
+| `PUT` · `DELETE …/player-characters/{pcId}/highlights/{linkId}` | Highlight a relation of a PC (the PC's attitudes and organizations say which are highlighted) | FR-025 |
 | `GET` · `POST /organizations` · `GET` · `PATCH …/organizations/{organizationId}` | Organizations | FR-012, FR-013 |
 | `GET /organization-types?prefix=` | Type tag suggestions | FR-012 |
 | `PATCH …/npcs/{npcId}` · `GET /npcs?partyStance=&narrativeStatus=` | Stance, status and secret part · filtered list | FR-007-FR-009, FR-017 |
