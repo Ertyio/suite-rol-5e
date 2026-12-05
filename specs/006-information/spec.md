@@ -1,12 +1,12 @@
 ---
 id: "006"
 slug: information
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-013, US-025, US-026]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/006-information
 owner_session: m1a
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-05) # human approval is required before status: approved
 ---
 
 # Spec 006 — Information: narrative information, draft and rumour marks, the information view and rich texts
@@ -83,6 +83,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | `POST /information` · `GET …/information/{infoId}` · `PATCH …/information/{infoId}` | Create, read and edit an item (title, text, marks) | FR-001-FR-004, FR-009 |
 | `GET /information?canon=&rumor=&linked=&entityId=` | The information view and its filters; with `entityId` alone, the items of a sheet | FR-006, FR-012, FR-013 |
 | `PUT` · `DELETE …/information/{infoId}/about/{entityId}` | Link or unlink an entity | FR-005 |
+| `DELETE …/information/{infoId}` | Delete an item | FR-021 |
 | `GET /search?q=&type=INFORMATION` | Information in direct search | FR-016-FR-018 |
 | `GET /campaigns/{campaignId}` (outside the campaign prefix) | Content counts also of information items | FR-020 |
 
@@ -90,7 +91,8 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 
 - `@` mentions (US-017, US-013-5), and their references on sheets and in the view's entity filter (US-026-3, for
   mentions): spec 007.
-- Deleting any entity, information items included (US-021): spec 007. See §9.
+- Deleting PCs, NPCs, locations and organizations, and the impact of mentions on any deletion (US-021): spec 007.
+  This spec deletes only information items (FR-021, §9).
 - Information templates (US-014) and converting an item into an entity (US-015): `m1a-should`.
 - Organising sheet fragments as information (US-029): spec 9.
 - Revealing information, "Conocido por …", and filtering the view by who knows an item: US-030, M1b.
@@ -129,6 +131,7 @@ New limits:
 | FR-006 | The sheets of NPCs, locations and organizations shall have a block "Información", placed before the secret part, and the PC sheet a tab "Información" with its count. Each lists the items linked to that entity, newest change first. Each row shows the name of FR-002, its marks and a link that opens the item. Each list also has "Añadir información" and "Vincular información existente". | US-013-3, -4 |
 | FR-007 | An item linked to several entities shall be one item: a change made from any sheet or from the view shall show on every other place that lists it. | US-013-4 |
 | FR-008 | A new item shall be canon: it carries no mark and is known only to the game master. Nothing in this spec records who knows it. | US-013-7, US-025-1 |
+| FR-021 | When the game master chooses "Eliminar" on an item's sheet, the web shall ask for confirmation, saying how many entities the item is linked to ("Se eliminará la información y sus 2 vínculos"). On confirming, the system shall delete the item, its `ABOUT` links and its search document in one transaction, and close the sheet; the linked entities are not changed. Cancelling changes nothing. | US-021 (partial, §9-a) |
 
 ### Marks (US-025)
 
@@ -203,6 +206,7 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 | FR-004 | `@ui` "Añadir información desde la ficha de un PNJ la deja vinculada"; `@ui` "Crear una información desde su sección la abre" |
 | FR-005, FR-006 | "Vincular una información a una ubicación"; "Vincular una información existente desde la ficha"; "Desvincular desde cualquiera de los lados"; "La ficha del PJ lista su información" |
 | FR-007 | "La misma información desde dos fichas" |
+| FR-021 | "Eliminar una información borra sus vínculos pero no las entidades"; `@ui` "Eliminar una información pide confirmación"; `@ui` "Cancelar no elimina nada" |
 | FR-009, FR-010 | "Marcar una información como borrador"; "Quitar la marca de borrador"; "Editar o vincular no confirma el canon"; "Marcar como creencia o rumor"; "Las dos marcas a la vez" |
 | FR-011 | "Las marcas se ven en el listado, las fichas y la búsqueda"; `@ui` "Las marcas se distinguen en la ficha vinculada" |
 | FR-012 | "La vista muestra toda la información, la más reciente primero"; `@ui` "Abrir una información desde la vista" |
@@ -231,7 +235,7 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 ## 8. Agent-introduced assumptions
 
 > The owner accepted the assumptions of doc 28 on 2026-12-05, assumption 1 changed; they are repeated here. Items
-> marked **New** were introduced while writing this spec and need the owner's confirmation.
+> marked **New** were introduced while writing this spec; the owner confirmed them on 2026-12-05.
 
 From doc 28 (accepted):
 
@@ -273,7 +277,7 @@ From doc 28 (accepted):
 
 ## 9. Open questions
 
-- [ ] **Deleting an information item in this spec?** Q01-B puts all deletion (US-021) in spec 007, so in this spec
+- [x] **Deleting an information item in this spec?** Answer (owner, 2026-12-05): (a), FR-021. Q01-B puts all deletion (US-021) in spec 007, so in this spec
   an item can be created but not deleted. Options:
   - ★ (a) Add a simple deletion of an item here: a confirmation that names how many entities it is linked to,
     and deletes its `ABOUT` links and its search document. Nothing can mention an item yet, so it needs no
@@ -283,3 +287,5 @@ From doc 28 (accepted):
 ## 10. Changelog
 
 - 2026-12-05 — created (draft) from the owner's answers to doc 28 (Q01-Q08 and its assumptions)
+- 2026-12-05 — approved by the owner: §9 answered (a), FR-021 deletes an information item; the **New**
+  assumptions of §8 confirmed
