@@ -5,78 +5,121 @@
 > documento. Nombres en código: `glossary.md`. Incremento de cada funcionalidad: `roadmap.md`.
 >
 > La columna "Módulo" del catálogo agrupa funcionalidades por responsabilidad de producto. El
-> reparto en módulos de **código** está en §5 (ADR-0002, ADR-0009, ADR-0010).
+> reparto en módulos de **código** está en §5 (ADR-0002, ADR-0009, ADR-0010, ADR-0015).
 
 ## 1. Catálogo
 
 | Id | Funcionalidad | Módulo | Incremento |
 |----|---------------|--------|------------|
 | F01 | Campañas | Campaña | M1a |
-| F02 | Personajes jugadores (mínimos) | Mundo | M1a |
+| F02 | Personajes jugadores (mínimos, activos e inactivos) | Mundo | M1a |
 | F03 | PNJs | Mundo | M1a |
 | F04 | Captura rápida | Sesión | M1b |
 | F05 | Ubicaciones | Mundo | M1a |
 | F06 | Organizaciones | Mundo | M1a |
-| F07 | Notas | Notas | M1a |
+| F07 | Información narrativa | Información | M1a |
 | F08 | Imágenes de la campaña | Recursos | M1a |
 | F09 | Búsqueda y navegación contextual | Búsqueda | M1a |
-| F10 | Visibilidad | Transversal | M1a |
+| F10 | Conocimiento de los personajes | Conocimiento | M1a (común) · M1b (revelaciones) |
 | F11 | Vínculos y menciones `@` | Transversal | M1a |
 | F12 | Exportación e importación Markdown | Portabilidad | M1a |
 | F13 | Primeros pasos y campaña de ejemplo | Campaña | M1a |
 | F14 | Sesiones | Sesión | M1b |
-| F15 | Diario (acontecimientos y narrativa) | Diario | M1b |
-| F16 | Asuntos pendientes | Diario | M1b |
-| F17 | Vista de sesión activa | Sesión | M1b |
-| F18 | Cronología | Diario | M1b |
-| F19 | Perspectiva de un personaje | Transversal | M1b |
+| F15 | Crónica de sesión (acontecimientos y narrativa) | Crónica | M1b |
+| F16 | Asuntos pendientes | Crónica | M1b |
+| F17 | Preparación y pantalla de sesión | Sesión | M1b |
+| F18 | Cronología | Crónica | M1b |
+| F19 | Diario del PJ | Conocimiento | M1b |
 | F20 | Mapas importados con chinchetas | Cartografía | M1c |
 | F21 | Constructor de mazmorras | Cartografía | **Fuera del MVP** |
 | F22 | Grafo de relaciones | Relaciones | M1d |
 | F23 | Escenas preparadas | Planificación | M1b |
-| F24 | Arcos | Planificación | M1b |
+| F24 | Arcos | Planificación | M1b (recortable) |
 | F25 | Modo presentación | Cartografía | M1c |
 | F26 | Historial narrativo del PNJ | Mundo | M1b |
+| F27 | Ganchos | Planificación | M1b |
 
 ## 2. Conceptos transversales
 
 ### Canon, planificación, historia y rumor
-La distinción es **estructural**, no un campo. Cada pantalla deja claro de cuál de los cuatro
-tipos es lo que se ve.
+La distinción es sobre todo **estructural**: cada pantalla deja claro de cuál de los cuatro tipos
+es lo que se ve. Dos marcas ligeras la completan, sin taxonomías ni campos obligatorios.
 
 | Concepto | Dónde vive |
 |----------|-----------|
-| **Canon actual** | Fichas de entidades, incluida su parte secreta |
-| **Planificación** | Escenas (F23) y arcos (F24) |
-| **Historia** | Acontecimientos del diario (F15) |
-| **Rumor, teoría o mentira** | Notas (F07) con la plantilla "Rumor/creencia" |
+| **Canon actual** | Fichas de entidades (incluida su parte secreta) e información (F07), salvo lo marcado como borrador |
+| **Planificación** | Escenas (F23), ganchos (F27) y arcos (F24) |
+| **Historia** | Acontecimientos de la crónica (F15) |
+| **Rumor, teoría o mentira** | Información con la marca **creencia o rumor** (F07) |
 
-Canon y visibilidad son dimensiones distintas: algo verdadero puede no saberlo nadie, y conocer
-un rumor no lo hace verdad.
+- **Borrador:** marca explícita de una idea o posibilidad aún no confirmada. Por defecto todo es
+  canon; quitar la marca confirma el canon. Organizar, usar como gancho o revelar no confirman nada.
+- **Acontecimientos:** canon por defecto; el DM los matiza o revisa al organizar la sesión.
+- Canon y conocimiento son dimensiones distintas: algo verdadero puede no saberlo nadie, conocer un
+  rumor no lo hace verdad y revelar algo no cambia su condición canónica.
+
+### Información y acontecimiento
+
+| | Información (F07) | Acontecimiento (F15) |
+|---|---|---|
+| Qué es | Hecho, afirmación, rumor, idea o motivación sobre el mundo | Lo ocurrido en una sesión |
+| Dónde nace | Sobre todo al crear y preparar la campaña | Durante la sesión (captura) o al revisarla |
+| Canon | Por defecto; más a menudo borrador, reeditada o secundaria | Por defecto; se matiza al revisarla |
+| Se organiza | Vinculándola a entidades, marcándola, revelándola | Vinculándolo, ampliándolo, creando o enlazando información o entidades |
+
+Organizar un acontecimiento nunca borra su sesión de origen; la información creada a partir de él
+conserva esa procedencia.
 
 ### Vínculos (F11)
 
 | Tipo | Ejemplos | Cómo se crea |
 |------|----------|--------------|
 | **Relación del mundo** (tipada) | PNJ *frecuenta* ubicación; PNJ o PJ *miembro de* organización; organización *opera en* ubicación; ubicación *dentro de* ubicación; PNJ *actitud hacia* PJ | Campos de la ficha |
-| **Relación libre** | "Elira — hermana de — el capitán" (texto en cada sentido) | A mano, entre dos entidades cualesquiera |
+| **Relación libre** | "Elira — hermana de — el capitán" (texto en cada sentido y descripción opcional: "se cartean desde jóvenes") | A mano, entre dos entidades cualesquiera |
 | **Participación** | PNJ presente en un acontecimiento o previsto en una escena | Al registrar el acontecimiento o la escena |
-| **Referencia** | Una nota menciona `@Elira` | `@` en cualquier texto |
+| **Referencia** | Una información menciona `@Elira` | `@` en cualquier texto |
 
-- Una referencia no implica relación: dos PNJs mencionados en la misma nota no se conocen por ello.
-- **Vínculo automático contextual:** crear algo desde una ubicación, una escena o la sesión
-  activa lo vincula sin preguntar.
+- Una referencia no implica relación: dos PNJs mencionados en la misma información no se conocen por ello.
+- **Los vínculos son del DM:** ninguno tiene visibilidad ni transmite conocimiento (ADR-0015). Si un PJ
+  conoce una relación, el DM la registra como información y se la revela.
+- **Vínculo automático contextual:** crear algo desde una ubicación, una escena o la pantalla de
+  sesión lo vincula sin preguntar.
 - El texto libre sigue siendo texto libre: solo hay vínculo si el DM lo crea (incluido con `@`).
 
-### Visibilidad (F10) y perspectiva (F19)
-- Visibilidad = **quién lo sabe dentro de la ficción**: **solo el DM** (por defecto) / **la
-  party** / **PJs concretos**.
-- Se aplica a la parte secreta de las fichas, a las notas, a los vínculos, a los acontecimientos
-  y a los asuntos pendientes. Al cambiarla se puede anotar la sesión en la que se reveló.
-- No se exige clasificarlo todo: basta con las revelaciones relevantes.
-- **Perspectiva de un personaje:** filtro que muestra lo que sabe la party más lo que sabe ese PJ.
-- Un jugador no es su PJ. Qué ve cada jugador en su móvil es otro concepto (M2), que por
-  defecto partirá de este.
+### Conocimiento de los personajes (F10) y diario del PJ (F19)
+- **Todo es del DM** hasta que lo comunica; ningún dato tiene visibilidad (ADR-0015). La ficha de un PJ
+  (su trasfondo) es información del DM, no conocimiento.
+- **Conocimiento común (M1a):** saber de fondo en **bloques**. Cada organización, ubicación o clase u
+  oficio puede tener un bloque, que el DM edita libremente y **asigna** a PJs concretos. Al añadir un PJ a
+  una organización, la app ofrece asignarle su bloque y el DM confirma; dejarla no lo quita.
+- **Revelaciones (M1b):** comunicar una información, o la parte secreta completa de una ficha, a uno o
+  varios personajes concretos. Cada revelación deja un **registro por personaje** con **copia del
+  texto**; cambiar o borrar la fuente no lo cambia ni genera avisos, y rectificar es revelar de nuevo. En
+  M1 el DM puede retirar un registro, porque ningún jugador ha visto nada todavía.
+- **Revelación parcial (M1b):** una información nueva, relacionada con la original, que comunica solo una
+  parte; la original no cambia.
+- **Destinatarios concretos:** "los PJs activos" (y en M1b "los participantes") son atajos que se
+  convierten en personajes concretos en ese momento.
+- **Conocimiento individual:** unirse a una organización, relacionarse o coincidir en una sesión no
+  transmite nada por sí solo. Que no haya registro no significa que el personaje no lo sepa: la app no lo
+  afirma nunca.
+- "Conocido por …" de una información o de una parte secreta se deriva de las revelaciones entregadas;
+  las que aún no lo están, "Pendiente para …"; sin ninguna entregada, "Solo el DM".
+- **Pendiente y conocido:** lo nuevo (revelaciones, asignaciones, cambios de un bloque) queda
+  **pendiente** hasta su **entrega**, al empezar una sesión o cuando el DM pulsa "Actualizar"; entonces
+  pasa a **conocido**. En M1a, sin sesiones, solo hay "Actualizar".
+- **Vistas del PJ**, cada una con **versión del DM** (lo conocido y, aparte, lo pendiente) y **versión
+  del jugador** (M2: solo lo conocido):
+  - **Conocimiento común (M1a):** los bloques asignados, con la organización, ubicación o clase u oficio
+    de la que proceden.
+  - **Diario (M1b):** las revelaciones, por la sesión en que ocurrieron; una revelación anterior a la
+    sesión 1 aparece en la sesión 1 y una registrada tarde se sitúa en su sesión. Si un acontecimiento le
+    aporta conocimiento común (unirse a una organización…), el diario lo muestra seguido de "aprendió
+    mucho gracias a ello".
+  - **Recuerdos recientes (M1b):** lo entregado al empezar la sesión y lo que el DM destaca, por cuándo le
+    llegó al personaje y no por cuándo ocurrió.
+- Un jugador no es su PJ. En su móvil (M2) ve la versión del jugador: nunca lo pendiente ni las fichas
+  actuales del DM.
 
 ### Enriquecimiento progresivo
 Toda entidad se crea **solo con su nombre**; el resto de campos es opcional.
@@ -99,9 +142,11 @@ algo característico). El distintivo se muestra junto al nombre en `@`, búsqued
   elemento que ilustra cada paso. Debe enseñar búsqueda, planificación, relaciones y consecuencias.
 
 ### F02 Personajes jugadores
-Nombre, jugador, descripción breve, retrato y **vínculos en texto libre**. En solo lectura, las
-actitudes que cada PNJ tiene hacia él (se registran una sola vez, en el PNJ). Sin clase, nivel
-ni estadísticas.
+Nombre, jugador, descripción breve, retrato y **vínculos en texto libre**. **Activo o inactivo:** los
+activos se muestran primero y los inactivos en un grupo plegado; un PJ inactivo conserva su ficha, sus
+vínculos y su conocimiento. Estar activo no es pertenecer a una party. En solo lectura, las actitudes
+que cada PNJ tiene hacia él (se registran una sola vez, en el PNJ) y sus vistas de conocimiento (F10,
+F19). Sin nivel ni estadísticas; una clase u oficio solo le aporta conocimiento común (F10).
 
 ### F03 PNJs · F26 Historial narrativo
 
@@ -121,21 +166,36 @@ valor anterior, valor nuevo, sesión y, opcionalmente, el acontecimiento que los
 de ediciones no se guarda.
 
 ### F04 Captura rápida
-Nombre obligatorio y una **nota breve de la interacción** opcional. Desde la sesión activa, la
+Nombre obligatorio y una **nota breve de la interacción** opcional. Desde la pantalla de sesión, la
 nota se guarda también como acontecimiento de la sesión, con el PNJ ya vinculado.
 
 ### F05 Ubicaciones
 Jerarquía sencilla para navegar (taberna › barrio › ciudad › reino), sin exigir que esté
 completa. Un PNJ "frecuenta" una o varias ubicaciones, sin coordenadas, agendas ni simulación. Se crean y
-enriquecen a medida que hacen falta.
+enriquecen a medida que hacen falta. Pueden tener un bloque de conocimiento común (F10).
 
 ### F06 Organizaciones
-Nombre, descripción, parte secreta, miembros (PNJs y PJs) y ubicaciones donde opera. Cubren las
-relaciones que cruzan la jerarquía de ubicaciones.
+Nombre, descripción, parte secreta, conocimiento común, miembros (PNJs y PJs) y ubicaciones donde
+opera. Cubren las relaciones que cruzan la jerarquía de ubicaciones. Ser miembro no transmite
+conocimiento: al añadir un PJ, la app ofrece asignarle el conocimiento común y el DM decide (F10).
 
-### F07 Notas
-Texto libre del DM con menciones `@`, vinculable a cualquier entidad. Visibilidad propia (F10).
-Cuatro plantillas fijas: Nota en blanco, Rumor/creencia, Lore (cultura, historia, religión) y Gancho. Una nota se puede convertir en entidad (PNJ, ubicación…).
+### Parte secreta (F03, F05, F06)
+Bloque de la ficha que el DM no quiere leer en voz alta ni mostrar: **salvaguarda de lectura**,
+plegado por defecto, diferenciado de la descripción y nunca visible en el modo presentación. Indica
+"Solo el DM" o a quién se ha revelado (F10).
+
+### F07 Información narrativa
+- Texto libre del DM sobre el mundo, breve o extenso, con menciones `@`. Puede no tener entidades
+  vinculadas ("la magia de resurrección está empezando a fallar") o tener varias, y se consulta desde
+  cada una sin copiarla.
+- Canon por defecto; marcas **borrador** y **creencia o rumor**.
+- **Vista transversal** propia, con filtros combinables (canon o borrador, rumor, vinculada o no, entidad
+  y, con F10, quién la conoce).
+- Cuatro plantillas fijas: En blanco, Rumor/creencia (pone la marca), Lore y Gancho. Se puede
+  convertir en entidad (PNJ, ubicación…).
+- **Organizar fragmentos:** el DM selecciona un fragmento de una ficha y lo convierte en información
+  vinculada a ella; la ficha la muestra incrustada en el mismo sitio, con una sola copia editable desde
+  los dos lados. Spec propia tras un prototipo de UX; iconos por párrafo y atajos, cuando el uso lo pida.
 
 ### F08 Imágenes de la campaña
 Se sube una imagen a una entidad (retrato de PNJ o PJ, mapa) y se puede reutilizar eligiendo
@@ -149,32 +209,47 @@ entre las ya subidas en la campaña. No hay biblioteca global entre campañas.
 
 Los resultados indirectos no se mezclan con los directos.
 
+### F10 Conocimiento · F19 Diario del PJ
+Reglas en §2. **M1a:** conocimiento común: bloques en organizaciones, ubicaciones y clases u oficios
+(entidad ligera: nombre y bloque, sin reglas de juego), asignación a PJs, oferta al añadir un miembro,
+versión del DM de la pestaña (lo conocido y lo pendiente) y "Actualizar". **M1b:** revelaciones (también antes de la
+sesión 1) y revelación parcial, entrega al empezar la sesión, diario por sesiones (estética sencilla,
+cercana a un diario real), recuerdos recientes, conocimiento aprendido por un acontecimiento y comunicar
+a otros PJs lo que figura en un diario. La versión del jugador llega en M2.
+
 ### F12 Exportación e importación
 1. Exportar la campaña completa (Markdown + imágenes, con **identificadores estables**) e
-   importarla sin pérdidas.
-2. Importar **ficheros Markdown sueltos** como notas, que luego pueden convertirse en entidades.
+   importarla sin pérdidas, incluido el conocimiento de los personajes.
+2. Importar **ficheros Markdown sueltos** como información, que luego puede convertirse en entidades.
    Así se incorpora material de mundos existentes a medida que hace falta.
 
-### F14 Sesiones · F15 Diario · F18 Cronología
-- **Sesión:** cada partida, con fecha y participantes.
-- **Acontecimientos** (unidad del diario): hechos breves. Se guardan **solo con texto**; los
-  vínculos son opcionales, los crean los `@` y se pueden completar después. Pueden enlazar
-  entidades, asuntos pendientes y la escena de la que salieron.
+### F14 Sesiones · F15 Crónica · F18 Cronología
+- **Sesión:** cada partida, con número, **fecha real**, alias y fecha narrativa opcionales, y
+  **participantes** (PJs; al crearla se preseleccionan los activos). Los participantes son un atajo para
+  revelar y consultar; no transmiten conocimiento.
+- **Acontecimientos** (unidad de la crónica): hechos breves capturados como **notas rápidas** durante
+  la sesión, solo con texto y sin clasificar; canon por defecto. Los vínculos son opcionales, los crean
+  los `@` y se completan después. Pueden enlazar entidades, asuntos pendientes y la escena de la que salieron.
+- **Bandeja de pendientes:** acontecimientos aún sin organizar, agrupados por sesión (fecha real y
+  alias). Pendiente de organizar no es borrador.
 - **Narrativa** (opcional): el relato de la sesión.
-- **Cronología:** línea temporal de acontecimientos ordenada por sesión, con una fecha del mundo
-  opcional en texto libre ("3 de Ches, 1492"). Sin calendario configurable.
-- Los diarios anteriores se consultan desde la preparación y desde la sesión activa.
+- **Cronología:** vista de los acontecimientos ordenados por sesión, con la fecha narrativa opcional.
+  Sin calendario configurable.
+- Las crónicas anteriores se consultan desde la preparación y desde la pantalla de sesión.
 
 ### F16 Asuntos pendientes
 Promesas, misterios, amenazas y consecuencias por retomar, siempre **narrativos** (no es una
-lista de tareas). Visibilidad (F10) y estado: idea / abierto / resuelto / descartado. Al
-resolverse conservan su contexto y su historial. Sin prioridades, fechas ni subtareas.
+lista de tareas). Estado: idea / abierto / resuelto / descartado. Al resolverse conservan su contexto
+y su historial. Sin prioridades, fechas ni subtareas. Un asunto pendiente se puede convertir en gancho (F27).
 
-### F17 Vista de sesión activa
-Reúne lo que ya existe: escenas previstas, quién está en escena, la ubicación actual (con su
-mapa, lugares y PNJs), los asuntos pendientes, la captura rápida, la búsqueda y los diarios
-anteriores. Sin datos propios. **Paneles que se muestran u ocultan**, y la elección se recuerda
-por campaña.
+### F17 Preparación y pantalla de sesión
+- **Preparación:** la sesión guarda lo que el DM selecciona para ella: escenas probables, ganchos,
+  tarjetas de PNJ, recordatorios y **revelaciones preparadas** (texto que se quiere comunicar + contexto
+  privado del DM; son oportunidades, no acontecimientos). Puede incluir borradores; seleccionarlos no
+  los confirma.
+- **Pantalla de sesión:** no es un editor reducido. Muestra en **secciones fijas** la preparación, los
+  participantes, la captura rápida, revelar y la búsqueda, con acceso a lo no previsto para improvisar.
+  Sin mostrar, ocultar ni mover paneles en M1: la personalización se valora tras usar el prototipo.
 
 ### F20 Mapas · F25 Modo presentación
 - **Un único tipo de mapa:** imagen importada + **chinchetas** (a una ubicación, a otro mapa o a
@@ -185,15 +260,16 @@ por campaña.
   completa en otra ventana, para una segunda pantalla o una tele. **Nunca muestra contenido secreto.**
 
 ### F22 Grafo de relaciones
-Experimento de navegación social. Solo lectura, centrado en una entidad, profundidad 1 por
-defecto y ampliable a 2. Muestra **relaciones del mundo y libres** (no participaciones ni
+Experimento de navegación social, **solo del DM**. Solo lectura, centrado en una entidad, profundidad 1
+por defecto y ampliable a 2. Muestra **relaciones del mundo y libres** (no participaciones ni
 referencias), con filtro por tipo de entidad. Pulsar un nodo abre su ficha. No se edita desde el grafo.
 
 ### F23 Escenas preparadas
 - Todo opcional salvo el nombre: **premisa**; **ubicación** y **participantes posibles** (PNJs,
-  organizaciones); **ganchos y comodines** en texto libre; mapa opcional; notas.
+  organizaciones); **ganchos y comodines** en texto libre (un gancho de escena se puede convertir en
+  gancho, F27); mapa opcional; notas.
 - Existen **sin sesión**. Se pueden marcar como previstas para una o varias sesiones futuras;
-  la vista de sesión activa muestra las previstas para esa sesión.
+  la preparación de esa sesión las incluye.
 - Estado: *preparada* / *jugada* / *descartada*. Una escena preparada que no se juega sigue
   disponible para otra sesión.
 - Lo que ocurre de verdad no se escribe en la escena: se registra como acontecimiento (F15), que
@@ -202,7 +278,15 @@ referencias), con filtro por tipo de entidad. Pulsar un nodo abre su ficha. No s
 ### F24 Arcos
 Agrupación ligera y opcional: nombre, premisa y conflicto (texto), estado (*activo* / *cerrado*),
 y vínculos a escenas, PNJs, organizaciones, ubicaciones y asuntos pendientes. Sin trama lineal,
-árbol de decisiones ni fases. Un elemento puede pertenecer a varios arcos.
+árbol de decisiones ni fases. Un elemento puede pertenecer a varios arcos. Recortable en M1b.
+
+### F27 Ganchos
+Recurso propio para orientar la historia, con su **espacio dedicado**: qué se ofrece, **cuándo y por
+qué puede ser útil** y **qué efecto busca**. Se crea desde cero o a partir de un asunto pendiente, una
+información o el texto de una escena (seleccionarlo o arrastrarlo y "convertir en gancho"), conservando
+el vínculo con su origen. Se selecciona en la preparación de una sesión; en esa sesión queda usado o
+sin usar, y los no usados se recuperan al preparar la siguiente. Usar un gancho no lo hace canon ni
+revela nada.
 
 ## 4. Integraciones del MVP
 
@@ -210,25 +294,28 @@ y vínculos a escenas, PNJs, organizaciones, ubicaciones y asuntos pendientes. S
 |----|-------------|------------|
 | I1 | PNJs ↔ Ubicaciones | M1a |
 | I5 | Organizaciones ↔ PNJs y ubicaciones | M1a |
-| I2 | Diario ↔ PNJs, organizaciones y ubicaciones | M1b |
-| I3 | Sesiones ↔ Asuntos pendientes | M1b |
-| I6 | Escenas y arcos ↔ PNJs, organizaciones, ubicaciones, asuntos pendientes y sesiones | M1b |
+| I7 | Información ↔ PNJs, PJs, ubicaciones y organizaciones | M1a |
+| I8 | Conocimiento ↔ PJs: común desde organizaciones, ubicaciones y clases u oficios (M1a); revelaciones de información y partes secretas (M1b) | M1a |
+| I2 | Crónica ↔ PNJs, organizaciones, ubicaciones e información | M1b |
+| I3 | Sesiones ↔ asuntos pendientes, conocimiento (diario) y ganchos | M1b |
+| I6 | Escenas, ganchos y arcos ↔ PNJs, organizaciones, ubicaciones, información, asuntos pendientes y sesiones | M1b |
 | I4 | Mapas ↔ Ubicaciones, escenas y otros mapas (chinchetas) | M1c |
 | — | Búsqueda y navegación contextual sobre todo lo anterior | Desde M1a |
 
-## 5. Módulos de código (ADR-0002, ADR-0009, ADR-0010)
+## 5. Módulos de código (ADR-0002, ADR-0009, ADR-0010, ADR-0015)
 
 | Módulo de código | Contenido | Funcionalidades | Desde |
 |------------------|-----------|-----------------|-------|
 | `core/campaign` | Campaña e identidad de la campaña activa | F01 | M1a |
-| `core/entity-graph` | Solo tipos y puertos: `EntityRef`, `EntityType`, `Visibility`, `LinkKind`, `EntityDescriber`, `TransactionRunner` | Todas | M1a |
-| `features/player-characters` | PJs y party | F02 | M1a |
+| `core/entity-graph` | Solo tipos y puertos: `EntityRef`, `EntityType`, `LinkKind`, `EntityDescriber`, `TransactionRunner` | Todas | M1a |
+| `features/player-characters` | PJs (activos e inactivos) | F02 | M1a |
 | `features/npcs` | PNJs y sus dimensiones narrativas | F03 (+F04, F26 en M1b) | M1a |
 | `features/locations` | Ubicaciones y su jerarquía ("dentro de") | F05 | M1a |
 | `features/organizations` | Organizaciones | F06 | M1a |
-| `features/notes` | Notas y plantillas de nota | F07 | M1a |
+| `features/information` | Información narrativa, marcas y plantillas | F07 | M1a |
+| `features/knowledge` | Conocimiento común (bloques, asignaciones, entregas); en M1b, revelaciones, diario del PJ y recuerdos recientes | F10, F19 | M1a |
 | `features/images` | Imágenes de la campaña | F08 | M1a |
-| `features/links` | Almacén único de vínculos (4 tipos, con visibilidad) y sincronización de menciones | F11 | M1a |
+| `features/links` | Almacén único de vínculos (4 tipos) y sincronización de menciones | F11 | M1a |
 | `features/search` | Índice FTS5, búsqueda directa y navegación contextual | F09 | M1a |
 | `features/portability` | Exportación e importación (campaña completa y Markdown suelto) | F12 | M1a |
 | `features/onboarding` | Primeros pasos y campaña de ejemplo | F13 | M1a |
@@ -238,8 +325,8 @@ y vínculos a escenas, PNJs, organizaciones, ubicaciones y asuntos pendientes. S
 | `apps/api` | Composition root: registra `EntityDescriber` y conecta puertos entre funcionalidades | — | M1a |
 | `web/src/features/<feature>` | Frontend por funcionalidad; cliente TypeScript generado desde OpenAPI | — | M1a |
 
-- M1b-M1d añadirán `features/sessions`, `journal`, `pending-threads`, `active-session`,
-  `scenes`, `arcs`, `maps`, `presentation` y `graph`; el reparto exacto se fija en sus specs.
+- M1b-M1d añadirán `features/sessions`, `chronicle`, `pending-threads`, `active-session`,
+  `scenes`, `hooks`, `arcs`, `maps`, `presentation` y `graph`; el reparto exacto se fija en sus specs.
 - `core/rules`, `core/ai-ports` y `core/feature-registry` no se crean hasta que tengan consumidores.
 
 ### Cómo se conectan
@@ -247,14 +334,19 @@ y vínculos a escenas, PNJs, organizaciones, ubicaciones y asuntos pendientes. S
   llamando a un caso de uso público de la otra (p. ej. `npcs` declara `LocationLinker`, implementado
   con "crear vínculo" de `links`).
 - Navegación, búsqueda y exportación solo conocen `EntityDescriber`.
-- Visibilidad (F10): el tipo `Visibility` está en `core/entity-graph`; cada dueño la guarda con su dato
-  (parte secreta en su funcionalidad, notas en `notes`, vínculos en `links`).
+- Conocimiento (F10): `knowledge` guarda bloques, asignaciones, entregas y revelaciones, y los consulta
+  por personaje y por fuente; obtiene textos y nombres con puertos propios. Nada de eso son vínculos
+  (ADR-0015).
 - Menciones: token `@[Nombre](entity:<uuid>)` en el Markdown de los textos.
 
 ### Pendiente de las specs de cada incremento
-- **Historial narrativo (F26):** registro propio en `npcs` o derivado del diario → spec de M1b.
-- Escenas y arcos referencian entidades de otras funcionalidades → vínculos de `links` (M1b).
-- La vista de sesión activa necesita una configuración de paneles por campaña → spec de M1b.
+- **Editor de textos largos** (menciones `@`, fragmentos incrustados) → spec de información (M1a).
+- **Clase u oficio** (módulo dueño de la entidad: `knowledge` u otro) → spec de conocimiento común (M1a).
+- **Revelación parcial** (tipo de vínculo con la original) → spec de conocimiento de M1b.
+- **Plantilla "Gancho"** frente a los ganchos de F27 → historia de ganchos (M1b).
+- **Historial narrativo (F26):** registro propio en `npcs` o derivado de la crónica → spec de M1b.
+- Escenas, ganchos y arcos referencian entidades de otras funcionalidades → vínculos de `links` (M1b).
+- La preparación de sesión guarda una selección de elementos de otras funcionalidades → spec de M1b.
 - Jerarquía de mapas paralela a la de ubicaciones; chinchetas → spec de M1c.
 - El modo presentación debe garantizar que nunca se muestra contenido secreto → spec de M1c.
 - Librerías de frontend, inyección de dependencias y carpeta de datos → spec de M0.

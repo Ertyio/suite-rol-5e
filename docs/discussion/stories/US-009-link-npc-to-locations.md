@@ -5,6 +5,7 @@ status: done             # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F03, F05, F11]
 milestone: M1a
 spec: "004"

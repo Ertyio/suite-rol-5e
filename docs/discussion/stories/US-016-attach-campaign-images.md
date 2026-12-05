@@ -5,6 +5,7 @@ status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F08]
 milestone: M1a
 spec: null
@@ -46,7 +47,7 @@ son del DM o de fuentes con licencia; se quedan en su ordenador.
 - Biblioteca global entre campañas (`roadmap.md` §5).
 - Editar, recortar o generar imágenes.
 - Imágenes en ubicaciones u organizaciones (salvo mapas, M1c).
-- Retratos combinatorios (M4).
+- Retratos combinatorios (M3).
 
 ## Notas y preguntas abiertas
 

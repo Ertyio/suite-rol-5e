@@ -5,6 +5,7 @@ status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, despues]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F03, F02]
 milestone: M1a
 spec: null
@@ -29,11 +30,11 @@ y suele perderse en las notas.
 
 > Redactados en lenguaje natural. La versión ejecutable y autoritativa vive en el `.feature` enlazado.
 
-1. Dado un PNJ y una party con Kael y Mira, cuando indico que el PNJ "desconfía" de Kael con la nota "le pilló mintiendo", entonces se muestra en la ficha del PNJ.
+1. Dado un PNJ y los PJs Kael y Mira, cuando indico que el PNJ "desconfía" de Kael con la nota "le pilló mintiendo", entonces se muestra en la ficha del PNJ.
 2. Dado esa actitud, cuando abro la ficha de Kael, entonces la veo en solo lectura con el nombre del PNJ y la nota.
 3. Dado un PNJ, cuando no indico actitud hacia Mira, entonces no aparece ninguna actitud hacia Mira (ni en el PNJ ni en Mira).
 4. Dado una actitud registrada, cuando la cambio a "confía", entonces el cambio se ve en ambas fichas.
-5. Dado un PJ fuera de la party (US-004), entonces sus actitudes se conservan.
+5. Dado un PJ inactivo (US-004), entonces sus actitudes se conservan.
 
 ## Alcance
 

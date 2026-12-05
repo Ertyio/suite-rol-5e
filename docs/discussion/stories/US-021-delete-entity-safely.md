@@ -5,6 +5,7 @@ status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F11, F03, F05, F06, F07]
 milestone: M1a
 spec: null
@@ -17,7 +18,7 @@ created: 2026-12-02
 ## Historia
 
 **Como** DM
-**quiero** eliminar un PNJ, PJ, ubicación, organización o nota sabiendo qué se verá afectado
+**quiero** eliminar un PNJ, PJ, ubicación, organización o información sabiendo qué se verá afectado
 **para** limpiar la campaña sin romper lo que está conectado
 
 ## Contexto
@@ -31,7 +32,7 @@ confirmar, y la campaña debe quedar coherente.
 
 1. Dado Elira con 3 vínculos y 2 menciones, cuando pido eliminarla, entonces la app me muestra cuántos vínculos y menciones se verán afectados y me pide confirmación.
 2. Dado que confirmo, entonces Elira desaparece y también todos sus vínculos.
-3. Dado una nota que mencionaba a Elira, después de eliminarla, entonces la mención se muestra como texto normal con el nombre que tenía Elira, sin enlace.
+3. Dado una información que mencionaba a Elira, después de eliminarla, entonces la mención se muestra como texto normal con el nombre que tenía Elira, sin enlace.
 4. Dado una ubicación con ubicaciones contenidas, cuando pido eliminarla, entonces la app me pregunta si elimino también las contenidas o las subo un nivel.
 5. Dado que cancelo, entonces no cambia nada.
 

@@ -1,10 +1,11 @@
 ---
 id: US-012
 title: indicar quién conoce un secreto o una relación
-status: ready            # draft | ready | in-spec | done | discarded
+status: discarded        # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, despues]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F10]
 milestone: M1a
 spec: null
@@ -13,6 +14,10 @@ created: 2026-12-02
 ---
 
 # US-012 — Indicar quién conoce un secreto o una relación
+
+> **Descartada (2026-12-05):** la sustituyen US-027 (conocimiento común) y US-030 (revelaciones). Lo que
+> sabe un personaje ya no es una visibilidad editable de cada elemento, sino lo que se le asigna o se le
+> revela (ADR-0015).
 
 ## Historia
 
