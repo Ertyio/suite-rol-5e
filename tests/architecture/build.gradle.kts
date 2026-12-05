@@ -27,5 +27,6 @@ tasks.withType<Test>().configureEach {
         inputs.files(sources).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("productionSources$index")
     }
     inputs.dir(fixtures).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("fixtures")
-    inputs.dir(layout.projectDirectory.dir("src/fixtures-ok")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("fixturesOk")
+    val fixturesOk = layout.projectDirectory.dir("src/fixtures-ok")
+    inputs.dir(fixturesOk).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("fixturesOk")
 }

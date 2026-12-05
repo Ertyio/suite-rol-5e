@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Read by ktlint. Kotlin lines stop at 120, the detekt MaxLineLength default, so that `ktlintFormat` never joins
+# lines that detekt then rejects (ktlint_official allows 140).
+root = true
+
+[*.{kt,kts}]
+max_line_length = 120
