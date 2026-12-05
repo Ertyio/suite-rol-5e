@@ -32,8 +32,8 @@ data class PlayerCharacter(
                 add(SearchField("name", name, secret = false))
                 disambiguator?.let { add(SearchField("disambiguator", it, secret = false)) }
                 player?.let { add(SearchField("player", it, secret = false)) }
-                description?.let { add(SearchField("description", it, secret = false)) }
-                bonds?.let { add(SearchField("bonds", it, secret = false)) }
+                description?.let { add(SearchField("description", it, secret = false, markdown = true)) }
+                bonds?.let { add(SearchField("bonds", it, secret = false, markdown = true)) }
                 if (organizationNames.isNotEmpty()) {
                     add(SearchField("organizations", organizationNames.joinToString(", "), secret = false))
                 }

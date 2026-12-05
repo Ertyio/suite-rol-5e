@@ -3,6 +3,8 @@ package io.github.ertyio.suiterol.api
 
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
+import io.github.ertyio.suiterol.features.information.application.NewInfoItem
 import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
@@ -25,8 +27,9 @@ import kotlin.time.measureTime
 import kotlin.uuid.Uuid
 
 /**
- * NFR-004 (plan 005 section 4): with 500 NPCs, 500 PCs, 500 locations and 500 organizations, linked to each other,
- * every query of a fixed set answers in under 300 ms, measured as the median of 10 requests after a warm-up. The
+ * NFR-004 (plan 005 section 4, plan 006 section 4): with 500 NPCs, 500 PCs, 500 locations, 500 organizations and
+ * 500 information items, linked to each other, every query of a fixed set (searches and the information view,
+ * unfiltered and with each filter) answers in under 300 ms, measured as the median of 10 requests after a warm-up. The
  * requests go through the real routes and the real composition, so the time is the server's, from request to
  * response.
  */
@@ -151,6 +154,7 @@ class SearchPerformanceTest {
     private val npcs = mutableListOf<Uuid>()
     private val pcs = mutableListOf<Uuid>()
     private val organizations = mutableListOf<Uuid>()
+    private val information = mutableListOf<Uuid>()
 
     private fun seedEntities(
         services: CampaignServices,
@@ -172,6 +176,24 @@ class SearchPerformanceTest {
         val kind = nameOf(organizationKinds, i)
         val newOrganization = NewOrganization(kind, description = "Comercio", types = listOf("gremio"))
         organizations += services.organizations.create(newOrganization).id
+        seedInformation(services, i, npc.id)
+    }
+
+    private fun seedInformation(
+        services: CampaignServices,
+        i: Int,
+        npc: Uuid,
+    ) {
+        val title = if (i % 2 == 0) "Los mapas de Valther $i" else null
+        val text = "Valther vende **mapas** falsos en el muelle del faro número $i"
+        val about = if (i % 3 == 0) npc else null
+        val item =
+            services.information
+                .create(NewInfoItem(text, title, about))
+                .item.id
+        information += item
+        if (i % 4 == 1) services.information.update(item, InfoItemChanges(draft = Change.Set(true)))
+        if (i % 5 == 1) services.information.update(item, InfoItemChanges(rumor = Change.Set(true)))
     }
 
     private fun measure(
@@ -186,6 +208,19 @@ class SearchPerformanceTest {
                 Query("approximate", "Elria Valdr"),
                 Query("filtered by type", "elira", listOf("NPC", "PC")),
                 Query("secret part", "tesoro faro"),
+                Query("information text", "mapas faro"),
+                Query("information filtered by type", "mapas", listOf("INFORMATION")),
+            )
+        val views =
+            listOf(
+                View("view unfiltered", emptyMap()),
+                View("view canon=DRAFT", mapOf("canon" to "DRAFT")),
+                View("view canon=CANON", mapOf("canon" to "CANON")),
+                View("view rumor=true", mapOf("rumor" to "true")),
+                View("view linked=true", mapOf("linked" to "true")),
+                View("view linked=false", mapOf("linked" to "false")),
+                View("view entityId", mapOf("entityId" to npcs[0].toString())),
+                View("view rumor+draft+linked", mapOf("canon" to "DRAFT", "rumor" to "true", "linked" to "true")),
             )
         val medians = mutableMapOf<String, Long>()
         testApplication {
@@ -200,19 +235,38 @@ class SearchPerformanceTest {
                 assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
                 return response.bodyAsText().length
             }
-            queries.forEach { query ->
-                val warmUpSize = run(query)
-                assertTrue(warmUpSize > 2, "the query '${query.name}' should find something")
-                repeat(WARM_UP_RUNS - 1) { run(query) }
-                val times = List(RUNS) { measureTime { run(query) }.inWholeMilliseconds }.sorted()
-                medians[query.name] = (times[RUNS / 2 - 1] + times[RUNS / 2]) / 2
+
+            suspend fun runView(view: View): Int {
+                val response =
+                    client.get("/api/campaigns/$campaign/information") {
+                        view.parameters.forEach { (name, value) -> parameter(name, value) }
+                    }
+                assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
+                return response.bodyAsText().length
             }
+
+            suspend fun median(
+                name: String,
+                call: suspend () -> Int,
+            ) {
+                assertTrue(call() > 2, "the query '$name' should find something")
+                repeat(WARM_UP_RUNS - 1) { call() }
+                val times = List(RUNS) { measureTime { call() }.inWholeMilliseconds }.sorted()
+                medians[name] = (times[RUNS / 2 - 1] + times[RUNS / 2]) / 2
+            }
+            queries.forEach { query -> median("search '${query.name}'") { run(query) } }
+            views.forEach { view -> median(view.name) { runView(view) } }
         }
-        medians.forEach { (name, millis) -> println("PERF search '$name' median: $millis ms") }
+        medians.forEach { (name, millis) -> println("PERF $name median: $millis ms") }
         medians.forEach { (name, millis) ->
             assertTrue(millis.milliseconds < LIMIT, "the query '$name' took a median of $millis ms (limit $LIMIT)")
         }
     }
+
+    private class View(
+        val name: String,
+        val parameters: Map<String, String>,
+    )
 
     private class Query(
         val name: String,

@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.adapters.markdown
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class MarkdownPlainTextTest {
+    private val converter = MarkdownPlainText()
+
+    @Test
+    fun `emphasis marks are dropped`() {
+        assertEquals("bold and italic and strong", converter.convert("**bold** and *italic* and __strong__"))
+    }
+
+    @Test
+    fun `heading markers are dropped and the heading ends a line`() {
+        assertEquals("Title\nSubtitle\nbody", converter.convert("# Title\n\n### Subtitle\n\nbody"))
+    }
+
+    @Test
+    fun `nested lists lose their markers and keep one item per line`() {
+        val markdown = "- one\n  - nested a\n  - nested b\n- two\n\n1. first\n2. second"
+        assertEquals("one\nnested a\nnested b\ntwo\nfirst\nsecond", converter.convert(markdown))
+    }
+
+    @Test
+    fun `a link keeps its text and drops its address`() {
+        assertEquals("see the guild now", converter.convert("see [the guild](https://example.org/g) now"))
+    }
+
+    @Test
+    fun `a script tag comes out as literal text`() {
+        assertEquals("<script>alert(1)</script>", converter.convert("<script>alert(1)</script>"))
+        assertEquals("a <b>x</b> c", converter.convert("a <b>x</b> c"))
+    }
+
+    @Test
+    fun `a single line break is kept`() {
+        assertEquals("line one\nline two", converter.convert("line one\nline two"))
+        assertEquals("line one\nline two", converter.convert("line one  \nline two"))
+    }
+
+    @Test
+    fun `an empty string stays empty`() {
+        assertEquals("", converter.convert(""))
+    }
+
+    @Test
+    fun `escaped characters are unescaped`() {
+        assertEquals("2 * 3 = 6", converter.convert("2 \\* 3 = 6"))
+    }
+
+    @Test
+    fun `the same converter serves the ports of search and of information`() {
+        val search: io.github.ertyio.suiterol.features.search.application.PlainText = converter
+        val information: io.github.ertyio.suiterol.features.information.application.PlainText = converter
+        assertEquals("one two", search.convert("**one** two"))
+        assertEquals("one two", information.convert("**one** two"))
+    }
+}

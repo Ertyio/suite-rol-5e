@@ -8,7 +8,6 @@ import {
   Loader,
   Stack,
   Text,
-  Textarea,
   TextInput,
   Title,
 } from "@mantine/core";
@@ -19,7 +18,9 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
+import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
+import { InformationBlock } from "../../components/InformationBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
@@ -238,11 +239,10 @@ function LocationForm({
             clearable
             error={state.fieldErrors.parentId}
           />
-          <Textarea
+          <RichTextEditor
             label={t("locations.fields.description")}
-            {...description.inputProps}
+            {...description.editorProps}
             error={state.fieldErrors.description}
-            minRows={3}
           />
           <TypesInput
             types={types}
@@ -280,13 +280,12 @@ function LocationForm({
           </Stack>
           <LocationNpcs campaignId={campaignId} locationId={location.id} />
           <LocationOrganizations campaignId={campaignId} locationId={location.id} />
+          <InformationBlock campaignId={campaignId} entityId={location.id} />
           <SecretPart>
-            <Textarea
-              aria-label={t("secret.title")}
-              {...secret.inputProps}
+            <RichTextEditor
+              ariaLabel={t("secret.title")}
+              {...secret.editorProps}
               error={state.fieldErrors.secret}
-              minRows={3}
-              autosize
             />
           </SecretPart>
         </Stack>

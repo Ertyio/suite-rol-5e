@@ -1,32 +1,36 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.core.entitygraph
 
+import io.github.ertyio.suiterol.core.entitygraph.EntityType.INFORMATION
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.LOCATION
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.NPC
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.ORGANIZATION
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.PC
 
-/** Kinds of link between two entities, with the entity types each end may have. */
+/** Kinds of link between two entities, with the entity types each end may have ([sourceTypes], [targetTypes]). */
 enum class LinkKind(
     val sourceTypes: Set<EntityType>,
-    val targetType: EntityType,
+    val targetTypes: Set<EntityType>,
 ) {
     /** An NPC frequents a location. */
-    FREQUENTS(setOf(NPC), LOCATION),
+    FREQUENTS(setOf(NPC), setOf(LOCATION)),
 
     /** An NPC or a PC is a member of an organization. */
-    MEMBER_OF(setOf(NPC, PC), ORGANIZATION),
+    MEMBER_OF(setOf(NPC, PC), setOf(ORGANIZATION)),
 
     /** An organization operates in a location. */
-    OPERATES_IN(setOf(ORGANIZATION), LOCATION),
+    OPERATES_IN(setOf(ORGANIZATION), setOf(LOCATION)),
 
     /** An NPC's attitude towards a PC. */
-    ATTITUDE_TOWARDS(setOf(NPC), PC),
+    ATTITUDE_TOWARDS(setOf(NPC), setOf(PC)),
+
+    /** An information item is about a PC, an NPC, a location or an organization. */
+    ABOUT(setOf(INFORMATION), setOf(PC, NPC, LOCATION, ORGANIZATION)),
     ;
 
     /** True when a link of this kind may go from an entity of type [source] to one of type [target]. */
     fun admits(
         source: EntityType,
         target: EntityType,
-    ): Boolean = source in sourceTypes && target == targetType
+    ): Boolean = source in sourceTypes && target in targetTypes
 }

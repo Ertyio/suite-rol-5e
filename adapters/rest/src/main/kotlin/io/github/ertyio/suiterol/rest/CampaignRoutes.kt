@@ -41,6 +41,7 @@ data class CampaignContentsDto(
     val npcs: Int,
     val locations: Int,
     val organizations: Int,
+    val information: Int,
 )
 
 /** A campaign with the number of entities it contains. */
@@ -97,6 +98,7 @@ private fun CampaignDetails.toDto() =
             contents[EntityType.NPC] ?: 0,
             contents[EntityType.LOCATION] ?: 0,
             contents[EntityType.ORGANIZATION] ?: 0,
+            contents[EntityType.INFORMATION] ?: 0,
         ),
     )
 
@@ -156,7 +158,7 @@ fun Route.campaignRoutes(gateway: CampaignGateway) {
     }
 
     /*
-     * Get a campaign with the number of PCs, NPCs, locations and organizations it contains.
+     * Get a campaign with the number of PCs, NPCs, locations, organizations and information items it contains.
      *
      * Tag: Campaigns
      *

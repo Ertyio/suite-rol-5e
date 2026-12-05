@@ -36,6 +36,11 @@ class LinkUseCases(
     val organizationsOfLocation: OrganizationsOfLocation,
     val highlightRelation: HighlightRelation,
     val unhighlightRelation: UnhighlightRelation,
+    val addAbout: AddAbout,
+    val removeAbout: RemoveAbout,
+    val aboutTargets: AboutTargets,
+    val aboutSources: AboutSources,
+    val removeAllAbout: RemoveAllAbout,
 )
 
 internal fun EntityDirectory.require(ref: EntityRef): EntitySummary = summary(ref) ?: throw EntityNotFound(ref)

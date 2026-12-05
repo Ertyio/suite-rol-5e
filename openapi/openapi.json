@@ -158,7 +158,7 @@
         "tags": [
           "Campaigns"
         ],
-        "summary": "Get a campaign with the number of PCs, NPCs, locations and organizations it contains.",
+        "summary": "Get a campaign with the number of PCs, NPCs, locations, organizations and information items it contains.",
         "parameters": [
           {
             "name": "campaignId",
@@ -2514,6 +2514,408 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/information": {
+      "post": {
+        "tags": [
+          "Information"
+        ],
+        "summary": "Create an information item from its text alone; it starts as canon and not a rumour. With `aboutEntityId` it is\ncreated already about that entity.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInfoItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InfoItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: blank text or a field too long.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or `aboutEntityId`; nothing",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "is saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InfoItemDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Information"
+        ],
+        "summary": "The information items of the campaign, the most recently changed first. Every filter is optional and they\ncombine; an item changes when its title, text, a mark or a link changes.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "canon",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rumor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "linked",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The items, without their text.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InfoItemRowDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a filter has an unknown value.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/information/{infoId}": {
+      "delete": {
+        "tags": [
+          "Information"
+        ],
+        "summary": "Delete an information item, its links and its search document. The entities it was about are not changed.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "infoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The item is deleted."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or item.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Information"
+        ],
+        "summary": "Get an information item with its text and the entities it is about.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "infoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InfoItemDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or item.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Information"
+        ],
+        "summary": "Change an information item. The body is a JSON object with optional `title`, `text`, `draft` and `rumor`: an\nabsent member is unchanged and `title: null` clears the title. Marks and links never change by themselves.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "infoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "the stored item is unchanged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InfoItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: the text is blank or a field is invalid;",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or item.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/information/{infoId}/about/{entityId}": {
+      "put": {
+        "tags": [
+          "Information"
+        ],
+        "summary": "Say that an information item is about a PC, NPC, location or organization. Doing it again changes nothing. A\nnew link moves the item to the top of the view and keeps its marks.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "infoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The item is about the entity."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or item, or the id is not a PC,",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "NPC, location or organization of the campaign."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Information"
+        ],
+        "summary": "Remove the link between an information item and an entity. Removing a link that does not exist changes nothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "infoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The item is not about the entity."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or item.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/search": {
       "get": {
         "tags": [
@@ -2718,7 +3120,8 @@
           "pcs",
           "npcs",
           "locations",
-          "organizations"
+          "organizations",
+          "information"
         ],
         "properties": {
           "pcs": {
@@ -2731,6 +3134,9 @@
             "type": "integer"
           },
           "organizations": {
+            "type": "integer"
+          },
+          "information": {
             "type": "integer"
           }
         }
@@ -3572,6 +3978,133 @@
           }
         }
       },
+      "AboutEntityDto": {
+        "type": "object",
+        "title": "AboutEntityDto",
+        "required": [
+          "id",
+          "type",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "InfoItemRowDto": {
+        "type": "object",
+        "title": "InfoItemRowDto",
+        "required": [
+          "id",
+          "displayName",
+          "draft",
+          "rumor",
+          "updatedAt",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "rumor": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "about": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AboutEntityDto"
+            }
+          }
+        }
+      },
+      "CreateInfoItemRequest": {
+        "type": "object",
+        "title": "CreateInfoItemRequest",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "aboutEntityId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "InfoItemDto": {
+        "type": "object",
+        "title": "InfoItemDto",
+        "required": [
+          "id",
+          "text",
+          "displayName",
+          "draft",
+          "rumor",
+          "updatedAt",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "rumor": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "about": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AboutEntityDto"
+            }
+          }
+        }
+      },
       "FragmentPartDto": {
         "type": "object",
         "title": "FragmentPartDto",
@@ -3595,7 +4128,9 @@
           "type",
           "id",
           "name",
-          "approximate"
+          "approximate",
+          "draft",
+          "rumor"
         ],
         "properties": {
           "type": {
@@ -3629,6 +4164,12 @@
             }
           },
           "approximate": {
+            "type": "boolean"
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "rumor": {
             "type": "boolean"
           }
         }

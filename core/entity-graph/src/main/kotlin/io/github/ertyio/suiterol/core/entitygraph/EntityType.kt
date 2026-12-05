@@ -14,4 +14,7 @@ enum class EntityType {
 
     /** A group such as a guild, a cult or a family. */
     ORGANIZATION,
+
+    /** A piece of information about the world (a clue, a rumour, a fact). */
+    INFORMATION,
 }

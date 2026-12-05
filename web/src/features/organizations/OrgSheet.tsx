@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Alert, Box, Group, Loader, Stack, Text, Textarea, TextInput, Title } from "@mantine/core";
+import { Alert, Box, Group, Loader, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,7 +8,9 @@ import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { DuplicateNameDialog } from "../../components/DuplicateNameDialog";
 import { refLabel } from "../../components/EntitySelect";
+import { InformationBlock } from "../../components/InformationBlock";
 import { SecretPart } from "../../components/SecretPart";
+import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
@@ -195,11 +197,10 @@ function OrgForm({
             {...disambiguator.inputProps}
             error={state.fieldErrors.disambiguator}
           />
-          <Textarea
+          <RichTextEditor
             label={t("organizations.fields.description")}
-            {...description.inputProps}
+            {...description.editorProps}
             error={state.fieldErrors.description}
-            minRows={3}
           />
           <OrganizationTypesInput
             types={types}
@@ -211,13 +212,12 @@ function OrgForm({
           />
           <OrgMembers campaignId={campaignId} organizationId={organization.id} />
           <OrgLocations campaignId={campaignId} organizationId={organization.id} />
+          <InformationBlock campaignId={campaignId} entityId={organization.id} />
           <SecretPart>
-            <Textarea
-              aria-label={t("secret.title")}
-              {...secret.inputProps}
+            <RichTextEditor
+              ariaLabel={t("secret.title")}
+              {...secret.editorProps}
               error={state.fieldErrors.secret}
-              minRows={3}
-              autosize
             />
           </SecretPart>
         </Stack>

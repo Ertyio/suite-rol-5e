@@ -17,3 +17,8 @@ class EntityNotFound(
 class LinkNotFound(
     val linkId: Uuid,
 ) : LinkError("link $linkId not found")
+
+/** The id of an `ABOUT` target is not a PC, NPC, location or organization of the campaign. */
+class AboutTargetNotFound(
+    val entityId: Uuid,
+) : LinkError("entity $entityId is not a PC, NPC, location or organization of the campaign")

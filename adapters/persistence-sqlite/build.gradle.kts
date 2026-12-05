@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":features:player-characters"))
     implementation(project(":features:organizations"))
     implementation(project(":features:search"))
+    implementation(project(":features:information"))
     api(libs.sqldelight.sqlite.driver)
     implementation(libs.sqlite.jdbc)
 }

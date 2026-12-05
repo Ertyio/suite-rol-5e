@@ -49,3 +49,22 @@ Característica: Un mundo conectado
     Entonces veo la organización "Gremio de la Marea" como resultado con el distintivo "Organización"
     Cuando elijo el resultado "Gremio de la Marea"
     Entonces se abre la ficha de "Gremio de la Marea" y muestra a "Elira" entre sus miembros
+
+  @spec-006 @ui @FR-004 @FR-005 @FR-009 @FR-011 @FR-012 @FR-013 @FR-016 @T06
+  Escenario: Apuntar el rumor del puerto, vincularlo a Puerto Gris y encontrarlo desde la vista
+    Dado que abro la página de inicio
+    Cuando creo la campaña "La Costa Rota" desde la lista de campañas
+    Y abro la campaña "La Costa Rota"
+    Y voy a la sección "Ubicaciones" y creo la ubicación "Puerto Gris"
+    Y voy a la sección "Información" y pulso "Nueva información"
+    Y escribo el texto "Dicen que el faro de Puerto Gris lleva dos noches apagado y nadie sabe por qué"
+    Y confirmo la creación
+    Entonces se abre la ficha de "Dicen que el faro de Puerto Gris lleva dos noches apagado y…"
+    Cuando activo el interruptor "Creencia o rumor"
+    Y pulso "Vincular a…" y elijo la ubicación "Puerto Gris"
+    Entonces la ficha muestra "Vinculada a" "Puerto Gris" y la marca "Rumor"
+    Cuando voy a la sección "Información"
+    Y elijo el filtro "Rumor" con el valor "Solo rumores"
+    Entonces veo "Dicen que el faro de Puerto Gris lleva dos noches apagado y…" con la insignia "Rumor" y vinculada a "Puerto Gris"
+    Cuando pulso Ctrl+K y escribo "faro"
+    Entonces veo la información "Dicen que el faro de Puerto Gris lleva dos noches apagado y…" como resultado con la insignia "Rumor"

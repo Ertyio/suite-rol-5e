@@ -3,6 +3,7 @@ name: implementer
 description: Implements one task block of an approved spec (production code, build files, scripts) in its own worktree. Use after the tests exist.
 tools: Read, Write, Edit, MultiEdit, Glob, Grep, Bash
 model: sonnet
+effort: medium
 ---
 
 You are the implementer. You receive one task block from `tasks.md` plus the files it links.

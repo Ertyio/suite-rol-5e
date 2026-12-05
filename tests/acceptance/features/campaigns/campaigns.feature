@@ -294,3 +294,23 @@ Característica: Campañas
       | método | ruta                                  |
       | GET    | /api/campaigns/{campaignId}           |
       | GET    | /api/campaigns/{campaignId}/search?q=a |
+
+  @spec-006 @api @FR-020 @T03
+  Escenario: La campaña cuenta también su información
+    Dado que existe la campaña "La Costa Rota"
+    Y que existe la información "Valther vende mapas falsos"
+    Y que existe la información "El faro lleva dos noches apagado"
+    Y que existe el PNJ "Elira"
+    Cuando consulto la campaña "La Costa Rota"
+    Entonces la respuesta tiene el estado 200
+    Y el campo "contents.information" de la respuesta es el número 2
+    Y el campo "contents.npcs" de la respuesta es el número 1
+    Cuando elimino la información "El faro lleva dos noches apagado"
+    Y consulto la campaña "La Costa Rota"
+    Entonces el campo "contents.information" de la respuesta es el número 1
+
+  @spec-006 @ui @FR-020 @T06
+  Escenario: El diálogo de eliminar muestra también la información
+    Dado que existe la campaña "La Costa Rota" con 1 PJ, 2 PNJs, 1 ubicación, 1 organización y 3 informaciones
+    Cuando pido eliminar la campaña "La Costa Rota" en la lista de campañas
+    Entonces veo que contiene 1 PJ, 2 PNJs, 1 ubicación, 1 organización y 3 informaciones

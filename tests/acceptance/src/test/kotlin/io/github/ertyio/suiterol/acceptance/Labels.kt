@@ -28,7 +28,13 @@ object Labels {
     private val attitudes =
         mapOf("Confía" to "TRUSTS", "Neutral" to "NEUTRAL", "Desconfía" to "DISTRUSTS", "Hostil" to "HOSTILE")
     private val searchTypes =
-        mapOf("PNJ" to "NPC", "PJ" to "PC", "ubicación" to "LOCATION", "organización" to "ORGANIZATION")
+        mapOf(
+            "PNJ" to "NPC",
+            "PJ" to "PC",
+            "ubicación" to "LOCATION",
+            "organización" to "ORGANIZATION",
+            "información" to "INFORMATION",
+        )
 
     fun partyStance(label: String): String = lookup(partyStances, label, "party stance")
 

@@ -130,21 +130,21 @@ describe("NpcsPage", () => {
 
   it("saves a field when it loses focus, sending only that field, and null to clear", async () => {
     const user = userEvent.setup();
-    const full = { ...elira, description: "Mercader del puerto", roles: ["mercader"] };
+    const full = { ...elira, motivations: "Mercader del puerto", roles: ["mercader"] };
     const calls = stubApi([full], (request) => {
-      if (request.method === "PATCH") return Response.json({ ...full, description: undefined });
+      if (request.method === "PATCH") return Response.json({ ...full, motivations: undefined });
     });
     renderAt(`/campaigns/${campaignId}/npcs/${full.id}`);
 
-    const description = await screen.findByLabelText("Descripción");
-    await waitFor(() => expect(description).toHaveValue("Mercader del puerto"));
+    const motivations = await screen.findByLabelText("Motivaciones");
+    await waitFor(() => expect(motivations).toHaveValue("Mercader del puerto"));
     expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
-    await user.clear(description);
+    await user.clear(motivations);
     await user.tab();
 
     await waitFor(() => expect(calls.some((c) => c.method === "PATCH")).toBe(true));
     expect(calls.filter((c) => c.method === "PATCH").map((c) => c.body)).toEqual([
-      { description: null },
+      { motivations: null },
     ]);
     expect(await screen.findByText("Guardado")).toBeInTheDocument();
   });
@@ -184,10 +184,10 @@ describe("NpcsPage", () => {
     const calls = stubApi([elira]);
     renderAt(`/campaigns/${campaignId}/npcs/${elira.id}`);
 
-    const description = await screen.findByLabelText("Descripción");
-    await user.type(description, "Vende mapas{Enter}");
+    const motivations = await screen.findByLabelText("Motivaciones");
+    await user.type(motivations, "Vende mapas{Enter}");
 
-    expect(description).toHaveValue("Vende mapas\n");
+    expect(motivations).toHaveValue("Vende mapas\n");
     expect(calls.some((c) => c.method === "PATCH")).toBe(false);
   });
 
@@ -215,26 +215,26 @@ describe("NpcsPage", () => {
         patches += 1;
         const body = await request.clone().json();
         if (patches === 1) await gate;
-        return Response.json({ ...elira, description: body.description });
+        return Response.json({ ...elira, motivations: body.motivations });
       }
     });
     renderAt(`/campaigns/${campaignId}/npcs/${elira.id}`);
 
-    const description = await screen.findByLabelText("Descripción");
-    await user.type(description, "Uno");
+    const motivations = await screen.findByLabelText("Motivaciones");
+    await user.type(motivations, "Uno");
     await user.tab();
     await waitFor(() => expect(patches).toBe(1));
-    await user.type(description, " dos");
+    await user.type(motivations, " dos");
     await user.tab();
     release();
 
     await waitFor(() =>
       expect(calls.filter((c) => c.method === "PATCH").map((c) => c.body)).toEqual([
-        { description: "Uno" },
-        { description: "Uno dos" },
+        { motivations: "Uno" },
+        { motivations: "Uno dos" },
       ]),
     );
-    await waitFor(() => expect(description).toHaveValue("Uno dos"));
+    await waitFor(() => expect(motivations).toHaveValue("Uno dos"));
   });
 
   it("suggests used roles while typing and accepts a new one", async () => {
@@ -363,12 +363,12 @@ describe("NpcsPage", () => {
     });
     renderAt(`/campaigns/${campaignId}/npcs/${elira.id}`);
 
-    const description = await screen.findByLabelText("Descripción");
-    await user.type(description, "Vende mapas");
+    const motivations = await screen.findByLabelText("Motivaciones");
+    await user.type(motivations, "Vende mapas");
     await user.tab();
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
-    expect(description).toHaveValue("Vende mapas");
+    expect(motivations).toHaveValue("Vende mapas");
   });
 
   describe("renaming into a repeated name", () => {

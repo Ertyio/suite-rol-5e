@@ -15,9 +15,11 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
+import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import type { components } from "../../api/schema";
 import { parseProblem } from "../../api/problems";
+import { InformationBlock } from "../../components/InformationBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { AttitudeBlock } from "./AttitudeBlock";
 import { NARRATIVE_STATUSES, PARTY_STANCES } from "./npcDimensions";
@@ -212,11 +214,10 @@ function NpcForm({
             {...disambiguator.inputProps}
             error={state.fieldErrors.disambiguator}
           />
-          <Textarea
+          <RichTextEditor
             label={t("npcs.fields.description")}
-            {...description.inputProps}
+            {...description.editorProps}
             error={state.fieldErrors.description}
-            minRows={3}
           />
           <Textarea
             label={t("npcs.fields.motivations")}
@@ -257,13 +258,12 @@ function NpcForm({
           <FrequentedLocations campaignId={campaignId} npcId={npc.id} />
           <NpcOrganizations campaignId={campaignId} npcId={npc.id} />
           <AttitudeBlock campaignId={campaignId} npcId={npc.id} />
+          <InformationBlock campaignId={campaignId} entityId={npc.id} />
           <SecretPart>
-            <Textarea
-              aria-label={t("secret.title")}
-              {...secret.inputProps}
+            <RichTextEditor
+              ariaLabel={t("secret.title")}
+              {...secret.editorProps}
               error={state.fieldErrors.secret}
-              minRows={3}
-              autosize
             />
           </SecretPart>
         </Stack>

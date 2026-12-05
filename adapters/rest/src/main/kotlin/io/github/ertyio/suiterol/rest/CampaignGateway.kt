@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.campaign.application.ListCampaigns
 import io.github.ertyio.suiterol.core.campaign.application.OpenCampaign
 import io.github.ertyio.suiterol.core.campaign.application.UpdateCampaign
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.features.information.application.InformationUseCases
 import io.github.ertyio.suiterol.features.links.application.LinkUseCases
 import io.github.ertyio.suiterol.features.locations.application.LocationUseCases
 import io.github.ertyio.suiterol.features.npcs.application.NpcUseCases
@@ -47,6 +48,9 @@ interface CampaignServices {
 
     /** The organizations of the campaign. */
     val organizations: OrganizationUseCases
+
+    /** The information items of the campaign. */
+    val information: InformationUseCases
 }
 
 /** Port of the routes towards the composition root (plan 004 section 2.5). */

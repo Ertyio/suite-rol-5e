@@ -540,3 +540,118 @@ Característica: Búsqueda directa
     Entonces los resultados no incluyen a "Kael"
     Cuando busco "lucía"
     Entonces los resultados incluyen a "Kael"
+
+  @spec-006 @api @FR-016 @T04
+  Escenario: Encontrar una información por su texto
+    Dado que existe la información "Valther vende mapas falsos en el muelle"
+    Cuando busco "mapas"
+    Entonces la respuesta tiene el estado 200
+    Y los resultados incluyen a "Valther vende mapas falsos en el muelle"
+    Y el resultado "Valther vende mapas falsos en el muelle" es de tipo "INFORMATION"
+    Y el resultado "Valther vende mapas falsos en el muelle" indica la coincidencia en "text"
+    Y el fragmento del resultado "Valther vende mapas falsos en el muelle" resalta "mapas"
+
+  @spec-006 @api @FR-016 @T04
+  Escenario: Encontrar una información por su título
+    Dado que existe la información "Vende copias falsas en el muelle" con el título "Los mapas de Valther"
+    Cuando busco "mapas"
+    Entonces los resultados incluyen a "Los mapas de Valther"
+    Y el resultado "Los mapas de Valther" es de tipo "INFORMATION"
+    Y el resultado "Los mapas de Valther" no indica campo de coincidencia
+
+  @spec-006 @api @FR-016 @T04
+  Escenario: El título va antes que el texto
+    Dado que existe la información "Valther guarda un mapa del faro"
+    Y que existe la información "Vende copias falsas" con el título "Mapa del muelle"
+    Cuando busco "mapa"
+    Entonces el primer resultado es "Mapa del muelle"
+    Y el resultado "Mapa del muelle" aparece antes que "Valther guarda un mapa del faro"
+
+  @spec-006 @api @FR-017 @T04
+  Escenario: Filtrar la búsqueda por información
+    Dado que existe la información "Valther vende mapas falsos"
+    Y que existe el PNJ "Mapas Viejos"
+    Y que existe la ubicación "Taller de mapas"
+    Cuando busco "mapas" filtrando por los tipos "información"
+    Entonces la respuesta tiene el estado 200
+    Y los resultados incluyen a "Valther vende mapas falsos"
+    Y los resultados no incluyen a "Mapas Viejos"
+    Y los resultados no incluyen a "Taller de mapas"
+    Cuando busco "mapas" filtrando por los tipos "PNJ; ubicación"
+    Entonces los resultados no incluyen a "Valther vende mapas falsos"
+    Y los resultados incluyen a "Mapas Viejos"
+    Cuando busco "mapas"
+    Entonces los resultados incluyen a "Valther vende mapas falsos"
+    Y los resultados incluyen a "Mapas Viejos"
+
+  @spec-006 @api @FR-016 @FR-017 @T04
+  Escenario: El filtro de búsqueda acepta INFORMATION
+    Dado que existe la información "Valther vende mapas falsos"
+    Cuando busco "mapas" filtrando por los tipos "información"
+    Entonces la respuesta tiene el estado 200
+    Y hay 1 resultados
+
+  @spec-006 @api @FR-016 @T04
+  Escenario: La búsqueda no excluye borradores ni rumores
+    Dado que existe la información "Valther vende mapas falsos"
+    Y que existe la información "Valther cobra por los mapas"
+    Y que la información "Valther vende mapas falsos" es un borrador
+    Y que la información "Valther cobra por los mapas" es un rumor
+    Cuando busco "mapas"
+    Entonces los resultados incluyen a "Valther vende mapas falsos"
+    Y los resultados incluyen a "Valther cobra por los mapas"
+
+  @spec-006 @api @FR-018 @T04
+  Escenario: Encontrar una palabra en negrita
+    Dado que existe la información "El Gremio esconde un **tesoro** bajo el faro" con el título "El tesoro del faro"
+    Cuando busco "tesoro"
+    Entonces los resultados incluyen a "El tesoro del faro"
+    Cuando busco "esconde"
+    Entonces el resultado "El tesoro del faro" indica la coincidencia en "text"
+
+  @spec-006 @api @FR-018 @T04
+  Escenario: Encontrar una palabra en negrita de la descripción de un PNJ
+    Dado que existe el PNJ "Elira" con la descripción "Guarda un **tesoro** del Gremio de la Marea"
+    Cuando busco "tesoro"
+    Entonces los resultados incluyen a "Elira"
+    Y el resultado "Elira" indica la coincidencia en "description"
+    Y el fragmento del resultado "Elira" resalta "tesoro"
+
+  @spec-006 @api @FR-018 @T04
+  Escenario: El fragmento no muestra la sintaxis Markdown
+    Dado que existe la información con el título "Lo que se dice del faro" y el texto:
+      """
+      ## Rumores
+
+      - El Gremio esconde un **tesoro** y [un mapa](https://example.org)
+      """
+    Cuando busco "mapa"
+    Entonces los resultados incluyen a "Lo que se dice del faro"
+    Y el fragmento del resultado "Lo que se dice del faro" resalta "mapa"
+    Y el fragmento del resultado "Lo que se dice del faro" no contiene "**"
+    Y el fragmento del resultado "Lo que se dice del faro" no contiene "]("
+    Y el fragmento del resultado "Lo que se dice del faro" no contiene "##"
+
+  @spec-006 @api @FR-019 @T04
+  Escenario: Una información vinculada no hace que la entidad coincida con su texto
+    Dado que existe el PNJ "Elira"
+    Y que existe la información "Elira guarda un tesoro bajo el faro"
+    Y que la información "Elira guarda un tesoro bajo el faro" está vinculada a la entidad de tipo "PNJ" "Elira"
+    Cuando busco "tesoro"
+    Entonces los resultados incluyen a "Elira guarda un tesoro bajo el faro"
+    Y los resultados no incluyen a "Elira"
+    Cuando busco "elira"
+    Entonces los resultados incluyen a "Elira"
+    Y el resultado "Elira" es de tipo "NPC"
+
+  @spec-006 @api @FR-018 @FR-021 @T04
+  Escenario: Editar o eliminar una información actualiza la búsqueda
+    Dado que existe la información "Valther vende mapas falsos"
+    Cuando cambio el texto de la información "Valther vende mapas falsos" a "Valther vende brújulas"
+    Y busco "mapas"
+    Entonces los resultados no incluyen a "Valther vende brújulas"
+    Cuando busco "brújulas"
+    Entonces los resultados incluyen a "Valther vende brújulas"
+    Cuando elimino la información "Valther vende brújulas"
+    Y busco "brújulas"
+    Entonces hay 0 resultados

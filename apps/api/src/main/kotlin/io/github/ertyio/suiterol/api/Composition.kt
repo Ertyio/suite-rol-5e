@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.api
 
+import io.github.ertyio.suiterol.adapters.markdown.MarkdownPlainText
 import io.github.ertyio.suiterol.adapters.persistencesqlite.CampaignConnection
 import io.github.ertyio.suiterol.adapters.persistencesqlite.CampaignDatabases
 import io.github.ertyio.suiterol.adapters.persistencesqlite.IndexDatabase
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignCatalog
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorage
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRunner
+import io.github.ertyio.suiterol.adapters.persistencesqlite.information.SqliteInfoItemRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.links.SqliteLinkRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.locations.SqliteLocationRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.npcs.SqliteNpcRepository
@@ -26,6 +28,21 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
+import io.github.ertyio.suiterol.features.information.application.AboutLinks
+import io.github.ertyio.suiterol.features.information.application.CreateInfoItem
+import io.github.ertyio.suiterol.features.information.application.DeleteInfoItem
+import io.github.ertyio.suiterol.features.information.application.GetInfoItem
+import io.github.ertyio.suiterol.features.information.application.InfoItemDescriber
+import io.github.ertyio.suiterol.features.information.application.InfoSearchIndexer
+import io.github.ertyio.suiterol.features.information.application.InformationUseCases
+import io.github.ertyio.suiterol.features.information.application.LinkAbout
+import io.github.ertyio.suiterol.features.information.application.ListInfoItems
+import io.github.ertyio.suiterol.features.information.application.UnlinkAbout
+import io.github.ertyio.suiterol.features.information.application.UpdateInfoItem
+import io.github.ertyio.suiterol.features.links.application.AboutSources
+import io.github.ertyio.suiterol.features.links.application.AboutTargets
+import io.github.ertyio.suiterol.features.links.application.AddAbout
 import io.github.ertyio.suiterol.features.links.application.AddFrequents
 import io.github.ertyio.suiterol.features.links.application.AddMember
 import io.github.ertyio.suiterol.features.links.application.AddOperatesIn
@@ -47,6 +64,8 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationDetails
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfLocation
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
+import io.github.ertyio.suiterol.features.links.application.RemoveAbout
+import io.github.ertyio.suiterol.features.links.application.RemoveAllAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
 import io.github.ertyio.suiterol.features.links.application.RemoveMember
@@ -95,6 +114,8 @@ import io.github.ertyio.suiterol.features.playercharacters.application.PcSearchI
 import io.github.ertyio.suiterol.features.playercharacters.application.PcUseCases
 import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
 import io.github.ertyio.suiterol.features.search.application.IndexDocument
+import io.github.ertyio.suiterol.features.search.application.RemoveDocument
+import io.github.ertyio.suiterol.features.search.application.ResultSummaries
 import io.github.ertyio.suiterol.features.search.application.SearchEntities
 import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.CampaignServices
@@ -128,6 +149,7 @@ class Composition(
                         EntityType.LOCATION to SqliteLocationRepository(connection.database).count(),
                         EntityType.PC to SqlitePcRepository(connection.database).count(),
                         EntityType.ORGANIZATION to SqliteOrganizationRepository(connection.database).count(),
+                        EntityType.INFORMATION to SqliteInfoItemRepository(connection.database).count(),
                     )
                 }
         }
@@ -208,10 +230,10 @@ private fun LocationRef.toSummary() = EntitySummary(EntityRef(EntityType.LOCATIO
  */
 private class SearchReindexer(
     private val describers: Map<EntityType, EntityDescriber>,
-    private val index: IndexDocument,
+    private val index: (SearchDocument) -> Unit,
 ) {
     fun reindex(ref: EntityRef) {
-        describers[ref.type]?.searchDocument(ref.id)?.let(index::invoke)
+        describers[ref.type]?.searchDocument(ref.id)?.let(index)
     }
 }
 
@@ -237,6 +259,8 @@ private fun describersOf(
     locationRepository: SqliteLocationRepository,
     pcRepository: SqlitePcRepository,
     organizationRepository: SqliteOrganizationRepository,
+    infoItemRepository: SqliteInfoItemRepository,
+    plainText: MarkdownPlainText,
     frequentedNames: FrequentedLocationNames,
     npcOrganizationNames: MemberOrganizationNames,
     pcOrganizationNames: PcOrganizationNames,
@@ -246,6 +270,7 @@ private fun describersOf(
         LocationDescriber(locationRepository),
         PcDescriber(pcRepository, pcOrganizationNames),
         OrganizationDescriber(organizationRepository),
+        InfoItemDescriber(infoItemRepository, plainText),
     ).associateBy { it.type }
 
 /** The organizations a member belongs to, as search text: "Name Disambiguator", each once (FR-022). */
@@ -266,13 +291,16 @@ private class CampaignWiring(
     connection: CampaignConnection,
     clock: Clock,
 ) : CampaignServices {
+    private val plainText = MarkdownPlainText()
     private val searchStore = SqliteSearchIndexStore(connection.database, connection.driver)
-    private val index = IndexDocument(searchStore)
+    private val index = IndexDocument(searchStore, plainText)
+    private val indexEntity: (SearchDocument) -> Unit = { index(it) }
     private val transactions = SqliteTransactionRunner(connection.database)
     private val locationRepository = SqliteLocationRepository(connection.database)
     private val npcRepository = SqliteNpcRepository(connection.database)
     private val pcRepository = SqlitePcRepository(connection.database)
     private val organizationRepository = SqliteOrganizationRepository(connection.database)
+    private val infoItemRepository = SqliteInfoItemRepository(connection.database)
     private val linkRepository = SqliteLinkRepository(connection.database)
     private val frequentedNames = FrequentedLocationNames { npcId -> frequentedLocationNames(links, npcId) }
     private val npcOrganizationNames = MemberOrganizationNames { organizationNames(links, it) }
@@ -283,12 +311,18 @@ private class CampaignWiring(
             locationRepository,
             pcRepository,
             organizationRepository,
+            infoItemRepository,
+            plainText,
             frequentedNames,
             npcOrganizationNames,
             pcOrganizationNames,
         )
+
+    private fun resultSummaries() =
+        ResultSummaries { refs -> refs.mapNotNull { describers[it.type]?.summary(it.id) }.associateBy { it.ref } }
+
     private val directory = EntityDirectory { ref -> describers[ref.type]?.summary(ref.id) }
-    private val reindexer = SearchReindexer(describers, index)
+    private val reindexer = SearchReindexer(describers, indexEntity)
     private val tree = LocationHierarchy { locations }
     private val npcsOfLocation = NpcsOfLocation(linkRepository, directory, tree)
     private val reindexNpc = FrequentsChanged { npcId -> reindexer.reindex(EntityRef(EntityType.NPC, npcId)) }
@@ -298,15 +332,16 @@ private class CampaignWiring(
             organizationRepository.find(id)?.let { OrganizationInfo(it.types, it.description) }
         }
 
-    override val search = SearchEntities(searchStore)
+    override val search = SearchEntities(searchStore, resultSummaries())
     override val locations: LocationUseCases = locationUseCases(clock)
     override val links: LinkUseCases = linkUseCases(clock)
     override val npcs: NpcUseCases = npcUseCases(clock)
     override val playerCharacters: PcUseCases = pcUseCases(clock)
     override val organizations: OrganizationUseCases = organizationUseCases(clock)
+    override val information: InformationUseCases = informationUseCases(clock)
 
     private fun locationUseCases(clock: Clock): LocationUseCases {
-        val indexer = LocationSearchIndexer(index::invoke)
+        val indexer = LocationSearchIndexer(indexEntity)
         val reindexNpcs =
             LocationRenamedOrMoved { locationId ->
                 npcsOfLocation(locationId, includeContained = true)
@@ -346,10 +381,15 @@ private class CampaignWiring(
             organizationsOfLocation = OrganizationsOfLocation(linkRepository, directory, tree),
             highlightRelation = HighlightRelation(linkRepository, directory, transactions, clock),
             unhighlightRelation = UnhighlightRelation(linkRepository, directory, transactions),
+            addAbout = AddAbout(linkRepository, directory, transactions, clock),
+            removeAbout = RemoveAbout(linkRepository, transactions),
+            aboutTargets = AboutTargets(linkRepository, directory),
+            aboutSources = AboutSources(linkRepository),
+            removeAllAbout = RemoveAllAbout(linkRepository, transactions),
         )
 
     private fun npcUseCases(clock: Clock): NpcUseCases {
-        val indexer = NpcSearchIndexer(index::invoke)
+        val indexer = NpcSearchIndexer(indexEntity)
         val create = CreateNpc(npcRepository, indexer, transactions, clock)
         return NpcUseCases(
             create = create,
@@ -367,7 +407,7 @@ private class CampaignWiring(
     }
 
     private fun pcUseCases(clock: Clock): PcUseCases {
-        val indexer = PcSearchIndexer(index::invoke)
+        val indexer = PcSearchIndexer(indexEntity)
         return PcUseCases(
             create = CreatePc(pcRepository, indexer, transactions, clock),
             get = GetPc(pcRepository),
@@ -377,7 +417,7 @@ private class CampaignWiring(
     }
 
     private fun organizationUseCases(clock: Clock): OrganizationUseCases {
-        val indexer = OrganizationSearchIndexer(index::invoke)
+        val indexer = OrganizationSearchIndexer(indexEntity)
         val reindexMembers =
             OrganizationRenamed { organizationId ->
                 links.membersOfOrganization(organizationId).forEach { reindexer.reindex(it.member.ref) }
@@ -390,4 +430,51 @@ private class CampaignWiring(
             typeSuggestions = SuggestOrganizationTypes(organizationRepository),
         )
     }
+
+    private fun informationUseCases(clock: Clock): InformationUseCases {
+        val indexer = InfoItemIndexer(index, RemoveDocument(searchStore))
+        val about = LinkedAbout { links }
+        return InformationUseCases(
+            create = CreateInfoItem(infoItemRepository, indexer, about, plainText, transactions, clock),
+            get = GetInfoItem(infoItemRepository, about, plainText),
+            update = UpdateInfoItem(infoItemRepository, indexer, about, plainText, transactions, clock),
+            list = ListInfoItems(infoItemRepository, about, plainText),
+            link = LinkAbout(infoItemRepository, about, transactions, clock),
+            unlink = UnlinkAbout(infoItemRepository, about, transactions, clock),
+            delete = DeleteInfoItem(infoItemRepository, indexer, about, transactions),
+        )
+    }
+}
+
+/** The search index as `information` sees it. */
+private class InfoItemIndexer(
+    private val index: IndexDocument,
+    private val remove: RemoveDocument,
+) : InfoSearchIndexer {
+    override fun index(document: SearchDocument) = index.invoke(document)
+
+    override fun remove(ref: EntityRef) = remove.invoke(ref)
+}
+
+/** The `ABOUT` links as `information` sees them, over the `links` use cases (ADR-0002: no feature imports another). */
+private class LinkedAbout(
+    private val linksProvider: () -> LinkUseCases,
+) : AboutLinks {
+    private val links get() = linksProvider()
+
+    override fun add(
+        itemId: Uuid,
+        entityId: Uuid,
+    ) = links.addAbout(itemId, entityId)
+
+    override fun remove(
+        itemId: Uuid,
+        entityId: Uuid,
+    ) = links.removeAbout(itemId, entityId)
+
+    override fun targetsOf(itemIds: Collection<Uuid>) = links.aboutTargets(itemIds)
+
+    override fun itemsAbout(entityId: Uuid) = links.aboutSources(entityId)
+
+    override fun removeAll(itemId: Uuid) = links.removeAllAbout(itemId)
 }

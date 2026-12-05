@@ -17,7 +17,7 @@ import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
 /** A store over a list of documents: a word matches by prefix or exactly, per field, ignoring case. */
-private class FakeStore : SearchIndexStore {
+internal class FakeStore : SearchIndexStore {
     val documents = mutableMapOf<EntityRef, List<SearchField>>()
     val findCalls = mutableListOf<List<List<TermAlternative>>>()
 
@@ -54,7 +54,7 @@ private class FakeStore : SearchIndexStore {
                     } else {
                         perWord.flatten().first { it.key !in nameFields }
                     }
-                val name = fields.first { it.key == "name" }.text
+                val name = fields.firstOrNull { it.key == "name" }?.text.orEmpty()
                 val disambiguator = fields.firstOrNull { it.key == "disambiguator" }?.text
                 IndexHit(ref, name, disambiguator, row.key, listOf(FragmentPart(row.text, true)))
             }

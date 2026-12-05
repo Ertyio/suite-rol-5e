@@ -92,6 +92,24 @@ class SqliteLinkRepository(
         sourceId: Uuid,
     ): List<Link> = queries.selectFromSource(kind.name, sourceId.toString(), ::row).executeAsList()
 
+    override fun fromSources(
+        kind: LinkKind,
+        sourceIds: Collection<Uuid>,
+    ): List<Link> {
+        if (sourceIds.isEmpty()) return emptyList()
+        return queries.selectFromSources(kind.name, sourceIds.map { it.toString() }, ::row).executeAsList()
+    }
+
+    override fun deleteFromSource(
+        kind: LinkKind,
+        sourceId: Uuid,
+    ) {
+        database.transaction {
+            queries.deleteHighlightsOfSource(kind.name, sourceId.toString())
+            queries.deleteFromSource(kind.name, sourceId.toString())
+        }
+    }
+
     override fun toTargets(
         kind: LinkKind,
         targetIds: Collection<Uuid>,

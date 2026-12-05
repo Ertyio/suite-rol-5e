@@ -8,7 +8,6 @@ import {
   Stack,
   Tabs,
   Text,
-  Textarea,
   TextInput,
   Title,
 } from "@mantine/core";
@@ -20,9 +19,12 @@ import type { components } from "../../api/schema";
 import { DuplicateNameDialog } from "../../components/DuplicateNameDialog";
 import { refLabel } from "../../components/EntitySelect";
 import { PortraitSlot } from "../../components/PortraitSlot";
+import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
+import { InformationBlock } from "../../components/InformationBlock";
+import { useEntityInformation } from "../../components/useEntityInformation";
 import { HighlightsTab, NpcsTab, OrganizationsTab, usePcRelations } from "./PcRelations";
 
 type Pc = components["schemas"]["PlayerCharacterDto"];
@@ -157,6 +159,7 @@ function PcForm({
   const heading = refLabel({ name: saved.name, disambiguator: saved.disambiguator });
   const npcCount = relations.attitudes.data?.length ?? 0;
   const organizationCount = relations.organizations.data?.length ?? 0;
+  const informationCount = useEntityInformation(campaignId, pc.id).data?.length ?? 0;
 
   return (
     <>
@@ -212,6 +215,9 @@ function PcForm({
               <Tabs.Tab value="organizations">
                 {t("pcs.tabs.organizations", { count: organizationCount })}
               </Tabs.Tab>
+              <Tabs.Tab value="information">
+                {t("pcs.tabs.information", { count: informationCount })}
+              </Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="highlights" pt="md">
               <HighlightsTab campaignId={campaignId} pcId={pc.id} relations={relations} />
@@ -223,17 +229,15 @@ function PcForm({
                   {...player.inputProps}
                   error={state.fieldErrors.player}
                 />
-                <Textarea
+                <RichTextEditor
                   label={t("pcs.fields.description")}
-                  {...description.inputProps}
+                  {...description.editorProps}
                   error={state.fieldErrors.description}
-                  minRows={3}
                 />
-                <Textarea
+                <RichTextEditor
                   label={t("pcs.fields.bonds")}
-                  {...bonds.inputProps}
+                  {...bonds.editorProps}
                   error={state.fieldErrors.bonds}
-                  minRows={3}
                 />
               </Stack>
             </Tabs.Panel>
@@ -242,6 +246,9 @@ function PcForm({
             </Tabs.Panel>
             <Tabs.Panel value="organizations" pt="md">
               <OrganizationsTab campaignId={campaignId} pcId={pc.id} relations={relations} />
+            </Tabs.Panel>
+            <Tabs.Panel value="information" pt="md">
+              <InformationBlock campaignId={campaignId} entityId={pc.id} titled={false} />
             </Tabs.Panel>
           </Tabs>
         </Stack>

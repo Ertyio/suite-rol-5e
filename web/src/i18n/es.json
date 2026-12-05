@@ -50,7 +50,6 @@
       "title": "Eliminar campaña",
       "warning": "Se eliminará la campaña «{{name}}» con todo su contenido. No se puede deshacer.",
       "loading": "Comprobando el contenido de la campaña…",
-      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}} y {{organizations}}.",
       "pcs_one": "{{count}} PJ",
       "pcs_other": "{{count}} PJs",
       "npcs_one": "{{count}} PNJ",
@@ -61,7 +60,10 @@
       "organizations_other": "{{count}} organizaciones",
       "confirm": "Escribe el nombre de la campaña para confirmar",
       "submit": "Eliminar definitivamente",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}}, {{organizations}} y {{information}}.",
+      "information_one": "{{count}} información",
+      "information_other": "{{count}} informaciones"
     }
   },
   "shell": {
@@ -74,7 +76,8 @@
     "pcs": "PJs",
     "npcs": "PNJs",
     "locations": "Ubicaciones",
-    "organizations": "Organizaciones"
+    "organizations": "Organizaciones",
+    "information": "Información"
   },
   "npcs": {
     "title": "PNJs",
@@ -270,7 +273,8 @@
       "npc": "PNJ",
       "pc": "PJ",
       "location": "Ubicación",
-      "organization": "Organización"
+      "organization": "Organización",
+      "information": "Información"
     },
     "fields": {
       "name": "Nombre",
@@ -282,11 +286,17 @@
       "player": "Jugador",
       "bonds": "Vínculos",
       "secret": "Parte secreta",
-      "organizations": "Organizaciones"
+      "organizations": "Organizaciones",
+      "title": "Título",
+      "text": "Texto"
     },
     "filter": {
       "label": "Tipo de resultado",
       "all": "Todos"
+    },
+    "marks": {
+      "draft": "Borrador",
+      "rumor": "Rumor"
     }
   },
   "entitySelect": {
@@ -302,7 +312,14 @@
       "npc": "No hay PNJs que coincidan.",
       "pc": "No hay PJs que coincidan.",
       "organization": "No hay organizaciones que coincidan.",
-      "member": "No hay PNJs ni PJs que coincidan."
+      "member": "No hay PNJs ni PJs que coincidan.",
+      "entity": "No hay entidades que coincidan."
+    },
+    "types": {
+      "PC": "PJ",
+      "NPC": "PNJ",
+      "LOCATION": "Ubicación",
+      "ORGANIZATION": "Organización"
     }
   },
   "common": {
@@ -312,6 +329,20 @@
     "title": "Parte secreta",
     "unfold": "Desplegar",
     "fold": "Plegar"
+  },
+  "richText": {
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "h2": "Título",
+    "h3": "Subtítulo",
+    "bulletList": "Lista con viñetas",
+    "orderedList": "Lista numerada",
+    "link": "Enlace",
+    "unlink": "Quitar enlace",
+    "linkAddress": "Dirección del enlace",
+    "linkSave": "Guardar enlace",
+    "linkExternal": "Abrir en una pestaña nueva",
+    "linkInternal": "Abrir en la misma pestaña"
   },
   "relation": {
     "star": "Destacar la relación con {{name}}",
@@ -356,7 +387,8 @@
       "highlights": "Destacadas",
       "sheet": "Ficha",
       "npcs": "PNJs ({{count}})",
-      "organizations": "Organizaciones ({{count}})"
+      "organizations": "Organizaciones ({{count}})",
+      "information": "Información ({{count}})"
     },
     "highlights": {
       "empty": "Todavía no hay relaciones destacadas. En las pestañas «PNJs» y «Organizaciones», pulsa la estrella de una relación para verla aquí."
@@ -449,6 +481,94 @@
       "disambiguatorHelp": "Por ejemplo, «del norte».",
       "confirm": "Continuar con este distintivo",
       "cancel": "Cancelar"
+    }
+  },
+  "information": {
+    "title": "Información",
+    "marks": {
+      "draft": "Borrador",
+      "rumor": "Rumor"
+    },
+    "fields": {
+      "title": "Título",
+      "text": "Texto",
+      "draft": "Borrador",
+      "rumor": "Creencia o rumor"
+    },
+    "list": {
+      "label": "Lista de información",
+      "loading": "Cargando la información…",
+      "error": "No se pudo cargar la información.",
+      "empty": "Todavía no hay información. Una información es algo que has apuntado sobre el mundo: un hecho, una creencia o un rumor. Crea la primera.",
+      "noMatch": "Ninguna información coincide con los filtros.",
+      "clearFilters": "Quitar filtros",
+      "linkedTo": "Trata de"
+    },
+    "filters": {
+      "label": "Filtros de la información",
+      "canon": {
+        "label": "Canon",
+        "all": "Todas",
+        "canon": "Canon",
+        "draft": "Borrador"
+      },
+      "rumor": {
+        "label": "Rumor",
+        "all": "Todas",
+        "only": "Solo rumores",
+        "none": "Sin rumores"
+      },
+      "linked": {
+        "label": "Vínculos",
+        "all": "Todas",
+        "linked": "Vinculadas",
+        "unlinked": "Sin vincular"
+      },
+      "entity": "Entidad"
+    },
+    "create": {
+      "open": "Nueva información",
+      "title": "Nueva información",
+      "submit": "Crear",
+      "cancel": "Cancelar",
+      "textRequired": "El texto es obligatorio"
+    },
+    "sheet": {
+      "label": "Ficha de {{name}}",
+      "none": "Elige una información de la lista o crea una nueva.",
+      "loading": "Cargando la ficha…",
+      "notFound": "No se encontró esa información.",
+      "error": "No se pudo cargar la ficha.",
+      "saved": "Guardado",
+      "textRequired": "El texto es obligatorio",
+      "menu": "Menú de la ficha",
+      "delete": "Eliminar",
+      "aboutTitle": "Vinculada a",
+      "aboutEmpty": "Todavía no trata de ninguna entidad.",
+      "linkOpen": "Vincular a…",
+      "linkLabel": "Entidad a la que vincular",
+      "unlink": "Quitar el vínculo con {{name}}",
+      "marks": "Marcas"
+    },
+    "delete": {
+      "title": "Eliminar información",
+      "message_zero": "Se eliminará la información",
+      "message_one": "Se eliminará la información y su vínculo",
+      "message_other": "Se eliminará la información y sus {{count}} vínculos",
+      "submit": "Eliminar definitivamente",
+      "cancel": "Cancelar"
+    },
+    "block": {
+      "title": "Información",
+      "loading": "Cargando la información…",
+      "error": "No se pudo cargar la información.",
+      "empty": "Sin información.",
+      "add": "Añadir información",
+      "link": "Vincular información existente",
+      "linkLabel": "Información existente",
+      "nothingFound": "No hay información que vincular.",
+      "unlink": "Quitar el vínculo con {{name}}",
+      "open": "Abrir {{name}}"
     }
   }
 }

@@ -64,6 +64,9 @@ export function DeleteCampaignModal({
                 organizations: t("campaigns.deleteDialog.organizations", {
                   count: contents.organizations,
                 }),
+                information: t("campaigns.deleteDialog.information", {
+                  count: contents.information,
+                }),
               })}
             </Text>
           )}

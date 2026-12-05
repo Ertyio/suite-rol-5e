@@ -2,8 +2,9 @@
 import { createMemoryHistory } from "@tanstack/react-router";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { AppProviders } from "../../app/AppProviders";
+import { selectAllText, stubEditorLayout } from "../../components/richTextTestUtils";
 import { createAppRouter } from "../../app/router";
 
 const campaignId = "0190a000-0000-7000-8000-000000000001";
@@ -233,18 +234,19 @@ describe("LocationsPage tree", () => {
 });
 
 describe("LocationSheet", () => {
+  beforeAll(stubEditorLayout);
   afterEach(() => vi.restoreAllMocks());
 
   it("shows the path, children and fields and saves a description on blur without a button", async () => {
     const user = userEvent.setup();
     const calls = stubApi((request) => {
       if (request.method === "PATCH")
-        return Response.json({ ...puerto, description: "Puerto pesquero" });
+        return Response.json({ ...puerto, description: "**Puerto de pescadores**" });
     });
     renderAt(`/campaigns/${campaignId}/locations/${ids.puerto}`);
 
     const description = await screen.findByLabelText("Descripción");
-    await waitFor(() => expect(description).toHaveValue("Puerto de pescadores"));
+    await waitFor(() => expect(description).toHaveTextContent("Puerto de pescadores"));
     expect(screen.getByTestId("location-path")).toHaveTextContent("Ruta: Puerto Gris");
     expect(
       within(screen.getByTestId("location-children")).getByText("La Sirena Varada"),
@@ -254,13 +256,13 @@ describe("LocationSheet", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
 
-    await user.clear(description);
-    await user.type(description, "Puerto pesquero");
+    selectAllText(description);
+    await user.click(screen.getByRole("button", { name: "Negrita" }));
     await user.tab();
 
     await waitFor(() => expect(calls.some((c) => c.method === "PATCH")).toBe(true));
     expect(calls.filter((c) => c.method === "PATCH").map((c) => c.body)).toEqual([
-      { description: "Puerto pesquero" },
+      { description: "**Puerto de pescadores**" },
     ]);
     expect(await screen.findByText("Guardado")).toBeInTheDocument();
   });

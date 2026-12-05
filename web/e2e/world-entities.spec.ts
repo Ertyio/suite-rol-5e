@@ -135,14 +135,14 @@ test("the secret part is the last block, opens folded every time and unfolds wit
   const toggle = secret.getByRole("button", { name: /Parte secreta/ });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(secret.getByTestId("lock-icon")).toBeVisible();
-  await expect(secret.locator("textarea")).toHaveCount(0);
+  await expect(secret.getByRole("textbox")).toHaveCount(0);
   expect(await secret.evaluate((element) => element.nextElementSibling === null)).toBe(true);
   await expect(secret).not.toContainText(/conoce|Solo el DM/i);
 
   await toggle.focus();
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(secret.getByLabel("Parte secreta")).toHaveValue("Es la espía del Culto del Abismo");
+  await expect(secret.getByLabel("Parte secreta")).toHaveText("Es la espía del Culto del Abismo");
 
   await page.reload();
   await expect(page.getByTestId("secret-part").getByRole("button")).toHaveAttribute(
