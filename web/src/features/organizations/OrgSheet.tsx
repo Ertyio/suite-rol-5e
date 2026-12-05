@@ -8,6 +8,7 @@ import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { DuplicateNameDialog } from "../../components/DuplicateNameDialog";
 import { refLabel } from "../../components/EntitySelect";
+import { InformationBlock } from "../../components/InformationBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
@@ -211,6 +212,7 @@ function OrgForm({
           />
           <OrgMembers campaignId={campaignId} organizationId={organization.id} />
           <OrgLocations campaignId={campaignId} organizationId={organization.id} />
+          <InformationBlock campaignId={campaignId} entityId={organization.id} />
           <SecretPart>
             <RichTextEditor
               ariaLabel={t("secret.title")}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
+  Badge,
   defaultOptionsFilter,
   Group,
   Select,
@@ -25,8 +26,9 @@ export function pathLabel(path: { name: string; disambiguator?: string | null }[
   return path.map(refLabel).join(" › ");
 }
 
-/** What an `EntitySelect` offers: one kind of entity, or NPCs and PCs together (organization members). */
-export type EntityKind = "location" | "npc" | "pc" | "organization" | "member";
+/** What an `EntitySelect` offers: one kind of entity, NPCs and PCs together (organization members), or
+ * any of the four (`entity`: each option shows its type badge). */
+export type EntityKind = "location" | "npc" | "pc" | "organization" | "member" | "entity";
 
 /** Types a selector can create from the typed text (FR-027). */
 export type { CreatableKind } from "./CreateEntityContext";
@@ -35,6 +37,8 @@ const CREATE_PREFIX = "__create:";
 
 interface Option extends ComboboxItem {
   inactive?: boolean;
+  /** API type (`NPC`...), shown as a badge in the `entity` selector. */
+  type?: string;
 }
 
 /** Every location of the tree as an option labelled with its full path, in tree order. */
@@ -95,25 +99,25 @@ export function EntitySelect({
     "get",
     "/api/campaigns/{campaignId}/locations",
     { params: path },
-    { enabled: kind === "location" },
+    { enabled: kind === "location" || kind === "entity" },
   );
   const npcs = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/npcs",
     { params: path },
-    { enabled: kind === "npc" || kind === "member" },
+    { enabled: kind === "npc" || kind === "member" || kind === "entity" },
   );
   const pcs = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/player-characters",
     { params: path },
-    { enabled: kind === "pc" || kind === "member" },
+    { enabled: kind === "pc" || kind === "member" || kind === "entity" },
   );
   const organizations = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/organizations",
     { params: path },
-    { enabled: kind === "organization" },
+    { enabled: kind === "organization" || kind === "entity" },
   );
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -133,8 +137,16 @@ export function EntitySelect({
         .filter((pc) => !pc.active)
         .map((pc): Option => ({ value: pc.id, label: refLabel(pc), inactive: true })),
     ];
+    const typed = (list: Option[], type: string) => list.map((option) => ({ ...option, type }));
     let all: Option[] = [];
-    if (kind === "location") all = locationOptions(locations.data ?? [], []);
+    if (kind === "entity")
+      all = [
+        ...typed(pcOptions(pcs.data ?? []), "PC"),
+        ...typed(plain(npcs.data ?? []), "NPC"),
+        ...typed(locationOptions(locations.data ?? [], []), "LOCATION"),
+        ...typed(plain(organizations.data ?? []), "ORGANIZATION"),
+      ];
+    else if (kind === "location") all = locationOptions(locations.data ?? [], []);
     else if (kind === "npc") all = plain(npcs.data ?? []);
     else if (kind === "pc") all = pcOptions(pcs.data ?? []);
     else if (kind === "organization") all = plain(organizations.data ?? []);
@@ -143,6 +155,14 @@ export function EntitySelect({
   }, [kind, excludedKey, locations.data, npcs.data, pcs.data, organizations.data]);
   const inactive = useMemo(
     () => new Set(options.filter((option) => option.inactive).map((option) => option.value)),
+    [options],
+  );
+
+  const types = useMemo(
+    () =>
+      new Map(
+        options.flatMap((option) => (option.type ? [[option.value, option.type] as const] : [])),
+      ),
     [options],
   );
 
@@ -203,6 +223,11 @@ export function EntitySelect({
           <Group gap="xs" wrap="nowrap">
             <span>{option.label}</span>
             {inactive.has(option.value) && <InactiveMark />}
+            {types.get(option.value) && (
+              <Badge size="xs" variant="light">
+                {t(`entitySelect.types.${types.get(option.value)}`)}
+              </Badge>
+            )}
           </Group>
         )}
         error={error}

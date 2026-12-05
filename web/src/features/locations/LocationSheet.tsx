@@ -20,6 +20,7 @@ import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
+import { InformationBlock } from "../../components/InformationBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
@@ -279,6 +280,7 @@ function LocationForm({
           </Stack>
           <LocationNpcs campaignId={campaignId} locationId={location.id} />
           <LocationOrganizations campaignId={campaignId} locationId={location.id} />
+          <InformationBlock campaignId={campaignId} entityId={location.id} />
           <SecretPart>
             <RichTextEditor
               ariaLabel={t("secret.title")}

@@ -57,14 +57,22 @@ export function DeleteCampaignModal({
           )}
           {contents && (
             <Text data-testid="delete-contents">
-              {t("campaigns.deleteDialog.contents", {
-                pcs: t("campaigns.deleteDialog.pcs", { count: contents.pcs }),
-                npcs: t("campaigns.deleteDialog.npcs", { count: contents.npcs }),
-                locations: t("campaigns.deleteDialog.locations", { count: contents.locations }),
-                organizations: t("campaigns.deleteDialog.organizations", {
-                  count: contents.organizations,
-                }),
-              })}
+              {t(
+                contents.information > 0
+                  ? "campaigns.deleteDialog.contentsWithInformation"
+                  : "campaigns.deleteDialog.contents",
+                {
+                  pcs: t("campaigns.deleteDialog.pcs", { count: contents.pcs }),
+                  npcs: t("campaigns.deleteDialog.npcs", { count: contents.npcs }),
+                  locations: t("campaigns.deleteDialog.locations", { count: contents.locations }),
+                  organizations: t("campaigns.deleteDialog.organizations", {
+                    count: contents.organizations,
+                  }),
+                  information: t("campaigns.deleteDialog.information", {
+                    count: contents.information,
+                  }),
+                },
+              )}
             </Text>
           )}
           {message && <Alert color="red">{message}</Alert>}

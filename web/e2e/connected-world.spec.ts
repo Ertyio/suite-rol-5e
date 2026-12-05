@@ -58,6 +58,7 @@ test("register Kael, see Elira's distrust and find the Gremio de la Marea", asyn
     "PNJs",
     "Ubicaciones",
     "Organizaciones",
+    "Información",
   ]);
 
   await sideBar.getByRole("link", { name: "PJs", exact: true }).click();
@@ -116,4 +117,64 @@ test("register Kael, see Elira's distrust and find the Gremio de la Marea", asyn
   await result.click();
   await expect(page.getByTestId("organization-heading")).toHaveText("Gremio de la Marea");
   await expect(page.getByTestId("organization-members")).toContainText("Elira");
+});
+
+// @ui scenario "Apuntar el rumor del puerto, vincularlo a Puerto Gris y encontrarlo desde la vista" of the same
+// feature (spec 006 FR-004, FR-005, FR-009, FR-011, FR-012, FR-013, FR-016), run on the production build,
+// driving only the UI.
+
+test("note the harbour rumour, link it to Puerto Gris and find it from the view", async ({
+  page,
+}) => {
+  const name = `La Costa Rota ${randomUUID()}`;
+  const text = "Dicen que el faro de Puerto Gris lleva dos noches apagado y nadie sabe por qué";
+  const shown = "Dicen que el faro de Puerto Gris lleva dos noches apagado y…";
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nueva campaña" }).click();
+  await page.getByLabel("Nombre").fill(name);
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await page.getByRole("button", { name: `Abrir campaña ${name}` }).click();
+  await expect(page.getByTestId("campaign-name")).toHaveText(name);
+  const sideBar = page.getByRole("navigation");
+
+  await sideBar.getByRole("link", { name: "Ubicaciones" }).click();
+  await page.getByRole("button", { name: "Nueva ubicación", exact: true }).click();
+  await page.getByRole("dialog").getByLabel("Nombre").fill("Puerto Gris");
+  await page.getByRole("dialog").getByRole("button", { name: "Crear" }).click();
+  await expect(page.getByTestId("location-heading")).toHaveText("Puerto Gris");
+
+  await sideBar.getByRole("link", { name: "Información" }).click();
+  await page.getByRole("button", { name: "Nueva información", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Texto" }).click();
+  await page.keyboard.type(text);
+  await dialog.getByRole("button", { name: "Crear" }).click();
+  await expect(page.getByTestId("information-heading")).toHaveText(shown);
+
+  await page.getByRole("switch", { name: "Creencia o rumor" }).check();
+  await page.getByRole("button", { name: "Vincular a…" }).click();
+  await page.getByRole("combobox", { name: "Entidad a la que vincular" }).fill("Puerto");
+  await page.getByRole("option", { name: /Puerto Gris/ }).click();
+  const about = page.getByRole("region", { name: "Vinculada a" });
+  await expect(about).toContainText("Puerto Gris");
+  await expect(page.getByTestId("information-heading")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: /^Ficha de Dicen/ }).getByTestId("information-marks"),
+  ).toContainText("Rumor");
+
+  await sideBar.getByRole("link", { name: "Información" }).click();
+  await page.getByRole("radiogroup", { name: "Rumor" }).getByText("Solo rumores").click();
+  const row = page.getByTestId("information-list").getByRole("listitem");
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText(shown);
+  await expect(row).toContainText("Rumor");
+  await expect(row).toContainText("Puerto Gris");
+
+  await page.keyboard.press("Control+K");
+  const search = page.getByRole("dialog", { name: "Buscar" });
+  await search.getByRole("combobox").fill("faro");
+  const result = search.getByRole("option", { name: /Dicen que el faro/ });
+  await expect(result).toContainText("Información");
+  await expect(result).toContainText("Rumor");
 });
