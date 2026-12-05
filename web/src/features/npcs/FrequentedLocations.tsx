@@ -79,6 +79,7 @@ export function FrequentedLocations({ campaignId, npcId }: Props) {
             <EntitySelect
               campaignId={campaignId}
               kind="location"
+              creatable={["location"]}
               label={t("npcs.locations.select")}
               placeholder={t("npcs.locations.placeholder")}
               value={null}

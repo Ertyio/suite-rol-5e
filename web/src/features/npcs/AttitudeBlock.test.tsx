@@ -125,11 +125,52 @@ describe("AttitudeBlock", () => {
     const user = userEvent.setup();
     await openSheet();
     await user.selectOptions(await screen.findByLabelText("Actitud hacia Kael"), "");
+    // The attitude has a note, so deleting it is confirmed first (FR-011).
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Borrar" }),
+    );
     await vi.waitFor(() =>
       expect(calls.find((call) => call.method === "DELETE")?.path).toBe(
         `${base}/npcs/${npcId}/attitudes/p1`,
       ),
     );
     expect(screen.getByLabelText("Nota sobre Kael")).toHaveValue("");
+  });
+
+  it("asks before 'Sin indicar' deletes a note, and cancelling restores the value (FR-011)", async () => {
+    const calls = stub([
+      { linkId: "l1", pc: { ...pcs[0], inactive: false }, value: "DISTRUSTS", note: "Mintió" },
+    ]);
+    const user = userEvent.setup();
+    await openSheet();
+    const select = await screen.findByLabelText("Actitud hacia Kael");
+
+    await user.selectOptions(select, "");
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("se borrarán la actitud y su nota");
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(select).toHaveValue("DISTRUSTS");
+    expect(screen.getByLabelText("Nota sobre Kael")).toHaveValue("Mintió");
+    expect(calls.some((call) => call.method === "DELETE")).toBe(false);
+
+    await user.selectOptions(select, "");
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Borrar" }),
+    );
+    await vi.waitFor(() => expect(calls.some((call) => call.method === "DELETE")).toBe(true));
+    expect(select).toHaveValue("");
+    expect(screen.getByLabelText("Nota sobre Kael")).toHaveValue("");
+  });
+
+  it("does not ask when the attitude has no note", async () => {
+    const calls = stub([
+      { linkId: "l1", pc: { ...pcs[0], inactive: false }, value: "TRUSTS", note: null },
+    ]);
+    const user = userEvent.setup();
+    await openSheet();
+    await user.selectOptions(await screen.findByLabelText("Actitud hacia Kael"), "");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await vi.waitFor(() => expect(calls.some((call) => call.method === "DELETE")).toBe(true));
   });
 });

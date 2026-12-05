@@ -1,5 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Alert, Group, Loader, NativeSelect, Stack, Text, TextInput, Title } from "@mantine/core";
+import {
+  Alert,
+  Button,
+  Group,
+  Loader,
+  Modal,
+  NativeSelect,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -100,6 +111,7 @@ function AttitudeRow({
   const noteRef = useRef(initialNote);
   const savedNote = useRef(initialNote);
   const [message, setMessage] = useState<string | null>(null);
+  const [confirmingClear, setConfirmingClear] = useState(false);
   const put = $api.useMutation("put", "/api/campaigns/{campaignId}/npcs/{npcId}/attitudes/{pcId}");
   const remove = $api.useMutation(
     "delete",
@@ -138,6 +150,12 @@ function AttitudeRow({
     });
   }
 
+  function choose(next: string) {
+    valueRef.current = next;
+    setValue(next);
+    save();
+  }
+
   const name = npcLabel(pc);
   return (
     <Stack gap={4} data-testid="attitude-row">
@@ -153,9 +171,9 @@ function AttitudeRow({
           value={value}
           onChange={(event) => {
             const next = event.currentTarget.value;
-            valueRef.current = next;
-            setValue(next);
-            save();
+            // "Sin indicar" would delete a note: ask first, and keep the value until it is confirmed (FR-011).
+            if (next === "" && noteRef.current.trim() !== "") setConfirmingClear(true);
+            else choose(next);
           }}
           data={[
             { value: "", label: t("npcs.unset") },
@@ -188,6 +206,29 @@ function AttitudeRow({
         />
       </Group>
       {message && <Alert color="red">{message}</Alert>}
+      <Modal
+        opened={confirmingClear}
+        onClose={() => setConfirmingClear(false)}
+        title={t("npcs.attitudes.clearTitle", { name })}
+      >
+        <Stack>
+          <Text>{t("npcs.attitudes.clearText")}</Text>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setConfirmingClear(false)} data-autofocus>
+              {t("npcs.attitudes.clearCancel")}
+            </Button>
+            <Button
+              color="red"
+              onClick={() => {
+                setConfirmingClear(false);
+                choose("");
+              }}
+            >
+              {t("npcs.attitudes.clearConfirm")}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </Stack>
   );
 }

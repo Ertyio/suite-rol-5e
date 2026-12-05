@@ -153,6 +153,10 @@
     },
     "attitudes": {
       "title": "Actitud hacia los PJs",
+      "clearTitle": "¿Borrar la actitud hacia {{name}}?",
+      "clearText": "Al dejarla «Sin indicar» se borrarán la actitud y su nota.",
+      "clearCancel": "Cancelar",
+      "clearConfirm": "Borrar",
       "loading": "Cargando los PJs…",
       "error": "No se pudieron cargar las actitudes.",
       "empty": "Todavía no hay PJs en la campaña.",
@@ -287,6 +291,12 @@
   },
   "entitySelect": {
     "clear": "Quitar la selección",
+    "create": {
+      "npc": "Crear PNJ «{{name}}»",
+      "pc": "Crear PJ «{{name}}»",
+      "organization": "Crear organización «{{name}}»",
+      "location": "Crear ubicación «{{name}}»"
+    },
     "nothingFound": {
       "location": "No hay ubicaciones que coincidan.",
       "npc": "No hay PNJs que coincidan.",

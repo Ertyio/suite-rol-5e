@@ -1,9 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Group, Select, type ComboboxItem } from "@mantine/core";
-import { useEffect, useMemo, useRef } from "react";
+import {
+  defaultOptionsFilter,
+  Group,
+  Select,
+  type ComboboxItem,
+  type ComboboxParsedItem,
+} from "@mantine/core";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../api/client";
 import type { components } from "../api/schema";
+import { LocationCreateModal } from "../features/locations/LocationCreateModal";
+import { NpcCreateModal } from "../features/npcs/NpcCreateModal";
+import { OrgCreateModal } from "../features/organizations/OrgCreateModal";
+import { PcCreateModal } from "../features/player-characters/PcCreateModal";
 import { InactiveMark } from "./InactiveMark";
 
 type Node = components["schemas"]["LocationNodeDto"];
@@ -20,6 +30,11 @@ export function pathLabel(path: { name: string; disambiguator?: string | null }[
 
 /** What an `EntitySelect` offers: one kind of entity, or NPCs and PCs together (organization members). */
 export type EntityKind = "location" | "npc" | "pc" | "organization" | "member";
+
+/** Types a selector can create from the typed text (FR-027). */
+export type CreatableKind = "npc" | "pc" | "organization" | "location";
+
+const CREATE_PREFIX = "__create:";
 
 interface Option extends ComboboxItem {
   inactive?: boolean;
@@ -49,6 +64,11 @@ interface Props {
   placeholder?: string;
   error?: string;
   focusOnMount?: boolean;
+  /**
+   * Types offered as "Crear <tipo> «texto»" for the typed text (FR-027). Choosing one opens that type's creation
+   * dialog; once saved, `onChange` is called with the new entity, as if it had been chosen from the list.
+   */
+  creatable?: CreatableKind[];
 }
 
 /**
@@ -67,8 +87,11 @@ export function EntitySelect({
   placeholder,
   error,
   focusOnMount,
+  creatable = [],
 }: Props) {
   const { t } = useTranslation();
+  const [search, setSearch] = useState("");
+  const [creating, setCreating] = useState<{ kind: CreatableKind; name: string } | null>(null);
   const path = { path: { campaignId } };
   const locations = $api.useQuery(
     "get",
@@ -125,25 +148,99 @@ export function EntitySelect({
     [options],
   );
 
+  const typed = search.trim();
+  const createKey = creatable.join(",");
+  // Create entries only with typed text, after the matching entities (FR-027).
+  const data = useMemo(() => {
+    if (typed === "" || createKey === "") return options;
+    return [
+      ...options,
+      ...createKey.split(",").map((kind): Option => ({
+        value: `${CREATE_PREFIX}${kind}`,
+        label: t(`entitySelect.create.${kind}`, { name: typed }),
+      })),
+    ];
+  }, [options, typed, createKey, t]);
+
+  function done(id: string) {
+    setCreating(null);
+    onChange(id);
+  }
+
   return (
-    <Select
-      label={label}
-      data={options}
-      value={value}
-      onChange={(next) => onChange(next)}
-      searchable
-      clearable={clearable}
-      clearButtonProps={{ "aria-label": t("entitySelect.clear") }}
-      placeholder={placeholder}
-      nothingFoundMessage={t(`entitySelect.nothingFound.${kind}`)}
-      renderOption={({ option }) => (
-        <Group gap="xs" wrap="nowrap">
-          <span>{option.label}</span>
-          {inactive.has(option.value) && <InactiveMark />}
-        </Group>
+    <>
+      <Select
+        label={label}
+        data={data}
+        value={value}
+        searchValue={search}
+        onSearchChange={setSearch}
+        filter={(params): ComboboxParsedItem[] => {
+          const isCreate = (item: ComboboxParsedItem) =>
+            "value" in item && item.value.startsWith(CREATE_PREFIX);
+          // The create entries always stay, after the entities that match the typed text.
+          return [
+            ...(defaultOptionsFilter({
+              ...params,
+              options: params.options.filter((o) => !isCreate(o)),
+            }) as ComboboxParsedItem[]),
+            ...params.options.filter(isCreate),
+          ];
+        }}
+        onChange={(next) => {
+          if (next?.startsWith(CREATE_PREFIX)) {
+            setCreating({ kind: next.slice(CREATE_PREFIX.length) as CreatableKind, name: typed });
+            setSearch("");
+            return;
+          }
+          onChange(next);
+        }}
+        searchable
+        clearable={clearable}
+        clearButtonProps={{ "aria-label": t("entitySelect.clear") }}
+        placeholder={placeholder}
+        nothingFoundMessage={t(`entitySelect.nothingFound.${kind}`)}
+        renderOption={({ option }) => (
+          <Group gap="xs" wrap="nowrap">
+            <span>{option.label}</span>
+            {inactive.has(option.value) && <InactiveMark />}
+          </Group>
+        )}
+        error={error}
+        ref={input}
+      />
+      {creating?.kind === "npc" && (
+        <NpcCreateModal
+          campaignId={campaignId}
+          initialName={creating.name}
+          onClose={() => setCreating(null)}
+          onOpenNpc={done}
+        />
       )}
-      error={error}
-      ref={input}
-    />
+      {creating?.kind === "pc" && (
+        <PcCreateModal
+          campaignId={campaignId}
+          initialName={creating.name}
+          onClose={() => setCreating(null)}
+          onOpenPc={(id) => done(id)}
+        />
+      )}
+      {creating?.kind === "organization" && (
+        <OrgCreateModal
+          campaignId={campaignId}
+          initialName={creating.name}
+          onClose={() => setCreating(null)}
+          onOpenOrganization={done}
+        />
+      )}
+      {creating?.kind === "location" && (
+        <LocationCreateModal
+          campaignId={campaignId}
+          initialName={creating.name}
+          onClose={() => setCreating(null)}
+          onOpenLocation={done}
+        />
+      )}
+    </>
   );
 }

@@ -12,17 +12,25 @@ interface Props {
   /** Location the new one is created inside; at the root when absent. */
   parentId?: string;
   onClose: () => void;
+  /** Name the dialog opens with (creating from a selector, FR-027). */
+  initialName?: string;
   /** Called with the id of the created location, or of the existing one the user chose to open. */
   onOpenLocation: (locationId: string) => void;
 }
 
 /** Creates a location with only its name (FR-015); on a repeated name offers the duplicate dialog (FR-013). */
-export function LocationCreateModal({ campaignId, parentId, onClose, onOpenLocation }: Props) {
+export function LocationCreateModal({
+  campaignId,
+  initialName,
+  parentId,
+  onClose,
+  onOpenLocation,
+}: Props) {
   const { t } = useTranslation();
   const create = $api.useMutation("post", "/api/campaigns/{campaignId}/locations");
   const invalidate = useInvalidateLocations();
   const { state, fail, reset } = useLocationWrite();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName ?? "");
   const [disambiguator, setDisambiguator] = useState("");
 
   async function submit(withDisambiguator: string) {

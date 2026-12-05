@@ -28,6 +28,11 @@ function stubApi() {
     const url = new URL(request.url);
     calls.push({ method: request.method, path: url.pathname });
     const memberId = url.pathname.match(/\/members\/([^/]+)$/)?.[1];
+    if (url.pathname === `${base}/npcs` && request.method === "POST")
+      return Response.json(
+        { id: "0190a000-0000-7000-8000-0000000000a9", name: "Brunilda" },
+        { status: 201 },
+      );
     if (memberId && request.method === "PUT") {
       const pc = [kael, lyra].find((candidate) => candidate.id === memberId);
       members = [
@@ -104,7 +109,7 @@ describe("OrganizationsPage", () => {
     await user.type(select, "l");
     // The type suggestions of the sheet are options too: keep the ones of the selector.
     const options = (await screen.findAllByRole("option", { hidden: true })).filter(
-      (option) => option.textContent !== "gremio",
+      (option) => option.textContent !== "gremio" && !option.textContent?.startsWith("Crear "),
     );
     expect(options.map((option) => option.textContent)).toEqual(["Kael", "LyraInactivo"]);
     expect(screen.queryByRole("option", { name: /Elira/, hidden: true })).not.toBeInTheDocument();
@@ -121,5 +126,36 @@ describe("OrganizationsPage", () => {
 
     await user.click(within(members).getByRole("button", { name: "Quitar a Elira" }));
     await waitFor(() => expect(within(members).queryByText("Elira")).not.toBeInTheDocument());
+  });
+
+  it("offers to create an NPC or a PC from the typed text and links the new one at once (FR-027)", async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    renderAt(`/campaigns/${campaignId}/organizations/${gremio.id}`);
+
+    await user.click(await screen.findByRole("button", { name: "Añadir miembro" }));
+    await user.type(await screen.findByRole("combobox", { name: "Miembro" }), "Brunilda");
+    expect(
+      await screen.findByRole("option", { name: "Crear PJ «Brunilda»", hidden: true }),
+    ).toBeInTheDocument();
+    await user.click(
+      await screen.findByRole("option", { name: "Crear PNJ «Brunilda»", hidden: true }),
+    );
+
+    const dialog = await screen.findByRole("dialog", { name: "Nuevo PNJ" });
+    expect(within(dialog).getByRole("textbox", { name: "Nombre" })).toHaveValue("Brunilda");
+    await user.click(within(dialog).getByRole("button", { name: "Crear" }));
+
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (call) =>
+            call.method === "PUT" &&
+            call.path.endsWith("/members/0190a000-0000-7000-8000-0000000000a9"),
+        ),
+      ).toBe(true),
+    );
+    expect(calls.some((call) => call.method === "POST" && call.path === `${base}/npcs`)).toBe(true);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

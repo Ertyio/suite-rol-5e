@@ -10,17 +10,19 @@ import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 interface Props {
   campaignId: string;
   onClose: () => void;
+  /** Name the dialog opens with (creating from a selector, FR-027). */
+  initialName?: string;
   /** Called with the id of the created organization, or of the existing one the user chose to open. */
   onOpenOrganization: (organizationId: string) => void;
 }
 
 /** Creates an organization with only its name (FR-012); on a repeated name offers the duplicate dialog. */
-export function OrgCreateModal({ campaignId, onClose, onOpenOrganization }: Props) {
+export function OrgCreateModal({ campaignId, initialName, onClose, onOpenOrganization }: Props) {
   const { t } = useTranslation();
   const create = $api.useMutation("post", "/api/campaigns/{campaignId}/organizations");
   const invalidate = useInvalidateWorld();
   const { state, fail, reset } = useEntityWrite();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName ?? "");
   const [disambiguator, setDisambiguator] = useState("");
 
   async function submit(withDisambiguator: string) {
