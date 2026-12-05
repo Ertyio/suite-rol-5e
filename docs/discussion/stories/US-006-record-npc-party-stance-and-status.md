@@ -1,14 +1,14 @@
 ---
 id: US-006
 title: registrar la relación de un PNJ con la party y su estado narrativo
-status: ready            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, despues]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F03]
 milestone: M1a
-spec: null
+spec: "005"
 features: []
 created: 2026-12-02
 ---
