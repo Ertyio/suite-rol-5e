@@ -29,8 +29,11 @@ data class Npc(
     /** The reference shown in lists and in `duplicate-name` problems (FR-014). */
     fun toRef(): NpcRef = NpcRef(id, name, disambiguator, partyStance, narrativeStatus)
 
-    /** The search document: the texts of the sheet, its locations and the secret part (FR-020, FR-026). */
-    fun toSearchDocument(locationNames: List<String> = emptyList()): SearchDocument =
+    /** The search document: the texts of the sheet, its locations and organizations and the secret part. */
+    fun toSearchDocument(
+        locationNames: List<String> = emptyList(),
+        organizationNames: List<String> = emptyList(),
+    ): SearchDocument =
         SearchDocument(
             EntityRef(EntityType.NPC, id),
             buildList {
@@ -42,6 +45,9 @@ data class Npc(
                 secret?.let { add(SearchField("secret", it, secret = true)) }
                 if (locationNames.isNotEmpty()) {
                     add(SearchField("locations", locationNames.joinToString(", "), secret = false))
+                }
+                if (organizationNames.isNotEmpty()) {
+                    add(SearchField("organizations", organizationNames.joinToString(", "), secret = false))
                 }
             },
         )

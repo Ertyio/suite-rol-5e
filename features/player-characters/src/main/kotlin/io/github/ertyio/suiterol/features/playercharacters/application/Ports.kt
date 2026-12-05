@@ -24,6 +24,15 @@ interface PcRepository {
     fun count(): Int
 }
 
+/**
+ * The names of the organizations a PC belongs to, each once (FR-022); wired to `links` in `apps/api`. An organization
+ * with a disambiguator is written "Name Disambiguator".
+ */
+fun interface PcOrganizationNames {
+    /** Empty when the PC belongs to no organization or does not exist. */
+    fun of(pcId: Uuid): List<String>
+}
+
 /** Keeps the search document of a PC in sync; wired to the search feature in `apps/api` (FR-023). */
 fun interface PcSearchIndexer {
     fun index(document: SearchDocument)

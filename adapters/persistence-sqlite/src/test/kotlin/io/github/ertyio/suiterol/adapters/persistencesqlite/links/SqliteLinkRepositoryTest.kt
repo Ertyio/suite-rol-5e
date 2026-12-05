@@ -110,4 +110,75 @@ class SqliteLinkRepositoryTest {
             assertTrue(repository.insertIfAbsent(link))
             assertEquals(listOf(link), repository.fromSource(LinkKind.ATTITUDE_TOWARDS, npc))
         }
+
+    private fun link(
+        kind: LinkKind,
+        source: EntityRef,
+        target: EntityRef,
+    ) = Link(Uuid.generateV7(), kind, source, target, now)
+
+    @Test
+    fun `every kind keeps one link per pair`() =
+        withRepository { repository ->
+            val npc = EntityRef(EntityType.NPC, Uuid.generateV7())
+            val pc = EntityRef(EntityType.PC, Uuid.generateV7())
+            val organization = EntityRef(EntityType.ORGANIZATION, Uuid.generateV7())
+            val location = EntityRef(EntityType.LOCATION, Uuid.generateV7())
+            val pairs =
+                listOf(
+                    Triple(LinkKind.FREQUENTS, npc, location),
+                    Triple(LinkKind.MEMBER_OF, npc, organization),
+                    Triple(LinkKind.MEMBER_OF, pc, organization),
+                    Triple(LinkKind.OPERATES_IN, organization, location),
+                    Triple(LinkKind.ATTITUDE_TOWARDS, npc, pc),
+                )
+            pairs.forEach { (kind, source, target) ->
+                assertTrue(repository.insertIfAbsent(link(kind, source, target)))
+            }
+            pairs.forEach { (kind, source, target) ->
+                assertFalse(repository.insertIfAbsent(link(kind, source, target)), "$kind $source")
+                assertEquals(kind, repository.find(kind, source.id, target.id)?.kind)
+            }
+            assertEquals(null, repository.find(LinkKind.MEMBER_OF, npc.id, location.id))
+            assertEquals(
+                setOf(npc.id, pc.id),
+                repository.toTargets(LinkKind.MEMBER_OF, listOf(organization.id)).map { it.source.id }.toSet(),
+            )
+        }
+
+    @Test
+    fun `finds a link by id and replaces the attitude and the note in place`() =
+        withRepository { repository ->
+            val npc = EntityRef(EntityType.NPC, Uuid.generateV7())
+            val pc = EntityRef(EntityType.PC, Uuid.generateV7())
+            val link = link(LinkKind.ATTITUDE_TOWARDS, npc, pc).copy(attitude = "TRUSTS", note = "Salvó su vida")
+            repository.insertIfAbsent(link)
+            assertEquals(link, repository.findById(link.id))
+            assertEquals(null, repository.findById(Uuid.generateV7()))
+            repository.updateAttitude(link.id, "HOSTILE", null)
+            assertEquals(link.copy(attitude = "HOSTILE", note = null), repository.findById(link.id))
+            assertEquals(1, repository.fromSource(LinkKind.ATTITUDE_TOWARDS, npc.id).size)
+        }
+
+    @Test
+    fun `highlights are stored once per link and PC and deleted with their link`() =
+        withRepository { repository ->
+            val npc = EntityRef(EntityType.NPC, Uuid.generateV7())
+            val pc = EntityRef(EntityType.PC, Uuid.generateV7())
+            val other = Uuid.generateV7()
+            val attitude = link(LinkKind.ATTITUDE_TOWARDS, npc, pc)
+            val kept = link(LinkKind.ATTITUDE_TOWARDS, npc, EntityRef(EntityType.PC, other))
+            repository.insertIfAbsent(attitude)
+            repository.insertIfAbsent(kept)
+            repository.addHighlight(attitude.id, pc.id, now)
+            repository.addHighlight(attitude.id, pc.id, now)
+            repository.addHighlight(kept.id, other, now)
+            assertEquals(setOf(attitude.id), repository.highlighted(pc.id))
+            repository.removeHighlight(attitude.id, pc.id)
+            assertEquals(emptySet(), repository.highlighted(pc.id))
+            repository.addHighlight(attitude.id, pc.id, now)
+            assertTrue(repository.delete(LinkKind.ATTITUDE_TOWARDS, npc.id, pc.id))
+            assertEquals(emptySet(), repository.highlighted(pc.id))
+            assertEquals(setOf(kept.id), repository.highlighted(other))
+        }
 }

@@ -17,6 +17,7 @@ import io.github.ertyio.suiterol.features.playercharacters.application.NewPc
 import io.github.ertyio.suiterol.features.playercharacters.application.PcChanges
 import io.github.ertyio.suiterol.features.playercharacters.application.PcDescriber
 import io.github.ertyio.suiterol.features.playercharacters.application.PcNotFound
+import io.github.ertyio.suiterol.features.playercharacters.application.PcOrganizationNames
 import io.github.ertyio.suiterol.features.playercharacters.application.PcRepository
 import io.github.ertyio.suiterol.features.playercharacters.application.PcSearchIndexer
 import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
@@ -67,6 +68,12 @@ private class CountingTransactions : TransactionRunner {
     }
 }
 
+private class FakeOrganizationNames : PcOrganizationNames {
+    val names = mutableMapOf<Uuid, List<String>>()
+
+    override fun of(pcId: Uuid): List<String> = names[pcId].orEmpty()
+}
+
 private object FixedClock : Clock {
     override fun now(): Instant = Instant.parse("2026-01-01T10:00:00Z")
 }
@@ -76,7 +83,8 @@ class PcUseCasesTest {
     private val indexer = RecordingIndexer()
     private val transactions = CountingTransactions()
     private val create = CreatePc(repository, indexer, transactions, FixedClock)
-    private val update = UpdatePc(repository, indexer, transactions, FixedClock)
+    private val organizationNames = FakeOrganizationNames()
+    private val update = UpdatePc(repository, indexer, organizationNames, transactions, FixedClock)
 
     private fun fieldErrors(block: () -> Unit): List<FieldError> = assertFailsWith<InvalidFields> { block() }.errors
 
@@ -175,7 +183,7 @@ class PcUseCasesTest {
     @Test
     fun `the describer marks inactive PCs and exposes the search fields`() {
         val pc = create(NewPc("Kael", "el joven", "Marta", "Guerrero", "Hermano de Elira"))
-        val describer = PcDescriber(repository)
+        val describer = PcDescriber(repository, organizationNames)
         assertEquals(false, describer.summary(pc.id)?.inactive)
         update(pc.id, PcChanges(active = false))
         assertEquals(true, describer.summary(pc.id)?.inactive)
@@ -184,5 +192,25 @@ class PcUseCasesTest {
             describer.searchDocument(pc.id)?.fields?.map { it.key },
         )
         assertNull(describer.summary(Uuid.generateV7()))
+    }
+
+    @Test
+    fun `the search document and every update carry the organizations of the PC`() {
+        val pc = create(NewPc("Kael"))
+        val describer = PcDescriber(repository, organizationNames)
+        assertNull(describer.searchDocument(pc.id)?.fields?.find { it.key == "organizations" })
+        organizationNames.names[pc.id] = listOf("Gremio de la Marea")
+        val field = describer.searchDocument(pc.id)!!.fields.single { it.key == "organizations" }
+        assertEquals("Gremio de la Marea", field.text)
+        assertEquals(false, field.secret)
+        update(pc.id, PcChanges(player = Change.Set("Marta")))
+        assertEquals(
+            "Gremio de la Marea",
+            indexer.documents
+                .last()
+                .fields
+                .single { it.key == "organizations" }
+                .text,
+        )
     }
 }

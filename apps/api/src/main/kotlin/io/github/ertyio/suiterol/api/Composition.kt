@@ -27,14 +27,33 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.links.application.AddFrequents
+import io.github.ertyio.suiterol.features.links.application.AddMember
+import io.github.ertyio.suiterol.features.links.application.AddOperatesIn
+import io.github.ertyio.suiterol.features.links.application.AttitudesOfNpc
+import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
+import io.github.ertyio.suiterol.features.links.application.HighlightRelation
 import io.github.ertyio.suiterol.features.links.application.LinkUseCases
 import io.github.ertyio.suiterol.features.links.application.LocationTree
+import io.github.ertyio.suiterol.features.links.application.LocationsOfOrganization
+import io.github.ertyio.suiterol.features.links.application.MemberOrganizations
+import io.github.ertyio.suiterol.features.links.application.MembersOfOrganization
+import io.github.ertyio.suiterol.features.links.application.MembershipChanged
 import io.github.ertyio.suiterol.features.links.application.NpcsOfLocation
+import io.github.ertyio.suiterol.features.links.application.OrganizationDetails
+import io.github.ertyio.suiterol.features.links.application.OrganizationsOfLocation
+import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
+import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
+import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
+import io.github.ertyio.suiterol.features.links.application.RemoveMember
+import io.github.ertyio.suiterol.features.links.application.RemoveOperatesIn
+import io.github.ertyio.suiterol.features.links.application.SetAttitude
+import io.github.ertyio.suiterol.features.links.application.UnhighlightRelation
+import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
 import io.github.ertyio.suiterol.features.locations.application.CreateLocation
 import io.github.ertyio.suiterol.features.locations.application.DescendantsOf
 import io.github.ertyio.suiterol.features.locations.application.GetLocation
@@ -51,6 +70,7 @@ import io.github.ertyio.suiterol.features.npcs.application.CreateNpcAtLocation
 import io.github.ertyio.suiterol.features.npcs.application.FrequentedLocationNames
 import io.github.ertyio.suiterol.features.npcs.application.GetNpc
 import io.github.ertyio.suiterol.features.npcs.application.ListNpcs
+import io.github.ertyio.suiterol.features.npcs.application.MemberOrganizationNames
 import io.github.ertyio.suiterol.features.npcs.application.NpcDescriber
 import io.github.ertyio.suiterol.features.npcs.application.NpcLocationLinker
 import io.github.ertyio.suiterol.features.npcs.application.NpcSearchIndexer
@@ -61,6 +81,7 @@ import io.github.ertyio.suiterol.features.organizations.application.CreateOrgani
 import io.github.ertyio.suiterol.features.organizations.application.GetOrganization
 import io.github.ertyio.suiterol.features.organizations.application.ListOrganizations
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationDescriber
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationRenamed
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationSearchIndexer
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationUseCases
 import io.github.ertyio.suiterol.features.organizations.application.SuggestOrganizationTypes
@@ -69,6 +90,7 @@ import io.github.ertyio.suiterol.features.playercharacters.application.CreatePc
 import io.github.ertyio.suiterol.features.playercharacters.application.GetPc
 import io.github.ertyio.suiterol.features.playercharacters.application.ListPcs
 import io.github.ertyio.suiterol.features.playercharacters.application.PcDescriber
+import io.github.ertyio.suiterol.features.playercharacters.application.PcOrganizationNames
 import io.github.ertyio.suiterol.features.playercharacters.application.PcSearchIndexer
 import io.github.ertyio.suiterol.features.playercharacters.application.PcUseCases
 import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
@@ -126,6 +148,20 @@ class Composition(
     ): T {
         catalog.find(campaignId) ?: throw CampaignNotFound(campaignId)
         return databases.withCampaign(campaignId) { connection -> block(CampaignWiring(connection, clock)) }
+    }
+
+    /**
+     * Like [inCampaign], but the whole [block] is one transaction: it all commits, or none of it. Used to load a
+     * large campaign at once (the search performance test, NFR-004).
+     */
+    internal fun <T> inCampaignTransaction(
+        campaignId: CampaignId,
+        block: (CampaignServices) -> T,
+    ): T {
+        catalog.find(campaignId) ?: throw CampaignNotFound(campaignId)
+        return databases.withCampaign(campaignId) { connection ->
+            SqliteTransactionRunner(connection.database).inTransaction { block(CampaignWiring(connection, clock)) }
+        }
     }
 
     /**
@@ -194,19 +230,32 @@ private fun frequentedLocationNames(
         emptyList()
     }
 
+/** One describer per entity type, each with the repository and ports it needs. */
+@Suppress("LongParameterList")
 private fun describersOf(
     npcRepository: SqliteNpcRepository,
     locationRepository: SqliteLocationRepository,
     pcRepository: SqlitePcRepository,
     organizationRepository: SqliteOrganizationRepository,
     frequentedNames: FrequentedLocationNames,
+    npcOrganizationNames: MemberOrganizationNames,
+    pcOrganizationNames: PcOrganizationNames,
 ): Map<EntityType, EntityDescriber> =
     listOf<EntityDescriber>(
-        NpcDescriber(npcRepository, frequentedNames),
+        NpcDescriber(npcRepository, frequentedNames, npcOrganizationNames),
         LocationDescriber(locationRepository),
-        PcDescriber(pcRepository),
+        PcDescriber(pcRepository, pcOrganizationNames),
         OrganizationDescriber(organizationRepository),
     ).associateBy { it.type }
+
+/** The organizations a member belongs to, as search text: "Name Disambiguator", each once (FR-022). */
+private fun organizationNames(
+    links: LinkUseCases,
+    memberId: Uuid,
+): List<String> =
+    links
+        .memberOrganizations(memberId)
+        .map { listOfNotNull(it.name, it.disambiguator).joinToString(" ") }
 
 /**
  * The services of one campaign over its open database. The wiring is circular (renaming a location reindexes its
@@ -226,13 +275,28 @@ private class CampaignWiring(
     private val organizationRepository = SqliteOrganizationRepository(connection.database)
     private val linkRepository = SqliteLinkRepository(connection.database)
     private val frequentedNames = FrequentedLocationNames { npcId -> frequentedLocationNames(links, npcId) }
+    private val npcOrganizationNames = MemberOrganizationNames { organizationNames(links, it) }
+    private val pcOrganizationNames = PcOrganizationNames { organizationNames(links, it) }
     val describers =
-        describersOf(npcRepository, locationRepository, pcRepository, organizationRepository, frequentedNames)
+        describersOf(
+            npcRepository,
+            locationRepository,
+            pcRepository,
+            organizationRepository,
+            frequentedNames,
+            npcOrganizationNames,
+            pcOrganizationNames,
+        )
     private val directory = EntityDirectory { ref -> describers[ref.type]?.summary(ref.id) }
     private val reindexer = SearchReindexer(describers, index)
     private val tree = LocationHierarchy { locations }
     private val npcsOfLocation = NpcsOfLocation(linkRepository, directory, tree)
     private val reindexNpc = FrequentsChanged { npcId -> reindexer.reindex(EntityRef(EntityType.NPC, npcId)) }
+    private val reindexMember = MembershipChanged { member -> reindexer.reindex(member) }
+    private val organizationDetails =
+        OrganizationDetails { id ->
+            organizationRepository.find(id)?.let { OrganizationInfo(it.types, it.description) }
+        }
 
     override val search = SearchEntities(searchStore)
     override val locations: LocationUseCases = locationUseCases(clock)
@@ -266,6 +330,22 @@ private class CampaignWiring(
             removeFrequents = RemoveFrequents(linkRepository, transactions, reindexNpc),
             frequentedLocations = FrequentedLocations(linkRepository, directory, tree),
             npcsOfLocation = npcsOfLocation,
+            setAttitude = SetAttitude(linkRepository, directory, transactions, clock),
+            removeAttitude = RemoveAttitude(linkRepository, transactions),
+            attitudesOfNpc = AttitudesOfNpc(linkRepository, directory),
+            attitudesTowardsPc = AttitudesTowardsPc(linkRepository, directory),
+            addMember = AddMember(linkRepository, directory, transactions, clock, reindexMember),
+            removeMember = RemoveMember(linkRepository, transactions, reindexMember),
+            membersOfOrganization = MembersOfOrganization(linkRepository, directory),
+            organizationsOfNpc = OrganizationsOfNpc(linkRepository, directory),
+            organizationsOfPc = OrganizationsOfPc(linkRepository, directory, organizationDetails),
+            memberOrganizations = MemberOrganizations(linkRepository, directory),
+            addOperatesIn = AddOperatesIn(linkRepository, directory, transactions, clock),
+            removeOperatesIn = RemoveOperatesIn(linkRepository, transactions),
+            locationsOfOrganization = LocationsOfOrganization(linkRepository, directory, tree),
+            organizationsOfLocation = OrganizationsOfLocation(linkRepository, directory, tree),
+            highlightRelation = HighlightRelation(linkRepository, directory, transactions, clock),
+            unhighlightRelation = UnhighlightRelation(linkRepository, directory, transactions),
         )
 
     private fun npcUseCases(clock: Clock): NpcUseCases {
@@ -275,7 +355,7 @@ private class CampaignWiring(
             create = create,
             get = GetNpc(npcRepository),
             list = ListNpcs(npcRepository),
-            update = UpdateNpc(npcRepository, indexer, frequentedNames, transactions, clock),
+            update = UpdateNpc(npcRepository, indexer, frequentedNames, npcOrganizationNames, transactions, clock),
             roleSuggestions = SuggestNpcRoles(npcRepository),
             createAtLocation =
                 CreateNpcAtLocation(
@@ -292,17 +372,21 @@ private class CampaignWiring(
             create = CreatePc(pcRepository, indexer, transactions, clock),
             get = GetPc(pcRepository),
             list = ListPcs(pcRepository),
-            update = UpdatePc(pcRepository, indexer, transactions, clock),
+            update = UpdatePc(pcRepository, indexer, pcOrganizationNames, transactions, clock),
         )
     }
 
     private fun organizationUseCases(clock: Clock): OrganizationUseCases {
         val indexer = OrganizationSearchIndexer(index::invoke)
+        val reindexMembers =
+            OrganizationRenamed { organizationId ->
+                links.membersOfOrganization(organizationId).forEach { reindexer.reindex(it.member.ref) }
+            }
         return OrganizationUseCases(
             create = CreateOrganization(organizationRepository, indexer, transactions, clock),
             get = GetOrganization(organizationRepository),
             list = ListOrganizations(organizationRepository),
-            update = UpdateOrganization(organizationRepository, indexer, transactions, clock),
+            update = UpdateOrganization(organizationRepository, indexer, reindexMembers, transactions, clock),
             typeSuggestions = SuggestOrganizationTypes(organizationRepository),
         )
     }

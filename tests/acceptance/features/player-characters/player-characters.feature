@@ -97,7 +97,7 @@ Característica: Personajes jugadores
     Y el PJ "Zoe" figura como activo en la lista
     Y el PJ "Ágata" figura como inactivo en la lista
 
-  @api @FR-003 @T05 @pending
+  @api @FR-003 @T05
   Escenario: Marcar un PJ como inactivo conserva su ficha
     Dado que existe el PJ "Kael" con el jugador "Marta"
     Y que existe el PNJ "Elira"
@@ -157,7 +157,7 @@ Característica: Personajes jugadores
     Entonces veo la descripción "Comerciantes del puerto" y un enlace a su ficha
     Y no veo ninguna parte secreta
 
-  @api @FR-025 @T05 @pending
+  @api @FR-025 @T05
   Escenario: Destacar una relación del PJ
     Dado que existe el PJ "Kael"
     Y que existe el PNJ "Elira"
@@ -174,7 +174,7 @@ Característica: Personajes jugadores
     Cuando destaco la actitud del PNJ "Elira" en el PJ "Kael"
     Entonces la respuesta tiene el estado 204
 
-  @api @FR-025 @T05 @pending
+  @api @FR-025 @T05
   Escenario: Quitar el destacado
     Dado que existe el PJ "Kael"
     Y que existe el PNJ "Elira"
@@ -186,7 +186,7 @@ Característica: Personajes jugadores
     Cuando consulto las actitudes hacia el PJ "Kael"
     Entonces la lista de actitudes incluye al PNJ "Elira" con la actitud "Desconfía"
 
-  @api @FR-025 @T05 @pending
+  @api @FR-025 @T05
   Escenario: El destacado de un PJ no marca al PNJ ni a otro PJ
     Dado que existe el PJ "Kael"
     Y que existe el PJ "Lyra"
@@ -196,7 +196,7 @@ Característica: Personajes jugadores
     Cuando destaco la actitud del PNJ "Elira" en el PJ "Kael"
     Entonces la actitud del PNJ "Elira" no está destacada en el PJ "Lyra"
 
-  @api @FR-025 @T05 @pending
+  @api @FR-025 @T05
   Escenario: No se puede destacar una relación que no es del PJ
     Dado que existe el PJ "Kael"
     Y que existe el PJ "Lyra"
@@ -206,7 +206,7 @@ Característica: Personajes jugadores
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-025 @T05 @pending
+  @api @FR-025 @T05
   Escenario: Al quitar la actitud desaparece su destacado
     Dado que existe el PJ "Kael"
     Y que existe el PNJ "Elira"
@@ -216,7 +216,7 @@ Característica: Personajes jugadores
     Y indico que el PNJ "Elira" tiene la actitud "Desconfía" hacia el PJ "Kael"
     Entonces la actitud del PNJ "Elira" no está destacada en el PJ "Kael"
 
-  @api @FR-025 @T05 @pending
+  @api @FR-025 @T05
   Escenario: Al quitar al miembro desaparece su destacado
     Dado que existe el PJ "Kael"
     Y que existe la organización "Gremio de la Marea"
@@ -226,7 +226,7 @@ Característica: Personajes jugadores
     Y añado al PJ "Kael" como miembro de la organización "Gremio de la Marea"
     Entonces la pertenencia a "Gremio de la Marea" no está destacada en el PJ "Kael"
 
-  @api @FR-025 @T05 @pending
+  @api @FR-025 @T05
   Escenario: Un PJ inactivo conserva sus destacados
     Dado que existe el PJ "Kael"
     Y que existe el PNJ "Elira"

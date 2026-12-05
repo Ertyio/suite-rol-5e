@@ -24,8 +24,8 @@ data class PlayerCharacter(
     /** The reference shown in lists and in `duplicate-name` problems. */
     fun toRef(): PcRef = PcRef(id, name, disambiguator, player, active)
 
-    /** The search document: name, disambiguator, player, description and bonds (FR-019, FR-023). */
-    fun toSearchDocument(): SearchDocument =
+    /** The search document: name, disambiguator, player, description, bonds and organizations (FR-019, FR-022). */
+    fun toSearchDocument(organizationNames: List<String> = emptyList()): SearchDocument =
         SearchDocument(
             EntityRef(EntityType.PC, id),
             buildList {
@@ -34,6 +34,9 @@ data class PlayerCharacter(
                 player?.let { add(SearchField("player", it, secret = false)) }
                 description?.let { add(SearchField("description", it, secret = false)) }
                 bonds?.let { add(SearchField("bonds", it, secret = false)) }
+                if (organizationNames.isNotEmpty()) {
+                    add(SearchField("organizations", organizationNames.joinToString(", "), secret = false))
+                }
             },
         )
 }

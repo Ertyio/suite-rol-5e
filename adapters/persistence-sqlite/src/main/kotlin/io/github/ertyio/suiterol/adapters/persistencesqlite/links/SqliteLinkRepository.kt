@@ -12,10 +12,12 @@ import kotlin.uuid.Uuid
 
 /**
  * [LinkRepository] over the `link` table of a campaign database (plan 004 section 3). Writes join the transaction
- * opened by the use case; instants are epoch millis.
+ * opened by the use case; instants are epoch millis. It has one function per operation of the port, which covers
+ * links and their highlights.
  */
+@Suppress("TooManyFunctions")
 class SqliteLinkRepository(
-    database: SuiteDatabase,
+    private val database: SuiteDatabase,
 ) : LinkRepository {
     private val queries = database.linkQueries
 
@@ -39,11 +41,51 @@ class SqliteLinkRepository(
         kind: LinkKind,
         sourceId: Uuid,
         targetId: Uuid,
-    ): Boolean {
-        val existed = exists(kind, sourceId, targetId)
-        queries.deleteLink(kind.name, sourceId.toString(), targetId.toString())
-        return existed
+    ): Boolean =
+        database.transactionWithResult {
+            val link = find(kind, sourceId, targetId)
+            if (link != null) queries.deleteHighlightsOfLink(link.id.toString())
+            queries.deleteLink(kind.name, sourceId.toString(), targetId.toString())
+            link != null
+        }
+
+    override fun find(
+        kind: LinkKind,
+        sourceId: Uuid,
+        targetId: Uuid,
+    ): Link? = queries.selectLink(kind.name, sourceId.toString(), targetId.toString(), ::row).executeAsOneOrNull()
+
+    override fun findById(id: Uuid): Link? = queries.selectLinkById(id.toString(), ::row).executeAsOneOrNull()
+
+    override fun updateAttitude(
+        linkId: Uuid,
+        attitude: String,
+        note: String?,
+    ) {
+        queries.updateAttitude(attitude, note, linkId.toString())
     }
+
+    override fun addHighlight(
+        linkId: Uuid,
+        holderId: Uuid,
+        createdAt: Instant,
+    ) {
+        queries.insertHighlight(linkId.toString(), holderId.toString(), createdAt.toEpochMilliseconds())
+    }
+
+    override fun removeHighlight(
+        linkId: Uuid,
+        holderId: Uuid,
+    ) {
+        queries.deleteHighlight(linkId.toString(), holderId.toString())
+    }
+
+    override fun highlighted(holderId: Uuid): Set<Uuid> =
+        queries
+            .selectHighlightedLinkIds(holderId.toString())
+            .executeAsList()
+            .map(Uuid::parse)
+            .toSet()
 
     override fun fromSource(
         kind: LinkKind,

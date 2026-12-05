@@ -130,6 +130,7 @@ class ListPcs(
 class UpdatePc(
     private val repository: PcRepository,
     private val indexer: PcSearchIndexer,
+    private val organizationNames: PcOrganizationNames,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
@@ -163,7 +164,7 @@ class UpdatePc(
                     updatedAt = clock.now(),
                 )
             repository.update(updated)
-            indexer.index(updated.toSearchDocument())
+            indexer.index(updated.toSearchDocument(organizationNames.of(id)))
             updated
         }
 
