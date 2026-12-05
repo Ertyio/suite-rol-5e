@@ -90,7 +90,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/player-characters/player-characters.feature`, `tests/acceptance/features/organizations/organizations.feature`, `tests/acceptance/features/secrets/secret-part.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/features/campaigns/campaigns.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/player-characters`, `scripts/test.sh features/organizations`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T03` scenario is `@pending`
-- **Status:** in-progress
+- **Status:** done
 
 ## T04 — NPC dimensions, secret parts and search changes
 
@@ -113,7 +113,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/npcs/npc-dimensions.feature`, `tests/acceptance/features/secrets/secret-part.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/npcs`, `scripts/test.sh features/search`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T04` scenario is `@pending`
-- **Status:** in-progress
+- **Status:** done
 
 ## T05 — Relations backend: attitudes, memberships, "opera en", highlights and search by organization
 
@@ -142,7 +142,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh apps/api`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@api` scenario is `@pending`
   - [ ] The performance test passes locally, and the report lists its medians
-- **Status:** todo
+- **Status:** in-progress
 
 ## T06 — Web: NPC dimensions, attitudes, secret part and search filters
 
