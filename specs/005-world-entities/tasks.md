@@ -43,7 +43,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh core`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0 (spec 004 scenarios unchanged and passing)
   - [ ] No production or test source mentions visibility (`grep -rn -i visibility --include=*.kt --include=*.sq core features adapters apps` finds nothing)
-- **Status:** in-progress   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Feature files and Cucumber step definitions
 
@@ -66,7 +66,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; spec 001 and 004 scenarios still run)
   - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on missing endpoints or fields (say so in the report)
-- **Status:** in-progress
+- **Status:** done
 
 ## T03 — Player characters and organizations backend
 
@@ -90,7 +90,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/player-characters/player-characters.feature`, `tests/acceptance/features/organizations/organizations.feature`, `tests/acceptance/features/secrets/secret-part.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/features/campaigns/campaigns.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/player-characters`, `scripts/test.sh features/organizations`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T03` scenario is `@pending`
-- **Status:** todo
+- **Status:** in-progress
 
 ## T04 — NPC dimensions, secret parts and search changes
 
@@ -113,7 +113,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/npcs/npc-dimensions.feature`, `tests/acceptance/features/secrets/secret-part.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/npcs`, `scripts/test.sh features/search`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T04` scenario is `@pending`
-- **Status:** todo
+- **Status:** in-progress
 
 ## T05 — Relations backend: attitudes, memberships, "opera en", highlights and search by organization
 
