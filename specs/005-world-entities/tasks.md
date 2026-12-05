@@ -170,7 +170,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/npcs/npc-dimensions.feature`, `tests/acceptance/features/secrets/secret-part.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/features/links/attitudes.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T06` scenario is `@pending`
-- **Status:** in-progress
+- **Status:** done
 
 ## T07 — Web: PCs and organizations, the PC sheet tabs, selectors and the journey
 
@@ -206,4 +206,4 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0
   - [ ] No tag line has `@pending` (`grep -rn '^ *@.*@pending' tests/acceptance/features` finds nothing)
-- **Status:** todo
+- **Status:** in-progress

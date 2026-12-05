@@ -337,6 +337,18 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
   - an attitude `PUT` without `value` answers `400` on field `value`; an unknown value answers `400` without fields;
   - changing an attitude keeps its link, so its highlight stays;
   - an NPC's attitudes list active PCs first, then inactive ones.
+- **Build assumptions of T06, seen by the game master (confirmed by the owner on 2026-12-05):**
+  - NPC list filters "Relación con la party" and "Estado"; with no match, "Ningún PNJ coincide con los filtros.";
+  - NPC sheet selectors "Relación con la party" and "Estado narrativo" (native selects);
+  - each attitude row shows the PC name, the "Inactivo" mark when it applies, a value select and a "Nota" field
+    (500 characters);
+  - the note is saved on leaving the field or on Enter; a note typed without a value stays on screen and is sent
+    when a value is chosen; "Sin indicar" clears it;
+  - the secret part is a grape-coloured block with a lock icon (inline SVG) and a "Parte secreta" header that
+    folds and unfolds it; its text area is shown only when unfolded;
+  - search type buttons "Todos / PNJ / PJ / Ubicación / Organización", one at a time; secret fragments show the
+    lock and the block colours;
+  - until T07, PC and organization results are listed but do not open.
 
 ## 9. Open questions
 
@@ -354,3 +366,4 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
   T07 (dialog)
 - 2026-12-05 — owner confirmed the FR-026 assumptions and the build assumptions of T01-T04 (§8)
 - 2026-12-05 — owner confirmed the build assumptions of T05 (§8)
+- 2026-12-05 — owner confirmed the build assumptions of T06 (§8)
