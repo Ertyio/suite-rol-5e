@@ -1,12 +1,12 @@
 ---
 id: "005"
 slug: world-entities
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-004, US-006, US-007, US-010, US-011, US-019]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/005-world-entities
 owner_session: m1a
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-05) # human approval is required before status: approved
 ---
 
 # Spec 005 — World entities: player characters, organizations, NPC dimensions and secret parts
@@ -246,8 +246,8 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 ## 8. Agent-introduced assumptions
 
 > The owner accepted the assumptions of doc 24 on 2026-12-05; they are repeated here. Items marked
-> **New** were introduced while writing this spec; the owner confirmed them on 2026-12-05, except the
-> "PC sheet" group, written after that review, which needs confirmation with the approval.
+> **New** were introduced while writing this spec; the owner confirmed them on 2026-12-05, and the
+> "PC sheet" group, written after that review, with the approval of the spec on the same day.
 
 - The duplicate-name rule and the disambiguator (spec 004 FR-013, FR-014) apply to PCs and organizations.
 - Length limits are those of spec 004; the PC's bonds and every secret part take the description limit; an
@@ -311,3 +311,4 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 - 2026-12-05 — owner's review: the rest of the spec and its assumptions (also those marked **New**) are
   right; the PC sheet groups its relations in tabs with collapsibles and a default "Destacadas" tab
   (FR-024, FR-025, US-004 criteria 7 and 8)
+- 2026-12-05 — approved by the owner, including the "PC sheet" assumptions of §8
