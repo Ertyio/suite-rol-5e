@@ -25,6 +25,8 @@ status: draft            # draft | approved | in-progress | done
        the task report docs/reports/<scope>/*-T<nn>-report.md is always allowed; use no other backticks in this item -->
   - `src/...`
   - `tests/core/...`
+  - `tests/acceptance/features/<area>/<file>.feature`   <!-- every feature file holding this task's @T<nn> scenarios,
+       so the task may remove their @pending tag -->
 - **Done when:**
   - [ ] `scripts/test.sh core` exits 0
   - [ ] Scenarios tagged `@T01` pass

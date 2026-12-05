@@ -13,6 +13,9 @@ Follow `CLAUDE.md` (binding). Work only in the worktree named in your task block
 - Tests must express the spec's behaviour and may fail until the implementation exists; say which fail and why. Never weaken a test.
 
 The hook blocks edits outside the task's "Allowed files" (patterns in `tasks.md` on `spec/<scope>`) and its report: if you need another file, report it.
+It also parses Bash commands, but only as a best effort: never write a file outside the Allowed files through Bash
+either (`sed -i`, `perl -i`, redirections, `tee`, `cp`, `mv`, scripts). Build outputs and logs outside the repository
+are fine.
 
 ## Working rules (lessons from earlier specs)
 

@@ -14,6 +14,9 @@ Follow `CLAUDE.md` (binding). Work only in the worktree named in your task block
 - Verify with `scripts/test.sh` (or the task's own commands) and report real exit codes.
 
 The hook blocks edits outside the task's "Allowed files" (patterns in `tasks.md` on `spec/<scope>`) and its report: if you need another file, report it.
+It also parses Bash commands, but only as a best effort: never write a file outside the Allowed files through Bash
+either (`sed -i`, `perl -i`, redirections, `tee`, `cp`, `mv`, scripts). Build outputs and logs outside the repository
+are fine.
 
 ## Working rules (lessons from earlier specs)
 

@@ -12,6 +12,8 @@
 
 - Worktree: `<repo>-worktrees/task-<NNN-slug>-<nn-slug>`; work only there. Do not read or list files outside it,
   not even the main checkout (it holds personal files and secrets).
+- Change only the files in "Allowed files", by any means: no `sed -i`, redirections, `tee`, `cp` or `mv` into other
+  files either. Need another file (e.g. a `.feature` file to remove `@pending`)? Stop and report it.
 - Log folder: `<scratchpad>/logs/<TNN>/`. Write each `scripts/test.sh` run to its own log there and check `$?`.
 
 ## Verification
