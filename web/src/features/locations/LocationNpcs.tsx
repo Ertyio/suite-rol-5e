@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
-import { pathLabel, refLabel } from "../../components/LocationSelect";
+import { pathLabel, refLabel } from "../../components/EntitySelect";
 import { LocationNpcCreateModal } from "./LocationNpcCreateModal";
 
 interface Props {

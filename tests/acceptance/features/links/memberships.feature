@@ -199,7 +199,7 @@ Característica: Miembros de una organización y dónde opera
     Y la lista incluye a la organización "Culto del Abismo" en la ubicación "Muelle Viejo" con la ruta relativa "Muelle Viejo"
     Y la lista incluye a la organización "Gremio de la Marea" en la ubicación "Almacén 3" con la ruta relativa "Muelle Viejo › Almacén 3"
 
-  @ui @FR-016 @T07 @pending
+  @ui @FR-016 @T07
   Escenario: Añadir un miembro con el selector buscable
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"

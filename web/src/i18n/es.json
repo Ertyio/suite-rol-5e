@@ -50,11 +50,15 @@
       "title": "Eliminar campaña",
       "warning": "Se eliminará la campaña «{{name}}» con todo su contenido. No se puede deshacer.",
       "loading": "Comprobando el contenido de la campaña…",
-      "contents": "Contiene {{npcs}} y {{locations}}.",
+      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}} y {{organizations}}.",
+      "pcs_one": "{{count}} PJ",
+      "pcs_other": "{{count}} PJs",
       "npcs_one": "{{count}} PNJ",
       "npcs_other": "{{count}} PNJs",
       "locations_one": "{{count}} ubicación",
       "locations_other": "{{count}} ubicaciones",
+      "organizations_one": "{{count}} organización",
+      "organizations_other": "{{count}} organizaciones",
       "confirm": "Escribe el nombre de la campaña para confirmar",
       "submit": "Eliminar definitivamente",
       "cancel": "Cancelar"
@@ -67,8 +71,10 @@
     "sideBar": "Secciones de la campaña",
     "loading": "Cargando la campaña…",
     "error": "No se pudo cargar la campaña.",
+    "pcs": "PJs",
     "npcs": "PNJs",
-    "locations": "Ubicaciones"
+    "locations": "Ubicaciones",
+    "organizations": "Organizaciones"
   },
   "npcs": {
     "title": "PNJs",
@@ -159,6 +165,17 @@
         "DISTRUSTS": "Desconfía",
         "HOSTILE": "Hostil"
       }
+    },
+    "organizations": {
+      "title": "Organizaciones",
+      "add": "Añadir organización",
+      "select": "Organización",
+      "placeholder": "Busca una organización…",
+      "cancel": "Cancelar",
+      "remove": "Quitar {{name}}",
+      "empty": "No pertenece a ninguna organización.",
+      "loading": "Cargando las organizaciones…",
+      "error": "No se pudieron cargar las organizaciones."
     }
   },
   "locations": {
@@ -172,10 +189,6 @@
     "tree": {
       "label": "Árbol de ubicaciones",
       "rootArea": "Suelta aquí una ubicación para llevarla a la raíz"
-    },
-    "select": {
-      "nothingFound": "No hay ubicaciones que coincidan.",
-      "clear": "Quitar la selección"
     },
     "create": {
       "open": "Nueva ubicación",
@@ -227,6 +240,19 @@
       "disambiguatorHelp": "Por ejemplo, «de la costa norte».",
       "confirm": "Continuar con este distintivo",
       "cancel": "Cancelar"
+    },
+    "organizations": {
+      "title": "Organizaciones que operan aquí",
+      "includeContained": "Incluir las ubicaciones contenidas",
+      "add": "Añadir organización",
+      "select": "Organización",
+      "placeholder": "Busca una organización…",
+      "cancel": "Cancelar",
+      "remove": "Quitar {{name}}",
+      "empty": "Ninguna organización opera en esta ubicación.",
+      "loading": "Cargando las organizaciones…",
+      "error": "No se pudieron cargar las organizaciones.",
+      "in": "en {{path}}"
     }
   },
   "search": {
@@ -259,6 +285,16 @@
       "all": "Todos"
     }
   },
+  "entitySelect": {
+    "clear": "Quitar la selección",
+    "nothingFound": {
+      "location": "No hay ubicaciones que coincidan.",
+      "npc": "No hay PNJs que coincidan.",
+      "pc": "No hay PJs que coincidan.",
+      "organization": "No hay organizaciones que coincidan.",
+      "member": "No hay PNJs ni PJs que coincidan."
+    }
+  },
   "common": {
     "inactive": "Inactivo"
   },
@@ -266,5 +302,143 @@
     "title": "Parte secreta",
     "unfold": "Desplegar",
     "fold": "Plegar"
+  },
+  "relation": {
+    "star": "Destacar la relación con {{name}}",
+    "unstar": "Quitar el destacado de la relación con {{name}}",
+    "remove": "Quitar {{name}}"
+  },
+  "pcs": {
+    "title": "PJs",
+    "loading": "Cargando…",
+    "list": {
+      "label": "Lista de PJs",
+      "active": "PJs activos",
+      "inactive": "Inactivos",
+      "loading": "Cargando los PJs…",
+      "error": "No se pudieron cargar los PJs.",
+      "empty": "Todavía no hay PJs. Crea el primero."
+    },
+    "create": {
+      "open": "Nuevo PJ",
+      "title": "Nuevo PJ",
+      "submit": "Crear",
+      "cancel": "Cancelar"
+    },
+    "fields": {
+      "name": "Nombre",
+      "disambiguator": "Distintivo",
+      "active": "Activo",
+      "player": "Jugador",
+      "description": "Descripción corta",
+      "bonds": "Vínculos"
+    },
+    "sheet": {
+      "label": "Ficha de {{name}}",
+      "none": "Elige un PJ de la lista o crea uno nuevo.",
+      "loading": "Cargando la ficha…",
+      "notFound": "No se encontró ese PJ.",
+      "error": "No se pudo cargar la ficha.",
+      "saved": "Guardado"
+    },
+    "tabs": {
+      "label": "Secciones de la ficha del PJ",
+      "highlights": "Destacadas",
+      "sheet": "Ficha",
+      "npcs": "PNJs ({{count}})",
+      "organizations": "Organizaciones ({{count}})"
+    },
+    "highlights": {
+      "empty": "Todavía no hay relaciones destacadas. En las pestañas «PNJs» y «Organizaciones», pulsa la estrella de una relación para verla aquí."
+    },
+    "relations": {
+      "error": "No se pudieron cargar las relaciones.",
+      "noNote": "Sin nota.",
+      "noDescription": "Sin descripción.",
+      "openSheet": "Abrir la ficha de {{name}}"
+    },
+    "npcs": {
+      "empty": "Ningún PNJ tiene una actitud hacia este PJ."
+    },
+    "organizations": {
+      "add": "Añadir organización",
+      "select": "Organización",
+      "placeholder": "Busca una organización…",
+      "cancel": "Cancelar",
+      "empty": "No pertenece a ninguna organización."
+    },
+    "duplicate": {
+      "title": "Ya existe un PJ con ese nombre",
+      "intro": "Estos PJs ya se llaman así. Puedes abrir uno de ellos o continuar y añadir un distintivo al nuevo.",
+      "open": "Abrir",
+      "openNamed": "Abrir {{name}}",
+      "disambiguator": "Distintivo del PJ",
+      "disambiguatorHelp": "Por ejemplo, «el joven».",
+      "confirm": "Continuar con este distintivo",
+      "cancel": "Cancelar"
+    }
+  },
+  "organizations": {
+    "title": "Organizaciones",
+    "list": {
+      "label": "Lista de organizaciones",
+      "loading": "Cargando las organizaciones…",
+      "error": "No se pudieron cargar las organizaciones.",
+      "empty": "Todavía no hay organizaciones. Crea la primera."
+    },
+    "create": {
+      "open": "Nueva organización",
+      "title": "Nueva organización",
+      "submit": "Crear",
+      "cancel": "Cancelar"
+    },
+    "fields": {
+      "name": "Nombre",
+      "disambiguator": "Distintivo",
+      "description": "Descripción",
+      "types": "Tipos",
+      "typesHelp": "Escribe un tipo y pulsa Intro. Se sugieren los ya usados en la campaña.",
+      "removeType": "Quitar el tipo {{type}}"
+    },
+    "sheet": {
+      "label": "Ficha de {{name}}",
+      "none": "Elige una organización de la lista o crea una nueva.",
+      "loading": "Cargando la ficha…",
+      "notFound": "No se encontró esa organización.",
+      "error": "No se pudo cargar la ficha.",
+      "saved": "Guardado"
+    },
+    "members": {
+      "title": "Miembros",
+      "add": "Añadir miembro",
+      "select": "Miembro",
+      "placeholder": "Busca un PNJ o un PJ…",
+      "cancel": "Cancelar",
+      "remove": "Quitar a {{name}}",
+      "empty": "Todavía no tiene miembros.",
+      "loading": "Cargando los miembros…",
+      "error": "No se pudieron cargar los miembros."
+    },
+    "locations": {
+      "title": "Opera en",
+      "add": "Añadir ubicación",
+      "select": "Ubicación",
+      "placeholder": "Busca una ubicación…",
+      "cancel": "Cancelar",
+      "remove": "Quitar {{name}}",
+      "empty": "No se ha indicado dónde opera.",
+      "loading": "Cargando las ubicaciones…",
+      "error": "No se pudieron cargar las ubicaciones."
+    },
+    "duplicate": {
+      "title": "Ya existe una organización con ese nombre",
+      "intro": "Estas organizaciones ya se llaman así. Puedes abrir una de ellas o continuar y añadir un distintivo a la nueva.",
+      "open": "Abrir",
+      "openNamed": "Abrir {{name}}",
+      "disambiguator": "Distintivo de la organización",
+      "disambiguatorHelp": "Por ejemplo, «del norte».",
+      "confirm": "Continuar con este distintivo",
+      "cancel": "Cancelar"
+    }
   }
 }

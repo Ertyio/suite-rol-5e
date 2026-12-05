@@ -240,7 +240,7 @@ Característica: Campañas
     Y el campo "contents.locations" de la respuesta es el número 1
     Y el campo "contents.organizations" de la respuesta es el número 2
 
-  @spec-005 @ui @FR-026 @T07 @pending
+  @spec-005 @ui @FR-026 @T07
   Escenario: El diálogo de eliminar muestra los cuatro recuentos
     Dado que existe la campaña "La Costa Rota" con 1 PJ, 2 PNJs, 1 ubicación y 1 organización
     Cuando pido eliminar la campaña "La Costa Rota" en la lista de campañas
@@ -250,7 +250,7 @@ Característica: Campañas
   Escenario: El botón de eliminar se activa al escribir el nombre
     Dado que existe la campaña "La Costa Rota" con 2 PNJs y 1 ubicación
     Cuando pido eliminar la campaña "La Costa Rota" en la lista de campañas
-    Entonces veo que contiene 2 PNJs y 1 ubicación
+    Entonces veo que contiene 0 PJs, 2 PNJs, 1 ubicación y 0 organizaciones
     Y el botón de eliminar está desactivado
     Cuando escribo "la costa rota" como confirmación
     Entonces el botón de eliminar sigue desactivado

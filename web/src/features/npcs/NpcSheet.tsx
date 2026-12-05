@@ -22,6 +22,7 @@ import { SecretPart } from "../../components/SecretPart";
 import { AttitudeBlock } from "./AttitudeBlock";
 import { NARRATIVE_STATUSES, PARTY_STANCES } from "./npcDimensions";
 import { FrequentedLocations } from "./FrequentedLocations";
+import { NpcOrganizations } from "./NpcOrganizations";
 import { RolesInput } from "./RolesInput";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
 import { npcLabel } from "./npcLabel";
@@ -252,6 +253,7 @@ function NpcForm({
             error={state.fieldErrors.roles}
           />
           <FrequentedLocations campaignId={campaignId} npcId={npc.id} />
+          <NpcOrganizations campaignId={campaignId} npcId={npc.id} />
           <AttitudeBlock campaignId={campaignId} npcId={npc.id} />
           <SecretPart>
             <Textarea

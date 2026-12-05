@@ -21,10 +21,11 @@ import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { SecretPart } from "../../components/SecretPart";
-import { LocationSelect, pathLabel, refLabel } from "../../components/LocationSelect";
+import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
 import { LocationCreateModal } from "./LocationCreateModal";
 import { LocationNpcs } from "./LocationNpcs";
+import { LocationOrganizations } from "./LocationOrganizations";
 import { TypesInput } from "./TypesInput";
 import { useInvalidateLocations } from "./useInvalidateLocations";
 import { useLocationWrite } from "./useLocationWrite";
@@ -224,8 +225,9 @@ function LocationForm({
             {...disambiguator.inputProps}
             error={state.fieldErrors.disambiguator}
           />
-          <LocationSelect
+          <EntitySelect
             campaignId={campaignId}
+            kind="location"
             label={t("locations.fields.parent")}
             placeholder={t("locations.fields.parentNone")}
             value={location.parentId ?? null}
@@ -275,6 +277,7 @@ function LocationForm({
             )}
           </Stack>
           <LocationNpcs campaignId={campaignId} locationId={location.id} />
+          <LocationOrganizations campaignId={campaignId} locationId={location.id} />
           <SecretPart>
             <Textarea
               aria-label={t("secret.title")}
