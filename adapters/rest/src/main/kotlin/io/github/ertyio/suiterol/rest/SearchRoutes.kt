@@ -45,6 +45,7 @@ private fun SearchResult.toDto() =
                 EntityType.LOCATION -> "LOCATION"
                 EntityType.PC -> "PC"
                 EntityType.ORGANIZATION -> "ORGANIZATION"
+                EntityType.INFORMATION -> "INFORMATION"
             },
         id = ref.id.toString(),
         name = name,

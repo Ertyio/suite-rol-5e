@@ -9,7 +9,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-/** NFR-003: a campaign made with the migrations of spec 004 (`1.sqm`, `2.sqm`) keeps its data in `3.sqm`. */
+/**
+ * NFR-003: a campaign made with the migrations of spec 004 (`1.sqm`, `2.sqm`) keeps its data in `3.sqm`.
+ * The starting schema version is fixed at 3, whatever later migrations exist.
+ */
 class Migration3Test {
     private val folder: Path = Files.createTempDirectory("suite-migration3-test")
     private val migrations: Path = Path.of("src/main/sqldelight/migrations")
@@ -53,7 +56,7 @@ class Migration3Test {
                     "VALUES ('k1', 'FREQUENTS', 'NPC', 'n1', 'LOCATION', 'l1', 100), " +
                     "('k2', 'FREQUENTS', 'NPC', 'n2', 'LOCATION', 'l2', 200)",
             )
-            sql(driver, "PRAGMA user_version = ${SqliteDatabases.campaignSchema.version - 1}")
+            sql(driver, "PRAGMA user_version = 3")
         }
     }
 

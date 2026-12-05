@@ -13,9 +13,9 @@ class EntityGraphTest {
     private val id = Uuid.random()
 
     @Test
-    fun `entity types are NPC, LOCATION, PC and ORGANIZATION`() {
+    fun `entity types are NPC, LOCATION, PC, ORGANIZATION and INFORMATION`() {
         assertEquals(
-            listOf(EntityType.NPC, EntityType.LOCATION, EntityType.PC, EntityType.ORGANIZATION),
+            listOf(EntityType.NPC, EntityType.LOCATION, EntityType.PC, EntityType.ORGANIZATION, EntityType.INFORMATION),
             EntityType.entries,
         )
     }
@@ -27,15 +27,29 @@ class EntityGraphTest {
     }
 
     @Test
-    fun `link kinds declare their source types and target type`() {
+    fun `link kinds declare their source types and target types`() {
         assertEquals(setOf(EntityType.NPC), LinkKind.FREQUENTS.sourceTypes)
-        assertEquals(EntityType.LOCATION, LinkKind.FREQUENTS.targetType)
+        assertEquals(setOf(EntityType.LOCATION), LinkKind.FREQUENTS.targetTypes)
         assertEquals(setOf(EntityType.NPC, EntityType.PC), LinkKind.MEMBER_OF.sourceTypes)
-        assertEquals(EntityType.ORGANIZATION, LinkKind.MEMBER_OF.targetType)
+        assertEquals(setOf(EntityType.ORGANIZATION), LinkKind.MEMBER_OF.targetTypes)
         assertEquals(setOf(EntityType.ORGANIZATION), LinkKind.OPERATES_IN.sourceTypes)
-        assertEquals(EntityType.LOCATION, LinkKind.OPERATES_IN.targetType)
+        assertEquals(setOf(EntityType.LOCATION), LinkKind.OPERATES_IN.targetTypes)
         assertEquals(setOf(EntityType.NPC), LinkKind.ATTITUDE_TOWARDS.sourceTypes)
-        assertEquals(EntityType.PC, LinkKind.ATTITUDE_TOWARDS.targetType)
+        assertEquals(setOf(EntityType.PC), LinkKind.ATTITUDE_TOWARDS.targetTypes)
+    }
+
+    @Test
+    fun `ABOUT goes from information to the four world entities`() {
+        assertEquals(setOf(EntityType.INFORMATION), LinkKind.ABOUT.sourceTypes)
+        assertEquals(
+            setOf(EntityType.PC, EntityType.NPC, EntityType.LOCATION, EntityType.ORGANIZATION),
+            LinkKind.ABOUT.targetTypes,
+        )
+        for (target in EntityType.entries) {
+            assertEquals(target != EntityType.INFORMATION, LinkKind.ABOUT.admits(EntityType.INFORMATION, target))
+        }
+        assertFalse(LinkKind.ABOUT.admits(EntityType.NPC, EntityType.LOCATION))
+        assertFalse(LinkKind.FREQUENTS.admits(EntityType.INFORMATION, EntityType.LOCATION))
     }
 
     @Test
@@ -55,6 +69,19 @@ class EntityGraphTest {
     @Test
     fun `summary is active by default`() {
         assertFalse(EntitySummary(EntityRef(EntityType.PC, id), "Thorin").inactive)
+    }
+
+    @Test
+    fun `summary is neither draft nor rumor by default`() {
+        val summary = EntitySummary(EntityRef(EntityType.INFORMATION, id), "A clue")
+        assertFalse(summary.draft)
+        assertFalse(summary.rumor)
+    }
+
+    @Test
+    fun `search field is plain text by default`() {
+        assertFalse(SearchField("name", "Elira", false).markdown)
+        assertTrue(SearchField("text", "**x**", false, markdown = true).markdown)
     }
 
     @Test
