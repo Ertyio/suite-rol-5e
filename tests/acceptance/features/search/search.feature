@@ -308,3 +308,235 @@ Característica: Búsqueda directa
     Entonces se abre la ficha de "Puerto Gris"
     Cuando pulso Ctrl+K y cierro la búsqueda con Escape
     Entonces veo la pantalla como estaba
+
+  # --- Spec 005: PJs, organizaciones, partes secretas, filtro por tipo y organizaciones del PNJ ---
+
+  @spec-005 @api @FR-019 @T03 @pending
+  Esquema del escenario: Encontrar un PJ por su jugador, su descripción o sus vínculos
+    Dado que existe el PJ "Kael"
+    Cuando completo el PJ "Kael" con el jugador "Marta Quiroga", la descripción "Guerrero errante" y los vínculos "Hermano de Elira"
+    Y busco "<texto>"
+    Entonces los resultados incluyen a "Kael"
+    Y el resultado "Kael" es de tipo "PC"
+    Y el resultado "Kael" indica la coincidencia en "<campo>"
+    Y el fragmento del resultado "Kael" resalta "<texto>"
+
+    Ejemplos:
+      | texto     | campo       |
+      | quiroga   | player      |
+      | errante   | description |
+      | hermano   | bonds       |
+
+  @spec-005 @api @FR-019 @T03 @pending
+  Escenario: El nombre de un PJ va antes que el texto de otro
+    Dado que existe el PJ "Kael"
+    Y que existe el PNJ "Brunilda" con la descripción "Conoce a Kael desde niña"
+    Cuando busco "kael"
+    Entonces el primer resultado es "Kael"
+    Y el resultado "Kael" no indica campo de coincidencia
+    Y el resultado "Brunilda" indica la coincidencia en "description"
+
+  @spec-005 @api @FR-019 @T03 @pending
+  Esquema del escenario: Encontrar una organización por su tipo o su descripción
+    Dado que existe la organización "Gremio de la Marea" con los tipos "gremio; comercio" y la descripción "Comerciantes del puerto"
+    Cuando busco "<texto>"
+    Entonces los resultados incluyen a "Gremio de la Marea"
+    Y el resultado "Gremio de la Marea" es de tipo "ORGANIZATION"
+    Y el resultado "Gremio de la Marea" indica la coincidencia en "<campo>"
+
+    Ejemplos:
+      | texto       | campo       |
+      | comercio    | tags        |
+      | comerciantes | description |
+
+  @spec-005 @api @FR-019 @T03 @pending
+  Escenario: Encontrar una organización por su nombre
+    Dado que existe la organización "Gremio de la Marea"
+    Cuando busco "marea"
+    Entonces los resultados incluyen a "Gremio de la Marea"
+    Y el resultado "Gremio de la Marea" no indica campo de coincidencia
+
+  @spec-005 @api @FR-020 @T04 @pending
+  Escenario: Encontrar un texto que solo está en la parte secreta
+    Dado que existe el PNJ "Elira" con la descripción "Mercader del puerto"
+    Y que el elemento de tipo "PNJ" "Elira" tiene la parte secreta "Es la espía del Culto del Abismo"
+    Cuando busco "espía"
+    Entonces los resultados incluyen a "Elira"
+    Y el resultado "Elira" es de tipo "NPC"
+    Y el resultado "Elira" indica la coincidencia en "secret"
+    Y el fragmento del resultado "Elira" resalta "espía"
+
+  @spec-005 @api @FR-020 @T04 @pending
+  Escenario: Se encuentra la parte secreta de ubicaciones y organizaciones
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe la organización "Culto del Abismo"
+    Y que el elemento de tipo "ubicación" "Puerto Gris" tiene la parte secreta "Bajo el muelle hay una cripta"
+    Y que el elemento de tipo "organización" "Culto del Abismo" tiene la parte secreta "Su líder es el alcalde"
+    Cuando busco "cripta"
+    Entonces el resultado "Puerto Gris" indica la coincidencia en "secret"
+    Cuando busco "alcalde"
+    Entonces el resultado "Culto del Abismo" indica la coincidencia en "secret"
+
+  @spec-005 @api @FR-020 @T04 @pending
+  Escenario: Una coincidencia en la parte secreta nunca cuenta como del nombre
+    Dado que existe el PNJ "Bran"
+    Y que existe el PNJ "Elira"
+    Y que el elemento de tipo "PNJ" "Elira" tiene la parte secreta "Sabe dónde se esconde Bran"
+    Cuando busco "bran"
+    Entonces el primer resultado es "Bran"
+    Y el resultado "Bran" no indica campo de coincidencia
+    Y el resultado "Elira" indica la coincidencia en "secret"
+    Y el resultado "Bran" aparece antes que "Elira"
+
+  @spec-005 @api @FR-020 @T04 @pending
+  Escenario: Quitar la parte secreta la quita de la búsqueda
+    Dado que existe el PNJ "Elira"
+    Y que el elemento de tipo "PNJ" "Elira" tiene la parte secreta "Es la espía del Culto del Abismo"
+    Cuando borro la parte secreta del elemento de tipo "PNJ" "Elira"
+    Y busco "espía"
+    Entonces los resultados no incluyen a "Elira"
+
+  @spec-005 @api @FR-021 @T04 @pending
+  Escenario: Filtrar la búsqueda por ubicaciones
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe el PNJ "Gris Brunilda"
+    Y que existe el PJ "Gris Kael"
+    Y que existe la organización "Gris Gremio"
+    Cuando busco "gris" filtrando por los tipos "ubicación"
+    Entonces la respuesta tiene el estado 200
+    Y hay 1 resultados
+    Y los resultados incluyen a "Puerto Gris"
+    Y el resultado "Puerto Gris" es de tipo "LOCATION"
+
+  @spec-005 @api @FR-021 @T04 @pending
+  Escenario: Filtrar por varios tipos
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe el PNJ "Gris Brunilda"
+    Y que existe el PJ "Gris Kael"
+    Y que existe la organización "Gris Gremio"
+    Cuando busco "gris" filtrando por los tipos "PJ; organización"
+    Entonces hay 2 resultados
+    Y los resultados incluyen a "Gris Kael"
+    Y los resultados incluyen a "Gris Gremio"
+    Y los resultados no incluyen a "Puerto Gris"
+    Y los resultados no incluyen a "Gris Brunilda"
+
+  @spec-005 @api @FR-021 @T04 @pending
+  Escenario: El filtro por tipo se aplica antes del límite de 50 resultados
+    Dado que existen 51 PNJs con el nombre base "Marinero"
+    Y que existe la ubicación "Muelle del Marinero"
+    Cuando busco "marinero" filtrando por los tipos "ubicación"
+    Entonces hay 1 resultados
+    Y los resultados incluyen a "Muelle del Marinero"
+    Cuando busco "marinero"
+    Entonces hay 50 resultados
+
+  @spec-005 @api @FR-021 @T04 @pending
+  Escenario: El filtro por tipo también vale para las coincidencias aproximadas
+    Dado que existe el PNJ "Elira"
+    Y que existe el PJ "Elira" con el distintivo "la joven"
+    Cuando busco "Elria" filtrando por los tipos "PJ"
+    Entonces los resultados incluyen a "Elira (la joven)"
+    Y los resultados no incluyen a "Elira"
+
+  @spec-005 @ui @FR-021 @T06 @pending
+  Escenario: El filtro de tipo se mantiene mientras la búsqueda está abierta
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe el PNJ "Gris Brunilda"
+    Y que existe la organización "Gris Gremio"
+    Cuando pulso Ctrl+K y elijo el filtro "Ubicación"
+    Y escribo "gris"
+    Entonces solo veo el resultado "Puerto Gris", de tipo "Ubicación"
+    Cuando cambio el texto a "gremio"
+    Entonces el filtro "Ubicación" sigue elegido y no veo resultados
+    Cuando elijo el filtro "Todos" con el teclado
+    Entonces veo "Gris Gremio" con el distintivo "Organización"
+
+  @spec-005 @api @FR-022 @T05 @pending
+  Escenario: Encontrar un PNJ por su organización
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Elira" con el distintivo "de la montaña"
+    Y que existe la organización "Gremio de la Marea"
+    Y que el PNJ "Elira" es miembro de la organización "Gremio de la Marea"
+    Cuando busco "elira gremio"
+    Entonces los resultados incluyen a "Elira"
+    Y el resultado "Elira" indica la coincidencia en "organizations"
+    Y los resultados no incluyen a "Elira (de la montaña)"
+
+  @spec-005 @api @FR-022 @T05 @pending
+  Escenario: Encontrar un PJ por su organización
+    Dado que existe el PJ "Kael"
+    Y que existe la organización "Gremio de la Marea"
+    Y que el PJ "Kael" es miembro de la organización "Gremio de la Marea"
+    Cuando busco "kael marea"
+    Entonces los resultados incluyen a "Kael"
+    Y el resultado "Kael" es de tipo "PC"
+    Y el resultado "Kael" indica la coincidencia en "organizations"
+
+  @spec-005 @api @FR-022 @T05 @pending
+  Escenario: Lo que coincide en el nombre va antes que lo que coincide en sus organizaciones
+    Dado que existe la organización "Gremio de la Marea"
+    Y que existe el PNJ "Bran"
+    Y que el PNJ "Bran" es miembro de la organización "Gremio de la Marea"
+    Y que existe el PNJ "Bran" con el distintivo "del gremio"
+    Cuando busco "bran gremio"
+    Entonces el resultado "Bran (del gremio)" aparece antes que "Bran"
+
+  @spec-005 @api @FR-022 @FR-023 @T05 @pending
+  Escenario: Tras quitar al miembro, ya no se encuentra por ella
+    Dado que existe el PNJ "Elira"
+    Y que existe la organización "Gremio de la Marea"
+    Y que el PNJ "Elira" es miembro de la organización "Gremio de la Marea"
+    Cuando quito al PNJ "Elira" de la organización "Gremio de la Marea"
+    Y busco "elira gremio"
+    Entonces los resultados no incluyen a "Elira"
+
+  @spec-005 @api @FR-022 @FR-023 @T05 @pending
+  Escenario: Tras añadir al miembro, se encuentra por la organización de inmediato
+    Dado que existe el PNJ "Elira"
+    Y que existe la organización "Gremio de la Marea"
+    Cuando añado al PNJ "Elira" como miembro de la organización "Gremio de la Marea"
+    Y busco "elira gremio"
+    Entonces los resultados incluyen a "Elira"
+
+  @spec-005 @api @FR-022 @FR-023 @T05 @pending
+  Escenario: Tras renombrar la organización, se encuentra por el nombre nuevo
+    Dado que existe el PNJ "Elira"
+    Y que existe el PJ "Kael"
+    Y que existe la organización "Gremio de la Marea"
+    Y que el PNJ "Elira" es miembro de la organización "Gremio de la Marea"
+    Y que el PJ "Kael" es miembro de la organización "Gremio de la Marea"
+    Cuando renombro la organización "Gremio de la Marea" como "Hermandad del Faro"
+    Y busco "elira hermandad"
+    Entonces los resultados incluyen a "Elira"
+    Cuando busco "kael hermandad"
+    Entonces los resultados incluyen a "Kael"
+    Cuando busco "elira gremio"
+    Entonces los resultados no incluyen a "Elira"
+
+  @spec-005 @api @FR-022 @FR-023 @T05 @pending
+  Escenario: Tras cambiar el distintivo de la organización, se encuentra por el distintivo nuevo
+    Dado que existe el PNJ "Elira"
+    Y que existe la organización "Gremio de la Marea"
+    Y que el PNJ "Elira" es miembro de la organización "Gremio de la Marea"
+    Cuando cambio el distintivo de la organización "Gremio de la Marea" a "de Ventormenta"
+    Y busco "elira ventormenta"
+    Entonces los resultados incluyen a "Elira"
+
+  @spec-005 @api @FR-023 @T03 @pending
+  Escenario: Un PJ y una organización recién creados se encuentran de inmediato
+    Cuando creo el PJ "Kael"
+    Y busco "kael"
+    Entonces los resultados incluyen a "Kael"
+    Cuando creo la organización "Gremio de la Marea"
+    Y busco "gremio"
+    Entonces los resultados incluyen a "Gremio de la Marea"
+
+  @spec-005 @api @FR-023 @T03 @pending
+  Escenario: Tras cambiar la ficha de un PJ, la búsqueda encuentra el texto nuevo y no el antiguo
+    Dado que existe el PJ "Kael" con el jugador "Marta"
+    Cuando completo el PJ "Kael" con el jugador "Lucía", la descripción "Guerrero errante" y los vínculos "Hermano de Elira"
+    Y busco "marta"
+    Entonces los resultados no incluyen a "Kael"
+    Cuando busco "lucía"
+    Entonces los resultados incluyen a "Kael"
