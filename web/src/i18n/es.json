@@ -76,7 +76,8 @@
       "label": "Lista de PNJs",
       "loading": "Cargando los PNJs…",
       "error": "No se pudieron cargar los PNJs.",
-      "empty": "Todavía no hay PNJs. Crea el primero."
+      "empty": "Todavía no hay PNJs. Crea el primero.",
+      "noMatch": "Ningún PNJ coincide con los filtros."
     },
     "create": {
       "open": "Nuevo PNJ",
@@ -91,7 +92,9 @@
       "motivations": "Motivaciones",
       "roles": "Roles",
       "rolesHelp": "Escribe un rol y pulsa Intro. Se sugieren los ya usados en la campaña.",
-      "removeRole": "Quitar el rol {{role}}"
+      "removeRole": "Quitar el rol {{role}}",
+      "partyStance": "Relación con la party",
+      "narrativeStatus": "Estado narrativo"
     },
     "sheet": {
       "label": "Ficha de {{name}}",
@@ -122,6 +125,40 @@
       "empty": "No frecuenta ninguna ubicación.",
       "loading": "Cargando las ubicaciones…",
       "error": "No se pudieron cargar las ubicaciones."
+    },
+    "unset": "Sin indicar",
+    "filters": {
+      "partyStance": "Relación con la party",
+      "narrativeStatus": "Estado",
+      "all": "Todos"
+    },
+    "stance": {
+      "UNKNOWN": "Desconocido",
+      "ALLY": "Aliado",
+      "COMPANION": "Acompañante",
+      "FORMER_COMPANION": "Ex-acompañante",
+      "ENEMY": "Enemigo"
+    },
+    "status": {
+      "ALIVE": "Vivo",
+      "WOUNDED": "Herido",
+      "MISSING": "Desaparecido",
+      "DEAD": "Muerto"
+    },
+    "attitudes": {
+      "title": "Actitud hacia los PJs",
+      "loading": "Cargando los PJs…",
+      "error": "No se pudieron cargar las actitudes.",
+      "empty": "Todavía no hay PJs en la campaña.",
+      "value": "Actitud hacia {{name}}",
+      "note": "Nota sobre {{name}}",
+      "notePlaceholder": "Nota",
+      "values": {
+        "TRUSTS": "Confía",
+        "NEUTRAL": "Neutral",
+        "DISTRUSTS": "Desconfía",
+        "HOSTILE": "Hostil"
+      }
     }
   },
   "locations": {
@@ -201,7 +238,9 @@
     "approximate": "(aproximado)",
     "types": {
       "npc": "PNJ",
-      "location": "Ubicación"
+      "pc": "PJ",
+      "location": "Ubicación",
+      "organization": "Organización"
     },
     "fields": {
       "name": "Nombre",
@@ -209,7 +248,23 @@
       "description": "Descripción",
       "motivations": "Motivaciones",
       "tags": "Etiquetas",
-      "locations": "Ubicaciones"
+      "locations": "Ubicaciones",
+      "player": "Jugador",
+      "bonds": "Vínculos",
+      "secret": "Parte secreta",
+      "organizations": "Organizaciones"
+    },
+    "filter": {
+      "label": "Tipo de resultado",
+      "all": "Todos"
     }
+  },
+  "common": {
+    "inactive": "Inactivo"
+  },
+  "secret": {
+    "title": "Parte secreta",
+    "unfold": "Desplegar",
+    "fold": "Plegar"
   }
 }

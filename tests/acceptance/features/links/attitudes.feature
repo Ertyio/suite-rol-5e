@@ -114,7 +114,7 @@ Característica: Actitud de los PNJs hacia los PJs
     Y la lista de actitudes no incluye al PNJ "Brunilda"
     Y la actitud del PNJ "Elira" no está destacada en el PJ "Kael"
 
-  @ui @FR-011 @T06 @pending
+  @ui @FR-011 @T06
   Escenario: El bloque de actitud tiene una fila por PJ
     Dado que existe el PJ "Lyra" inactivo
     Y que el PNJ "Elira" tiene la actitud "Desconfía" hacia el PJ "Kael"

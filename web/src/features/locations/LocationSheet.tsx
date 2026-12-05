@@ -20,6 +20,7 @@ import { $api } from "../../api/client";
 import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
+import { SecretPart } from "../../components/SecretPart";
 import { LocationSelect, pathLabel, refLabel } from "../../components/LocationSelect";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
 import { LocationCreateModal } from "./LocationCreateModal";
@@ -157,6 +158,17 @@ function LocationForm({
     },
   });
 
+  const secret = useAutosaveField({
+    saved: saved.secret ?? "",
+    queue,
+    multiline: true,
+    onRestore: clearErrors,
+    save: async (value) => {
+      const updated = await send({ secret: value || null });
+      return updated ? (updated.secret ?? "") : null;
+    },
+  });
+
   function changeTypes(next: string[]) {
     typesRef.current = next;
     setTypes(next);
@@ -263,6 +275,15 @@ function LocationForm({
             )}
           </Stack>
           <LocationNpcs campaignId={campaignId} locationId={location.id} />
+          <SecretPart>
+            <Textarea
+              aria-label={t("secret.title")}
+              {...secret.inputProps}
+              error={state.fieldErrors.secret}
+              minRows={3}
+              autosize
+            />
+          </SecretPart>
         </Stack>
       </Box>
       {creatingInside && (
