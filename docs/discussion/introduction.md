@@ -87,8 +87,8 @@
 21. **Continuidad histórica:** lo revelado a un personaje no se reescribe al cambiar el mundo; una
     rectificación es una revelación nueva. El conocimiento común de fondo, en cambio, lo ajusta el DM
     libremente (ADR-0015).
-22. **Propiedad del diario:** el diario del PJ es del jugador: el DM añade, pero no reescribe lo
-    entregado. Las reglas de retirada y eliminación se fijan en M2.
+22. **Propiedad del diario:** el diario del PJ es del jugador: el DM añade, pero no reescribe lo que
+    el PJ ya conoce. Las reglas de retirada y eliminación se fijan en M2.
 23. **Relevancia contextual:** las relaciones ayudan a recuperar lo pertinente, sin confundir
     relevancia con conocimiento y sin saturar.
 
@@ -139,8 +139,8 @@ herramientas. Se entrega en cuatro incrementos utilizables (detalle en `roadmap.
 - **Conocimiento** = qué ha recibido cada personaje en la ficción (ADR-0015). Todo es del DM hasta que lo
   comunica a personajes concretos: **conocimiento común** (bloques de fondo de organizaciones, ubicaciones
   o clases u oficios, que el DM ajusta libremente; M1a) o **revelaciones** (datos concretos que van al
-  **diario** y no se reescriben; M1b). Las pestañas del PJ cambian al empezar cada sesión o con
-  "Actualizar". Un jugador no es su PJ: qué ve cada jugador en su móvil se decide en M2.
+  **diario** y no se reescriben; M1b). Lo comunicado queda pendiente hasta la siguiente sesión (o
+  "Actualizar") y pasa a conocido: el DM ve ambos; el jugador, en M2, solo lo conocido.
 
 ## 6. Criterio de aceptación del MVP: el recorrido de Elira
 

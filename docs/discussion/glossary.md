@@ -57,8 +57,11 @@
 | Revelación parcial | `PartialRevelation` | Información nueva, relacionada con la original, que comunica solo una parte; la original no cambia. |
 | Conocimiento común | `CommonKnowledge` | Saber de fondo de un PJ, recibido en bloques de organizaciones, ubicaciones o clases u oficios. El DM lo edita libremente y cambiar el mundo no lo toca. Pestaña propia del PJ (M1a). |
 | Bloque de conocimiento común | `CommonKnowledgeBlock` | Texto de conocimiento común de una organización, ubicación o clase u oficio, que el DM asigna a PJs concretos. |
-| Entrega | `KnowledgeDelivery` | Paso de lo pendiente de un PJ (revelaciones, asignaciones, cambios de bloques) a sus pestañas: al empezar una sesión o al pulsar "Actualizar". Lo no entregado está pendiente de entrega y el DM lo ve aparte. |
-| Diario del PJ | `CharacterJournal` | Vista cronológica de las revelaciones entregadas a un PJ, por la sesión en que ocurrieron (M1b). El jugador consulta el mismo diario en M2. |
+| Pendiente / conocido | `KnowledgeStatus` | Estado de lo que se comunica a un PJ (revelaciones, asignaciones, cambios de bloques): pendiente hasta la entrega, conocido después. |
+| Entrega | `KnowledgeDelivery` | Paso de lo pendiente de un PJ a conocido: al empezar una sesión o al pulsar "Actualizar". |
+| Versión del DM | `GameMasterView` | Lo que ve el DM en una pestaña de conocimiento de un PJ (diario o conocimiento común): lo conocido y, aparte, lo pendiente. |
+| Versión del jugador | `PlayerView` | Lo que ve el jugador en esa pestaña (M2): solo lo conocido; nunca lo pendiente ni las fichas actuales del DM. |
+| Diario del PJ | `CharacterJournal` | Vista cronológica de las revelaciones de un PJ, por la sesión en que ocurrieron (M1b). Tiene versión del DM y versión del jugador. |
 | Recuerdos recientes | `RecentMemories` | Vista del diario por cuándo le llegó algo al PJ, no por cuándo ocurrió: lo entregado al empezar la sesión y lo que el DM destaca (M1b). |
 | Búsqueda directa | `Search` | Búsqueda de texto con filtros por tipo; solo coincidencias directas. |
 | Navegación contextual | `ContextualNavigation` | Elementos relacionados de una ficha, agrupados por tipo de vínculo. |

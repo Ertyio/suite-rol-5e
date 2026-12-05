@@ -32,11 +32,11 @@ al diario del PJ cuando se le entrega (US-031). Sustituye a US-012 junto con US-
 
 > Redactados en lenguaje natural. La versión ejecutable y autoritativa vive en el `.feature` enlazado.
 
-1. Dado la información "El gremio se reúne en las catacumbas", cuando la revelo a Kael, entonces queda pendiente de entrega en el diario de Kael y la información indica "Conocido por Kael".
+1. Dado la información "El gremio se reúne en las catacumbas", cuando la revelo a Kael, entonces queda pendiente de entrega en el diario de Kael y la información indica "Pendiente para Kael"; cuando se le entrega (US-031), indica "Conocido por Kael".
 2. Dado una información, cuando la revelo a varios PJs con selección múltiple, entonces queda pendiente en el diario de cada uno.
 3. Dado tres PJs activos y uno inactivo, cuando revelo una información a "los PJs activos", entonces la reciben los tres activos y no el inactivo; un PJ que se active después no la recibe.
 4. Dado una sesión con participantes, cuando revelo una información a "los participantes", entonces la recibe cada participante y nadie más.
-5. Dado la parte secreta de Elira, cuando la revelo a Mira, entonces queda pendiente en el diario de Mira y la ficha de Elira indica "Conocido por Mira".
+5. Dado la parte secreta de Elira, cuando la revelo a Mira, entonces queda pendiente en el diario de Mira y la ficha de Elira indica "Pendiente para Mira".
 6. Dado Kael y Mira, miembros del Gremio de la Marea, y una información revelada solo a Kael, cuando consulto el diario de Mira, entonces no la muestra.
 7. Dado la sesión 3 ya terminada, cuando revelo a Aria una información indicando que ocurrió en la sesión 3, entonces la revelación queda asociada a la sesión 3.
 8. Dado una información revelada a Kael, cuando cambio su texto a "El gremio se reúne en el faro", entonces el diario de Kael sigue mostrando "El gremio se reúne en las catacumbas" y la app no avisa de nada.
@@ -52,7 +52,7 @@ al diario del PJ cuando se le entrega (US-031). Sustituye a US-012 junto con US-
   concretos.
 - Revelar desde la ficha o la información, y desde la pantalla de sesión.
 - Indicar la sesión en que ocurrió; por defecto, la sesión en curso o ninguna.
-- Indicador derivado "Solo el DM" / "Conocido por …" en la información y en la parte secreta.
+- Indicador derivado "Solo el DM" / "Pendiente para …" / "Conocido por …" en la información y en la parte secreta.
 - Retirar una revelación.
 - Las revelaciones en la exportación y la importación de la campaña (US-022, US-023).
 
@@ -62,7 +62,7 @@ al diario del PJ cuando se le entrega (US-031). Sustituye a US-012 junto con US-
 - Revelación parcial (US-028).
 - Revelar una relación: se registra como información y se revela.
 - Conocimiento de PNJs (`roadmap.md` §4).
-- Que el jugador vea su diario (M2).
+- La versión del jugador del diario (M2).
 
 ## Notas y preguntas abiertas
 
@@ -74,6 +74,7 @@ al diario del PJ cuando se le entrega (US-031). Sustituye a US-012 junto con US-
 ## Supuestos introducidos por el agente
 
 - Se puede revelar la parte secreta completa de una ficha, además de una información (ADR-0015).
+- "Pendiente para …" mientras la revelación no se ha entregado (criterios 1 y 5).
 - Revelada desde la pantalla de sesión, la revelación queda asociada a esa sesión; fuera de ella, el DM
   elige la sesión o ninguna.
 - Borrar un PJ borra sus revelaciones, con aviso en el borrado seguro (US-021).

@@ -30,7 +30,8 @@ related: [ADR-0002, ADR-0009, ADR-0010, ADR-0011, US-004, US-011, US-012, US-018
   - **Las revelaciones** son datos concretos comunicados a un personaje, aunque sea antes de la sesión 1.
     Van a su diario cronológico y no se reescriben.
 - Las dos pestañas del PJ (conocimiento común y diario) **se actualizan al empezar cada sesión**, o a mano
-  con un botón; nunca automáticamente entre sesiones.
+  con un botón; nunca automáticamente entre sesiones. Cada una tiene dos versiones: la que ve el DM, que
+  incluye lo pendiente, y la que ve el jugador, solo con lo confirmado como conocido.
 - Las relaciones son solo del DM (si un PJ conoce una relación, el DM la registra como información) y la
   parte secreta de una ficha es una salvaguarda de lectura, no una marca de quién la conoce.
 - Estado del código: `Visibility` existe en `core/entity-graph`, `Link` la guarda y la migración 2 creó las
@@ -56,21 +57,23 @@ related: [ADR-0002, ADR-0009, ADR-0010, ADR-0011, US-004, US-011, US-012, US-018
    organización, una ubicación o una clase u oficio. El DM lo **asigna** a personajes concretos y edita su
    texto libremente, sin historial. Hacerse miembro de una organización solo hace que la app ofrezca
    asignar su bloque; el DM confirma. Dejar la organización no quita la asignación.
-5. **Entrega.** Las pestañas del personaje muestran lo **entregado**. Se entrega al empezar cada sesión
-   (M1b) o cuando el DM pulsa "Actualizar"; entre entregas, lo nuevo queda **pendiente** y el DM lo ve
-   aparte:
+5. **Pendiente, entrega y conocido.** Lo nuevo (revelaciones, asignaciones, cambios de texto de un
+   bloque) queda **pendiente** hasta su **entrega**, al empezar cada sesión (M1b) o cuando el DM pulsa
+   "Actualizar"; entonces pasa a **conocido**. Cada pestaña del personaje (diario y conocimiento común)
+   tiene una **versión del DM**, con lo conocido y, aparte, lo pendiente, y una **versión del jugador**
+   (M2), solo con lo conocido:
    - Una revelación queda pendiente hasta la siguiente entrega. La hecha antes de la sesión 1 se entrega
      al empezar la sesión 1. El diario la sitúa en la sesión en que ocurrió, aunque se registre más tarde.
-   - El conocimiento común entregado es una copia del texto de cada bloque asignado. Cada entrega la
+   - El conocimiento común conocido es una copia del texto de cada bloque asignado. Cada entrega la
      sustituye por el texto actual; las asignaciones nuevas o quitadas y los cambios de texto quedan
      pendientes hasta entonces.
 6. **Destinatarios concretos.** Revelaciones y asignaciones apuntan a personajes concretos. "Los PJs
    activos" (y en M1b "los participantes") son atajos que se convierten en personajes concretos en ese
    momento: nada apunta a un grupo. La pertenencia a organizaciones, las relaciones, las actitudes y la
    participación nunca crean conocimiento por sí solas.
-7. **Lo derivado no se guarda.** "Conocido por …" en una información o una parte secreta, y "Solo el DM"
-   cuando no hay revelaciones, se calculan a partir de los registros; lo mismo los personajes a los que
-   está asignado un bloque. Que no haya registro no significa que el personaje no lo sepa: la app nunca
+7. **Lo derivado no se guarda.** En una información o una parte secreta, "Conocido por …" (revelaciones
+   entregadas), "Pendiente para …" (aún sin entregar) y "Solo el DM" (ninguna entregada) se calculan a
+   partir de los registros; lo mismo los personajes a los que está asignado un bloque. Que no haya registro no significa que el personaje no lo sepa: la app nunca
    afirma desconocimiento.
 8. **Dueño: `features/knowledge`.** Un módulo nuevo es dueño de las revelaciones, los bloques y sus
    asignaciones, las entregas, el diario del PJ y los recuerdos recientes. Nada de esto son **vínculos**:
@@ -105,7 +108,7 @@ related: [ADR-0002, ADR-0009, ADR-0010, ADR-0011, US-004, US-011, US-012, US-018
 
 - **Positivas:** ni un grupo, ni una relación, ni un cambio del mundo filtran conocimiento; el DM prepara
   entre sesiones sin que el PJ "sepa" lo preparado; el conocimiento se consulta por personaje y por fuente;
-  vínculos y grafo quedan solo del DM; M2 parte de lo entregado para decidir qué ve cada jugador.
+  vínculos y grafo quedan solo del DM; en M2 cada jugador ve la versión del jugador de su PJ.
 - **Negativas / costes asumidos:** el texto se duplica por diseño; hay un estado pendiente que el DM debe
   entender; en M1a, sin sesiones, entregar exige pulsar "Actualizar"; `apps/api` cablea puertos nuevos;
   exportación e importación (US-022, US-023) incluyen bloques, asignaciones y registros; el borrado de
@@ -116,7 +119,8 @@ related: [ADR-0002, ADR-0009, ADR-0010, ADR-0011, US-004, US-011, US-012, US-018
   - Ningún dato lleva visibilidad; no se reintroduce `Visibility` ni un campo equivalente.
   - El conocimiento solo se escribe y se lee a través de `features/knowledge`; un grupo nunca es destinatario.
   - La copia de una revelación nunca se edita: corregir es retirar o revelar otra vez.
-  - Las pestañas del personaje muestran lo entregado, nunca el estado en vivo.
+  - La versión del jugador solo muestra lo conocido; la del DM separa lo pendiente. Ninguna muestra el
+    estado en vivo de las fichas.
   - `CLAUDE.md`: la regla de vínculos gana la excepción de `features/knowledge`.
 
 ## Supuestos introducidos por el agente
@@ -132,6 +136,7 @@ related: [ADR-0002, ADR-0009, ADR-0010, ADR-0011, US-004, US-011, US-012, US-018
 - Quitar una asignación queda pendiente hasta la siguiente entrega, como cualquier cambio.
 - "Actualizar" entrega todo lo pendiente del personaje; la spec decide si también existe para todos los
   PJs a la vez.
+- "Pendiente para …" en la información o la parte secreta mientras una revelación no se ha entregado.
 - Borrar un personaje borra sus registros y asignaciones; borrar la fuente de una revelación, no. Borrar
   una organización, ubicación o clase u oficio borra su bloque y sus asignaciones, con aviso (US-021).
 - La retirada de `Visibility` y la migración que elimina las columnas se hacen en la spec 005, que ya

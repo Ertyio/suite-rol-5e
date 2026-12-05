@@ -76,7 +76,8 @@ comunicación u organización → recuperación):
 - Jugadores desde el navegador del móvil, **sin cuenta** (enlace o QR con clave por jugador); uso
   puntual, útil también entre partidas.
 - **Diario del PJ en el móvil:** el mismo diario y conocimiento común que consulta el DM, con una
-  presentación adaptada: lo entregado, nunca lo pendiente ni las fichas actuales del DM.
+  presentación adaptada: la versión del jugador, solo con lo conocido; nunca lo pendiente ni las fichas
+  actuales del DM.
 - **Revelaciones** con notificaciones discretas. El DM puede retirar una revelación aún no vista
   (errores de destinatario); una vez vista, no. El jugador puede eliminar entradas de su diario; qué
   conserva entonces la vista del DM se decide en M2, sin guardar por defecto copias del texto eliminado.

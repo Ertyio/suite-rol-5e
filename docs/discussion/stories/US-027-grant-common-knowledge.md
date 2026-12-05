@@ -36,14 +36,14 @@ ADR-0015 §4 y §5.
 
 1. Dado el Gremio de la Marea, cuando escribo su conocimiento común "Se reúnen en luna nueva y nadie habla de sus deudas fuera del gremio", entonces la ficha del gremio lo muestra como su conocimiento común.
 2. Dado ese bloque, cuando lo asigno a Kael, entonces la pestaña "Conocimiento común" de Kael lo muestra como pendiente de entrega, con el nombre del gremio, y el bloque indica "Asignado a Kael".
-3. Dado el bloque pendiente, cuando pulso "Actualizar" en la ficha de Kael, entonces su pestaña lo muestra como entregado.
-4. Dado el bloque entregado a Kael, cuando cambio su texto, entonces Kael sigue teniendo entregado el texto anterior y el nuevo aparece como pendiente; al pulsar "Actualizar", el entregado pasa a ser el nuevo.
+3. Dado el bloque pendiente, cuando pulso "Actualizar" en la ficha de Kael, entonces su pestaña lo muestra como conocido.
+4. Dado el bloque conocido por Kael, cuando cambio su texto, entonces Kael sigue conociendo el texto anterior y el nuevo aparece como pendiente; al pulsar "Actualizar", el texto conocido pasa a ser el nuevo.
 5. Dado Mira, cuando la añado como miembro del Gremio de la Marea (US-010), entonces la app ofrece asignarle el conocimiento común del gremio; si lo acepto se le asigna, y si no, no.
 6. Dado Kael con el bloque del gremio, cuando lo quito como miembro, entonces conserva la asignación.
 7. Dado tres PJs activos y uno inactivo, cuando asigno el conocimiento común de Puerto Gris a "los PJs activos", entonces se asigna a los tres activos y no al inactivo; un PJ que se active después no lo recibe.
 8. Dado una campaña, cuando creo la clase u oficio "Pícaro" con el conocimiento común "Los ladrones marcan con tiza las casas vigiladas" y la asigno a Borin, entonces la pestaña de Borin la muestra como pendiente.
-9. Dado Mira con el conocimiento común de Puerto Gris entregado, cuando cambio la descripción de Puerto Gris, entonces la pestaña de Mira no cambia y la app no avisa de nada.
-10. Dado un bloque entregado a Kael, cuando quito la asignación, entonces queda pendiente su retirada y, al pulsar "Actualizar", desaparece de la pestaña de Kael.
+9. Dado Mira con el conocimiento común de Puerto Gris ya conocido, cuando cambio la descripción de Puerto Gris, entonces la pestaña de Mira no cambia y la app no avisa de nada.
+10. Dado un bloque conocido por Kael, cuando quito la asignación, entonces queda pendiente su retirada y, al pulsar "Actualizar", desaparece de la pestaña de Kael.
 
 ## Alcance
 
@@ -53,7 +53,7 @@ ADR-0015 §4 y §5.
 - Asignar un bloque a PJs concretos (uno, varios con selección múltiple, o el atajo "los PJs activos") y
   quitar una asignación.
 - Oferta de asignar el bloque al añadir un PJ como miembro de una organización.
-- Pestaña "Conocimiento común" del PJ: lo entregado y, aparte, lo pendiente; botón "Actualizar".
+- Pestaña "Conocimiento común" del PJ en su versión del DM: lo conocido y, aparte, lo pendiente; botón "Actualizar".
 - Indicador derivado de a quién está asignado un bloque.
 
 ## Fuera de alcance
@@ -64,7 +64,7 @@ ADR-0015 §4 y §5.
 - Otras fuentes de conocimiento común (región, cultura, época) y conocimiento de PNJs (`roadmap.md` §4).
 - Nivel, rasgos o cualquier regla de la clase: el MVP no tiene reglas de juego.
 - Historial de versiones de un bloque.
-- Que el jugador vea su conocimiento (M2).
+- La versión del jugador de la pestaña (M2).
 
 ## Notas y preguntas abiertas
 

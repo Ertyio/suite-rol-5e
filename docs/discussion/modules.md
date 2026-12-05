@@ -103,22 +103,23 @@ conserva esa procedencia.
 - **Conocimiento individual:** unirse a una organización, relacionarse o coincidir en una sesión no
   transmite nada por sí solo. Que no haya registro no significa que el personaje no lo sepa: la app no lo
   afirma nunca.
-- "Conocido por …" de una información o de una parte secreta se deriva de las revelaciones; sin
-  ninguna, "Solo el DM".
-- **Entrega:** las pestañas del PJ muestran lo entregado. Lo nuevo (revelaciones, asignaciones, cambios
-  de un bloque) queda **pendiente**, y el DM lo ve aparte, hasta que empieza una sesión o el DM pulsa
-  "Actualizar". En M1a, sin sesiones, solo hay "Actualizar".
-- **Vistas del PJ:**
-  - **Conocimiento común (M1a):** los bloques entregados, con la organización, ubicación o clase u
-    oficio de la que proceden.
+- "Conocido por …" de una información o de una parte secreta se deriva de las revelaciones entregadas;
+  las que aún no lo están, "Pendiente para …"; sin ninguna entregada, "Solo el DM".
+- **Pendiente y conocido:** lo nuevo (revelaciones, asignaciones, cambios de un bloque) queda
+  **pendiente** hasta su **entrega**, al empezar una sesión o cuando el DM pulsa "Actualizar"; entonces
+  pasa a **conocido**. En M1a, sin sesiones, solo hay "Actualizar".
+- **Vistas del PJ**, cada una con **versión del DM** (lo conocido y, aparte, lo pendiente) y **versión
+  del jugador** (M2: solo lo conocido):
+  - **Conocimiento común (M1a):** los bloques asignados, con la organización, ubicación o clase u oficio
+    de la que proceden.
   - **Diario (M1b):** las revelaciones, por la sesión en que ocurrieron; una revelación anterior a la
     sesión 1 aparece en la sesión 1 y una registrada tarde se sitúa en su sesión. Si un acontecimiento le
     aporta conocimiento común (unirse a una organización…), el diario lo muestra seguido de "aprendió
     mucho gracias a ello".
   - **Recuerdos recientes (M1b):** lo entregado al empezar la sesión y lo que el DM destaca, por cuándo le
     llegó al personaje y no por cuándo ocurrió.
-- Un jugador no es su PJ. Qué ve cada jugador en su móvil (M2) parte de lo entregado, nunca de lo
-  pendiente ni de las fichas actuales del DM.
+- Un jugador no es su PJ. En su móvil (M2) ve la versión del jugador: nunca lo pendiente ni las fichas
+  actuales del DM.
 
 ### Enriquecimiento progresivo
 Toda entidad se crea **solo con su nombre**; el resto de campos es opcional.
@@ -211,10 +212,10 @@ Los resultados indirectos no se mezclan con los directos.
 ### F10 Conocimiento · F19 Diario del PJ
 Reglas en §2. **M1a:** conocimiento común: bloques en organizaciones, ubicaciones y clases u oficios
 (entidad ligera: nombre y bloque, sin reglas de juego), asignación a PJs, oferta al añadir un miembro,
-pestaña con lo entregado y lo pendiente, y "Actualizar". **M1b:** revelaciones (también antes de la
+versión del DM de la pestaña (lo conocido y lo pendiente) y "Actualizar". **M1b:** revelaciones (también antes de la
 sesión 1) y revelación parcial, entrega al empezar la sesión, diario por sesiones (estética sencilla,
 cercana a un diario real), recuerdos recientes, conocimiento aprendido por un acontecimiento y comunicar
-a otros PJs lo que figura en un diario. El jugador consulta lo entregado en M2.
+a otros PJs lo que figura en un diario. La versión del jugador llega en M2.
 
 ### F12 Exportación e importación
 1. Exportar la campaña completa (Markdown + imágenes, con **identificadores estables**) e

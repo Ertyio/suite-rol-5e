@@ -35,7 +35,7 @@ todo en un formato que lee cualquier editor.
 3. Dado una información con `@Elira`, entonces en el Markdown exportado la mención es un enlace al fichero de Elira.
 4. Dado una entidad con parte secreta, entonces la parte secreta se exporta en una sección propia identificada como secreta.
 5. Dado el fichero exportado, cuando lo abro con un editor de Markdown cualquiera, entonces puedo leer y navegar el contenido sin la app.
-6. Dado un bloque de conocimiento común asignado a un PJ (US-027), entonces la exportación incluye el bloque, a quién está asignado y lo que se le entregó.
+6. Dado un bloque de conocimiento común asignado a un PJ (US-027), entonces la exportación incluye el bloque, a quién está asignado y el texto que el PJ ya conoce.
 
 ## Alcance
 
