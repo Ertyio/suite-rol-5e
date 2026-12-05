@@ -1,10 +1,11 @@
 ---
 id: US-014
-title: usar plantillas de nota
-status: ready            # draft | ready | in-spec | done | discarded
+title: usar plantillas de información
+status: draft            # draft | ready | in-spec | done | discarded
 priority: should         # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F07, F13]
 milestone: M1a
 spec: null
@@ -12,38 +13,45 @@ features: []
 created: 2026-12-02
 ---
 
-# US-014 — Usar plantillas de nota
+# US-014 — Usar plantillas de información
 
 ## Historia
 
 **Como** DM
-**quiero** crear una nota a partir de una plantilla, como "Rumor/creencia"
-**para** registrar rápido cosas recurrentes y dejar claro que un rumor no es una verdad
+**quiero** crear una información a partir de una plantilla, como "Rumor/creencia" o "Gancho"
+**para** registrar rápido cosas recurrentes y empezar sin pantalla en blanco
 
 ## Contexto
 
-Distinguir rumor de canon no requiere un campo nuevo: basta con que la nota lo diga claramente
-(`modules.md` §2). Las plantillas también ayudan a empezar sin pantalla en blanco.
+Las plantillas dan una estructura inicial que el DM puede cambiar. "Rumor/creencia" deja claro que un
+rumor no es una verdad poniendo la marca de creencia o rumor (US-025); "Gancho" ayuda a pensar cuándo y
+por qué puede servir una oportunidad narrativa.
 
 ## Criterios de aceptación
 
 > Redactados en lenguaje natural. La versión ejecutable y autoritativa vive en el `.feature` enlazado.
 
-1. Dado que creo una nota, cuando elijo la plantilla "Rumor/creencia", entonces la nota empieza con una estructura que indica quién lo cree o lo cuenta y que no es verdad confirmada.
-2. Dado una nota creada con "Rumor/creencia", entonces en listados y fichas se distingue visualmente como rumor.
-3. Dado una nota creada con plantilla, cuando edito su texto, entonces puedo cambiar cualquier parte de la estructura.
-4. Dado la lista de plantillas, entonces incluye exactamente: "Nota en blanco", "Rumor/creencia", "Lore" (cultura, historia, religión) y "Gancho".
+1. Dado que creo una información, cuando elijo la plantilla "Rumor/creencia", entonces empieza con una estructura que indica quién lo cree o lo cuenta y lleva la marca "creencia o rumor" (US-025).
+2. Dado una información creada con "Rumor/creencia", entonces en listados y fichas se distingue como rumor, igual que cualquier información con esa marca.
+3. Dado una información creada con plantilla, cuando edito su texto, entonces puedo cambiar cualquier parte de la estructura.
+4. Dado la lista de plantillas, entonces incluye exactamente: "En blanco", "Rumor/creencia", "Lore" (cultura, historia, religión) y "Gancho".
 
 ## Alcance
 
-- Conjunto fijo de cuatro plantillas: Nota en blanco, Rumor/creencia, Lore y Gancho.
-- Marca visual de las notas de tipo rumor.
+- Conjunto fijo de cuatro plantillas: En blanco, Rumor/creencia, Lore y Gancho.
+- "Rumor/creencia" pone la marca de US-025.
 
 ## Fuera de alcance
 
 - Crear o editar plantillas propias.
 - Plantillas de campaña o de fichas de entidad.
+- El espacio propio de los ganchos (F27, M1b).
 
 ## Notas y preguntas abiertas
 
-- Ninguna.
+- En M1b los ganchos tendrán su propio espacio (F27). La historia de ganchos decidirá cómo se relaciona
+  con esta plantilla, que se mantiene (decisión del propietario, 2026-12-05).
+
+## Supuestos introducidos por el agente
+
+- La plantilla "Nota en blanco" pasa a llamarse "En blanco".

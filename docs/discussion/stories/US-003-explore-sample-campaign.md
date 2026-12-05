@@ -5,6 +5,7 @@ status: ready            # draft | ready | in-spec | done | discarded
 priority: should         # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F13]
 milestone: M1a
 spec: null
@@ -18,7 +19,7 @@ created: 2026-12-02
 
 **Como** DM
 **quiero** abrir una campaña de ejemplo ya rellena
-**para** entender cómo se conectan PNJs, lugares, organizaciones, notas y secretos antes de usar la app con mi campaña
+**para** entender cómo se conectan PNJs, lugares, organizaciones, información y secretos antes de usar la app con mi campaña
 
 ## Contexto
 
@@ -30,7 +31,7 @@ se basa en el recorrido de Elira (`introduction.md` §6) y crecerá con cada inc
 > Redactados en lenguaje natural. La versión ejecutable y autoritativa vive en el `.feature` enlazado.
 
 1. Dado que no tengo la campaña de ejemplo, cuando la pido, entonces se crea como una campaña más, con un nombre que indica que es de ejemplo.
-2. Dado la campaña de ejemplo de M1a, entonces contiene al menos: Puerto Gris dentro de una región; Elira con rol, motivaciones, parte secreta y actitud hacia un PJ; una organización con miembros; dos PJs; una nota con menciones `@`; una nota con la plantilla "Rumor/creencia"; y una relación libre.
+2. Dado la campaña de ejemplo de M1a, entonces contiene al menos: Puerto Gris dentro de una región; Elira con rol, motivaciones, parte secreta y actitud hacia un PJ; una organización con miembros y con su conocimiento común asignado a un PJ; dos PJs; una información con menciones `@`; una información con la marca "creencia o rumor"; y una relación libre.
 3. Dado la campaña de ejemplo, cuando busco "Elira", entonces la encuentro y desde su ficha navego a Puerto Gris y a su organización.
 4. Dado la campaña de ejemplo, cuando la modifico o la elimino, entonces mis demás campañas no cambian.
 5. Dado que ya tengo una campaña de ejemplo, cuando pido otra, entonces se crea una copia nueva sin tocar la existente.
@@ -43,7 +44,7 @@ se basa en el recorrido de Elira (`introduction.md` §6) y crecerá con cada inc
 
 ## Fuera de alcance
 
-- Contenido de sesiones, diario, escenas, mapas o grafo: se añadirá en M1b-M1d.
+- Contenido de sesiones, crónica, escenas, mapas o grafo: se añadirá en M1b-M1d.
 - Traducción del ejemplo a otros idiomas.
 
 ## Notas y preguntas abiertas

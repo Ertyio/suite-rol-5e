@@ -5,6 +5,7 @@ status: ready            # draft | ready | in-spec | done | discarded
 priority: should         # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F13]
 milestone: M1a
 spec: null
@@ -31,7 +32,7 @@ son un mini tutorial en dos tiempos por funcionalidad: **ver el ejemplo** en la 
 > Redactados en lenguaje natural. La versión ejecutable y autoritativa vive en el `.feature` enlazado.
 
 1. Dado una campaña recién creada, cuando la abro, entonces veo la lista de primeros pasos y, además, los accesos para importar ficheros Markdown (US-024) y para abrir la campaña de ejemplo (US-003).
-2. Dado la lista, entonces incluye como mínimo estos pasos: registrar un PJ; crear un PNJ; crear una ubicación dentro de otra; indicar dónde frecuenta un PNJ; crear una organización con un miembro; escribir una nota con una mención `@`; guardar una parte secreta e indicar quién la conoce; crear una relación libre; buscar; exportar la campaña.
+2. Dado la lista, entonces incluye como mínimo estos pasos: registrar un PJ; crear un PNJ; crear una ubicación dentro de otra; indicar dónde frecuenta un PNJ; crear una organización con un miembro; escribir una información con una mención `@`; guardar una parte secreta; dar a un PJ el conocimiento común de una organización; crear una relación libre; buscar; exportar la campaña.
 3. Dado un paso, cuando pulso "Ver ejemplo", entonces se abre la campaña de ejemplo (creándola si no existe) en la ficha o pantalla que muestra ese paso ya hecho, con una forma clara de volver a mi campaña.
 4. Dado un paso, cuando pulso "Hacerlo", entonces se abre en mi campaña la acción correspondiente (p. ej. el formulario de nuevo PNJ) sin pasos intermedios.
 5. Dado que realizo en mi campaña la acción de un paso, por la lista o por cualquier otro camino, entonces ese paso queda marcado como hecho.

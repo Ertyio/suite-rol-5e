@@ -5,6 +5,7 @@ status: done             # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F03]
 milestone: M1a
 spec: "004"
@@ -46,8 +47,8 @@ centrales. La ficha crece con el personaje (enriquecimiento progresivo).
 
 ## Fuera de alcance
 
-- Captura rápida desde la sesión activa con nota de interacción (F04, M1b).
-- Última aparición e interacciones del diario (M1b).
+- Captura rápida desde la pantalla de sesión con nota de interacción (F04, M1b).
+- Última aparición e interacciones de la crónica (M1b).
 - Generación de PNJs, con o sin IA.
 - Campos personalizados.
 

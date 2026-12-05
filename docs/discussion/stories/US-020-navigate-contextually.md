@@ -5,6 +5,7 @@ status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F09, F11]
 milestone: M1a
 spec: null
@@ -22,14 +23,14 @@ created: 2026-12-02
 
 ## Contexto
 
-"Sé desde dónde empezar": desde Puerto Gris quiero llegar a Elira, al gremio y a las notas del
+"Sé desde dónde empezar": desde Puerto Gris quiero llegar a Elira, al gremio y a la información del
 puerto. Es la otra mitad de la búsqueda.
 
 ## Criterios de aceptación
 
 > Redactados en lenguaje natural. La versión ejecutable y autoritativa vive en el `.feature` enlazado.
 
-1. Dado la ficha de Puerto Gris, entonces veo agrupados: ubicaciones contenidas, PNJs que la frecuentan, organizaciones que operan en ella, relaciones libres y notas que la mencionan o están vinculadas.
+1. Dado la ficha de Puerto Gris, entonces veo agrupados: ubicaciones contenidas, PNJs que la frecuentan, organizaciones que operan en ella, relaciones libres e información que la menciona o está vinculada.
 2. Dado esa ficha, cuando pulso en Elira, entonces se abre la ficha de Elira con sus propios grupos de relacionados.
 3. Dado que he navegado por varias fichas, cuando vuelvo atrás, entonces regreso a la ficha anterior en el mismo estado.
 4. Dado un grupo con muchos elementos, entonces se muestran los primeros y puedo desplegar el resto.

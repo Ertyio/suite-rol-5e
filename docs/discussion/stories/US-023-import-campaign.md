@@ -5,6 +5,7 @@ status: ready            # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F12]
 milestone: M1a
 spec: null
@@ -29,7 +30,7 @@ entre campañas o DMs mientras no exista una biblioteca compartida.
 
 > Redactados en lenguaje natural. La versión ejecutable y autoritativa vive en el `.feature` enlazado.
 
-1. Dado un fichero exportado de la campaña "La Costa Rota", cuando lo importo, entonces se crea una campaña nueva con todas sus entidades, notas, vínculos, visibilidades e imágenes.
+1. Dado un fichero exportado de la campaña "La Costa Rota", cuando lo importo, entonces se crea una campaña nueva con todas sus entidades, información, vínculos, conocimiento de los personajes e imágenes.
 2. Dado la campaña importada, entonces exportarla de nuevo produce el mismo contenido que el fichero original.
 3. Dado que ya existe una campaña con ese nombre, cuando importo, entonces la nueva se crea con un nombre distinto (p. ej. "La Costa Rota (importada)") sin tocar la existente.
 4. Dado un fichero que no es una exportación válida o está dañado, cuando lo importo, entonces la app no crea nada y me explica el problema.

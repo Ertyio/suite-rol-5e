@@ -5,6 +5,7 @@ status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante, despues]
+value_level: 1           # introduction.md > Niveles de valor
 product_features: [F09]
 milestone: M1a
 spec: "004"
@@ -17,7 +18,7 @@ created: 2026-12-02
 ## Historia
 
 **Como** DM
-**quiero** escribir un texto y encontrar todas las entidades y notas que lo contienen, con filtros por tipo
+**quiero** escribir un texto y encontrar todas las entidades e información que lo contienen, con filtros por tipo
 **para** encontrar en segundos lo que necesito, también en plena partida
 
 ## Contexto
@@ -30,7 +31,7 @@ lo relacionado se explora desde la ficha (US-020).
 > Redactados en lenguaje natural. La versión ejecutable y autoritativa vive en el `.feature` enlazado.
 
 1. Dado la campaña de Elira, cuando busco "elira", entonces encuentro el PNJ Elira, aunque escriba en minúsculas.
-2. Dado una nota que contiene "Elira" en su texto, cuando busco "Elira", entonces la nota aparece también como resultado, indicando que la coincidencia está en el texto.
+2. Dado una información que contiene "Elira" en su texto, cuando busco "Elira", entonces la información aparece también como resultado, indicando que la coincidencia está en el texto.
 3. Dado resultados de varios tipos, cuando filtro por "Ubicaciones", entonces solo veo ubicaciones.
 4. Dado que busco "Marea", entonces los resultados cuyo nombre coincide aparecen antes que los que solo coinciden en el texto.
 5. Dado que busco una palabra con o sin tilde ("Bahia" / "Bahía"), entonces obtengo los mismos resultados.
@@ -44,7 +45,7 @@ lo relacionado se explora desde la ficha (US-020).
 
 ## Alcance
 
-- Búsqueda de texto en nombres, descripciones, motivaciones, partes secretas, notas y etiquetas.
+- Búsqueda de texto en nombres, descripciones, motivaciones, partes secretas, información y etiquetas.
 - Filtros por tipo; insensible a mayúsculas y tildes; nombre antes que texto.
 - Las palabras buscadas pueden estar en campos distintos de la misma entidad; las palabras demasiado comunes se ignoran.
 - Un PNJ también se encuentra por las ubicaciones que frecuenta (y las que las contienen), después de las coincidencias en el nombre.
@@ -54,7 +55,7 @@ lo relacionado se explora desde la ficha (US-020).
 ## Fuera de alcance
 
 - Resultados indirectos o "relacionados" en la búsqueda (`roadmap.md` §5).
-- Búsqueda en lenguaje natural o semántica (M3).
+- Búsqueda en lenguaje natural o semántica (M4).
 - Búsqueda entre varias campañas.
 
 ## Notas y preguntas abiertas
