@@ -4,7 +4,9 @@ package io.github.ertyio.suiterol.adapters.persistencesqlite.npcs
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SuiteDatabase
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.features.npcs.application.NpcRepository
+import io.github.ertyio.suiterol.features.npcs.domain.NarrativeStatus
 import io.github.ertyio.suiterol.features.npcs.domain.Npc
+import io.github.ertyio.suiterol.features.npcs.domain.PartyStance
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -28,6 +30,9 @@ class SqliteNpcRepository(
             npc.motivations,
             npc.createdAt.toEpochMilliseconds(),
             npc.updatedAt.toEpochMilliseconds(),
+            npc.partyStance?.name,
+            npc.narrativeStatus?.name,
+            npc.secret,
         )
         storeRoles(npc)
     }
@@ -41,6 +46,9 @@ class SqliteNpcRepository(
             npc.description,
             npc.motivations,
             npc.updatedAt.toEpochMilliseconds(),
+            npc.partyStance?.name,
+            npc.narrativeStatus?.name,
+            npc.secret,
             npc.id.toString(),
         )
         queries.deleteRoles(npc.id.toString())
@@ -91,6 +99,9 @@ private fun row(
     motivations: String?,
     createdAt: Long,
     updatedAt: Long,
+    partyStance: String?,
+    narrativeStatus: String?,
+    secret: String?,
 ) = Npc(
     id = Uuid.parse(id),
     name = name,
@@ -100,4 +111,7 @@ private fun row(
     roles = emptyList(),
     createdAt = Instant.fromEpochMilliseconds(createdAt),
     updatedAt = Instant.fromEpochMilliseconds(updatedAt),
+    partyStance = partyStance?.let { PartyStance.valueOf(it) },
+    narrativeStatus = narrativeStatus?.let { NarrativeStatus.valueOf(it) },
+    secret = secret,
 )

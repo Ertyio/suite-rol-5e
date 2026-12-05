@@ -5,6 +5,8 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.features.links.domain.Link
+import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 /** Persistence of the links of the open campaign. Implemented by the persistence adapter. */
@@ -12,12 +14,44 @@ interface LinkRepository {
     /** Stores [link] unless a link of the same kind between the same two entities exists; true when stored. */
     fun insertIfAbsent(link: Link): Boolean
 
-    /** Removes the link of [kind] from [sourceId] to [targetId]; true when there was one. */
+    /** Removes the link of [kind] from [sourceId] to [targetId] and its highlights; true when there was one. */
     fun delete(
         kind: LinkKind,
         sourceId: Uuid,
         targetId: Uuid,
     ): Boolean
+
+    /** The link of [kind] from [sourceId] to [targetId], or null. */
+    fun find(
+        kind: LinkKind,
+        sourceId: Uuid,
+        targetId: Uuid,
+    ): Link?
+
+    /** The link with this [id], whatever its kind, or null. */
+    fun findById(id: Uuid): Link?
+
+    /** Replaces the attitude and the note of the link [linkId]; its id and its highlights stay. */
+    fun updateAttitude(
+        linkId: Uuid,
+        attitude: String,
+        note: String?,
+    )
+
+    /** Marks the link [linkId] as highlighted by the PC [holderId]; marking it again changes nothing. */
+    fun addHighlight(
+        linkId: Uuid,
+        holderId: Uuid,
+        createdAt: Instant,
+    )
+
+    fun removeHighlight(
+        linkId: Uuid,
+        holderId: Uuid,
+    )
+
+    /** The ids of the links the PC [holderId] highlighted. */
+    fun highlighted(holderId: Uuid): Set<Uuid>
 
     /** The links of [kind] that start at [sourceId], in no particular order. */
     fun fromSource(
@@ -53,4 +87,18 @@ interface LocationTree {
  */
 fun interface FrequentsChanged {
     fun changed(npcId: Uuid)
+}
+
+/** The types and the description of an organization; implemented in `apps/api` over the organizations use cases. */
+fun interface OrganizationDetails {
+    /** Null when the organization does not exist. */
+    fun of(organizationId: Uuid): OrganizationInfo?
+}
+
+/**
+ * Called inside the write transaction after a membership of [member] (an NPC or a PC) was added or removed, so its
+ * search document is rebuilt (FR-023); wired in `apps/api`. The write is already visible to the callee.
+ */
+fun interface MembershipChanged {
+    fun changed(member: EntityRef)
 }

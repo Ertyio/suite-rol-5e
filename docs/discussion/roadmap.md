@@ -124,6 +124,8 @@ comunicación u organización → recuperación):
 
 ### M5 — Nube
 - Modelos remotos y servicios de pago opcionales.
+- **Accesibilidad:** comprobar a mano el uso solo con teclado y mejorar la accesibilidad de la web (decisión del
+  owner tras las pruebas manuales de la spec 005, 2026-12-05).
 
 ### Evolución e ideas sin hito (se valoran al terminar el MVP)
 - **Captura de voz y transcripción** (puede llegar antes que la IA): dictado, resúmenes narrados por el

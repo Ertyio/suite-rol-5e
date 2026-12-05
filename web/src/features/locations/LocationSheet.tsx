@@ -20,10 +20,12 @@ import { $api } from "../../api/client";
 import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
-import { LocationSelect, pathLabel, refLabel } from "../../components/LocationSelect";
+import { SecretPart } from "../../components/SecretPart";
+import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
 import { LocationCreateModal } from "./LocationCreateModal";
 import { LocationNpcs } from "./LocationNpcs";
+import { LocationOrganizations } from "./LocationOrganizations";
 import { TypesInput } from "./TypesInput";
 import { useInvalidateLocations } from "./useInvalidateLocations";
 import { useLocationWrite } from "./useLocationWrite";
@@ -39,12 +41,14 @@ interface Props {
 /** Loads the sheet; the form below is keyed by id so its state restarts when another location is selected. */
 export function LocationSheet({ campaignId, locationId, onOpenLocation }: Props) {
   const { t } = useTranslation();
-  const { data, isPending, error } = $api.useQuery(
+  const { data, isPending, isFetchedAfterMount, error } = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/locations/{locationId}",
     { params: { path: { campaignId, locationId } } },
   );
-  if (isPending && !error) {
+  // The form copies the entity once, so it waits for a read made after opening the sheet: a cached copy may
+  // predate a save that ended after the sheet was closed.
+  if ((isPending || !isFetchedAfterMount) && !error) {
     return (
       <Group role="status">
         <Loader size="sm" />
@@ -157,6 +161,17 @@ function LocationForm({
     },
   });
 
+  const secret = useAutosaveField({
+    saved: saved.secret ?? "",
+    queue,
+    multiline: true,
+    onRestore: clearErrors,
+    save: async (value) => {
+      const updated = await send({ secret: value || null });
+      return updated ? (updated.secret ?? "") : null;
+    },
+  });
+
   function changeTypes(next: string[]) {
     typesRef.current = next;
     setTypes(next);
@@ -212,8 +227,9 @@ function LocationForm({
             {...disambiguator.inputProps}
             error={state.fieldErrors.disambiguator}
           />
-          <LocationSelect
+          <EntitySelect
             campaignId={campaignId}
+            kind="location"
             label={t("locations.fields.parent")}
             placeholder={t("locations.fields.parentNone")}
             value={location.parentId ?? null}
@@ -263,6 +279,16 @@ function LocationForm({
             )}
           </Stack>
           <LocationNpcs campaignId={campaignId} locationId={location.id} />
+          <LocationOrganizations campaignId={campaignId} locationId={location.id} />
+          <SecretPart>
+            <Textarea
+              aria-label={t("secret.title")}
+              {...secret.inputProps}
+              error={state.fieldErrors.secret}
+              minRows={3}
+              autosize
+            />
+          </SecretPart>
         </Stack>
       </Box>
       {creatingInside && (

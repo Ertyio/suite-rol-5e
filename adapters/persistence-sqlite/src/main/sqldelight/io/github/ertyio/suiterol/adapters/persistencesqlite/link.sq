@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 
 insertLink:
-INSERT INTO link(id, kind, source_type, source_id, target_type, target_id, visibility, visibility_characters, created_at)
+INSERT INTO link(id, kind, source_type, source_id, target_type, target_id, created_at, attitude, note)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 existsLink:
@@ -15,3 +15,24 @@ SELECT * FROM link WHERE kind = ? AND source_id = ? ORDER BY created_at, id;
 
 selectToTargets:
 SELECT * FROM link WHERE kind = ? AND target_id IN ? ORDER BY created_at, id;
+
+selectLink:
+SELECT * FROM link WHERE kind = ? AND source_id = ? AND target_id = ?;
+
+selectLinkById:
+SELECT * FROM link WHERE id = ?;
+
+updateAttitude:
+UPDATE link SET attitude = ?, note = ? WHERE id = ?;
+
+deleteHighlightsOfLink:
+DELETE FROM link_highlight WHERE link_id = ?;
+
+insertHighlight:
+INSERT OR IGNORE INTO link_highlight(link_id, holder_id, created_at) VALUES (?, ?, ?);
+
+deleteHighlight:
+DELETE FROM link_highlight WHERE link_id = ? AND holder_id = ?;
+
+selectHighlightedLinkIds:
+SELECT link_id FROM link_highlight WHERE holder_id = ?;

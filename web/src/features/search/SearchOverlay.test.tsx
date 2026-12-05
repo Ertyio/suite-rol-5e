@@ -36,14 +36,22 @@ const results = [
   },
 ];
 
-function stub() {
+/** The `type` parameter of every search of the last `stub()`. */
+const typesSeen: (string | null)[] = [];
+
+function stub(extra?: unknown[]) {
   const queries: string[] = [];
+  typesSeen.length = 0;
   vi.stubGlobal("fetch", async (request: Request) => {
     const url = new URL(request.url);
     if (url.pathname === `/api/campaigns/${campaignId}`) return Response.json(campaign);
     if (url.pathname === `/api/campaigns/${campaignId}/search`) {
       queries.push(url.searchParams.get("q") ?? "");
-      return Response.json({ results });
+      typesSeen.push(url.searchParams.get("type"));
+      return Response.json({ results: extra ?? results });
+    }
+    if (url.pathname === `/api/campaigns/${campaignId}/player-characters`) {
+      return Response.json([{ id: "pc2", name: "Lyra", active: false }]);
     }
     if (url.pathname.endsWith("/npcs") || url.pathname.endsWith("/locations"))
       return Response.json([]);
@@ -56,6 +64,12 @@ function renderAt(path: string) {
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   render(<AppProviders router={router} />);
   return { router };
+}
+
+/** The results only: the page behind the overlay has its own selects with options. */
+async function findResults() {
+  const list = await screen.findByRole("listbox", { name: es.search.results });
+  return within(list).getAllByRole("option");
 }
 
 describe("SearchOverlay", () => {
@@ -84,9 +98,9 @@ describe("SearchOverlay", () => {
     renderAt(`/campaigns/${campaignId}/npcs`);
     await screen.findByTestId("campaign-name");
     await user.keyboard("{Control>}k{/Control}");
-    await user.type(await screen.findByRole("combobox"), "puerto");
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "puerto");
 
-    const options = await screen.findAllByRole("option");
+    const options = await findResults();
     expect(options).toHaveLength(2);
     expect(options[1]!).toHaveTextContent("PNJ");
     expect(options[1]!).toHaveTextContent("Elira (del puerto)");
@@ -103,8 +117,8 @@ describe("SearchOverlay", () => {
     const { router } = renderAt(`/campaigns/${campaignId}/npcs`);
     await screen.findByTestId("campaign-name");
     await user.keyboard("{Control>}k{/Control}");
-    await user.type(await screen.findByRole("combobox"), "puerto");
-    await screen.findAllByRole("option");
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "puerto");
+    await findResults();
 
     await user.keyboard("{ArrowDown}{Enter}");
 
@@ -120,11 +134,37 @@ describe("SearchOverlay", () => {
     const { router } = renderAt(`/campaigns/${campaignId}/npcs`);
     await screen.findByTestId("campaign-name");
     await user.keyboard("{Control>}k{/Control}");
-    await user.type(await screen.findByRole("combobox"), "puerto");
-    await user.click((await screen.findAllByRole("option"))[0]!);
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "puerto");
+    await user.click((await findResults())[0]!);
 
     await vi.waitFor(() =>
       expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/locations/${puerto}`),
+    );
+  });
+
+  it("opens a PC and an organization result with the keyboard (spec 005 FR-019)", async () => {
+    stub([
+      { type: "PC", id: "pc2", name: "Lyra", approximate: false },
+      { type: "ORGANIZATION", id: "org1", name: "Gremio de la Marea", approximate: false },
+    ]);
+    const user = userEvent.setup();
+    const { router } = renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "a");
+    await findResults();
+
+    await user.keyboard("{Enter}");
+    await vi.waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/player-characters/pc2`),
+    );
+
+    await user.keyboard("{Control>}k{/Control}");
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "a");
+    await findResults();
+    await user.keyboard("{ArrowDown}{Enter}");
+    await vi.waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/organizations/org1`),
     );
   });
 
@@ -134,9 +174,61 @@ describe("SearchOverlay", () => {
     renderAt(`/campaigns/${campaignId}/npcs`);
     await screen.findByTestId("campaign-name");
     await user.keyboard("{Control>}k{/Control}");
-    await user.type(await screen.findByRole("combobox"), "   ");
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "   ");
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(queries).toEqual([]);
-    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+    expect(screen.queryByRole("listbox", { name: es.search.results })).not.toBeInTheDocument();
+  });
+
+  it("keeps the type filter while the overlay is open and sends it to the API", async () => {
+    stub();
+    const user = userEvent.setup();
+    renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Ubicación" }));
+    expect(within(dialog).getByRole("button", { name: "Ubicación" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.type(screen.getByRole("combobox", { name: es.search.input }), "gris");
+    await vi.waitFor(() => expect(typesSeen).toContain("LOCATION"));
+
+    await user.clear(screen.getByRole("combobox", { name: es.search.input }));
+    await user.type(screen.getByRole("combobox", { name: es.search.input }), "gremio");
+    expect(within(dialog).getByRole("button", { name: "Ubicación" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    await user.click(within(dialog).getByRole("button", { name: "Todos" }));
+    await vi.waitFor(() => expect(typesSeen.at(-1)).toBeNull());
+  });
+
+  it("shows the PC and organization badges, marks inactive PCs and styles secret fragments", async () => {
+    stub([
+      { type: "PC", id: "pc2", name: "Lyra", approximate: false },
+      { type: "ORGANIZATION", id: "o1", name: "Gremio", approximate: false },
+      {
+        type: "NPC",
+        id: elira,
+        name: "Elira",
+        approximate: false,
+        matchedField: "secret",
+        fragment: [{ text: "espía", highlighted: true }],
+      },
+    ]);
+    const user = userEvent.setup();
+    renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "x");
+    const options = await findResults();
+    expect(options[0]!).toHaveTextContent("PJ");
+    expect(within(options[0]!).getByTestId("inactive-mark")).toBeInTheDocument();
+    expect(options[1]!).toHaveTextContent("Organización");
+    expect(options[2]!).toHaveTextContent(`${es.search.fields.secret}: espía`);
+    expect(within(options[2]!).getByTestId("lock-icon")).toBeInTheDocument();
   });
 });

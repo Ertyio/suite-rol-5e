@@ -37,8 +37,10 @@ data class CampaignDto(
 /** What a campaign contains. */
 @Serializable
 data class CampaignContentsDto(
+    val pcs: Int,
     val npcs: Int,
     val locations: Int,
+    val organizations: Int,
 )
 
 /** A campaign with the number of entities it contains. */
@@ -90,7 +92,12 @@ private fun CampaignDetails.toDto() =
         campaign.description,
         campaign.createdAt.toString(),
         campaign.lastUsedAt.toString(),
-        CampaignContentsDto(contents[EntityType.NPC] ?: 0, contents[EntityType.LOCATION] ?: 0),
+        CampaignContentsDto(
+            contents[EntityType.PC] ?: 0,
+            contents[EntityType.NPC] ?: 0,
+            contents[EntityType.LOCATION] ?: 0,
+            contents[EntityType.ORGANIZATION] ?: 0,
+        ),
     )
 
 private fun String?.toCampaignId(): CampaignId? = this?.let { runCatching { CampaignId(Uuid.parse(it)) }.getOrNull() }
@@ -149,7 +156,7 @@ fun Route.campaignRoutes(gateway: CampaignGateway) {
     }
 
     /*
-     * Get a campaign with the number of NPCs and locations it contains.
+     * Get a campaign with the number of PCs, NPCs, locations and organizations it contains.
      *
      * Tag: Campaigns
      *

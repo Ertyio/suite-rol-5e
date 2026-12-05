@@ -19,12 +19,21 @@ data class Npc(
     val roles: List<String>,
     val createdAt: Instant,
     val updatedAt: Instant,
+    /** How the NPC relates to the party; null is "Sin indicar" (FR-006, FR-007). */
+    val partyStance: PartyStance? = null,
+    /** What is narratively true of the NPC now; null is "Sin indicar" (FR-006, FR-007). */
+    val narrativeStatus: NarrativeStatus? = null,
+    /** The secret part, stored apart from the description (FR-017). */
+    val secret: String? = null,
 ) {
     /** The reference shown in lists and in `duplicate-name` problems (FR-014). */
-    fun toRef(): NpcRef = NpcRef(id, name, disambiguator)
+    fun toRef(): NpcRef = NpcRef(id, name, disambiguator, partyStance, narrativeStatus)
 
-    /** The search document: name, disambiguator, description, motivations and tags (FR-026). */
-    fun toSearchDocument(locationNames: List<String> = emptyList()): SearchDocument =
+    /** The search document: the texts of the sheet, its locations and organizations and the secret part. */
+    fun toSearchDocument(
+        locationNames: List<String> = emptyList(),
+        organizationNames: List<String> = emptyList(),
+    ): SearchDocument =
         SearchDocument(
             EntityRef(EntityType.NPC, id),
             buildList {
@@ -33,19 +42,50 @@ data class Npc(
                 description?.let { add(SearchField("description", it, secret = false)) }
                 motivations?.let { add(SearchField("motivations", it, secret = false)) }
                 if (roles.isNotEmpty()) add(SearchField("tags", roles.joinToString(", "), secret = false))
+                secret?.let { add(SearchField("secret", it, secret = true)) }
                 if (locationNames.isNotEmpty()) {
                     add(SearchField("locations", locationNames.joinToString(", "), secret = false))
+                }
+                if (organizationNames.isNotEmpty()) {
+                    add(SearchField("organizations", organizationNames.joinToString(", "), secret = false))
                 }
             },
         )
 }
 
-/** An NPC as it is listed: its id, name and disambiguator. */
+/** An NPC as it is listed: its id, name, disambiguator and the two dimensions (FR-008). */
 data class NpcRef(
     val id: Uuid,
     val name: String,
     val disambiguator: String?,
+    val partyStance: PartyStance? = null,
+    val narrativeStatus: NarrativeStatus? = null,
 )
+
+/** The party stance of an NPC (FR-007): Desconocido, Aliado, Acompañante, Ex-acompañante, Enemigo. */
+enum class PartyStance { UNKNOWN, ALLY, COMPANION, FORMER_COMPANION, ENEMY }
+
+/** The narrative status of an NPC (FR-007): Vivo, Herido, Desaparecido, Muerto. */
+enum class NarrativeStatus { ALIVE, WOUNDED, MISSING, DEAD }
+
+/** A list filter on one optional dimension (FR-009): everything, only the unset ones, or one value. */
+class DimensionFilter<T : Any> private constructor(
+    private val matchesAll: Boolean,
+    private val value: T?,
+) {
+    fun accepts(candidate: T?): Boolean = matchesAll || candidate == value
+
+    companion object {
+        /** No filter. */
+        fun <T : Any> any(): DimensionFilter<T> = DimensionFilter(true, null)
+
+        /** "Sin indicar": only NPCs without a value. */
+        fun <T : Any> unset(): DimensionFilter<T> = DimensionFilter(false, null)
+
+        /** Only NPCs with exactly [value]. */
+        fun <T : Any> only(value: T): DimensionFilter<T> = DimensionFilter(false, value)
+    }
+}
 
 /** Orders NPCs alphabetically ignoring case and accents, then by disambiguator (FR-014). */
 val npcOrder: Comparator<NpcRef> =

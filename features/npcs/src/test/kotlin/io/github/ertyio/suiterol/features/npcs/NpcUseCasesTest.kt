@@ -172,7 +172,7 @@ class NpcUseCasesTest {
     @Test
     fun `the describer summarises and builds the search document`() {
         val id = world.add("Elira", "del puerto")
-        val describer = NpcDescriber(world.repository, world.locationNames)
+        val describer = NpcDescriber(world.repository, world.locationNames, world.organizationNames)
         assertEquals(EntityType.NPC, describer.type)
         assertEquals("del puerto", describer.summary(id)?.disambiguator)
         assertEquals(id, describer.searchDocument(id)?.ref?.id)
@@ -185,7 +185,7 @@ class NpcUseCasesTest {
     fun `the search document has a non-secret locations field when the NPC frequents locations`() {
         val id = world.add("Elira")
         world.locationNames.names[id] = listOf("La Sirena Varada", "Puerto Gris")
-        val describer = NpcDescriber(world.repository, world.locationNames)
+        val describer = NpcDescriber(world.repository, world.locationNames, world.organizationNames)
         val field = describer.searchDocument(id)!!.fields.single { it.key == "locations" }
         assertEquals("La Sirena Varada, Puerto Gris", field.text)
         assertEquals(false, field.secret)
@@ -198,5 +198,25 @@ class NpcUseCasesTest {
         world.update(id, NpcChanges(description = Change.Set("Una marinera")))
         val document = world.indexer.documents.last()
         assertEquals("Puerto Gris", document.fields.single { it.key == "locations" }.text)
+    }
+
+    @Test
+    fun `the search document has a non-secret organizations field when the NPC belongs to organizations`() {
+        val id = world.add("Elira")
+        val describer = NpcDescriber(world.repository, world.locationNames, world.organizationNames)
+        assertNull(describer.searchDocument(id)!!.fields.find { it.key == "organizations" })
+        world.organizationNames.names[id] = listOf("Gremio de la Marea", "Culto del Abismo")
+        val field = describer.searchDocument(id)!!.fields.single { it.key == "organizations" }
+        assertEquals("Gremio de la Marea, Culto del Abismo", field.text)
+        assertEquals(false, field.secret)
+    }
+
+    @Test
+    fun `updating an NPC keeps its organizations field in the search document`() {
+        val id = world.add("Elira")
+        world.organizationNames.names[id] = listOf("Gremio de la Marea")
+        world.update(id, NpcChanges(description = Change.Set("Una marinera")))
+        val document = world.indexer.documents.last()
+        assertEquals("Gremio de la Marea", document.fields.single { it.key == "organizations" }.text)
     }
 }

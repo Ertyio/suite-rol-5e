@@ -28,6 +28,7 @@ class SqliteLocationRepository(
             location.parentId?.toString(),
             location.createdAt.toEpochMilliseconds(),
             location.updatedAt.toEpochMilliseconds(),
+            location.secret,
         )
         storeTypes(location)
     }
@@ -41,6 +42,7 @@ class SqliteLocationRepository(
             location.description,
             location.parentId?.toString(),
             location.updatedAt.toEpochMilliseconds(),
+            location.secret,
             location.id.toString(),
         )
         queries.deleteTypes(location.id.toString())
@@ -96,6 +98,7 @@ private fun row(
     parentId: String?,
     createdAt: Long,
     updatedAt: Long,
+    secret: String?,
 ) = Location(
     id = Uuid.parse(id),
     name = name,
@@ -105,4 +108,5 @@ private fun row(
     parentId = parentId?.let { Uuid.parse(it) },
     createdAt = Instant.fromEpochMilliseconds(createdAt),
     updatedAt = Instant.fromEpochMilliseconds(updatedAt),
+    secret = secret,
 )

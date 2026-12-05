@@ -6,7 +6,8 @@ import { randomUUID } from "node:crypto";
 // tests/acceptance/features/campaigns/campaigns.feature (spec 004 FR-008), run on the production
 // build. Every test creates its own campaign with a unique name (plan 004 §4, E2E isolation).
 //
-// The scenario's precondition ("con 2 PNJs y 1 ubicación") is created through the API.
+// The scenario's precondition ("con 2 PNJs y 1 ubicación") is created through the API; since spec 005 FR-026 the
+// dialog also shows the zero counts of PCs and organizations.
 
 test("the delete button enables only when the exact name is typed (FR-008)", async ({
   page,
@@ -29,7 +30,9 @@ test("the delete button enables only when the exact name is typed (FR-008)", asy
   await page.getByRole("button", { name: `Eliminar campaña ${name}` }).click();
 
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByTestId("delete-contents")).toHaveText("Contiene 2 PNJs y 1 ubicación.");
+  await expect(dialog.getByTestId("delete-contents")).toHaveText(
+    "Contiene 0 PJs, 2 PNJs, 1 ubicación y 0 organizaciones.",
+  );
   const submit = dialog.getByRole("button", { name: "Eliminar definitivamente" });
   await expect(submit).toBeDisabled();
 

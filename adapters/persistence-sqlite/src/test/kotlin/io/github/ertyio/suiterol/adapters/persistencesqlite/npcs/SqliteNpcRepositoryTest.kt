@@ -7,7 +7,9 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRun
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.features.npcs.application.NpcRepository
+import io.github.ertyio.suiterol.features.npcs.domain.NarrativeStatus
 import io.github.ertyio.suiterol.features.npcs.domain.Npc
+import io.github.ertyio.suiterol.features.npcs.domain.PartyStance
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -94,4 +96,20 @@ class SqliteNpcRepositoryTest {
             assertEquals(emptyList(), repository.allRoles())
         }
     }
+
+    @Test
+    fun `stores and reads back the party stance, narrative status and secret part, then clears them`() =
+        withRepository { repository ->
+            val elira =
+                npc("Elira").copy(
+                    partyStance = PartyStance.FORMER_COMPANION,
+                    narrativeStatus = NarrativeStatus.MISSING,
+                    secret = "Es la espía",
+                )
+            repository.insert(elira)
+            assertEquals(elira, repository.find(elira.id))
+            val cleared = elira.copy(partyStance = null, narrativeStatus = null, secret = null)
+            repository.update(cleared)
+            assertEquals(cleared, repository.find(elira.id))
+        }
 }

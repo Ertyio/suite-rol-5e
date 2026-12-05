@@ -276,4 +276,37 @@ class LocationUseCasesTest {
         assertNull(describer.summary(Uuid.random()))
         assertNull(describer.searchDocument(Uuid.random()))
     }
+
+    @Test
+    fun `the secret part is stored apart, kept on other edits, cleared and indexed as a secret field`() {
+        val id = world.create(NewLocation("Puerto Gris", description = "Pescadores")).location.id
+        val withSecret = world.update(id, LocationChanges(secret = Change.Set(" Hay una cripta ")))
+        assertEquals("Hay una cripta", withSecret.location.secret)
+        assertEquals("Pescadores", withSecret.location.description)
+        val renamed = world.update(id, LocationChanges(description = Change.Set("Puerto")))
+        assertEquals("Hay una cripta", renamed.location.secret)
+        val secretField =
+            world.indexer.documents
+                .last()
+                .fields
+                .single { it.key == "secret" }
+        assertEquals(true, secretField.secret)
+        assertEquals("Hay una cripta", secretField.text)
+        assertNull(world.update(id, LocationChanges(secret = Change.Set(null))).location.secret)
+        assertEquals(
+            false,
+            world.indexer.documents
+                .last()
+                .fields
+                .any { it.key == "secret" },
+        )
+    }
+
+    @Test
+    fun `a secret part longer than 10000 characters is rejected`() {
+        val id = world.add("Puerto Gris")
+        val errors = fieldErrors { world.update(id, LocationChanges(secret = Change.Set("x".repeat(10_001)))) }
+        assertEquals(listOf(FieldError("secret", FieldErrorCode.TOO_LONG)), errors)
+        world.update(id, LocationChanges(secret = Change.Set("x".repeat(10_000))))
+    }
 }

@@ -1,0 +1,269 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import {
+  Alert,
+  Box,
+  Checkbox,
+  Group,
+  Loader,
+  Stack,
+  Tabs,
+  Text,
+  Textarea,
+  TextInput,
+  Title,
+} from "@mantine/core";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { $api } from "../../api/client";
+import { parseProblem } from "../../api/problems";
+import type { components } from "../../api/schema";
+import { DuplicateNameDialog } from "../../components/DuplicateNameDialog";
+import { refLabel } from "../../components/EntitySelect";
+import { PortraitSlot } from "../../components/PortraitSlot";
+import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
+import { useEntityWrite } from "../../components/useEntityWrite";
+import { useInvalidateWorld } from "../../components/useInvalidateWorld";
+import { HighlightsTab, NpcsTab, OrganizationsTab, usePcRelations } from "./PcRelations";
+
+type Pc = components["schemas"]["PlayerCharacterDto"];
+
+interface Props {
+  campaignId: string;
+  pcId: string;
+  /** Opens on "Ficha" instead of "Destacadas": right after creating the PC (FR-025). */
+  openOnSheet: boolean;
+  onOpenPc: (pcId: string) => void;
+}
+
+/** Loads the sheet; the form below is keyed by id so its state restarts when another PC is selected. */
+export function PcSheet({ campaignId, pcId, openOnSheet, onOpenPc }: Props) {
+  const { t } = useTranslation();
+  const { data, isPending, isFetchedAfterMount, error } = $api.useQuery(
+    "get",
+    "/api/campaigns/{campaignId}/player-characters/{pcId}",
+    { params: { path: { campaignId, pcId } } },
+  );
+  // The form copies the entity once, so it waits for a read made after opening the sheet: a cached copy may
+  // predate a save that ended after the sheet was closed.
+  if ((isPending || !isFetchedAfterMount) && !error) {
+    return (
+      <Group role="status">
+        <Loader size="sm" />
+        <Text>{t("pcs.sheet.loading")}</Text>
+      </Group>
+    );
+  }
+  if (error || !data) {
+    const notFound = parseProblem(error).status === 404;
+    return <Alert color="red">{t(notFound ? "pcs.sheet.notFound" : "pcs.sheet.error")}</Alert>;
+  }
+  return (
+    <PcForm
+      key={data.id}
+      campaignId={campaignId}
+      pc={data}
+      openOnSheet={openOnSheet}
+      onOpenPc={onOpenPc}
+    />
+  );
+}
+
+function PcForm({
+  campaignId,
+  pc,
+  openOnSheet,
+  onOpenPc,
+}: {
+  campaignId: string;
+  pc: Pc;
+  openOnSheet: boolean;
+  onOpenPc: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const patch = $api.useMutation("patch", "/api/campaigns/{campaignId}/player-characters/{pcId}");
+  const invalidate = useInvalidateWorld();
+  const { state, fail, reset } = useEntityWrite();
+  const queue = useSaveQueue();
+  const [saved, setSaved] = useState(pc);
+  const [justSaved, setJustSaved] = useState(false);
+  // Shown at once; goes back to the saved value if the save fails.
+  const [active, setActive] = useState(pc.active);
+  const [tab, setTab] = useState<string | null>(openOnSheet ? "sheet" : "highlights");
+  const relations = usePcRelations(campaignId, pc.id);
+
+  // The "Guardado" mark fades after a moment.
+  useEffect(() => {
+    if (!justSaved) return;
+    const timer = setTimeout(() => setJustSaved(false), 2500);
+    return () => clearTimeout(timer);
+  }, [justSaved]);
+
+  /** PATCHes only the given fields; returns the PC or `null` on failure. */
+  async function send(body: Record<string, string | boolean | null>): Promise<Pc | null> {
+    reset();
+    try {
+      const updated = await patch.mutateAsync({
+        params: { path: { campaignId, pcId: pc.id } },
+        body: body as never,
+      });
+      setSaved(updated);
+      setJustSaved(true);
+      void invalidate();
+      return updated;
+    } catch (error) {
+      setJustSaved(false);
+      fail(error);
+      return null;
+    }
+  }
+
+  const text = (field: "player" | "description" | "bonds", multiline: boolean) => ({
+    saved: saved[field] ?? "",
+    queue,
+    multiline,
+    onRestore: reset,
+    save: async (value: string) => {
+      const updated = await send({ [field]: value.trim() ? value : null });
+      return updated ? (updated[field] ?? "") : null;
+    },
+  });
+  const name = useAutosaveField({
+    saved: saved.name,
+    queue,
+    onRestore: reset,
+    save: async (value) => (await send({ name: value }))?.name ?? null,
+  });
+  const disambiguator = useAutosaveField({
+    saved: saved.disambiguator ?? "",
+    queue,
+    onRestore: reset,
+    save: async (value) => {
+      const updated = await send({ disambiguator: value.trim() || null });
+      return updated ? (updated.disambiguator ?? "") : null;
+    },
+  });
+  const player = useAutosaveField(text("player", false));
+  const description = useAutosaveField(text("description", true));
+  const bonds = useAutosaveField(text("bonds", true));
+
+  async function confirmDuplicate(value: string) {
+    const typedName = name.value;
+    const updated = await queue(() =>
+      send({ name: typedName, disambiguator: value.trim() || null }),
+    );
+    if (!updated) disambiguator.setValue(value);
+  }
+
+  const heading = refLabel({ name: saved.name, disambiguator: saved.disambiguator });
+  const npcCount = relations.attitudes.data?.length ?? 0;
+  const organizationCount = relations.organizations.data?.length ?? 0;
+
+  return (
+    <>
+      <Box component="section" aria-label={t("pcs.sheet.label", { name: heading })}>
+        <Stack>
+          <Stack gap="xs" component="header" data-testid="pc-header">
+            <Group align="flex-start" wrap="nowrap">
+              <PortraitSlot size={64} />
+              <Stack gap="xs" style={{ flex: 1 }}>
+                <Group justify="space-between" align="flex-start" wrap="nowrap">
+                  <Title order={2} data-testid="pc-heading">
+                    {heading}
+                  </Title>
+                  {/* Always mounted so screen readers announce the text when it appears. */}
+                  <Text size="sm" c="green.9" role="status" aria-live="polite">
+                    {justSaved ? t("pcs.sheet.saved") : ""}
+                  </Text>
+                </Group>
+                {state.message && <Alert color="red">{state.message}</Alert>}
+                <Group grow align="flex-start">
+                  <TextInput
+                    label={t("pcs.fields.name")}
+                    {...name.inputProps}
+                    error={state.fieldErrors.name}
+                  />
+                  <TextInput
+                    label={t("pcs.fields.disambiguator")}
+                    {...disambiguator.inputProps}
+                    error={state.fieldErrors.disambiguator}
+                  />
+                </Group>
+                <Checkbox
+                  label={t("pcs.fields.active")}
+                  checked={active}
+                  onChange={(event) => {
+                    const next = event.currentTarget.checked;
+                    setActive(next);
+                    void queue(async () => {
+                      const updated = await send({ active: next });
+                      setActive(updated ? updated.active : saved.active);
+                    });
+                  }}
+                  error={state.fieldErrors.active}
+                />
+              </Stack>
+            </Group>
+          </Stack>
+          <Tabs value={tab} onChange={setTab} keepMounted={false}>
+            <Tabs.List aria-label={t("pcs.tabs.label")}>
+              <Tabs.Tab value="highlights">{t("pcs.tabs.highlights")}</Tabs.Tab>
+              <Tabs.Tab value="sheet">{t("pcs.tabs.sheet")}</Tabs.Tab>
+              <Tabs.Tab value="npcs">{t("pcs.tabs.npcs", { count: npcCount })}</Tabs.Tab>
+              <Tabs.Tab value="organizations">
+                {t("pcs.tabs.organizations", { count: organizationCount })}
+              </Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panel value="highlights" pt="md">
+              <HighlightsTab campaignId={campaignId} pcId={pc.id} relations={relations} />
+            </Tabs.Panel>
+            <Tabs.Panel value="sheet" pt="md">
+              <Stack>
+                <TextInput
+                  label={t("pcs.fields.player")}
+                  {...player.inputProps}
+                  error={state.fieldErrors.player}
+                />
+                <Textarea
+                  label={t("pcs.fields.description")}
+                  {...description.inputProps}
+                  error={state.fieldErrors.description}
+                  minRows={3}
+                />
+                <Textarea
+                  label={t("pcs.fields.bonds")}
+                  {...bonds.inputProps}
+                  error={state.fieldErrors.bonds}
+                  minRows={3}
+                />
+              </Stack>
+            </Tabs.Panel>
+            <Tabs.Panel value="npcs" pt="md">
+              <NpcsTab campaignId={campaignId} pcId={pc.id} relations={relations} />
+            </Tabs.Panel>
+            <Tabs.Panel value="organizations" pt="md">
+              <OrganizationsTab campaignId={campaignId} pcId={pc.id} relations={relations} />
+            </Tabs.Panel>
+          </Tabs>
+        </Stack>
+      </Box>
+      {state.duplicate && (
+        <DuplicateNameDialog
+          texts="pcs.duplicate"
+          matches={state.duplicate}
+          initialDisambiguator={disambiguator.value}
+          pending={patch.isPending}
+          onOpen={(match) => {
+            reset();
+            name.reset();
+            onOpenPc(match.id);
+          }}
+          onConfirm={(value) => void confirmDuplicate(value)}
+          onCancel={() => {
+            reset();
+            name.reset();
+          }}
+        />
+      )}
+    </>
+  );
+}

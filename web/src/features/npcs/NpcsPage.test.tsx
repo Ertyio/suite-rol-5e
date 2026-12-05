@@ -19,7 +19,14 @@ const base = `/api/campaigns/${campaignId}`;
 type Handler = (request: Request) => Response | Promise<Response | undefined> | undefined;
 
 function stubApi(
-  npcs: { id: string; name: string; disambiguator?: string; roles: string[] }[],
+  npcs: {
+    id: string;
+    name: string;
+    disambiguator?: string;
+    roles: string[];
+    partyStance?: string;
+    narrativeStatus?: string;
+  }[],
   extra: Handler = () => undefined,
 ) {
   const calls: { method: string; path: string; body?: unknown }[] = [];
@@ -43,10 +50,19 @@ function stubApi(
       });
     if (url.pathname === `${base}/npcs` && request.method === "GET")
       return Response.json(
-        npcs.map((npc) => ({ id: npc.id, name: npc.name, disambiguator: npc.disambiguator })),
+        npcs.map((npc) => ({
+          id: npc.id,
+          name: npc.name,
+          disambiguator: npc.disambiguator,
+          partyStance: npc.partyStance,
+          narrativeStatus: npc.narrativeStatus,
+        })),
       );
     if (url.pathname === `${base}/npc-roles`) return Response.json(["mercader"]);
     if (url.pathname.endsWith("/frequented-locations")) return Response.json([]);
+    if (url.pathname === `${base}/player-characters`) return Response.json([]);
+    if (url.pathname.endsWith("/attitudes")) return Response.json([]);
+    if (url.pathname.endsWith("/organizations")) return Response.json([]);
     const match = url.pathname.match(/\/npcs\/([^/]+)$/);
     if (match && request.method === "GET") {
       const npc = npcs.find((n) => n.id === match[1]);
@@ -409,6 +425,66 @@ describe("NpcsPage", () => {
       expect(await screen.findByText("Guardado")).toBeInTheDocument();
       await waitFor(() => expect(screen.getByLabelText("Distintivo")).toHaveValue("la herrera"));
       expect(screen.getByLabelText("Nombre")).toHaveValue("elira");
+    });
+  });
+
+  describe("dimensions", () => {
+    const withDimensions = {
+      ...elira,
+      partyStance: "ALLY",
+      narrativeStatus: "WOUNDED",
+    };
+
+    it("shows the stance and status badges only for the values that are set", async () => {
+      stubApi([withDimensions, eliraPuerto]);
+      renderAt(`/campaigns/${campaignId}/npcs`);
+      const items = within(await screen.findByTestId("npc-list")).getAllByRole("listitem");
+      expect(items[0]).toHaveTextContent("Aliado");
+      expect(items[0]).toHaveTextContent("Herido");
+      expect(items[1]).not.toHaveTextContent(/Aliado|Herido|Vivo|Muerto/);
+    });
+
+    it("combines two filters sent to the API and restarts them when the section is left", async () => {
+      const calls = stubApi([elira]);
+      const user = userEvent.setup();
+      const { router } = renderAt(`/campaigns/${campaignId}/npcs`);
+      await screen.findByTestId("npc-list");
+
+      await user.selectOptions(screen.getByLabelText("Relación con la party"), "ALLY");
+      await user.selectOptions(screen.getByLabelText("Estado"), "NONE");
+      await waitFor(() =>
+        expect(
+          calls.some(
+            (call) =>
+              call.path === `${base}/npcs?partyStance=ALLY&narrativeStatus=NONE` ||
+              call.path === `${base}/npcs?narrativeStatus=NONE&partyStance=ALLY`,
+          ),
+        ).toBe(true),
+      );
+
+      await router.navigate({
+        to: "/campaigns/$campaignId/locations/{-$locationId}",
+        params: { campaignId },
+      });
+      await router.navigate({
+        to: "/campaigns/$campaignId/npcs/{-$npcId}",
+        params: { campaignId },
+      });
+      expect(await screen.findByLabelText("Relación con la party")).toHaveValue("");
+      expect(screen.getByLabelText("Estado")).toHaveValue("");
+    });
+
+    it("saves the stance chosen on the sheet and null to leave it unset", async () => {
+      const calls = stubApi([withDimensions]);
+      const user = userEvent.setup();
+      renderAt(`/campaigns/${campaignId}/npcs/${elira.id}`);
+      const sheet = within(await screen.findByRole("region", { name: "Ficha de Elira" }));
+      const stance = sheet.getByLabelText("Relación con la party");
+      await waitFor(() => expect(stance).toHaveValue("ALLY"));
+      await user.selectOptions(stance, "");
+      await waitFor(() =>
+        expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({ partyStance: null }),
+      );
     });
   });
 });

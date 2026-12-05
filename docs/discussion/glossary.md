@@ -27,6 +27,7 @@
 | Rol (de PNJ) | `NpcRole` | Etiqueta libre que describe al PNJ (mercader, noble, villano…). |
 | Relación con la party | `PartyStance` | Desconocido, aliado, acompañante, ex-acompañante o enemigo, respecto al grupo protagonista en general. |
 | Actitud hacia un PJ | `CharacterAttitude` | Confía, neutral, desconfía u hostil, más una nota. Se registra en el PNJ y se muestra en el PJ. |
+| Relación destacada | `HighlightedRelation` | Relación de un PJ (una actitud, una organización…) que el DM marca para verla de un vistazo en la pestaña "Destacadas" de su ficha durante la sesión. |
 | Estado narrativo | `NarrativeStatus` | Vivo, herido, desaparecido o muerto (de un PNJ). No confundir con la condición canónica. |
 | Historial narrativo | `NarrativeHistory` | Registro de cambios de relación con la party, actitud hacia los PJs y estado narrativo de un PNJ, con sesión y acontecimiento opcional. |
 | Ubicación | `Location` | Lugar del mundo; jerárquico (taberna › barrio › ciudad › reino). Un PNJ *frecuenta* una o varias. |

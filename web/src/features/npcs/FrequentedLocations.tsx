@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
-import { LocationSelect, pathLabel, refLabel } from "../../components/LocationSelect";
+import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 
 const AFFECTED_PATHS = [
   "/api/campaigns/{campaignId}/npcs/{npcId}/frequented-locations",
@@ -21,8 +21,8 @@ interface Props {
 
 /**
  * Locations an NPC frequents (FR-021, FR-023), each with its path, and removable. "Añadir ubicación" shows one
- * searchable selector of the existing locations; choosing one saves it at once (spec 004 §8). A location is
- * never created from here.
+ * searchable selector of the existing locations; choosing one saves it at once (spec 004 §8). It also offers
+ * "Crear ubicación «texto»", which creates the location at the root and links it (spec 005 FR-027).
  */
 export function FrequentedLocations({ campaignId, npcId }: Props) {
   const { t } = useTranslation();
@@ -76,8 +76,10 @@ export function FrequentedLocations({ campaignId, npcId }: Props) {
       {adding && (
         <Group align="flex-end" wrap="nowrap">
           <div style={{ flex: 1 }}>
-            <LocationSelect
+            <EntitySelect
               campaignId={campaignId}
+              kind="location"
+              creatable={["location"]}
               label={t("npcs.locations.select")}
               placeholder={t("npcs.locations.placeholder")}
               value={null}
