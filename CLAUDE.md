@@ -59,10 +59,13 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `core/**` is off-limits unless your task explicitly allows it. Need something shared?
   Keep it in your feature and report it. Never create `common`, `shared`, `utils`, `helpers`, `misc`.
 
-## Entities, links and persistence (ADR-0009, ADR-0010)
+## Entities, links and persistence (ADR-0009, ADR-0010, ADR-0015)
 
 - Links between entities of different features live only in `features/links`
-  (exception: location hierarchy in `locations`). Mentions are always `@[Name](entity:<uuid>)`.
+  (exceptions: location hierarchy in `locations`; character knowledge in `features/knowledge`).
+  Mentions are always `@[Name](entity:<uuid>)`.
+- Nothing has a visibility: what a character knows is only revelations and common knowledge
+  in `features/knowledge`, never a group or an attribute (ADR-0015).
 - Every feature that owns entities implements `EntityDescriber` and registers it in `apps/api`.
 - Writes spanning several features run inside `TransactionRunner`. Ids are UUIDv7 from the domain.
 - REST: `/api/campaigns/{campaignId}/<resource>`, errors as Problem Details (RFC 9457),

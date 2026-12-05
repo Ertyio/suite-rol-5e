@@ -1,7 +1,7 @@
 ---
 id: ADR-0015
 title: Lo que saben los personajes son revelaciones y conocimiento común entregados por sesión, y ningún dato tiene visibilidad
-status: proposed         # proposed | accepted | rejected | superseded
+status: accepted         # proposed | accepted | rejected | superseded
 superseded_by: null      # ADR-XXXX si aplica
 date: 2026-12-05
 deciders: [propietario del proyecto]
