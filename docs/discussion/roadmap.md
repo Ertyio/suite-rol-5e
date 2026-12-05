@@ -40,24 +40,26 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 |-------|------|-----------|-------|
 | 1 | `campaigns-npcs-locations` (**hecha**: validó ADR-0009 y ADR-0010) | US-001, US-005, US-008, US-009, US-019 (búsqueda por nombre y texto) | L |
 | 2 | `world-entities` (**hecha**) | US-004, US-006, US-007, US-010, US-011 | L |
-| 3 | `information-and-mentions` | US-013, US-025, US-026, US-017, US-021 | L |
-| 4 | `common-knowledge` (ADR-0015) | US-027 | M |
-| 5 | `relations-navigation` | US-018, US-020 | M |
-| 6 | `campaign-images` | US-016 | S |
-| 7 | `portability` | US-022, US-023 | L |
-| 8 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
-| 9 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002 | L |
+| 3 | `information` | US-013 (salvo `@`), US-025, US-026 | M |
+| 4 | `mentions-and-deletion` | US-017, US-021, US-013-5 | M |
+| 5 | `common-knowledge` (ADR-0015) | US-027 | M |
+| 6 | `relations-navigation` | US-018, US-020 | M |
+| 7 | `campaign-images` | US-016 | S |
+| 8 | `portability` | US-022, US-023 | L |
+| 9 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
+| 10 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002 | L |
 
 - **Orden:** la información y las menciones van antes que el conocimiento común (decisión del propietario,
   2026-12-05): traen más cambios y más incertidumbre, y el conocimiento común, ya definido por ADR-0015, es
-  más sencillo. El conocimiento común va después de las entidades del mundo, porque sus bloques son
+  más sencillo. Se reparten en dos specs (doc 28, Q01): el borrado va con las menciones porque convierte en
+  texto las menciones a lo borrado. El conocimiento común va después de las entidades del mundo, porque sus bloques son
   de organizaciones y ubicaciones y se asignan a PJs; no necesita la información. Las revelaciones sí la
   necesitan, y además las sesiones para entregarse, así que van a M1b. La navegación contextual (US-020)
   va después de la información para mostrarla desde el principio. US-012 (visibilidad) se descartó: la
   sustituyen US-027 y US-030 (ADR-0015).
 - La búsqueda (US-019) se completa por partes: nombre y texto, mayúsculas, tildes, búsqueda aproximada y
   atajo de teclado en la spec 1; filtro por tipo, partes secretas y objetivo de rendimiento en la spec 2;
-  información en la spec 3. El recorrido "sin mapas" se cierra en la spec 7.
+  información en la spec 3. El recorrido "sin mapas" se cierra en la spec 8.
 
 ### M1b (provisional)
 
