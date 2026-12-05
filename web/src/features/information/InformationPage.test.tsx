@@ -188,6 +188,17 @@ describe("Information section", () => {
     );
   });
 
+  it("does not mention links when the item has none (review F4)", async () => {
+    stubApi([{ ...valther, about: [] }]);
+    open(`information/${valther.id}`);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Menú de la ficha" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Se eliminará la información")).toBeInTheDocument();
+  });
+
   it("deletes after confirming and closes the sheet", async () => {
     const { calls } = stubApi([{ ...valther, about: [puerto, elira] }]);
     open(`information/${valther.id}`);
