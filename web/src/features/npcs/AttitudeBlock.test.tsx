@@ -99,6 +99,25 @@ describe("AttitudeBlock", () => {
     );
   });
 
+  it("refreshes the NPC's attitudes after saving, so the sheet shows the note when opened again", async () => {
+    const calls = stub([
+      { linkId: "l1", pc: { ...pcs[0], inactive: false }, value: "DISTRUSTS", note: null },
+    ]);
+    const user = userEvent.setup();
+    await openSheet();
+    const reads = () =>
+      calls.filter(
+        (call) => call.method === "GET" && call.path === `${base}/npcs/${npcId}/attitudes`,
+      ).length;
+    const before = reads();
+
+    await user.type(await screen.findByLabelText("Nota sobre Kael"), "Le debe dinero");
+    await user.tab();
+
+    await vi.waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
+    await vi.waitFor(() => expect(reads()).toBeGreaterThan(before));
+  });
+
   it("deletes the attitude when set back to 'Sin indicar'", async () => {
     const calls = stub([
       { linkId: "l1", pc: { ...pcs[0], inactive: false }, value: "TRUSTS", note: "Le salvó" },

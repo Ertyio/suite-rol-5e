@@ -125,9 +125,12 @@ function AttitudeRow({
           });
           savedNote.current = sentNote;
         }
+        // Both ends: the PC's sheet and this NPC's own list, which seeds the rows when the sheet is opened again.
         await queryClient.invalidateQueries({
           predicate: (query) =>
-            query.queryKey[1] === "/api/campaigns/{campaignId}/player-characters/{pcId}/attitudes",
+            query.queryKey[1] ===
+              "/api/campaigns/{campaignId}/player-characters/{pcId}/attitudes" ||
+            query.queryKey[1] === "/api/campaigns/{campaignId}/npcs/{npcId}/attitudes",
         });
       } catch (error) {
         setMessage(t(problemMessageKey(parseProblem(error).slug)));
