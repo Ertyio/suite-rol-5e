@@ -27,9 +27,11 @@ include(
     ":features:player-characters",
     ":features:organizations",
     ":features:search",
+    ":features:information",
     ":apps:api",
     ":adapters:rest",
     ":adapters:persistence-sqlite",
+    ":adapters:markdown",
     ":tests:acceptance",
     ":tests:architecture",
 )
