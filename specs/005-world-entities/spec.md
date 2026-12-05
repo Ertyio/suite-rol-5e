@@ -363,11 +363,16 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
   - FR-027 (create from the selectors) and the confirmation of FR-011 are added to this spec (task T08);
   - several notes per attitude go to a new story, US-033 (milestone to be decided), out of this spec;
   - the manual check of keyboard-only use moves to M5; NFR-006 and its automated keyboard scenarios stay.
-- **New (FR-027 and FR-011 confirmation, to be confirmed by the owner with the T08 assumptions):**
+- **New (FR-027 and FR-011 confirmation, confirmed by the owner on 2026-12-05):**
   - a location created from a selector is created at the root of the location tree;
   - the create entries appear only when there is typed text, after the matching entities;
   - "Añadir miembro" offers both "Crear PNJ" and "Crear PJ";
   - the confirmation is a small dialog with "Cancelar" and "Borrar"; cancelling restores the previous value.
+- **Build assumptions of T08, seen by the game master (confirmed by the owner on 2026-12-05):**
+  - the confirmation is titled "¿Borrar la actitud hacia {nombre}?", says "Al dejarla «Sin indicar» se borrarán la
+    actitud y su nota." and starts with the focus on "Cancelar";
+  - it also appears for a note typed but not saved yet;
+  - in the duplicate-name dialog opened from a selector, "Abrir" links the existing entity instead of opening it.
 
 ## 9. Open questions
 
@@ -388,3 +393,4 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 - 2026-12-05 — owner confirmed the build assumptions of T06 (§8)
 - 2026-12-05 — owner's manual test: FR-027 added and FR-011 amended (confirmation before "Sin indicar" deletes a
   note), task T08; several notes per attitude to US-033; manual keyboard check to M5; T07 assumptions confirmed (§8)
+- 2026-12-05 — owner confirmed the FR-027 assumptions and the build assumptions of T08 (§8)
