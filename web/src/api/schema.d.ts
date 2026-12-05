@@ -2984,6 +2984,8 @@ export interface components {
             matchedField?: string | null;
             fragment?: components["schemas"]["FragmentPartDto"][] | null;
             approximate: boolean;
+            draft: boolean;
+            rumor: boolean;
         };
         /** SearchResponse */
         SearchResponse: {

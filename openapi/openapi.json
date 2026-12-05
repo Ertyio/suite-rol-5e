@@ -4128,7 +4128,9 @@
           "type",
           "id",
           "name",
-          "approximate"
+          "approximate",
+          "draft",
+          "rumor"
         ],
         "properties": {
           "type": {
@@ -4162,6 +4164,12 @@
             }
           },
           "approximate": {
+            "type": "boolean"
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "rumor": {
             "type": "boolean"
           }
         }

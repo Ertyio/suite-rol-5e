@@ -115,6 +115,7 @@ import io.github.ertyio.suiterol.features.playercharacters.application.PcUseCase
 import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
 import io.github.ertyio.suiterol.features.search.application.IndexDocument
 import io.github.ertyio.suiterol.features.search.application.RemoveDocument
+import io.github.ertyio.suiterol.features.search.application.ResultSummaries
 import io.github.ertyio.suiterol.features.search.application.SearchEntities
 import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.CampaignServices
@@ -229,10 +230,10 @@ private fun LocationRef.toSummary() = EntitySummary(EntityRef(EntityType.LOCATIO
  */
 private class SearchReindexer(
     private val describers: Map<EntityType, EntityDescriber>,
-    private val index: IndexDocument,
+    private val index: (SearchDocument) -> Unit,
 ) {
     fun reindex(ref: EntityRef) {
-        describers[ref.type]?.searchDocument(ref.id)?.let(index::invoke)
+        describers[ref.type]?.searchDocument(ref.id)?.let(index)
     }
 }
 
@@ -290,15 +291,16 @@ private class CampaignWiring(
     connection: CampaignConnection,
     clock: Clock,
 ) : CampaignServices {
+    private val plainText = MarkdownPlainText()
     private val searchStore = SqliteSearchIndexStore(connection.database, connection.driver)
-    private val index = IndexDocument(searchStore)
+    private val index = IndexDocument(searchStore, plainText)
+    private val indexEntity: (SearchDocument) -> Unit = { index(it.withMarkdownTexts()) }
     private val transactions = SqliteTransactionRunner(connection.database)
     private val locationRepository = SqliteLocationRepository(connection.database)
     private val npcRepository = SqliteNpcRepository(connection.database)
     private val pcRepository = SqlitePcRepository(connection.database)
     private val organizationRepository = SqliteOrganizationRepository(connection.database)
     private val infoItemRepository = SqliteInfoItemRepository(connection.database)
-    private val plainText = MarkdownPlainText()
     private val linkRepository = SqliteLinkRepository(connection.database)
     private val frequentedNames = FrequentedLocationNames { npcId -> frequentedLocationNames(links, npcId) }
     private val npcOrganizationNames = MemberOrganizationNames { organizationNames(links, it) }
@@ -315,8 +317,12 @@ private class CampaignWiring(
             npcOrganizationNames,
             pcOrganizationNames,
         )
+
+    private fun resultSummaries() =
+        ResultSummaries { refs -> refs.mapNotNull { describers[it.type]?.summary(it.id) }.associateBy { it.ref } }
+
     private val directory = EntityDirectory { ref -> describers[ref.type]?.summary(ref.id) }
-    private val reindexer = SearchReindexer(describers, index)
+    private val reindexer = SearchReindexer(describers, indexEntity)
     private val tree = LocationHierarchy { locations }
     private val npcsOfLocation = NpcsOfLocation(linkRepository, directory, tree)
     private val reindexNpc = FrequentsChanged { npcId -> reindexer.reindex(EntityRef(EntityType.NPC, npcId)) }
@@ -326,7 +332,7 @@ private class CampaignWiring(
             organizationRepository.find(id)?.let { OrganizationInfo(it.types, it.description) }
         }
 
-    override val search = SearchEntities(searchStore)
+    override val search = SearchEntities(searchStore, resultSummaries())
     override val locations: LocationUseCases = locationUseCases(clock)
     override val links: LinkUseCases = linkUseCases(clock)
     override val npcs: NpcUseCases = npcUseCases(clock)
@@ -335,7 +341,7 @@ private class CampaignWiring(
     override val information: InformationUseCases = informationUseCases(clock)
 
     private fun locationUseCases(clock: Clock): LocationUseCases {
-        val indexer = LocationSearchIndexer(index::invoke)
+        val indexer = LocationSearchIndexer(indexEntity)
         val reindexNpcs =
             LocationRenamedOrMoved { locationId ->
                 npcsOfLocation(locationId, includeContained = true)
@@ -383,7 +389,7 @@ private class CampaignWiring(
         )
 
     private fun npcUseCases(clock: Clock): NpcUseCases {
-        val indexer = NpcSearchIndexer(index::invoke)
+        val indexer = NpcSearchIndexer(indexEntity)
         val create = CreateNpc(npcRepository, indexer, transactions, clock)
         return NpcUseCases(
             create = create,
@@ -401,7 +407,7 @@ private class CampaignWiring(
     }
 
     private fun pcUseCases(clock: Clock): PcUseCases {
-        val indexer = PcSearchIndexer(index::invoke)
+        val indexer = PcSearchIndexer(indexEntity)
         return PcUseCases(
             create = CreatePc(pcRepository, indexer, transactions, clock),
             get = GetPc(pcRepository),
@@ -411,7 +417,7 @@ private class CampaignWiring(
     }
 
     private fun organizationUseCases(clock: Clock): OrganizationUseCases {
-        val indexer = OrganizationSearchIndexer(index::invoke)
+        val indexer = OrganizationSearchIndexer(indexEntity)
         val reindexMembers =
             OrganizationRenamed { organizationId ->
                 links.membersOfOrganization(organizationId).forEach { reindexer.reindex(it.member.ref) }
@@ -449,6 +455,15 @@ private class InfoItemIndexer(
 
     override fun remove(ref: EntityRef) = remove.invoke(ref)
 }
+
+/**
+ * Marks the long texts of NPCs, locations, organizations and player characters (description, secret part, bonds)
+ * as Markdown so that the index stores them as plain text (FR-018). The domain documents do not mark them.
+ */
+private fun SearchDocument.withMarkdownTexts(): SearchDocument =
+    copy(fields = fields.map { if (it.key in MARKDOWN_KEYS) it.copy(markdown = true) else it })
+
+private val MARKDOWN_KEYS = setOf("description", "secret", "bonds")
 
 /** The `ABOUT` links as `information` sees them, over the `links` use cases (ADR-0002: no feature imports another). */
 private class LinkedAbout(
