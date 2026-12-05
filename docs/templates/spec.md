@@ -19,6 +19,19 @@ approved_by: null        # human approval is required before status: approved
 
 - <Capability that MUST exist when this spec is implemented.>
 
+### Principles check (introduction.md, Niveles de valor)
+
+Answer each question; every "yes" needs a justification here.
+
+| Question | Answer |
+|----------|--------|
+| Does it force classifying anything during the session? | no |
+| Does it pass knowledge on through group membership or a relation? | no |
+| Does it rewrite anything already communicated to a character? | no |
+| Does it need AI to be useful? | no |
+| Does it expose the game master's current sheets to a player? | no |
+| Does it make anyone write the same thing twice? | no |
+
 ## 3. Out of scope
 
 - <Things explicitly NOT done here, even if they look related or easy.>
