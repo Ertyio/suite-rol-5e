@@ -1,14 +1,14 @@
 ---
 id: US-004
 title: registrar los personajes jugadores de la campaña
-status: ready            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F02]
 milestone: M1a
-spec: null
+spec: "005"
 features: []
 created: 2026-12-02
 ---
@@ -38,12 +38,16 @@ que vivieron y por sus relaciones.
 4. Dado varios PJs, cuando consulto la sección de PJs, entonces veo primero los activos, con nombre, jugador y retrato si lo tienen, y después los inactivos en un grupo plegado.
 5. Dado un PJ, cuando lo marco como inactivo, entonces pasa al grupo de inactivos y conserva su ficha y sus vínculos.
 6. Dado un PJ inactivo, cuando lo marco como activo, entonces vuelve a la lista de activos.
+7. Dado Kael con actitudes de varios PNJs y miembro de dos organizaciones, cuando abro su ficha, entonces veo esas relaciones agrupadas en pestañas por tipo ("PNJs", "Organizaciones"), cada una plegable, sin que llenen la ficha.
+8. Dado la actitud de Elira hacia Kael, cuando la destaco, entonces aparece en la pestaña "Destacadas", que es la que muestra la ficha de Kael al abrirla; al quitar el destacado, deja de aparecer.
 
 ## Alcance
 
 - Ficha de PJ: nombre (obligatorio), jugador, descripción breve, retrato (US-016), vínculos en texto libre.
 - Sección de PJs: activos primero, inactivos en un grupo plegado.
 - Marcar un PJ como activo o inactivo sin borrarlo. Estar activo no es pertenecer a una party.
+- Relaciones del PJ en pestañas por tipo, plegables, y una pestaña "Destacadas", la que se abre por
+  defecto, con las relaciones que el DM elige libremente para verlas de un vistazo durante la sesión.
 
 ## Fuera de alcance
 
@@ -57,6 +61,7 @@ que vivieron y por sus relaciones.
 
 - "Vínculos en texto libre" del PJ son texto; si el DM quiere un vínculo real usa `@` (US-017) o una relación libre (US-018).
 - Activo / inactivo sustituye a "en la party / fuera de la party" (decisión del propietario, 2026-12-05; pregunta Q04 de la spec 005).
+- Criterios 7 y 8: decisión del propietario (2026-12-05) al revisar la spec 005, para que la ficha del PJ no se sature.
 
 ## Supuestos introducidos por el agente
 

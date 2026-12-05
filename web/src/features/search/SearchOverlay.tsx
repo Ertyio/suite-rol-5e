@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Alert, Badge, Group, Modal, Stack, Text, TextInput } from "@mantine/core";
+import { Alert, Badge, Button, Group, Modal, Stack, Text, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -7,9 +7,27 @@ import { useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import type { components } from "../../api/schema";
+import { InactiveMark } from "../../components/InactiveMark";
+import { LockIcon, SECRET_STYLE } from "../../components/SecretPart";
 import { npcLabel } from "../npcs/npcLabel";
 
 type Result = components["schemas"]["SearchResultDto"];
+
+/** Type filters of FR-021: `null` is "Todos"; the others are the API's `type` values. */
+const TYPE_FILTERS = [
+  { type: null, label: "search.filter.all" },
+  { type: "NPC", label: "search.types.npc" },
+  { type: "PC", label: "search.types.pc" },
+  { type: "LOCATION", label: "search.types.location" },
+  { type: "ORGANIZATION", label: "search.types.organization" },
+] as const;
+
+const TYPE_BADGES: Record<string, { label: string; color: string }> = {
+  NPC: { label: "search.types.npc", color: "blue" },
+  PC: { label: "search.types.pc", color: "grape" },
+  LOCATION: { label: "search.types.location", color: "teal" },
+  ORGANIZATION: { label: "search.types.organization", color: "orange" },
+};
 
 type Props = { campaignId: string; opened: boolean; onClose: () => void };
 
@@ -29,16 +47,24 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
   const [text, setText] = useState("");
   const [debounced] = useDebouncedValue(text.trim(), 150);
   const [active, setActive] = useState(0);
+  // Lives as long as the overlay is open: the overlay body unmounts on close, so it is not remembered (FR-021).
+  const [typeFilter, setTypeFilter] = useState<string | null>(null);
+  const pcs = $api.useQuery("get", "/api/campaigns/{campaignId}/player-characters", {
+    params: { path: { campaignId } },
+  });
+  const inactivePcs = new Set((pcs.data ?? []).filter((pc) => !pc.active).map((pc) => pc.id));
   const { data, isError, isFetching } = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/search",
-    { params: { path: { campaignId }, query: { q: debounced } } },
+    { params: { path: { campaignId }, query: { q: debounced, type: typeFilter ?? undefined } } },
     { enabled: debounced !== "", placeholderData: keepPreviousData },
   );
   const results = debounced === "" ? [] : (data?.results ?? []);
   const current = Math.min(active, Math.max(results.length - 1, 0));
 
   const choose = (result: Result) => {
+    // PC and organization sheets come with T07; until then their results are listed but not opened.
+    if (result.type !== "NPC" && result.type !== "LOCATION") return;
     onClose();
     if (result.type === "NPC") {
       void navigate({
@@ -87,6 +113,22 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
         }}
         onKeyDown={onKeyDown}
       />
+      <Group gap="xs" role="group" aria-label={t("search.filter.label")}>
+        {TYPE_FILTERS.map((filter) => (
+          <Button
+            key={filter.label}
+            size="compact-sm"
+            variant={typeFilter === filter.type ? "filled" : "default"}
+            aria-pressed={typeFilter === filter.type}
+            onClick={() => {
+              setTypeFilter(filter.type);
+              setActive(0);
+            }}
+          >
+            {t(filter.label)}
+          </Button>
+        ))}
+      </Group>
       {isError && <Alert color="red">{t("search.error")}</Alert>}
       {debounced !== "" && !isError && !isFetching && results.length === 0 && (
         <Text data-testid="search-empty">{t("search.empty")}</Text>
@@ -115,7 +157,10 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
                 background: index === current ? "var(--mantine-color-gray-1)" : undefined,
               }}
             >
-              <ResultRow result={result} />
+              <ResultRow
+                result={result}
+                inactive={result.type === "PC" && inactivePcs.has(result.id)}
+              />
             </li>
           ))}
         </ul>
@@ -124,19 +169,21 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
   );
 }
 
-function ResultRow({ result }: { result: Result }) {
+function ResultRow({ result, inactive }: { result: Result; inactive: boolean }) {
   const { t } = useTranslation();
-  const typeLabel = result.type === "NPC" ? t("search.types.npc") : t("search.types.location");
+  const badge = TYPE_BADGES[result.type] ?? TYPE_BADGES.LOCATION!;
   const field = result.matchedField
     ? t(`search.fields.${result.matchedField}`, { defaultValue: result.matchedField })
     : null;
+  const secret = result.matchedField === "secret";
   return (
     <Stack gap={2}>
       <Group gap="xs" wrap="nowrap">
-        <Badge size="sm" variant="light" color={result.type === "NPC" ? "blue" : "teal"}>
-          {typeLabel}
+        <Badge size="sm" variant="light" color={badge.color}>
+          {t(badge.label)}
         </Badge>
         <Text fw={500}>{npcLabel(result)}</Text>
+        {inactive && <InactiveMark />}
         {result.approximate && (
           <Text size="xs" c="dimmed">
             {t("search.approximate")}
@@ -144,8 +191,13 @@ function ResultRow({ result }: { result: Result }) {
         )}
       </Group>
       {field && result.fragment && (
-        <Text size="sm" c="dimmed" data-testid="search-fragment">
-          {field}
+        <Text
+          size="sm"
+          c="dimmed"
+          data-testid="search-fragment"
+          style={secret ? { ...SECRET_STYLE, padding: "2px 6px" } : undefined}
+        >
+          {secret && <LockIcon />} {field}
           {": "}
           {result.fragment.map((part, index) =>
             part.highlighted ? <mark key={index}>{part.text}</mark> : part.text,

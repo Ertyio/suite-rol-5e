@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.features.links.application
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import kotlin.uuid.Uuid
 
 sealed class LinkError(
     message: String,
@@ -11,3 +12,8 @@ sealed class LinkError(
 class EntityNotFound(
     val ref: EntityRef,
 ) : LinkError("${ref.type} ${ref.id} not found")
+
+/** The link does not exist, or it does not have the PC as an end, so the PC cannot highlight it (FR-025). */
+class LinkNotFound(
+    val linkId: Uuid,
+) : LinkError("link $linkId not found")

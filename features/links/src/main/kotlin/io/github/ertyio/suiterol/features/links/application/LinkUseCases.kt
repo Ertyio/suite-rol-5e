@@ -6,7 +6,6 @@ import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
-import io.github.ertyio.suiterol.core.entitygraph.Visibility
 import io.github.ertyio.suiterol.features.links.domain.FrequentedLocation
 import io.github.ertyio.suiterol.features.links.domain.Link
 import io.github.ertyio.suiterol.features.links.domain.NpcAtLocation
@@ -14,19 +13,59 @@ import io.github.ertyio.suiterol.features.links.domain.summaryOrder
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-/** The bundle of use cases the REST layer receives (plan 004 section 2.5). */
+/** The bundle of use cases the REST layer receives (plan 004 section 2.5): one use case per operation. */
+@Suppress("LongParameterList")
 class LinkUseCases(
     val addFrequents: AddFrequents,
     val removeFrequents: RemoveFrequents,
     val frequentedLocations: FrequentedLocations,
     val npcsOfLocation: NpcsOfLocation,
+    val setAttitude: SetAttitude,
+    val removeAttitude: RemoveAttitude,
+    val attitudesOfNpc: AttitudesOfNpc,
+    val attitudesTowardsPc: AttitudesTowardsPc,
+    val addMember: AddMember,
+    val removeMember: RemoveMember,
+    val membersOfOrganization: MembersOfOrganization,
+    val organizationsOfNpc: OrganizationsOfNpc,
+    val organizationsOfPc: OrganizationsOfPc,
+    val memberOrganizations: MemberOrganizations,
+    val addOperatesIn: AddOperatesIn,
+    val removeOperatesIn: RemoveOperatesIn,
+    val locationsOfOrganization: LocationsOfOrganization,
+    val organizationsOfLocation: OrganizationsOfLocation,
+    val highlightRelation: HighlightRelation,
+    val unhighlightRelation: UnhighlightRelation,
 )
 
-private fun EntityDirectory.require(ref: EntityRef): EntitySummary = summary(ref) ?: throw EntityNotFound(ref)
+internal fun EntityDirectory.require(ref: EntityRef): EntitySummary = summary(ref) ?: throw EntityNotFound(ref)
 
-private fun npcRef(id: Uuid) = EntityRef(EntityType.NPC, id)
+internal fun npcRef(id: Uuid) = EntityRef(EntityType.NPC, id)
 
-private fun locationRef(id: Uuid) = EntityRef(EntityType.LOCATION, id)
+internal fun pcRef(id: Uuid) = EntityRef(EntityType.PC, id)
+
+internal fun locationRef(id: Uuid) = EntityRef(EntityType.LOCATION, id)
+
+internal fun organizationRef(id: Uuid) = EntityRef(EntityType.ORGANIZATION, id)
+
+/**
+ * The location [opened] and, when [includeContained], every location below it, each with its path relative to
+ * [opened] (empty for [opened] itself), keyed by id.
+ */
+internal fun LocationTree.relativePaths(
+    opened: EntitySummary,
+    includeContained: Boolean,
+): Map<Uuid, Pair<EntitySummary, List<EntitySummary>>> {
+    val locationId = opened.ref.id
+    val relativePaths = linkedMapOf(locationId to (opened to emptyList<EntitySummary>()))
+    if (includeContained) {
+        descendants(locationId).forEach { below ->
+            val path = path(below.ref.id)
+            relativePaths[below.ref.id] = below to path.dropWhile { it.ref.id != locationId }.drop(1)
+        }
+    }
+    return relativePaths
+}
 
 /** FR-021: an NPC frequents a location; adding it again changes nothing. */
 class AddFrequents(
@@ -51,7 +90,6 @@ class AddFrequents(
                         LinkKind.FREQUENTS,
                         npcRef(npcId),
                         locationRef(locationId),
-                        Visibility.DEFAULT,
                         clock.now(),
                     ),
                 )
@@ -108,13 +146,7 @@ class NpcsOfLocation(
         includeContained: Boolean,
     ): List<NpcAtLocation> {
         val opened = directory.require(locationRef(locationId))
-        val relativePaths = linkedMapOf(locationId to (opened to emptyList<EntitySummary>()))
-        if (includeContained) {
-            tree.descendants(locationId).forEach { below ->
-                val path = tree.path(below.ref.id)
-                relativePaths[below.ref.id] = below to path.dropWhile { it.ref.id != locationId }.drop(1)
-            }
-        }
+        val relativePaths = tree.relativePaths(opened, includeContained)
         return repository
             .toTargets(LinkKind.FREQUENTS, relativePaths.keys)
             .mapNotNull { link ->

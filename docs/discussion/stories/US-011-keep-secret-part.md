@@ -1,14 +1,14 @@
 ---
 id: US-011
 title: guardar la parte secreta de una ficha
-status: ready            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F03, F05, F06, F10]
 milestone: M1a
-spec: null
+spec: "005"
 features: []
 created: 2026-12-02
 ---

@@ -9,10 +9,11 @@ Nothing else: no logic beyond value types, no persistence, no REST.
 
 Package `io.github.ertyio.suiterol.core.entitygraph`:
 
-- `EntityType` (`NPC`, `LOCATION`) and `EntityRef(type, id)`.
-- `LinkKind` (`FREQUENTS`: NPC -> LOCATION) with `sourceType` and `targetType`.
-- `Visibility`: `GameMasterOnly` (default), `Party`, `Characters(refs)`.
-- `EntitySummary`, `SearchField`, `SearchDocument`.
+- `EntityType` (`NPC`, `LOCATION`, `PC`, `ORGANIZATION`) and `EntityRef(type, id)`.
+- `LinkKind` with `sourceTypes`, `targetType` and `admits(source, target)`: `FREQUENTS` ({NPC} -> LOCATION),
+  `MEMBER_OF` ({NPC, PC} -> ORGANIZATION), `OPERATES_IN` ({ORGANIZATION} -> LOCATION), `ATTITUDE_TOWARDS`
+  ({NPC} -> PC). Nothing has a visibility (ADR-0015).
+- `EntitySummary` (with `inactive`, set only for inactive PCs), `SearchField`, `SearchDocument`.
 - `EntityDescriber` (port): `type`, `summary(id)`, `searchDocument(id)`.
 - `TransactionRunner` (port): `inTransaction(block)`; nested calls join the outer transaction.
 

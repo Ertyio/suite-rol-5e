@@ -7,14 +7,33 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.links.application.AddFrequents
+import io.github.ertyio.suiterol.features.links.application.AddMember
+import io.github.ertyio.suiterol.features.links.application.AddOperatesIn
+import io.github.ertyio.suiterol.features.links.application.AttitudesOfNpc
+import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
+import io.github.ertyio.suiterol.features.links.application.HighlightRelation
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
 import io.github.ertyio.suiterol.features.links.application.LocationTree
+import io.github.ertyio.suiterol.features.links.application.LocationsOfOrganization
+import io.github.ertyio.suiterol.features.links.application.MemberOrganizations
+import io.github.ertyio.suiterol.features.links.application.MembersOfOrganization
+import io.github.ertyio.suiterol.features.links.application.MembershipChanged
 import io.github.ertyio.suiterol.features.links.application.NpcsOfLocation
+import io.github.ertyio.suiterol.features.links.application.OrganizationDetails
+import io.github.ertyio.suiterol.features.links.application.OrganizationsOfLocation
+import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
+import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
+import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
+import io.github.ertyio.suiterol.features.links.application.RemoveMember
+import io.github.ertyio.suiterol.features.links.application.RemoveOperatesIn
+import io.github.ertyio.suiterol.features.links.application.SetAttitude
+import io.github.ertyio.suiterol.features.links.application.UnhighlightRelation
 import io.github.ertyio.suiterol.features.links.domain.Link
+import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -28,11 +47,54 @@ class FakeLinks : LinkRepository {
         return true
     }
 
+    /** Highlights as (link id, holder id), like the table. */
+    val highlights = mutableSetOf<Pair<Uuid, Uuid>>()
+
     override fun delete(
         kind: LinkKind,
         sourceId: Uuid,
         targetId: Uuid,
-    ): Boolean = rows.removeAll { it.kind == kind && it.source.id == sourceId && it.target.id == targetId }
+    ): Boolean {
+        val gone = rows.filter { it.kind == kind && it.source.id == sourceId && it.target.id == targetId }
+        highlights.removeAll { (linkId, _) -> gone.any { it.id == linkId } }
+        return rows.removeAll(gone)
+    }
+
+    override fun find(
+        kind: LinkKind,
+        sourceId: Uuid,
+        targetId: Uuid,
+    ): Link? = rows.firstOrNull { it.kind == kind && it.source.id == sourceId && it.target.id == targetId }
+
+    override fun findById(id: Uuid): Link? = rows.firstOrNull { it.id == id }
+
+    override fun updateAttitude(
+        linkId: Uuid,
+        attitude: String,
+        note: String?,
+    ) {
+        rows.replaceAll { if (it.id == linkId) it.copy(attitude = attitude, note = note) else it }
+    }
+
+    override fun addHighlight(
+        linkId: Uuid,
+        holderId: Uuid,
+        createdAt: Instant,
+    ) {
+        highlights += linkId to holderId
+    }
+
+    override fun removeHighlight(
+        linkId: Uuid,
+        holderId: Uuid,
+    ) {
+        highlights -= linkId to holderId
+    }
+
+    override fun highlighted(holderId: Uuid): Set<Uuid> =
+        highlights.filter { (_, holder) -> holder == holderId }.mapTo(mutableSetOf()) {
+            it.first
+        }
 
     override fun fromSource(
         kind: LinkKind,
@@ -62,13 +124,24 @@ class FakeWorld :
         parent: Uuid? = null,
     ): Uuid = add(EntityType.LOCATION, name, null).also { parents[it] = parent }
 
+    fun pc(
+        name: String,
+        inactive: Boolean = false,
+    ): Uuid = add(EntityType.PC, name, null, inactive)
+
+    fun organization(
+        name: String,
+        disambiguator: String? = null,
+    ): Uuid = add(EntityType.ORGANIZATION, name, disambiguator)
+
     private fun add(
         type: EntityType,
         name: String,
         disambiguator: String?,
+        inactive: Boolean = false,
     ): Uuid {
         val ref = EntityRef(type, Uuid.generateV7())
-        summaries[ref] = EntitySummary(ref, name, disambiguator)
+        summaries[ref] = EntitySummary(ref, name, disambiguator, inactive)
         return ref.id
     }
 
@@ -98,6 +171,14 @@ class RecordingFrequentsChanged : FrequentsChanged {
     }
 }
 
+class RecordingMembershipChanged : MembershipChanged {
+    val members = mutableListOf<EntityRef>()
+
+    override fun changed(member: EntityRef) {
+        members += member
+    }
+}
+
 class CountingTransactions : TransactionRunner {
     var runs = 0
 
@@ -121,4 +202,23 @@ class World {
     val remove = RemoveFrequents(links, transactions, changed)
     val frequented = FrequentedLocations(links, entities, entities)
     val npcsOf = NpcsOfLocation(links, entities, entities)
+    val membership = RecordingMembershipChanged()
+    val organizationInfo = mutableMapOf<Uuid, OrganizationInfo>()
+    private val details = OrganizationDetails { organizationInfo[it] }
+    val setAttitude = SetAttitude(links, entities, transactions, FixedClock)
+    val removeAttitude = RemoveAttitude(links, transactions)
+    val attitudesOfNpc = AttitudesOfNpc(links, entities)
+    val attitudesTowardsPc = AttitudesTowardsPc(links, entities)
+    val addMember = AddMember(links, entities, transactions, FixedClock, membership)
+    val removeMember = RemoveMember(links, transactions, membership)
+    val members = MembersOfOrganization(links, entities)
+    val organizationsOfNpc = OrganizationsOfNpc(links, entities)
+    val organizationsOfPc = OrganizationsOfPc(links, entities, details)
+    val memberOrganizations = MemberOrganizations(links, entities)
+    val addOperatesIn = AddOperatesIn(links, entities, transactions, FixedClock)
+    val removeOperatesIn = RemoveOperatesIn(links, transactions)
+    val locationsOfOrganization = LocationsOfOrganization(links, entities, entities)
+    val organizationsOfLocation = OrganizationsOfLocation(links, entities, entities)
+    val highlight = HighlightRelation(links, entities, transactions, FixedClock)
+    val unhighlight = UnhighlightRelation(links, entities, transactions)
 }

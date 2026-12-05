@@ -3,17 +3,21 @@ package io.github.ertyio.suiterol.core.entitygraph
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
-import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 class EntityGraphTest {
     private val id = Uuid.random()
 
     @Test
-    fun `entity types are NPC and LOCATION`() {
-        assertEquals(listOf(EntityType.NPC, EntityType.LOCATION), EntityType.entries)
+    fun `entity types are NPC, LOCATION, PC and ORGANIZATION`() {
+        assertEquals(
+            listOf(EntityType.NPC, EntityType.LOCATION, EntityType.PC, EntityType.ORGANIZATION),
+            EntityType.entries,
+        )
     }
 
     @Test
@@ -23,22 +27,34 @@ class EntityGraphTest {
     }
 
     @Test
-    fun `frequents links an NPC to a location`() {
-        assertEquals(listOf(LinkKind.FREQUENTS), LinkKind.entries)
-        assertEquals(EntityType.NPC, LinkKind.FREQUENTS.sourceType)
+    fun `link kinds declare their source types and target type`() {
+        assertEquals(setOf(EntityType.NPC), LinkKind.FREQUENTS.sourceTypes)
         assertEquals(EntityType.LOCATION, LinkKind.FREQUENTS.targetType)
+        assertEquals(setOf(EntityType.NPC, EntityType.PC), LinkKind.MEMBER_OF.sourceTypes)
+        assertEquals(EntityType.ORGANIZATION, LinkKind.MEMBER_OF.targetType)
+        assertEquals(setOf(EntityType.ORGANIZATION), LinkKind.OPERATES_IN.sourceTypes)
+        assertEquals(EntityType.LOCATION, LinkKind.OPERATES_IN.targetType)
+        assertEquals(setOf(EntityType.NPC), LinkKind.ATTITUDE_TOWARDS.sourceTypes)
+        assertEquals(EntityType.PC, LinkKind.ATTITUDE_TOWARDS.targetType)
     }
 
     @Test
-    fun `visibility defaults to game master only`() {
-        assertSame(Visibility.GameMasterOnly, Visibility.DEFAULT)
+    fun `admits checks both ends`() {
+        assertTrue(LinkKind.FREQUENTS.admits(EntityType.NPC, EntityType.LOCATION))
+        assertFalse(LinkKind.FREQUENTS.admits(EntityType.PC, EntityType.LOCATION))
+        assertFalse(LinkKind.FREQUENTS.admits(EntityType.NPC, EntityType.ORGANIZATION))
+        assertTrue(LinkKind.MEMBER_OF.admits(EntityType.NPC, EntityType.ORGANIZATION))
+        assertTrue(LinkKind.MEMBER_OF.admits(EntityType.PC, EntityType.ORGANIZATION))
+        assertFalse(LinkKind.MEMBER_OF.admits(EntityType.LOCATION, EntityType.ORGANIZATION))
+        assertTrue(LinkKind.OPERATES_IN.admits(EntityType.ORGANIZATION, EntityType.LOCATION))
+        assertFalse(LinkKind.OPERATES_IN.admits(EntityType.NPC, EntityType.LOCATION))
+        assertTrue(LinkKind.ATTITUDE_TOWARDS.admits(EntityType.NPC, EntityType.PC))
+        assertFalse(LinkKind.ATTITUDE_TOWARDS.admits(EntityType.PC, EntityType.NPC))
     }
 
     @Test
-    fun `characters visibility compares by refs`() {
-        val ref = EntityRef(EntityType.NPC, id)
-        assertEquals(Visibility.Characters(setOf(ref)), Visibility.Characters(setOf(ref)))
-        assertNotEquals<Visibility>(Visibility.Party, Visibility.GameMasterOnly)
+    fun `summary is active by default`() {
+        assertFalse(EntitySummary(EntityRef(EntityType.PC, id), "Thorin").inactive)
     }
 
     @Test

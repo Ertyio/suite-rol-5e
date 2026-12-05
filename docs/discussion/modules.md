@@ -146,7 +146,8 @@ Nombre, jugador, descripción breve, retrato y **vínculos en texto libre**. **A
 activos se muestran primero y los inactivos en un grupo plegado; un PJ inactivo conserva su ficha, sus
 vínculos y su conocimiento. Estar activo no es pertenecer a una party. En solo lectura, las actitudes
 que cada PNJ tiene hacia él (se registran una sola vez, en el PNJ) y sus vistas de conocimiento (F10,
-F19). Sin nivel ni estadísticas; una clase u oficio solo le aporta conocimiento común (F10).
+F19). Para no saturar la ficha, sus relaciones van en pestañas por tipo, plegables, y una pestaña
+"Destacadas", la que se abre por defecto, reúne las que el DM elige para la sesión. Sin nivel ni estadísticas; una clase u oficio solo le aporta conocimiento común (F10).
 
 ### F03 PNJs · F26 Historial narrativo
 

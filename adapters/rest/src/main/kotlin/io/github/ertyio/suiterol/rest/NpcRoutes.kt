@@ -4,8 +4,10 @@ package io.github.ertyio.suiterol.rest
 import io.github.ertyio.suiterol.features.npcs.application.DuplicateNpcName
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
 import io.github.ertyio.suiterol.features.npcs.application.NpcNotFound
+import io.github.ertyio.suiterol.features.npcs.domain.NarrativeStatus
 import io.github.ertyio.suiterol.features.npcs.domain.Npc
 import io.github.ertyio.suiterol.features.npcs.domain.NpcRef
+import io.github.ertyio.suiterol.features.npcs.domain.PartyStance
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.plugins.statuspages.StatusPagesConfig
@@ -29,6 +31,10 @@ data class NpcRefDto(
     val id: String,
     val name: String,
     val disambiguator: String? = null,
+    /** `UNKNOWN`, `ALLY`, `COMPANION`, `FORMER_COMPANION` or `ENEMY`; absent when not set. */
+    val partyStance: String? = null,
+    /** `ALIVE`, `WOUNDED`, `MISSING` or `DEAD`; absent when not set. */
+    val narrativeStatus: String? = null,
 )
 
 /** An NPC with its whole sheet. */
@@ -41,6 +47,12 @@ data class NpcDto(
     val motivations: String? = null,
     /** Role tags, trimmed and without repeats. */
     val roles: List<String>,
+    /** `UNKNOWN`, `ALLY`, `COMPANION`, `FORMER_COMPANION` or `ENEMY`; absent when not set. */
+    val partyStance: String? = null,
+    /** `ALIVE`, `WOUNDED`, `MISSING` or `DEAD`; absent when not set. */
+    val narrativeStatus: String? = null,
+    /** The secret part, stored apart from the description; at most 10,000 characters. */
+    val secret: String? = null,
 )
 
 /** Body of `POST /api/campaigns/{campaignId}/npcs`. */
@@ -58,9 +70,20 @@ data class CreateNpcRequest(
     val roles: List<String>? = null,
 )
 
-internal fun NpcRef.toDto() = NpcRefDto(id.toString(), name, disambiguator)
+internal fun NpcRef.toDto() = NpcRefDto(id.toString(), name, disambiguator, partyStance?.name, narrativeStatus?.name)
 
-internal fun Npc.toDto() = NpcDto(id.toString(), name, disambiguator, description, motivations, roles)
+internal fun Npc.toDto() =
+    NpcDto(
+        id.toString(),
+        name,
+        disambiguator,
+        description,
+        motivations,
+        roles,
+        partyStance?.name,
+        narrativeStatus?.name,
+        secret,
+    )
 
 internal suspend inline fun <reified T : Any> ApplicationCall.receiveNpcBody(): T =
     try {
@@ -99,17 +122,25 @@ internal fun StatusPagesConfig.npcProblems() {
 /** Routes of the NPCs of a campaign (FR-010 to FR-014). Business errors are mapped by [installProblemDetails]. */
 fun Route.npcRoutes(gateway: CampaignGateway) {
     /*
-     * The NPCs of the campaign, ordered alphabetically ignoring case and accents.
+     * The NPCs of the campaign, ordered alphabetically ignoring case and accents, optionally filtered by party
+     * stance and narrative status (both must match).
      *
      * Tag: NPCs
      *
+     * Parameters:
+     *  - partyStance [query] A party stance, or `NONE` for NPCs without one; absent lists every NPC.
+     *  - narrativeStatus [query] A narrative status, or `NONE` for NPCs without one; absent lists every NPC.
+     *
      * Responses:
-     *  - 200 application/json The NPCs as id, name and disambiguator.
+     *  - 200 application/json The NPCs as id, name, disambiguator, party stance and narrative status.
+     *  - 400 application/problem+json [ValidationProblem] `validation-failed`: a filter value is not valid.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign.
      */
     get("/api/campaigns/{campaignId}/npcs") {
         val id = call.campaignIdOrNotFound()
-        call.respond(gateway.inCampaign(id) { it.npcs.list().map { npc -> npc.toDto() } })
+        val stance = dimensionFilter<PartyStance>(call.request.queryParameters["partyStance"])
+        val status = dimensionFilter<NarrativeStatus>(call.request.queryParameters["narrativeStatus"])
+        call.respond(gateway.inCampaign(id) { it.npcs.list(stance, status).map { npc -> npc.toDto() } })
     }
 
     /*
@@ -148,7 +179,8 @@ fun Route.npcRoutes(gateway: CampaignGateway) {
 
     /*
      * Change an NPC. The body is a JSON object with optional `name`, `disambiguator`, `description`,
-     * `motivations` and `roles`: an absent member is unchanged and `null` clears it.
+     * `motivations`, `roles`, `partyStance`, `narrativeStatus` and `secret`: an absent member is unchanged and
+     * `null` clears it.
      *
      * Tag: NPCs
      *

@@ -158,7 +158,7 @@
         "tags": [
           "Campaigns"
         ],
-        "summary": "Get a campaign with the number of NPCs and locations it contains.",
+        "summary": "Get a campaign with the number of PCs, NPCs, locations and organizations it contains.",
         "parameters": [
           {
             "name": "campaignId",
@@ -474,7 +474,7 @@
         "tags": [
           "Locations"
         ],
-        "summary": "Change a location. The body is a JSON object with optional `name`, `disambiguator`, `description`, `types`\nand `parentId`: an absent member is unchanged and `null` clears it; `parentId: null` moves the location (with\nits contained locations) to the root.",
+        "summary": "Change a location. The body is a JSON object with optional `name`, `disambiguator`, `description`, `secret`,\n`types` and `parentId`: an absent member is unchanged and `null` clears it; `parentId: null` moves the\nlocation (with its contained locations) to the root.",
         "parameters": [
           {
             "name": "campaignId",
@@ -692,6 +692,74 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/locations/{locationId}/organizations": {
+      "get": {
+        "tags": [
+          "Memberships"
+        ],
+        "summary": "The organizations operating in a location; with `includeContained=true` also those of every location below\nit, one entry per location where the organization operates.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeContained",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organizations, each with its location and relative path.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrganizationAtLocationDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: `includeContained` is not a boolean.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or location.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/location-types": {
       "get": {
         "tags": [
@@ -814,7 +882,7 @@
         "tags": [
           "NPCs"
         ],
-        "summary": "The NPCs of the campaign, ordered alphabetically ignoring case and accents.",
+        "summary": "The NPCs of the campaign, ordered alphabetically ignoring case and accents, optionally filtered by party\nstance and narrative status (both must match).",
         "parameters": [
           {
             "name": "campaignId",
@@ -823,11 +891,25 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "partyStance",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "narrativeStatus",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "The NPCs as id, name and disambiguator.",
+            "description": "The NPCs as id, name, disambiguator, party stance and narrative status.",
             "content": {
               "application/json": {
                 "schema": {
@@ -835,6 +917,16 @@
                   "items": {
                     "$ref": "#/components/schemas/NpcRefDto"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a filter value is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
                 }
               }
             }
@@ -903,7 +995,7 @@
         "tags": [
           "NPCs"
         ],
-        "summary": "Change an NPC. The body is a JSON object with optional `name`, `disambiguator`, `description`,\n`motivations` and `roles`: an absent member is unchanged and `null` clears it.",
+        "summary": "Change an NPC. The body is a JSON object with optional `name`, `disambiguator`, `description`,\n`motivations`, `roles`, `partyStance`, `narrativeStatus` and `secret`: an absent member is unchanged and\n`null` clears it.",
         "parameters": [
           {
             "name": "campaignId",
@@ -1125,6 +1217,230 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/npcs/{npcId}/attitudes/{pcId}": {
+      "put": {
+        "tags": [
+          "Attitudes"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAttitudeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "note over 500 characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttitudeOfNpcDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: no value, an unknown value or a",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign, NPC or PC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Attitudes"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The NPC has no attitude towards the PC."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/npcs/{npcId}/attitudes": {
+      "get": {
+        "tags": [
+          "Attitudes"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The attitudes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttitudeOfNpcDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or NPC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/npcs/{npcId}/organizations": {
+      "get": {
+        "tags": [
+          "Memberships"
+        ],
+        "summary": "The organizations an NPC belongs to, by name.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organizations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrganizationOfNpcDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or NPC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/npc-roles": {
       "get": {
         "tags": [
@@ -1175,6 +1491,1029 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/player-characters": {
+      "post": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Create an active player character; only the name is required. A name equal (ignoring case, accents and extra\nspaces) to another PC's is refused unless a disambiguator that is not yet used with that name is given.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePlayerCharacterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created PC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerCharacterDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a field is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-name`: the name is already used.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "The player characters of the campaign, active or not, ordered alphabetically ignoring case and accents.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PCs as id, name, disambiguator, player and active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlayerCharacterRefDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/player-characters/{pcId}": {
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Get a player character with its whole sheet.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerCharacterDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Change a player character. The body is a JSON object with optional `name`, `disambiguator`, `player`,\n`description`, `bonds` and `active`: an absent member is unchanged and `null` clears it (not `active`).",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated PC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerCharacterDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a field is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-name`: the name is already used.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/attitudes": {
+      "get": {
+        "tags": [
+          "Attitudes"
+        ],
+        "summary": "The attitudes of NPCs towards a PC, ordered by NPC name, each with the PC's highlight flag.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The attitudes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttitudeTowardsPcDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/organizations": {
+      "get": {
+        "tags": [
+          "Memberships"
+        ],
+        "summary": "The organizations a PC belongs to, by name, each with its type tags, its description (never its secret part)\nand the PC's highlight flag.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organizations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrganizationOfPcDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/highlights/{linkId}": {
+      "put": {
+        "tags": [
+          "Highlights"
+        ],
+        "summary": "Mark a relation of a PC (an attitude towards it or one of its memberships) as highlighted. Doing it again",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "linkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The relation is highlighted."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC, or a link that does not",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "have the PC as an end."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Highlights"
+        ],
+        "summary": "Remove the highlight of a relation of a PC. Removing one that is not highlighted, or of a link that no longer\nexists, changes nothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "linkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The relation is not highlighted."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC, or a link that does not",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "have the PC as an end."
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/organizations": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Create an organization; only the name is required. A name equal (ignoring case, accents and extra spaces) to\nanother organization's is refused unless a disambiguator that is not yet used with that name is given.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrganizationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a field is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-name`: the name is already used.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "The organizations of the campaign, ordered alphabetically ignoring case and accents.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organizations as id, name and disambiguator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrganizationRefDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/organizations/{organizationId}": {
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Get an organization with its whole sheet.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or organization.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Change an organization. The body is a JSON object with optional `name`, `disambiguator`, `description`,\n`types` and `secret`: an absent member is unchanged and `null` clears it.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a field is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or organization.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-name`: the name is already used.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/organizations/{organizationId}/members/{memberId}": {
+      "put": {
+        "tags": [
+          "Memberships"
+        ],
+        "summary": "Make an NPC or a PC a member of an organization; the member's type is resolved from its id. Doing it again\nchanges nothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The NPC or PC is a member."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or organization, or an id that",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "is neither an NPC nor a PC."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Memberships"
+        ],
+        "summary": "Remove a member from an organization. Removing one that is not a member changes nothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The NPC or PC is not a member."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/organizations/{organizationId}/members": {
+      "get": {
+        "tags": [
+          "Memberships"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The members.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrganizationMemberDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or organization.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/organizations/{organizationId}/locations/{locationId}": {
+      "put": {
+        "tags": [
+          "Memberships"
+        ],
+        "summary": "Say that an organization operates in a location. Doing it again changes nothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The organization operates in the location."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign, organization or location.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Memberships"
+        ],
+        "summary": "Say that an organization no longer operates in a location. Removing a link that does not exist changes\nnothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The organization does not operate in the location."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/organizations/{organizationId}/locations": {
+      "get": {
+        "tags": [
+          "Memberships"
+        ],
+        "summary": "The locations where an organization operates, ordered by name, each with its path.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The locations, each with its path.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LocationOfOrganizationDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or organization.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/organization-types": {
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Organization types already used in the campaign that start with `prefix` (ignoring case and accents),\nsorted, at most 20.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The types.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/search": {
       "get": {
         "tags": [
@@ -1196,6 +2535,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1205,6 +2551,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a `type` is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
                 }
               }
             }
@@ -1359,14 +2715,22 @@
         "type": "object",
         "title": "CampaignContentsDto",
         "required": [
+          "pcs",
           "npcs",
-          "locations"
+          "locations",
+          "organizations"
         ],
         "properties": {
+          "pcs": {
+            "type": "integer"
+          },
           "npcs": {
             "type": "integer"
           },
           "locations": {
+            "type": "integer"
+          },
+          "organizations": {
             "type": "integer"
           }
         }
@@ -1525,6 +2889,12 @@
               "null"
             ]
           },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "types": {
             "type": "array",
             "items": {
@@ -1593,6 +2963,18 @@
             "type": "string"
           },
           "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partyStance": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "narrativeStatus": {
             "type": [
               "string",
               "null"
@@ -1697,6 +3079,51 @@
             "items": {
               "type": "string"
             }
+          },
+          "partyStance": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "narrativeStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "OrganizationAtLocationDto": {
+        "type": "object",
+        "title": "OrganizationAtLocationDto",
+        "required": [
+          "linkId",
+          "organization",
+          "location",
+          "relativePath"
+        ],
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/EntityRefDto"
+          },
+          "location": {
+            "$ref": "#/components/schemas/EntityRefDto"
+          },
+          "relativePath": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityRefDto"
+            }
           }
         }
       },
@@ -1708,6 +3135,432 @@
           "path"
         ],
         "properties": {
+          "location": {
+            "$ref": "#/components/schemas/EntityRefDto"
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityRefDto"
+            }
+          }
+        }
+      },
+      "SetAttitudeRequest": {
+        "type": "object",
+        "title": "SetAttitudeRequest",
+        "properties": {
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PcRefDto": {
+        "type": "object",
+        "title": "PcRefDto",
+        "required": [
+          "id",
+          "name",
+          "inactive"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inactive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AttitudeOfNpcDto": {
+        "type": "object",
+        "title": "AttitudeOfNpcDto",
+        "required": [
+          "linkId",
+          "pc",
+          "value"
+        ],
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "pc": {
+            "$ref": "#/components/schemas/PcRefDto"
+          },
+          "value": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "OrganizationOfNpcDto": {
+        "type": "object",
+        "title": "OrganizationOfNpcDto",
+        "required": [
+          "linkId",
+          "organization"
+        ],
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/EntityRefDto"
+          }
+        }
+      },
+      "PlayerCharacterRefDto": {
+        "type": "object",
+        "title": "PlayerCharacterRefDto",
+        "required": [
+          "id",
+          "name",
+          "active"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "player": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreatePlayerCharacterRequest": {
+        "type": "object",
+        "title": "CreatePlayerCharacterRequest",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "player": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bonds": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PlayerCharacterDto": {
+        "type": "object",
+        "title": "PlayerCharacterDto",
+        "required": [
+          "id",
+          "name",
+          "active"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "player": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bonds": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AttitudeTowardsPcDto": {
+        "type": "object",
+        "title": "AttitudeTowardsPcDto",
+        "required": [
+          "linkId",
+          "npc",
+          "value",
+          "highlighted"
+        ],
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "npc": {
+            "$ref": "#/components/schemas/EntityRefDto"
+          },
+          "value": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "highlighted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OrganizationOfPcDto": {
+        "type": "object",
+        "title": "OrganizationOfPcDto",
+        "required": [
+          "linkId",
+          "organization",
+          "types",
+          "highlighted"
+        ],
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/EntityRefDto"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "highlighted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OrganizationRefDto": {
+        "type": "object",
+        "title": "OrganizationRefDto",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CreateOrganizationRequest": {
+        "type": "object",
+        "title": "CreateOrganizationRequest",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "types": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "OrganizationDto": {
+        "type": "object",
+        "title": "OrganizationDto",
+        "required": [
+          "id",
+          "name",
+          "types"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "MemberDto": {
+        "type": "object",
+        "title": "MemberDto",
+        "required": [
+          "type",
+          "id",
+          "name",
+          "inactive"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inactive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OrganizationMemberDto": {
+        "type": "object",
+        "title": "OrganizationMemberDto",
+        "required": [
+          "linkId",
+          "member"
+        ],
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "member": {
+            "$ref": "#/components/schemas/MemberDto"
+          }
+        }
+      },
+      "LocationOfOrganizationDto": {
+        "type": "object",
+        "title": "LocationOfOrganizationDto",
+        "required": [
+          "linkId",
+          "location",
+          "path"
+        ],
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
           "location": {
             "$ref": "#/components/schemas/EntityRefDto"
           },

@@ -1,0 +1,25 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+insertPc:
+INSERT INTO player_character(
+    id, name, name_key, disambiguator, disambiguator_key, player, description, bonds, active, created_at, updated_at
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updatePc:
+UPDATE player_character
+SET name = ?, name_key = ?, disambiguator = ?, disambiguator_key = ?, player = ?, description = ?, bonds = ?,
+    active = ?, updated_at = ?
+WHERE id = ?;
+
+selectById:
+SELECT * FROM player_character WHERE id = ?;
+
+selectByNameKey:
+SELECT * FROM player_character WHERE name_key = ?;
+
+selectAll:
+SELECT * FROM player_character;
+
+countAll:
+SELECT count(*) FROM player_character;

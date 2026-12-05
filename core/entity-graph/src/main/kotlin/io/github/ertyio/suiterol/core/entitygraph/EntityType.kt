@@ -8,4 +8,10 @@ enum class EntityType {
 
     /** A place in the campaign world. */
     LOCATION,
+
+    /** A player character (PC). */
+    PC,
+
+    /** A group such as a guild, a cult or a family. */
+    ORGANIZATION,
 }

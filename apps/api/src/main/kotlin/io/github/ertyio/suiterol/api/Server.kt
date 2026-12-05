@@ -8,6 +8,9 @@ import io.github.ertyio.suiterol.rest.installProblemDetails
 import io.github.ertyio.suiterol.rest.linkRoutes
 import io.github.ertyio.suiterol.rest.locationRoutes
 import io.github.ertyio.suiterol.rest.npcRoutes
+import io.github.ertyio.suiterol.rest.organizationRoutes
+import io.github.ertyio.suiterol.rest.playerCharacterRoutes
+import io.github.ertyio.suiterol.rest.relationRoutes
 import io.github.ertyio.suiterol.rest.searchRoutes
 import io.github.ertyio.suiterol.rest.systemRoutes
 import io.ktor.serialization.kotlinx.json.json
@@ -38,7 +41,10 @@ fun Application.apiModule(
             campaignRoutes(it)
             locationRoutes(it)
             npcRoutes(it)
+            playerCharacterRoutes(it)
+            organizationRoutes(it)
             linkRoutes(it)
+            relationRoutes(it)
             searchRoutes(it)
         }
         web?.let { staticWebRoutes(it) }

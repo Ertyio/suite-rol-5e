@@ -58,11 +58,12 @@ class SqliteSearchIndexStore(
         words: List<List<TermAlternative>>,
         nameFields: Set<String>,
         limit: Int,
+        types: Set<EntityType>,
     ): List<IndexHit> {
         if (words.isEmpty() || limit <= 0) return emptyList()
         val candidates = LinkedHashMap<EntityRef, Candidate>()
         words.forEachIndexed { index, alternatives ->
-            matchingRows(matchExpression(listOf(alternatives))).forEach { row ->
+            matchingRows(matchExpression(listOf(alternatives)), types).forEach { row ->
                 candidates.getOrPut(row.ref) { Candidate(words.size) }.add(index, row, row.field in nameFields)
             }
         }
@@ -121,13 +122,17 @@ class SqliteSearchIndexStore(
         fun score() = best.sumOf { it ?: 0.0 }
     }
 
-    /** The rows matching [expression], with their rank and no highlighted parts. */
-    private fun matchingRows(expression: String): List<Row> =
-        driver
+    /** The rows of entities of [types] (all when empty) matching [expression], with their rank and no parts. */
+    private fun matchingRows(
+        expression: String,
+        types: Set<EntityType>,
+    ): List<Row> {
+        val typeFilter = if (types.isEmpty()) "" else " AND entity_type IN (${types.joinToString(",") { "?" }})"
+        return driver
             .executeQuery(
                 null,
                 "SELECT entity_type, entity_id, field, bm25(search_entry) FROM search_entry " +
-                    "WHERE search_entry MATCH ? ORDER BY rowid",
+                    "WHERE search_entry MATCH ?$typeFilter ORDER BY rowid",
                 { cursor ->
                     val out = mutableListOf<Row>()
                     while (cursor.next().value) {
@@ -137,9 +142,12 @@ class SqliteSearchIndexStore(
                     }
                     QueryResult.Value(out)
                 },
-                1,
-            ) { bindString(0, expression) }
-            .value
+                1 + types.size,
+            ) {
+                bindString(0, expression)
+                types.forEachIndexed { index, type -> bindString(index + 1, type.name) }
+            }.value
+    }
 
     /** The best ranked row of [ref] outside [nameFields] that matches any word of [expression], highlighted. */
     private fun bestTextRow(
