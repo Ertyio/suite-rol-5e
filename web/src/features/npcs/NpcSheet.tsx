@@ -1,5 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Alert, Box, Group, Loader, Stack, Text, Textarea, TextInput, Title } from "@mantine/core";
+import {
+  Alert,
+  Box,
+  Group,
+  Loader,
+  NativeSelect,
+  Stack,
+  Text,
+  Textarea,
+  TextInput,
+  Title,
+} from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +18,9 @@ import { $api } from "../../api/client";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import type { components } from "../../api/schema";
 import { parseProblem } from "../../api/problems";
+import { SecretPart } from "../../components/SecretPart";
+import { AttitudeBlock } from "./AttitudeBlock";
+import { NARRATIVE_STATUSES, PARTY_STANCES } from "./npcDimensions";
 import { FrequentedLocations } from "./FrequentedLocations";
 import { RolesInput } from "./RolesInput";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
@@ -135,6 +149,23 @@ function NpcForm({
     },
   });
 
+  const secret = useAutosaveField({
+    saved: saved.secret ?? "",
+    queue,
+    multiline: true,
+    onRestore: clearErrors,
+    save: async (value) => {
+      const updated = await send({ secret: value || null });
+      return updated ? (updated.secret ?? "") : null;
+    },
+  });
+
+  function changeDimension(field: "partyStance" | "narrativeStatus", value: string) {
+    void queue(async () => {
+      await send({ [field]: value || null });
+    });
+  }
+
   function changeRoles(next: string[]) {
     rolesRef.current = next;
     setRoles(next);
@@ -190,6 +221,28 @@ function NpcForm({
             error={state.fieldErrors.motivations}
             minRows={3}
           />
+          <Group grow align="flex-start">
+            <NativeSelect
+              label={t("npcs.fields.partyStance")}
+              value={saved.partyStance ?? ""}
+              onChange={(event) => changeDimension("partyStance", event.currentTarget.value)}
+              error={state.fieldErrors.partyStance}
+              data={[
+                { value: "", label: t("npcs.unset") },
+                ...PARTY_STANCES.map((value) => ({ value, label: t(`npcs.stance.${value}`) })),
+              ]}
+            />
+            <NativeSelect
+              label={t("npcs.fields.narrativeStatus")}
+              value={saved.narrativeStatus ?? ""}
+              onChange={(event) => changeDimension("narrativeStatus", event.currentTarget.value)}
+              error={state.fieldErrors.narrativeStatus}
+              data={[
+                { value: "", label: t("npcs.unset") },
+                ...NARRATIVE_STATUSES.map((value) => ({ value, label: t(`npcs.status.${value}`) })),
+              ]}
+            />
+          </Group>
           <RolesInput
             roles={roles}
             onChange={changeRoles}
@@ -199,6 +252,16 @@ function NpcForm({
             error={state.fieldErrors.roles}
           />
           <FrequentedLocations campaignId={campaignId} npcId={npc.id} />
+          <AttitudeBlock campaignId={campaignId} npcId={npc.id} />
+          <SecretPart>
+            <Textarea
+              aria-label={t("secret.title")}
+              {...secret.inputProps}
+              error={state.fieldErrors.secret}
+              minRows={3}
+              autosize
+            />
+          </SecretPart>
         </Stack>
       </Box>
       {state.duplicate && (

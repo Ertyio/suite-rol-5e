@@ -439,7 +439,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Elira (la joven)"
     Y los resultados no incluyen a "Elira"
 
-  @spec-005 @ui @FR-021 @T06 @pending
+  @spec-005 @ui @FR-021 @T06
   Escenario: El filtro de tipo se mantiene mientras la búsqueda está abierta
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Gris Brunilda"

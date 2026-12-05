@@ -88,7 +88,7 @@ Característica: Parte secreta
     Cuando consulto el elemento de tipo "PJ" "Kael"
     Entonces el campo "secret" de la respuesta no existe
 
-  @ui @FR-018 @T06 @pending
+  @ui @FR-018 @T06
   Escenario: La parte secreta se abre plegada cada vez
     Dado que existe el PNJ "Elira" con la descripción "Mercader del puerto"
     Y que el elemento de tipo "PNJ" "Elira" tiene la parte secreta "Es la espía del Culto del Abismo"

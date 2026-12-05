@@ -1,5 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Alert, Button, Group, Loader, NavLink, Stack, Text, Title } from "@mantine/core";
+import {
+  Alert,
+  Badge,
+  Button,
+  Group,
+  Loader,
+  NativeSelect,
+  NavLink,
+  Stack,
+  Text,
+  Title,
+} from "@mantine/core";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,14 +18,25 @@ import { $api } from "../../api/client";
 import { NpcCreateModal } from "./NpcCreateModal";
 import { NpcSheet } from "./NpcSheet";
 import { npcLabel } from "./npcLabel";
+import { isKnown, NARRATIVE_STATUSES, PARTY_STANCES } from "./npcDimensions";
 
 /** NPC section: the alphabetical list (FR-014) with the selected sheet next to it, edited in place (FR-027). */
 export function NpcsPage() {
   const { t } = useTranslation();
   const { campaignId = "", npcId } = useParams({ strict: false });
   const navigate = useNavigate();
+  // The filters are not remembered: they live in this component and restart when the section is left (FR-009).
+  const [stanceFilter, setStanceFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const filtered = stanceFilter !== "" || statusFilter !== "";
   const { data, isPending, isError } = $api.useQuery("get", "/api/campaigns/{campaignId}/npcs", {
-    params: { path: { campaignId } },
+    params: {
+      path: { campaignId },
+      query: {
+        partyStance: stanceFilter || undefined,
+        narrativeStatus: statusFilter || undefined,
+      },
+    },
   });
   const [creating, setCreating] = useState(false);
 
@@ -35,6 +57,30 @@ export function NpcsPage() {
             {t("npcs.create.open")}
           </Button>
         </Group>
+        <Group grow gap="xs" align="flex-start">
+          <NativeSelect
+            size="xs"
+            label={t("npcs.filters.partyStance")}
+            value={stanceFilter}
+            onChange={(event) => setStanceFilter(event.currentTarget.value)}
+            data={[
+              { value: "", label: t("npcs.filters.all") },
+              { value: "NONE", label: t("npcs.unset") },
+              ...PARTY_STANCES.map((value) => ({ value, label: t(`npcs.stance.${value}`) })),
+            ]}
+          />
+          <NativeSelect
+            size="xs"
+            label={t("npcs.filters.narrativeStatus")}
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.currentTarget.value)}
+            data={[
+              { value: "", label: t("npcs.filters.all") },
+              { value: "NONE", label: t("npcs.unset") },
+              ...NARRATIVE_STATUSES.map((value) => ({ value, label: t(`npcs.status.${value}`) })),
+            ]}
+          />
+        </Group>
         {isPending && (
           <Group role="status">
             <Loader size="sm" />
@@ -42,13 +88,34 @@ export function NpcsPage() {
           </Group>
         )}
         {isError && <Alert color="red">{t("npcs.list.error")}</Alert>}
-        {data && data.length === 0 && <Text>{t("npcs.list.empty")}</Text>}
+        {data && data.length === 0 && (
+          <Text>{t(filtered ? "npcs.list.noMatch" : "npcs.list.empty")}</Text>
+        )}
         {data && data.length > 0 && (
           <ul style={{ listStyle: "none", margin: 0, padding: 0 }} data-testid="npc-list">
             {data.map((npc) => (
               <li key={npc.id}>
                 <NavLink
-                  label={npcLabel(npc)}
+                  label={
+                    <Group gap={4} wrap="wrap">
+                      <span>{npcLabel(npc)}</span>
+                      {isKnown(PARTY_STANCES, npc.partyStance) && (
+                        <Badge size="xs" variant="light" data-testid="npc-stance-badge">
+                          {t(`npcs.stance.${npc.partyStance}`)}
+                        </Badge>
+                      )}
+                      {isKnown(NARRATIVE_STATUSES, npc.narrativeStatus) && (
+                        <Badge
+                          size="xs"
+                          variant="light"
+                          color="orange"
+                          data-testid="npc-status-badge"
+                        >
+                          {t(`npcs.status.${npc.narrativeStatus}`)}
+                        </Badge>
+                      )}
+                    </Group>
+                  }
                   active={npc.id === npcId}
                   aria-current={npc.id === npcId ? "page" : undefined}
                   renderRoot={(props) => (

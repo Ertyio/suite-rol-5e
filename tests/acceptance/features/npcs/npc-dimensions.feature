@@ -147,7 +147,7 @@ Característica: Dimensiones de un PNJ
     Cuando filtro los PNJs por relación con la party "Todos" y estado narrativo "Todos"
     Entonces la respuesta tiene 2 elementos
 
-  @ui @FR-008 @FR-009 @T06 @pending
+  @ui @FR-008 @FR-009 @T06
   Escenario: Los distintivos de relación y estado se ven en el listado
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Brunilda"
