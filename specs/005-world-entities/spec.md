@@ -1,7 +1,7 @@
 ---
 id: "005"
 slug: world-entities
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: [US-004, US-006, US-007, US-010, US-011, US-019]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/005-world-entities
@@ -394,3 +394,4 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 - 2026-12-05 — owner's manual test: FR-027 added and FR-011 amended (confirmation before "Sin indicar" deletes a
   note), task T08; several notes per attitude to US-033; manual keyboard check to M5; T07 assumptions confirmed (§8)
 - 2026-12-05 — owner confirmed the FR-027 assumptions and the build assumptions of T08 (§8)
+- 2026-12-05 — merged into `main` (PR #11); status `implemented`

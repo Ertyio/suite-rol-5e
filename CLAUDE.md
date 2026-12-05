@@ -87,6 +87,7 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 
 - The orchestrator owns the result: verify sub-agent work with the scripts, not by trusting reports.
 - A sub-agent receives one task block from `tasks.md` plus the files it links, and works only in its worktree.
+  The orchestrator writes the brief from `docs/templates/agent-brief.md`.
 - In a task worktree the hook blocks edits outside the task's "Allowed files" (backtick spans of `tasks.md` on
   `spec/<scope>`; `*`, `**`, `{a,b}`, trailing `/` = folder) and outside its report: report, do not edit.
 - Sub-agents finish with a report (`scripts/new-doc.sh report <spec> <task>`, ≤ 60 lines).

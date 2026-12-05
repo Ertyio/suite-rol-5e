@@ -1,0 +1,38 @@
+# Sub-agent brief — <spec NNN> <TNN>
+
+> Template for the message the orchestrator sends when it starts a sub-agent. Fill every `<…>` and delete this note.
+> The agent definition in `.claude/agents/` already holds the standing rules; this brief adds only the task's own
+> context. Keep it short: the task block is the brief.
+
+## Task
+
+<Paste the full task block from `tasks.md`, unchanged.>
+
+## Where to work
+
+- Worktree: `<repo>-worktrees/task-<NNN-slug>-<nn-slug>`; work only there. Do not read or list files outside it,
+  not even the main checkout (it holds personal files and secrets).
+- Log folder: `<scratchpad>/logs/<TNN>/`. Write each `scripts/test.sh` run to its own log there and check `$?`.
+
+## Verification
+
+- Levels to run, in this order:
+  - `scripts/test.sh <module path | web | acceptance>`;
+  - `scripts/test.sh` (fast: lint, detekt, docs). Run it after any `ktlintFormat`;
+  - `scripts/test.sh e2e`, if the task changes persistence or the UI.
+- Run each level in the foreground and wait for it to end. Never poll with `pgrep -f` loops.
+- Never run `./gradlew --stop`: other agents share the Gradle daemon.
+
+## Report
+
+- `scripts/new-doc.sh report <NNN-slug> <TNN>` (at most 60 lines), committed. Include:
+  - exit codes;
+  - the file of each `@<TNN>` scenario;
+  - agent-introduced assumptions;
+  - out-of-scope findings.
+- A failure called "pre-existing" or "flaky" needs proof: rerun it on the base commit and say how.
+
+## Notes for this task
+
+<Only what this task needs beyond the task block: known pitfalls in the files it touches, decisions taken after the
+task was written. Leave empty when there are none.>
