@@ -47,7 +47,7 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 7 | `campaign-images` | US-016 | S |
 | 8 | `portability` | US-022, US-023 | L |
 | 9 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
-| 10 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002 | L |
+| 10 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
 
 - **Orden:** la información y las menciones van antes que el conocimiento común (decisión del propietario,
   2026-12-05): traen más cambios y más incertidumbre, y el conocimiento común, ya definido por ADR-0015, es
@@ -60,6 +60,9 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 - La búsqueda (US-019) se completa por partes: nombre y texto, mayúsculas, tildes, búsqueda aproximada y
   atajo de teclado en la spec 1; filtro por tipo, partes secretas y objetivo de rendimiento en la spec 2;
   información en la spec 3. El recorrido "sin mapas" se cierra en la spec 8.
+- US-033 (varias notas en una actitud) va en la spec 10: es pequeña y de prioridad *should*, y surgió de
+  probar la spec 005. Si M1a se alarga, se recorta con el resto y pasa a `continuity` (M1b), que trae el
+  historial narrativo del PNJ (F26).
 
 ### M1b (provisional)
 
