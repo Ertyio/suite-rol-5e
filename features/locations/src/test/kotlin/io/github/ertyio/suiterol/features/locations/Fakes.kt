@@ -41,6 +41,19 @@ class FakeRepository : LocationRepository {
 
     override fun allTypes(): List<String> = rows.values.flatMap { it.types }.distinct()
 
+    override fun delete(id: Uuid) {
+        rows.remove(id)
+    }
+
+    override fun moveChildren(
+        fromParentId: Uuid,
+        toParentId: Uuid?,
+    ) {
+        rows.replaceAll { _, location ->
+            if (location.parentId == fromParentId) location.copy(parentId = toParentId) else location
+        }
+    }
+
     override fun count(): Int = rows.size
 }
 

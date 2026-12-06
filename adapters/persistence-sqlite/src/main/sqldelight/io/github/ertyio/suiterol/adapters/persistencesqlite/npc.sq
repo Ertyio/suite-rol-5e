@@ -32,3 +32,6 @@ SELECT npc_id, role FROM npc_role ORDER BY rowid;
 
 distinctRoles:
 SELECT DISTINCT role FROM npc_role;
+
+deleteNpc:
+DELETE FROM npc WHERE id = ?;

@@ -24,6 +24,8 @@ class LocationUseCases(
     val typeSuggestions: SuggestLocationTypes,
     val descendantsOf: DescendantsOf,
     val rewriteText: RewriteLocationText,
+    val delete: DeleteLocation,
+    val deletionImpact: LocationDeletionImpact,
 )
 
 /** A location with its path from the root (itself included) and its directly contained locations. */

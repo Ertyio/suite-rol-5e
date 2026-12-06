@@ -29,6 +29,15 @@ interface LocationRepository {
     /** The distinct type tags in use (case variants may repeat). */
     fun allTypes(): List<String>
 
+    /** Removes the location and its types; its links and search document are removed by the caller. */
+    fun delete(id: Uuid)
+
+    /** Sets [toParentId] (null: the root) as the parent of every location directly inside [fromParentId]. */
+    fun moveChildren(
+        fromParentId: Uuid,
+        toParentId: Uuid?,
+    )
+
     fun count(): Int
 }
 

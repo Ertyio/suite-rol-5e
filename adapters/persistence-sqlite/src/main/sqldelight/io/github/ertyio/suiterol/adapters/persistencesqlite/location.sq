@@ -38,3 +38,9 @@ SELECT location_id, type FROM location_type ORDER BY rowid;
 
 distinctTypes:
 SELECT DISTINCT type FROM location_type;
+
+deleteLocation:
+DELETE FROM location WHERE id = ?;
+
+reparentChildren:
+UPDATE location SET parent_id = ? WHERE parent_id = ?;

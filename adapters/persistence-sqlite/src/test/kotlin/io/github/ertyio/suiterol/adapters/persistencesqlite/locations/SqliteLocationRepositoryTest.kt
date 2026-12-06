@@ -113,4 +113,33 @@ class SqliteLocationRepositoryTest {
             repository.update(cleared)
             assertEquals(cleared, repository.find(port.id))
         }
+
+    @Test
+    fun `delete removes the location and its types and leaves the others`() =
+        withRepository { repository ->
+            val port = location("Puerto Gris", types = listOf("ciudad")).also(repository::insert)
+            val coast = location("Costa Rota", types = listOf("region")).also(repository::insert)
+            repository.delete(port.id)
+            assertNull(repository.find(port.id))
+            assertEquals(coast, repository.find(coast.id))
+            assertEquals(listOf("region"), repository.allTypes())
+        }
+
+    @Test
+    fun `moveChildren sets the parent of the direct children only, or the root`() =
+        withRepository { repository ->
+            val coast = location("Costa Rota").also(repository::insert)
+            val port = location("Puerto Gris", coast.id).also(repository::insert)
+            val pier = location("Muelle", port.id).also(repository::insert)
+            val lighthouse = location("Faro", port.id).also(repository::insert)
+            val warehouse = location("Almacen", pier.id).also(repository::insert)
+            repository.moveChildren(port.id, coast.id)
+            assertEquals(coast.id, repository.find(pier.id)?.parentId)
+            assertEquals(coast.id, repository.find(lighthouse.id)?.parentId)
+            assertEquals(pier.id, repository.find(warehouse.id)?.parentId)
+            assertEquals(coast.id, repository.find(port.id)?.parentId)
+            repository.moveChildren(coast.id, null)
+            assertNull(repository.find(pier.id)?.parentId)
+            assertNull(repository.find(port.id)?.parentId)
+        }
 }

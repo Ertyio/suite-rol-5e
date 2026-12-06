@@ -13,12 +13,15 @@ import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 /** The bundle of use cases the REST layer receives. */
+@Suppress("LongParameterList")
 class PcUseCases(
     val create: CreatePc,
     val get: GetPc,
     val list: ListPcs,
     val update: UpdatePc,
     val rewriteText: RewritePcText,
+    val delete: DeletePc,
+    val deletionImpact: PcDeletionImpact,
 )
 
 /** Values of a new PC; text values are validated and trimmed by [CreatePc]. */

@@ -58,4 +58,15 @@ class SqlitePcRepositoryTest {
             assertEquals(2, repository.all().size)
             assertEquals(2, repository.count())
         }
+
+    @Test
+    fun `delete removes the PC and leaves the others`() =
+        withRepository { repository ->
+            val kael = pc("Kael").also(repository::insert)
+            val mira = pc("Mira").also(repository::insert)
+            repository.delete(kael.id)
+            assertNull(repository.find(kael.id))
+            assertEquals(mira, repository.find(mira.id))
+            assertEquals(1, repository.count())
+        }
 }

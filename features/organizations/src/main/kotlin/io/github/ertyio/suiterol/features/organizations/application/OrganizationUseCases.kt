@@ -14,6 +14,7 @@ import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 /** The bundle of use cases the REST layer receives. */
+@Suppress("LongParameterList")
 class OrganizationUseCases(
     val create: CreateOrganization,
     val get: GetOrganization,
@@ -21,6 +22,8 @@ class OrganizationUseCases(
     val update: UpdateOrganization,
     val typeSuggestions: SuggestOrganizationTypes,
     val rewriteText: RewriteOrganizationText,
+    val delete: DeleteOrganization,
+    val deletionImpact: OrganizationDeletionImpact,
 )
 
 /** Values of a new organization; text values are validated and trimmed by [CreateOrganization]. */

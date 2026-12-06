@@ -11,12 +11,17 @@ import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.playercharacters.application.CreatePc
+import io.github.ertyio.suiterol.features.playercharacters.application.DeletePc
 import io.github.ertyio.suiterol.features.playercharacters.application.DuplicatePcName
 import io.github.ertyio.suiterol.features.playercharacters.application.GetPc
 import io.github.ertyio.suiterol.features.playercharacters.application.ListPcs
 import io.github.ertyio.suiterol.features.playercharacters.application.NewPc
 import io.github.ertyio.suiterol.features.playercharacters.application.PcChanges
+import io.github.ertyio.suiterol.features.playercharacters.application.PcDeletionImpact
+import io.github.ertyio.suiterol.features.playercharacters.application.PcDeletionLinks
 import io.github.ertyio.suiterol.features.playercharacters.application.PcDescriber
+import io.github.ertyio.suiterol.features.playercharacters.application.PcDocumentRemover
+import io.github.ertyio.suiterol.features.playercharacters.application.PcLinkTies
 import io.github.ertyio.suiterol.features.playercharacters.application.PcNotFound
 import io.github.ertyio.suiterol.features.playercharacters.application.PcOrganizationNames
 import io.github.ertyio.suiterol.features.playercharacters.application.PcRepository
@@ -49,6 +54,10 @@ private class FakeRepository : PcRepository {
     override fun findByNameKey(key: NameKey): List<PlayerCharacter> = rows.values.filter { NameKey.of(it.name) == key }
 
     override fun all(): List<PlayerCharacter> = rows.values.toList()
+
+    override fun delete(id: Uuid) {
+        rows.remove(id)
+    }
 
     override fun count(): Int = rows.size
 }
@@ -267,5 +276,43 @@ class PcUseCasesTest {
         assertEquals(emptyList<Uuid>(), renamed.ids)
         assertFailsWith<IllegalArgumentException> { rewrite(id, MentionField.SECRET, "x") }
         assertFailsWith<PcNotFound> { rewrite(Uuid.random(), MentionField.BONDS, "x") }
+    }
+
+    private val deletionLinks = RecordingDeletionLinks()
+    private val removedDocuments = mutableListOf<Uuid>()
+    private val delete = DeletePc(repository, deletionLinks, PcDocumentRemover { removedDocuments += it }, transactions)
+    private val deletionImpact = PcDeletionImpact(repository, deletionLinks)
+
+    @Test
+    fun `deleting removes the row, its links and its search document, and unknown ids fail`() {
+        val id = create(NewPc("Kael")).id
+        delete(id)
+        assertEquals(emptyMap(), repository.rows)
+        assertEquals(listOf(id), deletionLinks.removed)
+        assertEquals(listOf(id), removedDocuments)
+        assertFailsWith<PcNotFound> { delete(id) }
+        assertEquals(listOf(id), deletionLinks.removed)
+    }
+
+    @Test
+    fun `the impact gives the name and the counts and changes nothing`() {
+        val id = create(NewPc("Kael")).id
+        val impact = deletionImpact(id)
+        assertEquals("Kael", impact.name)
+        assertEquals(deletionLinks.ties, impact.ties)
+        assertEquals(emptyList(), deletionLinks.removed)
+        assertEquals(setOf(id), repository.rows.keys)
+        assertFailsWith<PcNotFound> { deletionImpact(Uuid.random()) }
+    }
+}
+
+private class RecordingDeletionLinks : PcDeletionLinks {
+    val removed = mutableListOf<Uuid>()
+    var ties = PcLinkTies(1, 2, 0, 3, 4, 5, 6)
+
+    override fun ties(entityId: Uuid): PcLinkTies = ties
+
+    override fun removeAll(entityId: Uuid) {
+        removed += entityId
     }
 }

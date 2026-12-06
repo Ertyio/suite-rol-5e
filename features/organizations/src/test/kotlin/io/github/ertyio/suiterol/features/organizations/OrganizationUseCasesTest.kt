@@ -11,12 +11,17 @@ import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.organizations.application.CreateOrganization
+import io.github.ertyio.suiterol.features.organizations.application.DeleteOrganization
 import io.github.ertyio.suiterol.features.organizations.application.DuplicateOrganizationName
 import io.github.ertyio.suiterol.features.organizations.application.GetOrganization
 import io.github.ertyio.suiterol.features.organizations.application.ListOrganizations
 import io.github.ertyio.suiterol.features.organizations.application.NewOrganization
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationChanges
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationDeletionImpact
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationDeletionLinks
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationDescriber
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationDocumentRemover
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationLinkTies
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationNotFound
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationRepository
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationSearchIndexer
@@ -51,6 +56,10 @@ private class FakeRepository : OrganizationRepository {
     override fun all(): List<Organization> = rows.values.toList()
 
     override fun allTypes(): List<String> = rows.values.flatMap { it.types }.distinct()
+
+    override fun delete(id: Uuid) {
+        rows.remove(id)
+    }
 
     override fun count(): Int = rows.size
 }
@@ -272,5 +281,52 @@ class OrganizationUseCasesTest {
         assertEquals(documents + 1, indexer.documents.size)
         assertFailsWith<IllegalArgumentException> { rewrite(id, MentionField.BONDS, "x") }
         assertFailsWith<OrganizationNotFound> { rewrite(Uuid.random(), MentionField.SECRET, "x") }
+    }
+
+    private val deletionLinks = RecordingDeletionLinks()
+    private val removedDocuments = mutableListOf<Uuid>()
+    private val delete =
+        DeleteOrganization(
+            repository,
+            deletionLinks,
+            OrganizationDocumentRemover {
+                removedDocuments +=
+                    it
+            },
+            ImmediateTransactions,
+        )
+    private val deletionImpact = OrganizationDeletionImpact(repository, deletionLinks)
+
+    @Test
+    fun `deleting removes the row, its links and its search document, and unknown ids fail`() {
+        val id = create(NewOrganization("Gremio de la Marea")).id
+        delete(id)
+        assertEquals(emptyMap(), repository.rows)
+        assertEquals(listOf(id), deletionLinks.removed)
+        assertEquals(listOf(id), removedDocuments)
+        assertFailsWith<OrganizationNotFound> { delete(id) }
+        assertEquals(listOf(id), deletionLinks.removed)
+    }
+
+    @Test
+    fun `the impact gives the name and the counts and changes nothing`() {
+        val id = create(NewOrganization("Gremio de la Marea")).id
+        val impact = deletionImpact(id)
+        assertEquals("Gremio de la Marea", impact.name)
+        assertEquals(deletionLinks.ties, impact.ties)
+        assertEquals(emptyList(), deletionLinks.removed)
+        assertEquals(setOf(id), repository.rows.keys)
+        assertFailsWith<OrganizationNotFound> { deletionImpact(Uuid.random()) }
+    }
+}
+
+private class RecordingDeletionLinks : OrganizationDeletionLinks {
+    val removed = mutableListOf<Uuid>()
+    var ties = OrganizationLinkTies(1, 2, 0, 3, 4, 5, 6)
+
+    override fun ties(entityId: Uuid): OrganizationLinkTies = ties
+
+    override fun removeAll(entityId: Uuid) {
+        removed += entityId
     }
 }

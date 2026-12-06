@@ -23,3 +23,6 @@ SELECT * FROM player_character;
 
 countAll:
 SELECT count(*) FROM player_character;
+
+deletePc:
+DELETE FROM player_character WHERE id = ?;

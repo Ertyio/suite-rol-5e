@@ -274,7 +274,7 @@ Característica: Información
     Y confirmo la creación
     Entonces se abre la ficha de "Los mapas de Valther"
 
-  @spec-007 @api @FR-015 @T04 @pending
+  @spec-007 @api @FR-015 @T04
   Escenario: El resumen de una información cuenta sus vínculos y sus menciones
     Dado que existe el PNJ "Elira"
     Y que existe la ubicación "Puerto Gris"
@@ -289,7 +289,7 @@ Característica: Información
     Y el campo "links.about" de la respuesta es el número 2
     Y el campo "mentionedIn" de la respuesta es el número 2
 
-  @spec-007 @api @FR-015 @T04 @pending
+  @spec-007 @api @FR-015 @T04
   Escenario: Eliminar una información mencionada deja el texto
     Dado que existe la información "Valther vende mapas falsos" con el título "Plan del muelle"
     Y que existe el PNJ "Elira"
@@ -305,7 +305,7 @@ Característica: Información
     Entonces los resultados incluyen a "Aviso"
     Y los resultados incluyen a "Elira"
 
-  @spec-007 @api @FR-015 @T04 @pending
+  @spec-007 @api @FR-015 @T04
   Escenario: Eliminar una información sin título deja su nombre derivado del texto
     Dado que existe la información "Valther vende mapas falsos"
     Y que existe el PNJ "Elira"
@@ -314,7 +314,7 @@ Característica: Información
     Y consulto el elemento de tipo "PNJ" "Elira"
     Entonces el campo "description" de la respuesta es "Sabe que Valther vende mapas falsos"
 
-  @spec-007 @api @FR-015 @FR-013 @T04 @pending
+  @spec-007 @api @FR-015 @FR-013 @T04
   Escenario: Eliminar una información mencionada no mueve el orden de la vista
     Dado que existe la información "Valther vende mapas falsos" con el título "Plan del muelle"
     Y que existe la información con el título "Antigua" y el texto con menciones "Del @[Plan del muelle]"

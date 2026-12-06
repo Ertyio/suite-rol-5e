@@ -23,6 +23,7 @@ class InformationUseCases(
     val unlink: UnlinkAbout,
     val delete: DeleteInfoItem,
     val rewriteText: RewriteInfoText,
+    val deletionImpact: InfoDeletionImpact,
 )
 
 /** An item with the name FR-002 gives it and the entities it is about. */
@@ -261,20 +262,32 @@ class ListInfoItems(
     }
 }
 
-/** FR-021: deletes an item, its `ABOUT` links and its search document in one transaction. */
+/**
+ * FR-021, FR-015 of spec 007: deletes an item, every link from or to it (its `ABOUT` links and the mentions of it,
+ * which become plain text) and its search document in one transaction.
+ */
 class DeleteInfoItem(
     private val repository: InfoItemRepository,
     private val indexer: InfoSearchIndexer,
-    private val about: AboutLinks,
+    private val links: InfoDeletionLinks,
     private val transactions: TransactionRunner,
 ) {
     /** Throws [InfoItemNotFound]; the linked entities are not changed. */
     operator fun invoke(id: Uuid) {
         transactions.inTransaction {
             val item = repository.require(id)
-            about.removeAll(id)
+            links.removeAll(id)
             repository.delete(id)
             indexer.remove(item.ref)
         }
     }
+}
+
+/** FR-015 of spec 007: the counts the deletion dialog shows; the name is the display name FR-002 gives the item. */
+class InfoDeletionImpact(
+    private val get: GetInfoItem,
+    private val links: InfoDeletionLinks,
+) {
+    /** Reads only. Throws [InfoItemNotFound]. */
+    operator fun invoke(id: Uuid): InfoImpact = InfoImpact(get(id).displayName, links.ties(id))
 }

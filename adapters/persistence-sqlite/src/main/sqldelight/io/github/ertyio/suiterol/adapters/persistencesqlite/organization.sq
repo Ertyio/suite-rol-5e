@@ -34,3 +34,6 @@ SELECT organization_id, type FROM organization_type ORDER BY rowid;
 
 distinctTypes:
 SELECT DISTINCT type FROM organization_type;
+
+deleteOrganization:
+DELETE FROM organization WHERE id = ?;

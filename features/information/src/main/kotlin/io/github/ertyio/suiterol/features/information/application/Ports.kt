@@ -95,3 +95,29 @@ fun interface TextMentions {
 fun interface EntityRenamed {
     fun renamed(entityId: Uuid)
 }
+
+/** What an entity is tied to, by kind of link (FR-011); the shape `links` gives, copied so no feature imports it. */
+data class InfoLinkTies(
+    val memberships: Int,
+    val attitudes: Int,
+    val frequents: Int,
+    val operatesIn: Int,
+    val about: Int,
+    val highlights: Int,
+    val mentionedIn: Int,
+)
+
+/** What deleting an item takes with it. */
+data class InfoImpact(
+    val name: String,
+    val ties: InfoLinkTies,
+)
+
+/** The links of an item for its deletion; wired to the `links` use cases in `apps/api` (ADR-0002). */
+interface InfoDeletionLinks {
+    /** The counts of the links of [itemId]; throws when it does not exist. */
+    fun ties(itemId: Uuid): InfoLinkTies
+
+    /** Turns the mentions of [itemId] into text and deletes every link from or to it, with its highlights. */
+    fun removeAll(itemId: Uuid)
+}
