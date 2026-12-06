@@ -59,4 +59,15 @@ class SqliteOrganizationRepositoryTest {
             assertEquals(2, repository.all().size)
             assertEquals(2, repository.count())
         }
+
+    @Test
+    fun `delete removes the organization and its types and leaves the others`() =
+        withRepository { repository ->
+            val gremio = organization("Gremio", listOf("gremio")).also(repository::insert)
+            val culto = organization("Culto", listOf("culto")).also(repository::insert)
+            repository.delete(gremio.id)
+            assertNull(repository.find(gremio.id))
+            assertEquals(culto, repository.find(culto.id))
+            assertEquals(listOf("culto"), repository.allTypes())
+        }
 }

@@ -41,6 +41,10 @@ class FakeRepository : NpcRepository {
 
     override fun allRoles(): List<String> = rows.values.flatMap { it.roles }.distinct()
 
+    override fun delete(id: Uuid) {
+        rows.remove(id)
+    }
+
     override fun count(): Int = rows.size
 }
 

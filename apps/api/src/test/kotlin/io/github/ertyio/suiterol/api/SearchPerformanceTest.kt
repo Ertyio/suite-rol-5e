@@ -14,10 +14,12 @@ import io.github.ertyio.suiterol.features.organizations.application.NewOrganizat
 import io.github.ertyio.suiterol.features.playercharacters.application.NewPc
 import io.github.ertyio.suiterol.rest.AppInfo
 import io.github.ertyio.suiterol.rest.CampaignServices
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
@@ -40,7 +42,8 @@ import kotlin.uuid.Uuid
  *
  * Spec 007 NFR-004 adds mentions to the seeded texts (every NPC and information item mentions another entity, and
  * 200 information items mention one NPC), a name-only suggestion query, the view filtered by the most mentioned
- * entity, and the rename of that entity, which rewrites the 200 texts and must answer in under 1 s.
+ * entity, and the rename of that entity, which rewrites the 200 texts and must answer in under 1 s. Deleting an NPC
+ * mentioned in 200 texts and linked to 50 locations must also answer in under 1 s (T04).
  */
 class SearchPerformanceTest {
     private val perType = 500
@@ -299,11 +302,49 @@ class SearchPerformanceTest {
             var round = 0
             median(RENAME) { rename(round++) }
         }
+        // The deletion turns the 200 mentions into text and removes the 50 links; each run deletes a new NPC
+        // prepared outside the measured time and outside the application block, whose coroutine test has a time limit.
+        val victims = prepareVictims(composition, campaign)
+        testApplication {
+            application { apiModule(AppInfo("suite-rol-5e", "0"), gateway = composition) }
+            medians[DELETION] = deletionMedian(victims) { id -> client.delete("/api/campaigns/$campaign/npcs/$id") }
+        }
         medians.forEach { (name, millis) -> println("PERF $name median: $millis ms") }
         medians.forEach { (name, millis) ->
-            val limit = if (name == RENAME) RENAME_LIMIT else LIMIT
+            val limit = if (name == RENAME || name == DELETION) RENAME_LIMIT else LIMIT
             assertTrue(millis.milliseconds < limit, "the query '$name' took a median of $millis ms (limit $limit)")
         }
+    }
+
+    /** NPCs that 200 information items mention and that frequent 50 locations, one per run of the deletion. */
+    private fun prepareVictims(
+        composition: Composition,
+        campaign: CampaignId,
+    ): List<Uuid> =
+        List(WARM_UP_RUNS + RUNS) { round ->
+            composition.inCampaign(campaign) { services ->
+                val victim = services.npcs.create(NewNpc("Víctima $round")).id
+                repeat(MENTIONS_OF_ONE) {
+                    services.information.create(NewInfoItem("Se dice de ${mention("Víctima $round", victim)} $it"))
+                }
+                (0 until LINKS_OF_ONE).forEach { services.links.addFrequents(victim, locations[it]) }
+                victim
+            }
+        }
+
+    /** The median, in ms, of the requests that delete [victims]; the first runs warm up. */
+    private suspend fun deletionMedian(
+        victims: List<Uuid>,
+        delete: suspend (Uuid) -> HttpResponse,
+    ): Long {
+        val times =
+            victims.mapIndexed { round, id ->
+                measureTime { assertEquals(HttpStatusCode.NoContent, delete(id).status) }
+                    .inWholeMilliseconds
+                    .takeIf { round >= WARM_UP_RUNS }
+            }
+        val sorted = times.filterNotNull().sorted()
+        return (sorted[RUNS / 2 - 1] + sorted[RUNS / 2]) / 2
     }
 
     private class View(
@@ -324,6 +365,8 @@ class SearchPerformanceTest {
         val LIMIT = 300.milliseconds
         val RENAME_LIMIT = 1000.milliseconds
         const val RENAME = "rename of an entity mentioned in 200 texts"
+        const val DELETION = "deletion of an NPC mentioned in 200 texts and linked to 50 locations"
+        const val LINKS_OF_ONE = 50
         const val MENTIONS_OF_ONE = 200
         const val BATCH = 10
     }

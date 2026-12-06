@@ -26,6 +26,8 @@ class NpcUseCases(
     val roleSuggestions: SuggestNpcRoles,
     val createAtLocation: CreateNpcAtLocation,
     val rewriteText: RewriteNpcText,
+    val delete: DeleteNpc,
+    val deletionImpact: NpcDeletionImpact,
 )
 
 /** Values of a new NPC; text values are validated and trimmed by [CreateNpc]. */

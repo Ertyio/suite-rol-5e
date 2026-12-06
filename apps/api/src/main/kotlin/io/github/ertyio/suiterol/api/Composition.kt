@@ -34,7 +34,10 @@ import io.github.ertyio.suiterol.features.information.application.AboutLinks
 import io.github.ertyio.suiterol.features.information.application.CreateInfoItem
 import io.github.ertyio.suiterol.features.information.application.DeleteInfoItem
 import io.github.ertyio.suiterol.features.information.application.GetInfoItem
+import io.github.ertyio.suiterol.features.information.application.InfoDeletionImpact
+import io.github.ertyio.suiterol.features.information.application.InfoDeletionLinks
 import io.github.ertyio.suiterol.features.information.application.InfoItemDescriber
+import io.github.ertyio.suiterol.features.information.application.InfoLinkTies
 import io.github.ertyio.suiterol.features.information.application.InfoSearchIndexer
 import io.github.ertyio.suiterol.features.information.application.InformationUseCases
 import io.github.ertyio.suiterol.features.information.application.LinkAbout
@@ -55,6 +58,8 @@ import io.github.ertyio.suiterol.features.links.application.EntityNotFound
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
 import io.github.ertyio.suiterol.features.links.application.HighlightRelation
+import io.github.ertyio.suiterol.features.links.application.LinkCounts
+import io.github.ertyio.suiterol.features.links.application.LinkImpact
 import io.github.ertyio.suiterol.features.links.application.LinkUseCases
 import io.github.ertyio.suiterol.features.links.application.LocationTree
 import io.github.ertyio.suiterol.features.links.application.LocationsOfOrganization
@@ -73,6 +78,7 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAllAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
+import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
 import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
 import io.github.ertyio.suiterol.features.links.application.RemoveMember
 import io.github.ertyio.suiterol.features.links.application.RemoveOperatesIn
@@ -81,9 +87,14 @@ import io.github.ertyio.suiterol.features.links.application.SyncMentions
 import io.github.ertyio.suiterol.features.links.application.UnhighlightRelation
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
 import io.github.ertyio.suiterol.features.locations.application.CreateLocation
+import io.github.ertyio.suiterol.features.locations.application.DeleteLocation
 import io.github.ertyio.suiterol.features.locations.application.DescendantsOf
 import io.github.ertyio.suiterol.features.locations.application.GetLocation
+import io.github.ertyio.suiterol.features.locations.application.LocationDeletionImpact
+import io.github.ertyio.suiterol.features.locations.application.LocationDeletionLinks
 import io.github.ertyio.suiterol.features.locations.application.LocationDescriber
+import io.github.ertyio.suiterol.features.locations.application.LocationDocumentRemover
+import io.github.ertyio.suiterol.features.locations.application.LocationLinkTies
 import io.github.ertyio.suiterol.features.locations.application.LocationNotFound
 import io.github.ertyio.suiterol.features.locations.application.LocationRenamedOrMoved
 import io.github.ertyio.suiterol.features.locations.application.LocationSearchIndexer
@@ -94,11 +105,16 @@ import io.github.ertyio.suiterol.features.locations.application.UpdateLocation
 import io.github.ertyio.suiterol.features.locations.domain.LocationRef
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpc
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpcAtLocation
+import io.github.ertyio.suiterol.features.npcs.application.DeleteNpc
 import io.github.ertyio.suiterol.features.npcs.application.FrequentedLocationNames
 import io.github.ertyio.suiterol.features.npcs.application.GetNpc
 import io.github.ertyio.suiterol.features.npcs.application.ListNpcs
 import io.github.ertyio.suiterol.features.npcs.application.MemberOrganizationNames
+import io.github.ertyio.suiterol.features.npcs.application.NpcDeletionImpact
+import io.github.ertyio.suiterol.features.npcs.application.NpcDeletionLinks
 import io.github.ertyio.suiterol.features.npcs.application.NpcDescriber
+import io.github.ertyio.suiterol.features.npcs.application.NpcDocumentRemover
+import io.github.ertyio.suiterol.features.npcs.application.NpcLinkTies
 import io.github.ertyio.suiterol.features.npcs.application.NpcLocationLinker
 import io.github.ertyio.suiterol.features.npcs.application.NpcSearchIndexer
 import io.github.ertyio.suiterol.features.npcs.application.NpcUseCases
@@ -106,9 +122,14 @@ import io.github.ertyio.suiterol.features.npcs.application.RewriteNpcText
 import io.github.ertyio.suiterol.features.npcs.application.SuggestNpcRoles
 import io.github.ertyio.suiterol.features.npcs.application.UpdateNpc
 import io.github.ertyio.suiterol.features.organizations.application.CreateOrganization
+import io.github.ertyio.suiterol.features.organizations.application.DeleteOrganization
 import io.github.ertyio.suiterol.features.organizations.application.GetOrganization
 import io.github.ertyio.suiterol.features.organizations.application.ListOrganizations
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationDeletionImpact
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationDeletionLinks
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationDescriber
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationDocumentRemover
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationLinkTies
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationRenamed
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationSearchIndexer
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationUseCases
@@ -116,9 +137,14 @@ import io.github.ertyio.suiterol.features.organizations.application.RewriteOrgan
 import io.github.ertyio.suiterol.features.organizations.application.SuggestOrganizationTypes
 import io.github.ertyio.suiterol.features.organizations.application.UpdateOrganization
 import io.github.ertyio.suiterol.features.playercharacters.application.CreatePc
+import io.github.ertyio.suiterol.features.playercharacters.application.DeletePc
 import io.github.ertyio.suiterol.features.playercharacters.application.GetPc
 import io.github.ertyio.suiterol.features.playercharacters.application.ListPcs
+import io.github.ertyio.suiterol.features.playercharacters.application.PcDeletionImpact
+import io.github.ertyio.suiterol.features.playercharacters.application.PcDeletionLinks
 import io.github.ertyio.suiterol.features.playercharacters.application.PcDescriber
+import io.github.ertyio.suiterol.features.playercharacters.application.PcDocumentRemover
+import io.github.ertyio.suiterol.features.playercharacters.application.PcLinkTies
 import io.github.ertyio.suiterol.features.playercharacters.application.PcOrganizationNames
 import io.github.ertyio.suiterol.features.playercharacters.application.PcSearchIndexer
 import io.github.ertyio.suiterol.features.playercharacters.application.PcUseCases
@@ -357,6 +383,13 @@ private class CampaignWiring(
     private val mentionsRenamed =
         MentionsRenamed(linkRepository, directory, OwnedTexts(this, repositories()), transactions)
     private val mentionSources = MentionSources(linkRepository)
+    private val removeEntityLinks =
+        RemoveEntityLinks(linkRepository, OwnedTexts(this, repositories()), transactions, reindexNpc, reindexMember)
+    private val linkCounts = LinkCounts(linkRepository, directory)
+
+    private val deletion = { type: EntityType -> EntityDeletion(type, linkCounts, removeEntityLinks) }
+    private val removeDocument = RemoveDocument(searchStore)
+    private val remover = { type: EntityType -> { id: Uuid -> removeDocument(EntityRef(type, id)) } }
 
     private fun sync(
         type: EntityType,
@@ -397,6 +430,15 @@ private class CampaignWiring(
                     .distinct()
                     .forEach(reindexer::reindex)
             }
+        val locationLinks =
+            object : LocationDeletionLinks {
+                override fun ties(entityId: Uuid) =
+                    deletion(EntityType.LOCATION).impact(entityId).run {
+                        LocationLinkTies(memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn)
+                    }
+
+                override fun removeAll(entityId: Uuid) = deletion(EntityType.LOCATION).removeAll(entityId)
+            }
         val mentions = LocationTextMentions { id, field, text -> sync(EntityType.LOCATION, id, field, text) }
         val entityRenamed = LocationEntityRenamed { renamed(EntityType.LOCATION, it) }
         return LocationUseCases(
@@ -416,6 +458,15 @@ private class CampaignWiring(
             typeSuggestions = SuggestLocationTypes(locationRepository),
             descendantsOf = DescendantsOf(locationRepository),
             rewriteText = RewriteLocationText(locationRepository, indexer, transactions),
+            delete =
+                DeleteLocation(
+                    locationRepository,
+                    locationLinks,
+                    LocationDocumentRemover(remover(EntityType.LOCATION)),
+                    reindexNpcs,
+                    transactions,
+                ),
+            deletionImpact = LocationDeletionImpact(locationRepository, locationLinks),
         )
     }
 
@@ -453,6 +504,15 @@ private class CampaignWiring(
         val mentions = NpcTextMentions { id, field, text -> sync(EntityType.NPC, id, field, text) }
         val entityRenamed = NpcEntityRenamed { renamed(EntityType.NPC, it) }
         val create = CreateNpc(npcRepository, indexer, mentions, transactions, clock)
+        val deletionLinks =
+            object : NpcDeletionLinks {
+                override fun ties(entityId: Uuid) =
+                    deletion(EntityType.NPC).impact(entityId).run {
+                        NpcLinkTies(memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn)
+                    }
+
+                override fun removeAll(entityId: Uuid) = deletion(EntityType.NPC).removeAll(entityId)
+            }
         return NpcUseCases(
             create = create,
             get = GetNpc(npcRepository),
@@ -476,6 +536,8 @@ private class CampaignWiring(
                     transactions,
                 ),
             rewriteText = RewriteNpcText(npcRepository, indexer, frequentedNames, npcOrganizationNames, transactions),
+            delete = DeleteNpc(npcRepository, deletionLinks, NpcDocumentRemover(remover(EntityType.NPC)), transactions),
+            deletionImpact = NpcDeletionImpact(npcRepository, deletionLinks),
         )
     }
 
@@ -483,12 +545,23 @@ private class CampaignWiring(
         val indexer = PcSearchIndexer(indexEntity)
         val mentions = PcTextMentions { id, field, text -> sync(EntityType.PC, id, field, text) }
         val entityRenamed = PcEntityRenamed { renamed(EntityType.PC, it) }
+        val deletionLinks =
+            object : PcDeletionLinks {
+                override fun ties(entityId: Uuid) =
+                    deletion(EntityType.PC).impact(entityId).run {
+                        PcLinkTies(memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn)
+                    }
+
+                override fun removeAll(entityId: Uuid) = deletion(EntityType.PC).removeAll(entityId)
+            }
         return PcUseCases(
             create = CreatePc(pcRepository, indexer, mentions, transactions, clock),
             get = GetPc(pcRepository),
             list = ListPcs(pcRepository),
             update = UpdatePc(pcRepository, indexer, pcOrganizationNames, mentions, entityRenamed, transactions, clock),
             rewriteText = RewritePcText(pcRepository, indexer, pcOrganizationNames, transactions),
+            delete = DeletePc(pcRepository, deletionLinks, PcDocumentRemover(remover(EntityType.PC)), transactions),
+            deletionImpact = PcDeletionImpact(pcRepository, deletionLinks),
         )
     }
 
@@ -500,6 +573,23 @@ private class CampaignWiring(
             }
         val mentions = OrganizationTextMentions { id, field, text -> sync(EntityType.ORGANIZATION, id, field, text) }
         val entityRenamed = OrganizationEntityRenamed { renamed(EntityType.ORGANIZATION, it) }
+        val deletionLinks =
+            object : OrganizationDeletionLinks {
+                override fun ties(entityId: Uuid) =
+                    deletion(EntityType.ORGANIZATION).impact(entityId).run {
+                        OrganizationLinkTies(
+                            memberships,
+                            attitudes,
+                            frequents,
+                            operatesIn,
+                            about,
+                            highlights,
+                            mentionedIn,
+                        )
+                    }
+
+                override fun removeAll(entityId: Uuid) = deletion(EntityType.ORGANIZATION).removeAll(entityId)
+            }
         return OrganizationUseCases(
             create = CreateOrganization(organizationRepository, indexer, mentions, transactions, clock),
             get = GetOrganization(organizationRepository),
@@ -516,6 +606,14 @@ private class CampaignWiring(
                 ),
             typeSuggestions = SuggestOrganizationTypes(organizationRepository),
             rewriteText = RewriteOrganizationText(organizationRepository, indexer, transactions),
+            delete =
+                DeleteOrganization(
+                    organizationRepository,
+                    deletionLinks,
+                    OrganizationDocumentRemover(remover(EntityType.ORGANIZATION)),
+                    transactions,
+                ),
+            deletionImpact = OrganizationDeletionImpact(organizationRepository, deletionLinks),
         )
     }
 
@@ -524,6 +622,23 @@ private class CampaignWiring(
         val about = LinkedAbout({ links }, mentionSources)
         val mentions = InfoTextMentions { id, field, text -> sync(EntityType.INFORMATION, id, field, text) }
         val entityRenamed = InfoEntityRenamed { renamed(EntityType.INFORMATION, it) }
+        val deletionLinks =
+            object : InfoDeletionLinks {
+                override fun ties(itemId: Uuid) =
+                    deletion(EntityType.INFORMATION).impact(itemId).let {
+                        InfoLinkTies(
+                            it.memberships,
+                            it.attitudes,
+                            it.frequents,
+                            it.operatesIn,
+                            it.about,
+                            it.highlights,
+                            it.mentionedIn,
+                        )
+                    }
+
+                override fun removeAll(itemId: Uuid) = deletion(EntityType.INFORMATION).removeAll(itemId)
+            }
         return InformationUseCases(
             create = CreateInfoItem(infoItemRepository, indexer, about, plainText, mentions, transactions, clock),
             get = GetInfoItem(infoItemRepository, about, plainText),
@@ -541,10 +656,22 @@ private class CampaignWiring(
             list = ListInfoItems(infoItemRepository, about, plainText),
             link = LinkAbout(infoItemRepository, about, transactions, clock),
             unlink = UnlinkAbout(infoItemRepository, about, transactions, clock),
-            delete = DeleteInfoItem(infoItemRepository, indexer, about, transactions),
+            delete = DeleteInfoItem(infoItemRepository, indexer, deletionLinks, transactions),
             rewriteText = RewriteInfoText(infoItemRepository, indexer, plainText, entityRenamed, transactions),
+            deletionImpact = InfoDeletionImpact(GetInfoItem(infoItemRepository, about, plainText), deletionLinks),
         )
     }
+}
+
+/** The link counts and the link removal of `links` for one entity type; every owner adapts them to its own types. */
+private class EntityDeletion(
+    private val type: EntityType,
+    private val counts: LinkCounts,
+    private val removal: RemoveEntityLinks,
+) {
+    fun impact(id: Uuid): LinkImpact = counts(EntityRef(type, id))
+
+    fun removeAll(id: Uuid) = removal(EntityRef(type, id))
 }
 
 /** The search index as `information` sees it. */

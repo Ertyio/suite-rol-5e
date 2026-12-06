@@ -55,6 +55,11 @@ class SqliteNpcRepository(
         storeRoles(npc)
     }
 
+    override fun delete(id: Uuid) {
+        queries.deleteRoles(id.toString())
+        queries.deleteNpc(id.toString())
+    }
+
     override fun find(id: Uuid): Npc? =
         queries
             .selectById(id.toString(), ::row)

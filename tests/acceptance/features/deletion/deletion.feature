@@ -18,7 +18,7 @@ Característica: Eliminar entidades
 
   # --- El resumen (FR-011) ---
 
-  @api @FR-011 @T04 @pending
+  @api @FR-011 @T04
   Escenario: El resumen cuenta vínculos y menciones
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -43,14 +43,14 @@ Característica: Eliminar entidades
     Y el campo "mentionedIn" de la respuesta es el número 2
     Y el campo "contained" de la respuesta no existe
 
-  @api @FR-011 @T04 @pending
+  @api @FR-011 @T04
   Escenario: Pedir el resumen no cambia nada
     Dado que existe el PNJ "Elira"
     Cuando consulto el impacto de eliminar el elemento de tipo "PNJ" "Elira"
     Y consulto el elemento de tipo "PNJ" "Elira"
     Entonces la respuesta tiene el estado 200
 
-  @api @FR-011 @T04 @pending
+  @api @FR-011 @T04
   Escenario: Un PNJ sin nada alrededor tiene un resumen vacío
     Dado que existe el PNJ "Elira"
     Cuando consulto el impacto de eliminar el elemento de tipo "PNJ" "Elira"
@@ -61,7 +61,7 @@ Característica: Eliminar entidades
     Y el campo "links.highlights" de la respuesta es el número 0
     Y el campo "mentionedIn" de la respuesta es el número 0
 
-  @api @FR-011 @T04 @pending
+  @api @FR-011 @T04
   Escenario: El resumen de un PJ cuenta sus destacados
     Dado que existe el PJ "Kael"
     Y que existe el PNJ "Elira"
@@ -75,7 +75,7 @@ Característica: Eliminar entidades
     Y el campo "links.attitudes" de la respuesta es el número 1
     Y el campo "links.highlights" de la respuesta es el número 2
 
-  @api @FR-011 @T04 @pending
+  @api @FR-011 @T04
   Escenario: El resumen de una organización cuenta sus miembros y dónde opera
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PNJ "Elira"
@@ -88,7 +88,7 @@ Característica: Eliminar entidades
     Entonces el campo "links.memberships" de la respuesta es el número 2
     Y el campo "links.operatesIn" de la respuesta es el número 1
 
-  @api @FR-011 @T04 @pending
+  @api @FR-011 @T04
   Esquema del escenario: El resumen de algo que no existe
     Cuando consulto el impacto de eliminar un elemento desconocido de tipo "<tipo>"
     Entonces la respuesta tiene el estado 404
@@ -132,7 +132,7 @@ Característica: Eliminar entidades
 
   # --- Eliminar (FR-012) ---
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Escenario: Eliminar un PNJ borra sus vínculos
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -158,7 +158,7 @@ Característica: Eliminar entidades
     Cuando busco "elira"
     Entonces hay 0 resultados
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Escenario: Eliminar un PJ borra sus vínculos y destacados
     Dado que existe el PJ "Kael"
     Y que existe el PNJ "Elira"
@@ -177,7 +177,7 @@ Característica: Eliminar entidades
     Cuando busco "kael"
     Entonces hay 0 resultados
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Escenario: Eliminar una organización borra sus miembros y reindexa a los PJs
     Dado que existe el PJ "Kael"
     Y que existe el PNJ "Elira"
@@ -203,7 +203,7 @@ Característica: Eliminar entidades
     Cuando busco "kael"
     Entonces los resultados incluyen a "Kael"
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Escenario: Eliminar una ubicación borra sus vínculos y reindexa a los PNJs
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Elira"
@@ -225,7 +225,7 @@ Característica: Eliminar entidades
     Cuando busco "elira"
     Entonces los resultados incluyen a "Elira"
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Esquema del escenario: Eliminar algo que no existe
     Cuando elimino un elemento desconocido de tipo "<tipo>"
     Entonces la respuesta tiene el estado 404
@@ -238,14 +238,14 @@ Característica: Eliminar entidades
       | ubicación    |
       | organización |
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Escenario: Eliminar dos veces
     Dado que existe el PNJ "Elira"
     Cuando elimino el elemento de tipo "PNJ" "Elira"
     Y elimino el elemento de tipo "PNJ" "Elira"
     Entonces la respuesta tiene el estado 404
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Escenario: Las menciones quedan como texto con el último nombre
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Valther"
@@ -271,7 +271,7 @@ Característica: Eliminar entidades
     Cuando consulto el elemento de tipo "organización" "Gremio de la Marea"
     Entonces el campo "description" de la respuesta es "Paga a Elira Vance"
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Escenario: Los textos reescritos se encuentran por el nombre que les queda
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Dicen que @[Elira] vigila el faro"
@@ -283,7 +283,7 @@ Característica: Eliminar entidades
     Cuando busco "elira"
     Entonces los resultados incluyen a "Aviso"
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Escenario: Las informaciones vinculadas no se borran
     Dado que existe el PNJ "Elira"
     Y que existe la información "Elira vigila el faro"
@@ -298,7 +298,7 @@ Característica: Eliminar entidades
 
   # --- Sin cambiar el orden (FR-013) ---
 
-  @api @FR-013 @T04 @pending
+  @api @FR-013 @T04
   Escenario: Reescribir menciones no cambia el orden
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Antigua" y el texto con menciones "Elira lo sabía: @[Elira]"
@@ -311,7 +311,7 @@ Característica: Eliminar entidades
       | Valther vende mapas falsos       |
       | Antigua                          |
 
-  @api @FR-013 @T04 @pending
+  @api @FR-013 @T04
   Escenario: Reescribir menciones no cambia el orden de Mencionada en
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Valther"
@@ -325,7 +325,7 @@ Característica: Eliminar entidades
 
   # --- Ubicaciones con contenidas (FR-014) ---
 
-  @api @FR-014 @T04 @pending
+  @api @FR-014 @T04
   Escenario: El resumen de una ubicación sigue la elección
     Dado que existe la ubicación "Costa Rota"
     Y que existe la ubicación "Puerto Gris" dentro de "Costa Rota"
@@ -343,7 +343,7 @@ Característica: Eliminar entidades
     Entonces el campo "contained" de la respuesta es el número 2
     Y el campo "links.frequents" de la respuesta es el número 2
 
-  @api @FR-014 @T04 @pending
+  @api @FR-014 @T04
   Escenario: Subir un nivel las ubicaciones contenidas
     Dado que existe la ubicación "Costa Rota"
     Y que existe la ubicación "Puerto Gris" dentro de "Costa Rota"
@@ -363,7 +363,7 @@ Característica: Eliminar entidades
     Cuando consulto el árbol de ubicaciones
     Entonces la ubicación "Puerto Gris" no aparece en el árbol
 
-  @api @FR-014 @T04 @pending
+  @api @FR-014 @T04
   Escenario: Subir un nivel desde la raíz deja las contenidas en la raíz
     Dado que existe la ubicación "Costa Rota"
     Y que existe la ubicación "Puerto Gris" dentro de "Costa Rota"
@@ -372,7 +372,7 @@ Característica: Eliminar entidades
     Cuando consulto la ubicación "Puerto Gris"
     Entonces la ubicación no tiene ubicación superior
 
-  @api @FR-014 @T04 @pending
+  @api @FR-014 @T04
   Escenario: Eliminar también las contenidas
     Dado que existe la ubicación "Costa Rota"
     Y que existe la ubicación "Puerto Gris" dentro de "Costa Rota"
@@ -394,7 +394,7 @@ Característica: Eliminar entidades
     Cuando consulto la información "Aviso"
     Entonces el campo "text" de la respuesta es "Se esconde en el Almacén"
 
-  @api @FR-014 @T04 @pending
+  @api @FR-014 @T04
   Escenario: Una ubicación con contenidas pide elegir
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Muelle" dentro de "Puerto Gris"

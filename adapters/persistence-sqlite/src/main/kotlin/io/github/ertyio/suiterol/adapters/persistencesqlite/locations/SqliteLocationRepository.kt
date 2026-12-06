@@ -12,6 +12,7 @@ import kotlin.uuid.Uuid
  * [LocationRepository] over the `location` and `location_type` tables of a campaign database
  * (plan 004 section 3). Writes join the transaction opened by the use case; instants are epoch millis.
  */
+@Suppress("TooManyFunctions")
 class SqliteLocationRepository(
     database: SuiteDatabase,
 ) : LocationRepository {
@@ -68,6 +69,18 @@ class SqliteLocationRepository(
     override fun all(): List<Location> = withTypes(queries.selectAll(::row).executeAsList())
 
     override fun allTypes(): List<String> = queries.distinctTypes().executeAsList()
+
+    override fun delete(id: Uuid) {
+        queries.deleteTypes(id.toString())
+        queries.deleteLocation(id.toString())
+    }
+
+    override fun moveChildren(
+        fromParentId: Uuid,
+        toParentId: Uuid?,
+    ) {
+        queries.reparentChildren(toParentId?.toString(), fromParentId.toString())
+    }
 
     override fun count(): Int = queries.countAll().executeAsOne().toInt()
 

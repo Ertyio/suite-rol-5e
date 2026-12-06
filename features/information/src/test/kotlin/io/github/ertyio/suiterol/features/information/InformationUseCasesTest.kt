@@ -16,11 +16,14 @@ import io.github.ertyio.suiterol.features.information.application.CreateInfoItem
 import io.github.ertyio.suiterol.features.information.application.DeleteInfoItem
 import io.github.ertyio.suiterol.features.information.application.EntityRenamed
 import io.github.ertyio.suiterol.features.information.application.GetInfoItem
+import io.github.ertyio.suiterol.features.information.application.InfoDeletionImpact
+import io.github.ertyio.suiterol.features.information.application.InfoDeletionLinks
 import io.github.ertyio.suiterol.features.information.application.InfoFilter
 import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
 import io.github.ertyio.suiterol.features.information.application.InfoItemDescriber
 import io.github.ertyio.suiterol.features.information.application.InfoItemNotFound
 import io.github.ertyio.suiterol.features.information.application.InfoItemRepository
+import io.github.ertyio.suiterol.features.information.application.InfoLinkTies
 import io.github.ertyio.suiterol.features.information.application.InfoSearchIndexer
 import io.github.ertyio.suiterol.features.information.application.LinkAbout
 import io.github.ertyio.suiterol.features.information.application.ListInfoItems
@@ -79,6 +82,21 @@ private class FakeIndexer : InfoSearchIndexer {
 
     override fun remove(ref: EntityRef) {
         documents.remove(ref)
+    }
+}
+
+/** The `links` removal as the fake sees it: it drops the `ABOUT` links of the item and records the call. */
+private class FakeDeletionLinks(
+    private val about: FakeAbout,
+) : InfoDeletionLinks {
+    val removed = mutableListOf<Uuid>()
+    var ties = InfoLinkTies(0, 0, 0, 0, 0, 0, 0)
+
+    override fun ties(itemId: Uuid): InfoLinkTies = ties
+
+    override fun removeAll(itemId: Uuid) {
+        removed += itemId
+        about.removeAll(itemId)
     }
 }
 
@@ -183,7 +201,9 @@ class InformationUseCasesTest {
     private val list = ListInfoItems(repository, about, plain)
     private val link = LinkAbout(repository, about, Direct, clock)
     private val unlink = UnlinkAbout(repository, about, Direct, clock)
-    private val delete = DeleteInfoItem(repository, indexer, about, Direct)
+    private val deletionLinks = FakeDeletionLinks(about)
+    private val delete = DeleteInfoItem(repository, indexer, deletionLinks, Direct)
+    private val deletionImpact = InfoDeletionImpact(get, deletionLinks)
 
     private fun names(filter: InfoFilter = InfoFilter()) = list(filter).map { it.displayName }
 
@@ -310,12 +330,26 @@ class InformationUseCasesTest {
     }
 
     @Test
+    fun `the deletion impact names the item and reports the counts of links without changing anything`() {
+        val id = create(NewInfoItem("Valther vende mapas", title = "Plan del muelle")).item.id
+        deletionLinks.ties = InfoLinkTies(0, 0, 0, 0, 2, 0, 3)
+        val impact = deletionImpact(id)
+        assertEquals("Plan del muelle", impact.name)
+        assertEquals(2, impact.ties.about)
+        assertEquals(3, impact.ties.mentionedIn)
+        assertEquals(emptyList(), deletionLinks.removed)
+        assertEquals(setOf(id), repository.rows.keys)
+        assertFailsWith<InfoItemNotFound> { deletionImpact(Uuid.random()) }
+    }
+
+    @Test
     fun `deleting removes the item, its links and its search document, and unknown ids fail`() {
         val elira = about.entity("Elira")
         val id = create(NewInfoItem("Texto", aboutEntityId = elira)).item.id
         delete(id)
         assertEquals(emptyMap(), repository.rows)
         assertEquals(emptySet(), about.links)
+        assertEquals(listOf(id), deletionLinks.removed)
         assertEquals(emptyMap(), indexer.documents)
         assertTrue(elira in about.known)
         assertFailsWith<InfoItemNotFound> { delete(id) }

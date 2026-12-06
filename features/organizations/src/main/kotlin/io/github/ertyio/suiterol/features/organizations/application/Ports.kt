@@ -26,6 +26,9 @@ interface OrganizationRepository {
     /** The distinct types in use (case variants may repeat). */
     fun allTypes(): List<String>
 
+    /** Removes the organization and its types; its links and search document are removed by the caller. */
+    fun delete(id: Uuid)
+
     fun count(): Int
 }
 

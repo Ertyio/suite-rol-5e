@@ -112,4 +112,17 @@ class SqliteNpcRepositoryTest {
             repository.update(cleared)
             assertEquals(cleared, repository.find(elira.id))
         }
+
+    @Test
+    fun `delete removes the NPC and its roles and leaves the others`() =
+        withRepository { repository ->
+            val elira = npc("Elira", roles = listOf("mercader")).also(repository::insert)
+            val brunilda = npc("Brunilda", roles = listOf("marinera")).also(repository::insert)
+            repository.delete(elira.id)
+            assertNull(repository.find(elira.id))
+            assertEquals(brunilda, repository.find(brunilda.id))
+            assertEquals(listOf("marinera"), repository.allRoles())
+            repository.delete(Uuid.random())
+            assertEquals(1, repository.count())
+        }
 }

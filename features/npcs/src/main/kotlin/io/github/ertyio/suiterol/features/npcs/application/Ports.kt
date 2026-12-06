@@ -26,6 +26,9 @@ interface NpcRepository {
     /** The distinct roles in use (case variants may repeat). */
     fun allRoles(): List<String>
 
+    /** Removes the NPC and its roles; its links and search document are removed by the caller. */
+    fun delete(id: Uuid)
+
     fun count(): Int
 }
 

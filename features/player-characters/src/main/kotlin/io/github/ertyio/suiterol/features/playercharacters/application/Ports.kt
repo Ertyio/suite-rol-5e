@@ -22,6 +22,9 @@ interface PcRepository {
     /** Every PC, in no particular order. */
     fun all(): List<PlayerCharacter>
 
+    /** Removes the PC; its links and search document are removed by the caller. */
+    fun delete(id: Uuid)
+
     fun count(): Int
 }
 
