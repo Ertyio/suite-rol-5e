@@ -27,6 +27,8 @@ interface Props {
   campaignId?: string;
   /** The entity whose sheet holds the field: it is never suggested for a mention of itself. */
   entityId?: string;
+  /** Shows the text without toolbar and without editing; mentions still open their sheets (spec 008 FR-017). */
+  readOnly?: boolean;
 }
 
 /**
@@ -44,6 +46,7 @@ export function RichTextEditor({
   error,
   campaignId,
   entityId,
+  readOnly = false,
 }: Props) {
   const { t } = useTranslation();
   // The last Markdown this editor emitted or received, to tell an outside change from an echo of its own.
@@ -67,6 +70,7 @@ export function RichTextEditor({
 
   const editor = useEditor({
     extensions,
+    editable: !readOnly,
     content: value,
     contentType: "markdown",
     editorProps: {
@@ -143,20 +147,22 @@ export function RichTextEditor({
       <MantineRichTextEditor
         editor={editor}
         labels={labels}
-        styles={{ content: { minHeight: 96 } }}
+        styles={{ content: { minHeight: readOnly ? 0 : 96 } }}
       >
-        <MantineRichTextEditor.Toolbar>
-          <MantineRichTextEditor.ControlsGroup>
-            <MantineRichTextEditor.H2 />
-            <MantineRichTextEditor.H3 />
-            <MantineRichTextEditor.Bold />
-            <MantineRichTextEditor.Italic />
-            <MantineRichTextEditor.BulletList />
-            <MantineRichTextEditor.OrderedList />
-            <MantineRichTextEditor.Link />
-            <MantineRichTextEditor.Unlink />
-          </MantineRichTextEditor.ControlsGroup>
-        </MantineRichTextEditor.Toolbar>
+        {!readOnly && (
+          <MantineRichTextEditor.Toolbar>
+            <MantineRichTextEditor.ControlsGroup>
+              <MantineRichTextEditor.H2 />
+              <MantineRichTextEditor.H3 />
+              <MantineRichTextEditor.Bold />
+              <MantineRichTextEditor.Italic />
+              <MantineRichTextEditor.BulletList />
+              <MantineRichTextEditor.OrderedList />
+              <MantineRichTextEditor.Link />
+              <MantineRichTextEditor.Unlink />
+            </MantineRichTextEditor.ControlsGroup>
+          </MantineRichTextEditor.Toolbar>
+        )}
         <MantineRichTextEditor.Content />
       </MantineRichTextEditor>
     </Input.Wrapper>

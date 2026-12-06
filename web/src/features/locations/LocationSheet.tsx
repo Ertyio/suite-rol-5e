@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
+import { CommonKnowledgeBlock } from "../../components/CommonKnowledgeBlock";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
@@ -251,6 +252,7 @@ function LocationForm({
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
+          <CommonKnowledgeBlock campaignId={campaignId} sourceId={location.id} />
           <TypesInput
             types={types}
             onChange={changeTypes}

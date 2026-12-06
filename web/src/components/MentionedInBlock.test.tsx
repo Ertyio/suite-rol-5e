@@ -109,6 +109,15 @@ describe("MentionedInBlock", () => {
     );
   });
 
+  it("names the field of a mention in a common knowledge block", async () => {
+    stubApi([
+      { source: source("ORGANIZATION", "o1", "Gremio de la Marea"), field: "commonKnowledge" },
+    ]);
+    open(`/campaigns/${campaignId}/npcs/${elira.id}`);
+    const block = await screen.findByRole("region", { name: "Mencionada en" });
+    expect(within(block).getByRole("listitem")).toHaveTextContent("conocimiento común");
+  });
+
   it("is not shown when nothing mentions the entity", async () => {
     stubApi([]);
     open(`/campaigns/${campaignId}/npcs/${elira.id}`);

@@ -251,4 +251,24 @@ describe("SearchOverlay", () => {
       expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/character-classes/k1`),
     );
   });
+
+  it("names the field of a match in a common knowledge block (spec 008 FR-019)", async () => {
+    stub([
+      {
+        type: "ORGANIZATION",
+        id: "o1",
+        name: "Gremio de la Marea",
+        approximate: false,
+        matchedField: "commonKnowledge",
+        fragment: [{ text: "tres golpes", highlighted: true }],
+      },
+    ]);
+    const user = userEvent.setup();
+    renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "golpes");
+    const options = await findResults();
+    expect(options[0]!).toHaveTextContent("Conocimiento común: tres golpes");
+  });
 });

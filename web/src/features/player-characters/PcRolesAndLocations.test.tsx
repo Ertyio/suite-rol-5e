@@ -69,6 +69,8 @@ function stubApi() {
       mine = mine.filter((c) => c.id !== classId);
       return new Response(null, { status: 204 });
     }
+    if (url.pathname === `${base}/player-characters/${pcId}/common-knowledge`)
+      return Response.json({ copies: [], sources: [] });
     if (url.pathname === `${base}/player-characters/${pcId}/frequented-locations`)
       return Response.json([
         {

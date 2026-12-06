@@ -290,7 +290,7 @@ Característica: Conocimiento común
     Y la fuente del elemento de tipo "ubicación" "Puerto Gris" figura como "Desactualizada"
     Y la fuente del elemento de tipo "organización" "Hermandad sin bloque" no figura
 
-  @ui @FR-011 @FR-012 @T06 @pending
+  @ui @FR-011 @FR-012 @T06
   Escenario: La fila muestra Añadir, Actualizar o al día
     Dado que abro la campaña "La Costa Rota" con el PJ "Kael" miembro de la organización "Gremio de la Marea" que tiene conocimiento común
     Cuando abro la ficha de "Kael" en la pestaña "Organizaciones"
@@ -402,7 +402,7 @@ Característica: Conocimiento común
     Y el PJ "Kael" figura en el bloque como "Al día"
     Y el PJ "Mira" figura en el bloque como "Desactualizado"
 
-  @ui @FR-014 @T06 @pending
+  @ui @FR-014 @T06
   Escenario: El diálogo ofrece Todos y Los activos
     Dado que abro la campaña "La Costa Rota" con la organización "Gremio de la Marea" con conocimiento común, los PJs "Kael" y "Mira" y el PJ inactivo "Lyra"
     Cuando abro la ficha de "Gremio de la Marea"
@@ -475,7 +475,7 @@ Característica: Conocimiento común
     Entonces el campo "text" de la respuesta es "Los miembros se saludan con tres golpes"
     Y la lista "assignees" de la respuesta tiene 1 elementos
 
-  @ui @FR-016 @FR-017 @T06 @pending
+  @ui @FR-016 @FR-017 @T06
   Escenario: El conocimiento común del PJ está plegado y tiene una pestaña por fuente
     Dado que abro la campaña "La Costa Rota" con el PJ "Kael" con copias de "Gremio de la Marea" y "Puerto Gris"
     Cuando abro la ficha de "Kael"

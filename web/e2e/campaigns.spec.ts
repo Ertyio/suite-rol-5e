@@ -31,7 +31,7 @@ test("the delete button enables only when the exact name is typed (FR-008)", asy
 
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByTestId("delete-contents")).toHaveText(
-    "Contiene 0 PJs, 2 PNJs, 1 ubicación, 0 organizaciones y 0 informaciones.",
+    "Contiene 0 PJs, 2 PNJs, 1 ubicación, 0 organizaciones, 0 clases u oficios y 0 informaciones.",
   );
   const submit = dialog.getByRole("button", { name: "Eliminar definitivamente" });
   await expect(submit).toBeDisabled();

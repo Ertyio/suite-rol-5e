@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import type { components } from "../../api/schema";
+import { CommonKnowledgeRowButton } from "../../components/CommonKnowledgeRowButton";
 import { EntitySelect, refLabel } from "../../components/EntitySelect";
 import { RelationItem } from "../../components/RelationItem";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
@@ -101,15 +102,22 @@ function AttitudeItem({
 function MembershipItem({
   campaignId,
   membership,
+  pcId,
   defaultOpen,
   onToggleStar,
   onRemove,
+  onError,
+  withKnowledge = false,
 }: {
   campaignId: string;
   membership: Membership;
+  pcId: string;
   defaultOpen?: boolean;
   onToggleStar: () => void;
   onRemove?: () => void;
+  onError?: (message: string) => void;
+  /** Shows the row button of the common knowledge (only in the "Organizaciones" tab, spec 008 FR-012). */
+  withKnowledge?: boolean;
 }) {
   const { t } = useTranslation();
   const name = refLabel(membership.organization);
@@ -120,6 +128,17 @@ function MembershipItem({
       starred={membership.highlighted}
       onToggleStar={onToggleStar}
       onRemove={onRemove}
+      actions={
+        withKnowledge ? (
+          <CommonKnowledgeRowButton
+            campaignId={campaignId}
+            pcId={pcId}
+            sourceId={membership.organization.id}
+            sourceName={name}
+            onError={onError}
+          />
+        ) : undefined
+      }
       testId="pc-membership"
       header={
         <>
@@ -208,6 +227,7 @@ export function HighlightsTab({
               key={membership.linkId}
               campaignId={campaignId}
               membership={membership}
+              pcId={pcId}
               defaultOpen
               onToggleStar={() => void highlight.toggle(membership.linkId, true)}
             />
@@ -335,6 +355,9 @@ export function OrganizationsTab({
               key={membership.linkId}
               campaignId={campaignId}
               membership={membership}
+              pcId={pcId}
+              onError={setMessage}
+              withKnowledge
               onToggleStar={() => void highlight.toggle(membership.linkId, membership.highlighted)}
               onRemove={() =>
                 void write(() => remove.mutateAsync(params(membership.organization.id)))
