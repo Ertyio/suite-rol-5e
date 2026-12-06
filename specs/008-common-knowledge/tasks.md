@@ -28,7 +28,7 @@ status: approved         # draft | approved | in-progress | done
 - **Depends on:** —
 - **Read first:** spec 008 §2, FR-001, FR-008, FR-011, FR-015-FR-017, NFR-001-NFR-003; plan 008 §1, §2.1-§2.3, §3, §4, §5; ADR-0015 §8; ADR-0016; `core/entity-graph/`; `features/organizations/` (the pattern for a new entity); `features/links/` (`MentionTokens`); `adapters/persistence-sqlite/src/main/sqldelight/`; `settings.gradle.kts`; `tests/architecture/`
 - **Scope:**
-  - `core/entity-graph`: plan §2.2 (`EntityType.CHARACTER_CLASS`, `LinkKind.HAS_CLASS`, PC as a `FREQUENTS` source, `MENTION` with classes, `MentionField.COMMON_KNOWLEDGE`), with KDoc and unit tests; update `MODULE.md` and the `.api` dump; only the compile fixes the new values force elsewhere (exhaustive `when`)
+  - `core/entity-graph`: plan §2.2 (`EntityType.CHARACTER_CLASS`, `LinkKind.HAS_CLASS`, PC as a `FREQUENTS` source, `MENTION` with classes, `MentionField.COMMON_KNOWLEDGE`), with KDoc and unit tests; update `MODULE.md` and the `.api` dump; only the compile fixes the new values force elsewhere (exhaustive `when`: today only `Composition.kt` and `SearchRoutes.kt`; the features' `when`s have an `else`; a fix needed anywhere else is reported, not made)
   - Gradle: the two modules of plan §2.1, registered in `settings.gradle.kts` and in the dependencies of `adapters/persistence-sqlite`, `adapters/rest` and `apps/api`
   - Migration `6.sqm` with plan §3; `1.sqm`-`5.sqm` untouched; the NFR-003 migration test (a version-5 database with every entity type and link kind migrates to 6 with every row kept)
   - `features/character-classes`: domain, use cases and ports of plan §2.3, with unit tests over fake ports
@@ -43,7 +43,7 @@ status: approved         # draft | approved | in-progress | done
   - `adapters/persistence-sqlite/build.gradle.kts`, `adapters/rest/build.gradle.kts`, `apps/api/build.gradle.kts`
   - `adapters/persistence-sqlite/src/main/sqldelight/migrations/6.sqm`, `adapters/persistence-sqlite/src/main/sqldelight/**/{characterClass,commonKnowledge,playerCharacter}.sq`
   - `adapters/persistence-sqlite/src/main/kotlin/`, `adapters/persistence-sqlite/src/test/`
-  - `tests/architecture/`, `features/*/src/main/kotlin/**/*.kt`, `adapters/rest/src/main/kotlin/**/*.kt`, `apps/api/src/main/kotlin/**/*.kt`, `openapi/openapi.json`, `web/src/api/schema.d.ts`
+  - `tests/architecture/`, `adapters/rest/src/main/kotlin/**/*.kt`, `apps/api/src/main/kotlin/**/*.kt`, `openapi/openapi.json`, `web/src/api/schema.d.ts`
 - **Done when:**
   - [ ] `scripts/test.sh core`, `scripts/test.sh features/character-classes`, `scripts/test.sh features/knowledge`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0 (earlier scenarios unchanged and passing)
   - [ ] The report lists every file outside the two new modules that changed only for a compile fix
@@ -79,8 +79,8 @@ status: approved         # draft | approved | in-progress | done
 - **Depends on:** T01, T02
 - **Read first:** spec 008 §4 (FR-001-FR-004, FR-008-FR-011, FR-014-FR-020), NFR-004, §8; plan 008 §1, §2.3-§2.5, §4, §5; spec 007 FR-016; `features/character-classes/`, `features/knowledge/` (T01); the application layers of `features/{organizations,locations,player-characters,links,search}`; `apps/api/src/main/kotlin/io/github/ertyio/suiterol/api/Composition.kt`; `apps/api/src/test/kotlin/io/github/ertyio/suiterol/api/SearchPerformanceTest.kt`; `adapters/rest/src/main/kotlin/io/github/ertyio/suiterol/rest/`; the T02 feature files
 - **Scope:**
-  - `apps/api`: wiring of plan §2.4 for classes and knowledge (describer, `TextMentions`, `SourceReindex`, `MentionedTexts` for `COMMON_KNOWLEDGE`, deletion ports, `TransactionRunner`); `PcKnowledgeSources` wired to an empty answer until T04
-  - `organizations`, `locations`, `player-characters` and `links`: the T03 parts of plan §2.3 (block text and emphasis in the search documents, reindex use cases, the knowledge calls in deletion and its impact, `links.roles` in `LinkCounts`)
+  - `apps/api`: wiring of plan §2.4 for classes and knowledge (describer, `TextMentions`, `SourceReindex` through the existing `SearchReindexer`, `MentionedTexts` read and write for `COMMON_KNOWLEDGE`, deletion ports, `TransactionRunner`); `PcKnowledgeSources` wired to an empty answer until T04
+  - `organizations`, `locations`, `player-characters` and `links`: the T03 parts of plan §2.3 (block text and emphasis in every search document of a source: describer, create, update, text rewrite; the knowledge calls in deletion and its impact, `links.roles` in `LinkCounts`)
   - `features/search`: the weak-field rule of plan §2.3, the `CHARACTER_CLASS` type and the `commonKnowledge` field and fragment; spec 007 FR-016 tests unchanged and passing
   - REST (plan §2.5): classes, blocks, copies, the PC's common knowledge (without the classes route), impact and contents; the `no-common-knowledge` problem; regenerate the contract files
   - `SearchPerformanceTest` (plan §4): classes, blocks and copies seeded; copy one block to 50 PCs and read a PC with 30 copies; print the medians
@@ -100,11 +100,10 @@ status: approved         # draft | approved | in-progress | done
 
 - **Branch / worktree:** `task/008-common-knowledge/04-roles-backend` (create with `scripts/branch.sh task 008-common-knowledge 04-roles-backend`)
 - **Agent / model tier:** implementer · Sonnet
-- **Depends on:** T03 (runs in parallel with T05)
-- **Read first:** spec 008 FR-002, FR-005-FR-007, FR-012, FR-013, §8; plan 008 §2.3 (T04 rows), §2.5 (holders, roles, known locations, PC), §7 (T05 ∥ T04); spec 004 FR-031 (NPCs found by their locations); `features/links/` (frequents, memberships); `features/player-characters/`, `features/npcs/` (roles); `features/knowledge/` (`PcKnowledgeSources`, `UpdatePcClasses`); `apps/api/src/main/kotlin/io/github/ertyio/suiterol/api/Composition.kt`; `tests/acceptance/features/player-characters/roles-and-known-locations.feature`
+- **Depends on:** T03
+- **Read first:** spec 008 FR-002, FR-005-FR-007, FR-012, FR-013, §8; plan 008 §2.3 (T04 rows), §2.5 (holders, roles, known locations, PC), §7; spec 004 FR-031 (NPCs found by their locations); `features/links/` (frequents, memberships); `features/player-characters/`, `features/npcs/` (roles); `features/knowledge/` (`PcKnowledgeSources`, `UpdatePcClasses`); `apps/api/src/main/kotlin/io/github/ertyio/suiterol/api/Composition.kt`; `tests/acceptance/features/player-characters/roles-and-known-locations.feature`
 - **Scope:**
-  - **First**, before any code: write the contracts of plan §2.5 that T05 needs (roles, classes of a character, holders, PC frequents) at the top of your report draft, and keep them unchanged or say what changed
-  - `player-characters`: `roles` with `pc_role`, the union suggestions through `CampaignRoles`, and the search document with roles and known locations; `npcs`: the union suggestions
+  - `player-characters`: `roles` with `pc_role`, the union suggestions through `CampaignRoles`, and the search document with roles and known locations; renaming or moving a location reindexes the PCs that know it (as `LocationRenamedOrMoved` does for NPCs in `Composition.kt`); `npcs`: the union suggestions
   - `links`: `SetClass`, `UnsetClass`, `ClassesOf`, `ClassHolders`, PC frequents with reindexing, `KnowledgeSourcesOf`; unit tests
   - `apps/api`: `PcKnowledgeSources` wired to `KnowledgeSourcesOf`; `POST /player-characters/{pcId}/common-knowledge/classes`
   - REST (plan §2.5) and the regenerated contract files
@@ -123,13 +122,13 @@ status: approved         # draft | approved | in-progress | done
 
 - **Branch / worktree:** `task/008-common-knowledge/05-classes-web` (create with `scripts/branch.sh task 008-common-knowledge 05-classes-web`)
 - **Agent / model tier:** implementer · Sonnet
-- **Depends on:** T03 (runs in parallel with T04; uses the T04 contracts its brief gives)
+- **Depends on:** T04 (the typed web client needs the routes T03 and T04 regenerate)
 - **Read first:** spec 008 FR-001-FR-007, NFR-006; plan 008 §2.5, §2.6 (T05 rows), §5; `web/src/app/CampaignShell.tsx`, `web/src/app/router.tsx`, `web/src/app/createEntityDialogs.tsx`; `web/src/features/organizations/` (the pattern for a section); `web/src/features/npcs/RolesInput.tsx`, `web/src/features/npcs/NpcSheet.tsx`, `web/src/features/npcs/FrequentedLocations.tsx`; `web/src/features/player-characters/`; `web/src/components/` (`DeleteEntityDialog`, `MentionedInBlock`, `DuplicateNameDialog`, `EntitySelect`); `web/src/features/search/`; `tests/acceptance/features/character-classes/character-classes.feature`, `tests/acceptance/features/player-characters/roles-and-known-locations.feature`
 - **Scope:**
   - `web/src/features/character-classes/` and the navigation entry (plan §2.6), with a slot for the T06 block
   - `RolesInput` moved to `web/src/components/` with class suggestions, creation and chips (plan §2.6); the NPC sheet and the PC "Ficha" tab use it
   - The PC tab "Ubicaciones conocidas (n)"
-  - The search type filter and badge for "Clase u oficio"
+  - The search type filter and badge for "Clase u oficio"; a class opens its own sheet from search, mentions, mention suggestions and "Mencionada en" (`useOpenEntity` and `MentionedInBlock` fall back to the location sheet for an unknown type today)
   - Vitest tests for each; Playwright specs for the `@T05` scenarios; remove their `@pending`
 - **Out of scope:** blocks, copies and their buttons (T06); backend changes (report any gap).
 - **Allowed files:**

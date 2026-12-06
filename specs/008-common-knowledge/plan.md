@@ -22,7 +22,9 @@ documentation touches are done by the orchestrator.
     ports wired in `apps/api`.
 - **Blocks live in `knowledge`, but are indexed with their source.**
   - Organizations, locations and classes build their search document with the block text, read through a port.
-  - Saving a block asks the source's owner to reindex, through a port dispatched by type in `apps/api`.
+  - Saving a block reindexes its source through the port `SourceReindex`, wired in `apps/api` to the existing
+    describer-based `SearchReindexer`. Every search document of a source includes its block: the describer and
+    every `toSearchDocument` call of create, update and text rewrite.
 - **"Outdated" ignores mention names.** A copy is outdated when its text differs from the block, with every token
   reduced to its id (`@[Elira](entity:x)` → `@(entity:x)`). Renaming a mentioned entity rewrites the block's tokens
   (spec 007), but must not mark every copy outdated (FR-015).
@@ -50,7 +52,7 @@ documentation touches are done by the orchestrator.
 4. **T04 Roles and known locations backend:**
    - roles for PCs;
    - the `HAS_CLASS` links of PCs and NPCs and the "La tienen" read;
-   - `FREQUENTS` for PCs and their search document;
+   - `FREQUENTS` for PCs and their search document, reindexed when a known location is renamed or moved;
    - the PC's knowledge sources, so FR-012 and FR-013 work.
 5. **T05 Web: classes, roles and known locations:**
    - the "Clases y oficios" section and sheet;
@@ -96,15 +98,16 @@ Then the owner's manual test of every FR (NFR-010), then the review.
 |---------|----------------|---------------------|
 | `character-classes` (T01, wired in T03) | `CharacterClass(id, name, createdAt, updatedAt)` | **Use cases:** `CreateCharacterClass` (name required, unique by `NameKey`, `duplicate-name` problem as spec 004); `RenameCharacterClass`; `ListCharacterClasses` (alphabetical by `NameKey`); `GetCharacterClass`; `CharacterClassDescriber`; `CharacterClassDeletionImpact` and `DeleteCharacterClass` (the organization pattern of spec 007). **Ports:** its repository; `CharacterClassSearchIndexer`; `EntityRenamed` (the rename cascade of spec 007); `CharacterClassCommonKnowledge` (`text(id)` and `emphasis(id)`, for the search document); `CharacterClassDeletionLinks` (ties and removeAll, as organizations); `CharacterClassKnowledge` (`copiesKept(id): Int` and `sourceRemoved(id, lastName)`); `CharacterClassDocumentRemover`. |
 | `knowledge` (T01, wired in T03, T04) | `CommonKnowledgeBlock(source: EntityRef, text, updatedAt)`; `CommonKnowledgeCopy(pc: Uuid, source: EntityRef, sourceName, text, copiedAt)` | **Domain:** `KnowledgeText.sameKnowledge(a, b)` compares two Markdown texts with every token reduced to its id (pure, unit-tested). **Use cases:** `SaveBlock(source, markdown?)`: the source must exist and be an organization, a location or a class (else 400 or 404); blank means delete; it syncs mentions through `TextMentions` (field `COMMON_KNOWLEDGE`), stores the canonical text and calls `SourceReindex.reindex(source)`, all in one transaction. `GetBlock(source)`: the text and the assignees, each `UP_TO_DATE` or `OUTDATED`. `CopyToPcs(source, pcIds)`: FR-011 and FR-014 in one transaction; an unknown PC gives 404 and changes nothing; a source with no block gives 409 `no-common-knowledge`. `UpdatePcClasses(pcId)`: FR-013, through the `PcKnowledgeSources` port. `PcCommonKnowledge(pcId)`: the copies, with the current name if the source exists, and `outdated`; plus the state of every related source that has a block (`MISSING`, `OUTDATED` or `UP_TO_DATE`, from `PcKnowledgeSources`). `RemoveCopy(pcId, sourceId)`. `RewriteBlockText(source, markdown)`: for `MentionedTexts`; it does not touch `updatedAt`. **Deletion:** `SourceRemoved(source, lastName)` deletes the block and its `MENTION` links and freezes the name in the copies; `PcRemoved(pcId)` deletes its copies; `CopiesKept(source)` and `CopiesOf(pc)` count for the impact. **Ports:** `TextMentions`, `SourceReindex`, `PcKnowledgeSources(pcId) → {organizations, locations, classes}` (→ `links`), `KnowledgeDirectory` (summaries and existence through `EntityDirectory`), and its repository. |
-| `organizations`, `locations` (T03) | — | Each declares `<Entity>CommonKnowledge` (`text(id)` and `emphasis(id)`), read in `toSearchDocument` as the fields `commonKnowledge` (Markdown) and `commonKnowledgeEmphasis`. Each also declares `<Entity>Knowledge` (`copiesKept` and `sourceRemoved`), used in its deletion impact and in `Delete<Entity>`. Each gets a `Reindex<Entity>(id)` use case, unless one exists already. |
-| `player-characters` (T03, T04) | `roles` (T04) | **T03:** `DeletePlayerCharacter` calls `PcKnowledge.pcRemoved(id)`, and its impact counts the copies. **T04:** `PlayerCharacter.roles`, stored in `pc_role` like `npc_role`; create and patch accept `roles`; `GET /player-characters/roles?prefix=` suggests roles through a port `CampaignRoles` wired to the union of PC and NPC roles; the search document gains `tags` (roles) and `locations` (known locations, through a port, as NPCs). |
+| `organizations`, `locations` (T03) | — | Each declares `<Entity>CommonKnowledge` (`text(id)` and `emphasis(id)`), read in `toSearchDocument` as the fields `commonKnowledge` (Markdown) and `commonKnowledgeEmphasis`, in every call: the describer, create, update and text rewrite, so no write drops the block from the index. Each also declares `<Entity>Knowledge` (`copiesKept` and `sourceRemoved`), used in its deletion impact and in `Delete<Entity>`. No reindex use case is needed: `SourceReindex` uses the existing `SearchReindexer` of `apps/api`, which rebuilds a document from its describer. |
+| `player-characters` (T03, T04) | `roles` (T04) | **T03:** `DeletePlayerCharacter` calls `PcKnowledge.pcRemoved(id)`, and its impact counts the copies. **T04:** `PlayerCharacter.roles`, stored in `pc_role` like `npc_role`; create and patch accept `roles`; `GET /player-characters/roles?prefix=` suggests roles through a port `CampaignRoles` wired to the union of PC and NPC roles; the search document gains `tags` (roles) and `locations` (known locations, through a port, as NPCs); renaming or moving a location reindexes the PCs that know it, as `LocationRenamedOrMoved` does for NPCs. |
 | `npcs` (T04) | — | Its role suggestions use the same union (`CampaignRoles`). |
 | `links` (T03, T04) | `HAS_CLASS`, PC `FREQUENTS` | **T03:** `LinkCounts` adds `roles` (`HAS_CLASS` links) for the impact; `RemoveEntityLinks` already removes every kind. **T04:** `SetClass` / `UnsetClass(character: EntityRef, classId)` and `ClassesOf(character)`; `ClassHolders(classId)` ("La tienen", FR-002); `AddPcFrequents` / `RemovePcFrequents` / `PcFrequents` (as NPCs; `FrequentsChanged` reindexes the PC); `KnowledgeSourcesOf(pcId)` (memberships, frequents and classes, for `PcKnowledgeSources`). |
 | `search` (T03) | weak fields | `WEAK_FIELDS = {"text" of INFORMATION, "commonKnowledge"}` and `EMPHASIS_FIELDS = {"emphasis" → "text", "commonKnowledgeEmphasis" → "commonKnowledge"}`. A hit is weak when every matched field is weak. The partition and the store's ordering use this rule instead of `type == INFORMATION && !strong`. The behaviour of spec 007 FR-016 is unchanged. |
 
 **Why `SourceReindex` and `MentionedTexts` dispatch in `apps/api`:** `knowledge` must reindex three owners and
-import none. `MentionedTexts` (spec 007) gains one rule: field `COMMON_KNOWLEDGE` goes to
-`knowledge.RewriteBlockText`, whatever the source's type.
+import none. `MentionedTexts` (spec 007) gains one rule, checked before the type: field `COMMON_KNOWLEDGE` is read
+from the block (`GetBlock`) and written with `knowledge.RewriteBlockText`, whatever the source's type. The rename
+cascade and the deletion of a mentioned entity both read the text before rewriting it.
 
 ### 2.4 Composition root and REST
 
@@ -126,7 +129,7 @@ Every task that changes routes regenerates `openapi/openapi.json` and `web/src/a
 | Holders (T04) | `GET /character-classes/{id}/holders` → `[{id, type: PC\|NPC, name, disambiguator?}]`, alphabetical |
 | Block (T03) | `GET /common-knowledge/blocks/{sourceId}` → `{source: {id, type, name}, text?, updatedAt?, assignees: [{pcId, name, state}]}`. `PUT /common-knowledge/blocks/{sourceId} {text}` returns the same shape, with the canonical text; a blank text deletes the block. An unknown source gives 404; a source of another type gives 400. |
 | Copies (T03) | `POST /common-knowledge/copies {sourceId, pcIds: [..]}` → 200 with the block shape (FR-011, FR-012, FR-014) |
-| PC (T03, extended by T04) | `GET /player-characters/{pcId}/common-knowledge` → `{copies: [{source: {id, type, name, exists}, text, copiedAt, outdated}], sources: [{sourceId, state}]}`. `sources` is empty until T04. `POST /player-characters/{pcId}/common-knowledge/classes` → the same shape (FR-013, T04). `DELETE /player-characters/{pcId}/common-knowledge/{sourceId}` → 204 |
+| PC (T03, extended by T04) | `GET /player-characters/{pcId}/common-knowledge` → `{copies: [{source: {id, type, name, exists}, text, copiedAt, outdated}], sources: [{sourceId, type, state}]}`. `sources` is empty until T04. `POST /player-characters/{pcId}/common-knowledge/classes` → the same shape (FR-013, T04). `DELETE /player-characters/{pcId}/common-knowledge/{sourceId}` → 204 |
 | Roles (T04) | PC `POST`/`PATCH` accept `roles: [..]` and the PC shape returns them. `GET /player-characters/roles?prefix=` and the NPC route return the union. `GET`/`PUT`/`DELETE /{npcs\|player-characters}/{id}/classes/{classId}`; `GET` lists `[{id, name}]` |
 | Known locations (T04) | `GET`/`PUT`/`DELETE /player-characters/{pcId}/frequents/{locationId}`, with the shape of the NPC routes |
 | Impact (T03) | The shape of spec 007 gains `links.roles` and `commonKnowledgeCopies`, which is "kept" for sources and "deleted" for a PC. A type that cannot have a count answers 0. |
@@ -209,9 +212,10 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence. T07 adds no scen
 - **Order:**
   - T01 first, with T02 in parallel from the start;
   - T03 after T01 and T02;
-  - T04 after T03, with T05 in parallel (T05 needs only the T03 class routes, and the T04 contract for roles and
-    frequents, which T04 publishes first in its report);
-  - T06 after T04 and T05;
+  - T04 after T03;
+  - T05 after T04: the web client is typed from `web/src/api/schema.d.ts`, so T05 needs the regenerated routes of
+    T03 and T04 (second reading, 2026-12-06: the earlier T04 ∥ T05 split did not hold);
+  - T06 after T05;
   - T07 last.
 
   At most two Gradle-heavy agents at the same time.
@@ -219,8 +223,6 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence. T07 adds no scen
   - `core/**`, `6.sqm`, `settings.gradle.kts` and the module build files only in T01;
   - `Composition.kt`, the routes and the contract: T03, then T04;
   - `es.json`, `web/src/components/` and the PC sheet: T05, then T06.
-- **T05 ∥ T04 risk:** if T04's role or frequents contract changes after T05 starts, the orchestrator adapts the
-  web call at merge time (a small fix).
 - **Briefs:** from `docs/templates/agent-brief.md`, with the Bash-write rule and the known failures (the Vitest
   timeouts of review 007 F3: rerun once before reporting a failure).
 - **The orchestrator does itself:**
