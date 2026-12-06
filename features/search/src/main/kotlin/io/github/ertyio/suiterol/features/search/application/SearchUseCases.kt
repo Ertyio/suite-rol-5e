@@ -84,26 +84,28 @@ class SearchEntities(
 
         fun List<IndexHit>.kept() = filter { (!namesOnly || it.field in NAME_GROUP) && it.ref.id != exclude }
 
+        // The store already puts weak information items last (FR-016); approximate hits are still looked for while
+        // the strong exact hits do not fill the limit, and they go before the weak items.
         val prefixes = words.map { listOf(TermAlternative(it, prefix = true)) }
         val exact = store.find(prefixes, NAME_GROUP, wanted, types).kept()
-        val results = exact.take(limit).map { it to false }
+        val strongExact = if (namesOnly) exact.size else exact.count { !it.isWeakInformation() }
         val approximate =
-            if (results.size >= limit) {
-                emptyList()
-            } else {
-                approximateOnly(words, exact, types, wanted).kept().take(limit).map { it to true }
-            }
-        val ranked = (results + approximate).take(limit)
+            if (strongExact >= limit) emptyList() else approximateOnly(words, exact, types, wanted).kept()
+        val ranked = exact.map { it to false } + approximate.map { it to true }
         val ordered = if (namesOnly) ranked else weakInformationLast(ranked)
-        return withSummaries(ordered.map { (hit, approximate) -> hit.toResult(approximate) })
+        return withSummaries(ordered.take(limit).toResults())
     }
+
+    private fun List<Pair<IndexHit, Boolean>>.toResults() = map { (hit, approximate) -> hit.toResult(approximate) }
+
+    private fun IndexHit.isWeakInformation() = ref.type == EntityType.INFORMATION && !strong
 
     /**
      * Spec 007 FR-016: a stable partition that moves the information items with no strong match (a name field or a
      * word in bold) after every other result, approximate ones included; each group keeps its order.
      */
     private fun weakInformationLast(ranked: List<Pair<IndexHit, Boolean>>): List<Pair<IndexHit, Boolean>> {
-        val (weak, rest) = ranked.partition { (hit, _) -> hit.ref.type == EntityType.INFORMATION && !hit.strong }
+        val (weak, rest) = ranked.partition { (hit, _) -> hit.isWeakInformation() }
         return rest + weak
     }
 

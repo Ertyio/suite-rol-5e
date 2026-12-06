@@ -176,4 +176,4 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/information/information-view.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/search`, `scripts/test.sh features/information`, `scripts/test.sh adapters/markdown`, `scripts/test.sh apps/api`, `scripts/test.sh web`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T07` scenario is `@pending`
-- **Status:** todo
+- **Status:** done

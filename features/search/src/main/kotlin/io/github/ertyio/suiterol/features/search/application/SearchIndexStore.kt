@@ -42,7 +42,8 @@ interface SearchIndexStore {
      * the others, each group by relevance. One hit per entity: for the name group any of its [nameFields]
      * (parts may be empty), otherwise the best field outside [nameFields] with its highlighted parts (the `emphasis`
      * field only when no other field matches). [IndexHit.strong] tells that a word matches in a name field or in
-     * `emphasis`.
+     * `emphasis`. Information items without a strong match come after every other hit (spec 007 FR-016), so the
+     * [limit] never keeps one in place of a later hit.
      * Only entities whose type is in [types] (every type when empty), applied before the [limit]. At most [limit] hits.
      */
     fun find(

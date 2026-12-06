@@ -73,12 +73,18 @@ class SqliteSearchIndexStore(
                 )
             }
         }
-        // Name group first, then the best relevance; the sort is stable, so ties keep the order of the rows.
+        // Information items without a strong match last (spec 007 FR-016), then the name group first, then the best
+        // relevance; the sort is stable, so ties keep the order of the rows.
         val hits =
             candidates.entries
                 .filter { it.value.matchesEveryWord() }
-                .sortedWith(compareBy({ !it.value.allInName() }, { it.value.score() }))
-                .take(limit)
+                .sortedWith(
+                    compareBy(
+                        { it.key.type == EntityType.INFORMATION && !it.value.strong },
+                        { !it.value.allInName() },
+                        { it.value.score() },
+                    ),
+                ).take(limit)
         val labels = labelsOf(hits.map { it.key })
         return hits
             .map { (ref, candidate) ->

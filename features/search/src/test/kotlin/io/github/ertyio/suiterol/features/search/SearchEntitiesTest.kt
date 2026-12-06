@@ -62,7 +62,10 @@ internal class FakeStore : SearchIndexStore {
                 val disambiguator = fields.firstOrNull { it.key == "disambiguator" }?.text
                 IndexHit(ref, name, disambiguator, row.key, listOf(FragmentPart(row.text, true)), strong)
             }
-        return hits.sortedBy { it.field !in nameFields }.take(limit)
+        return hits
+            .sortedWith(
+                compareBy({ it.ref.type == EntityType.INFORMATION && !it.strong }, { it.field !in nameFields }),
+            ).take(limit)
     }
 
     private fun matches(
@@ -320,6 +323,14 @@ class SearchEntitiesTest {
             listOf(bold, first, second),
             search("tesoro", types = setOf(EntityType.INFORMATION)).map { it.ref },
         )
+    }
+
+    @Test
+    fun `weak information items never take the place of a later result within the limit`() {
+        val weak = (1..3).map { addInformation("tesoro numero $it") }
+        val bran = add("Bran", description = "guarda el tesoro")
+        val ines = add("Ines", description = "busca el tesoro")
+        assertEquals(listOf(bran, ines, weak[0]), search("tesoro", limit = 3).map { it.ref })
     }
 
     @Test
