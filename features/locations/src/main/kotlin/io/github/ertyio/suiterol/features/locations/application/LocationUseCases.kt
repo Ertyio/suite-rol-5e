@@ -113,6 +113,7 @@ private fun validate(
 class CreateLocation(
     private val repository: LocationRepository,
     private val indexer: LocationSearchIndexer,
+    private val knowledge: LocationCommonKnowledge,
     private val mentions: TextMentions,
     private val transactions: TransactionRunner,
     private val clock: Clock,
@@ -142,7 +143,7 @@ class CreateLocation(
                     mentions.sync(id, MentionField.SECRET, valid.secret),
                 )
             repository.insert(location)
-            indexer.index(location.toSearchDocument())
+            indexer.index(searchDocumentOf(location, knowledge))
             repository.detailsOf(location)
         }
     }
@@ -178,6 +179,7 @@ class LocationTree(
 class UpdateLocation(
     private val repository: LocationRepository,
     private val indexer: LocationSearchIndexer,
+    private val knowledge: LocationCommonKnowledge,
     private val mentions: TextMentions,
     private val entityRenamed: EntityRenamed,
     private val transactions: TransactionRunner,
@@ -220,7 +222,7 @@ class UpdateLocation(
                     updatedAt = clock.now(),
                 )
             repository.update(updated)
-            indexer.index(updated.toSearchDocument())
+            indexer.index(searchDocumentOf(updated, knowledge))
             if (nameChanged(current, updated)) entityRenamed.renamed(id)
             if (nameChanged(current, updated) || updated.parentId != current.parentId) renamedOrMoved.changed(id)
             repository.detailsOf(updated)
@@ -267,6 +269,7 @@ class UpdateLocation(
 class RewriteLocationText(
     private val repository: LocationRepository,
     private val indexer: LocationSearchIndexer,
+    private val knowledge: LocationCommonKnowledge,
     private val transactions: TransactionRunner,
 ) {
     /** Throws [LocationNotFound], or [IllegalArgumentException] for a [field] a location has no text for. */
@@ -284,7 +287,7 @@ class RewriteLocationText(
                     else -> throw IllegalArgumentException("A location has no text '${field.stored}'")
                 }
             repository.update(rewritten)
-            indexer.index(rewritten.toSearchDocument())
+            indexer.index(searchDocumentOf(rewritten, knowledge))
         }
     }
 }

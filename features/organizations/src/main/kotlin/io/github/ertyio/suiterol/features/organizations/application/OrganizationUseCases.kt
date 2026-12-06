@@ -88,6 +88,7 @@ private fun validate(
 class CreateOrganization(
     private val repository: OrganizationRepository,
     private val indexer: OrganizationSearchIndexer,
+    private val knowledge: OrganizationCommonKnowledge,
     private val mentions: TextMentions,
     private val transactions: TransactionRunner,
     private val clock: Clock,
@@ -115,7 +116,7 @@ class CreateOrganization(
                     now,
                 )
             repository.insert(organization)
-            indexer.index(organization.toSearchDocument())
+            indexer.index(searchDocumentOf(organization, knowledge))
             organization
         }
     }
@@ -141,6 +142,7 @@ class ListOrganizations(
 class UpdateOrganization(
     private val repository: OrganizationRepository,
     private val indexer: OrganizationSearchIndexer,
+    private val knowledge: OrganizationCommonKnowledge,
     private val organizationRenamed: OrganizationRenamed,
     private val mentions: TextMentions,
     private val entityRenamed: EntityRenamed,
@@ -180,7 +182,7 @@ class UpdateOrganization(
                     updatedAt = clock.now(),
                 )
             repository.update(updated)
-            indexer.index(updated.toSearchDocument())
+            indexer.index(searchDocumentOf(updated, knowledge))
             if (current.name != updated.name || current.disambiguator != updated.disambiguator) {
                 organizationRenamed.renamed(id)
                 entityRenamed.renamed(id)
@@ -210,6 +212,7 @@ class UpdateOrganization(
 class RewriteOrganizationText(
     private val repository: OrganizationRepository,
     private val indexer: OrganizationSearchIndexer,
+    private val knowledge: OrganizationCommonKnowledge,
     private val transactions: TransactionRunner,
 ) {
     /** Throws [OrganizationNotFound], or [IllegalArgumentException] for a [field] an organization has no text for. */
@@ -227,7 +230,7 @@ class RewriteOrganizationText(
                     else -> throw IllegalArgumentException("An organization has no text '${field.stored}'")
                 }
             repository.update(rewritten)
-            indexer.index(rewritten.toSearchDocument())
+            indexer.index(searchDocumentOf(rewritten, knowledge))
         }
     }
 }

@@ -415,7 +415,7 @@ Característica: Eliminar entidades
 
   # --- Conocimiento común (spec 008 FR-020) ---
 
-  @spec-008 @api @FR-020 @T03 @pending
+  @spec-008 @api @FR-020 @T03
   Escenario: El resumen cuenta las copias que se conservan
     Dado que existe la organización "Gremio de la Marea"
     Y que existe la ubicación "Puerto Gris"
@@ -434,7 +434,7 @@ Característica: Eliminar entidades
     Cuando consulto el impacto de eliminar el elemento de tipo "PNJ" "Elira"
     Entonces el campo "commonKnowledgeCopies" de la respuesta es el número 0
 
-  @spec-008 @api @FR-020 @T03 @pending
+  @spec-008 @api @FR-020 @T03
   Escenario: Eliminar una fuente no cambia el recuento de copias
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -446,7 +446,7 @@ Característica: Eliminar entidades
     Y consulto el impacto de eliminar el elemento de tipo "PJ" "Kael"
     Entonces el campo "commonKnowledgeCopies" de la respuesta es el número 1
 
-  @spec-008 @api @FR-020 @T03 @pending
+  @spec-008 @api @FR-020 @T03
   Escenario: Eliminar un PJ borra sus copias
     Dado que existe la organización "Gremio de la Marea"
     Y que existe la ubicación "Puerto Gris"

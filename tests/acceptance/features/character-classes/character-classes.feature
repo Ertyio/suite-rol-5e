@@ -18,7 +18,7 @@ Característica: Clases y oficios
 
   # --- La lista y la creación (FR-001) ---
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Crear una clase u oficio
     Cuando creo la clase u oficio "Pícaro"
     Entonces la respuesta tiene el estado 201
@@ -27,7 +27,7 @@ Característica: Clases y oficios
     Cuando consulto la lista de clases y oficios
     Entonces la lista contiene a "Pícaro"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: No se repite el nombre de una clase u oficio
     Dado que existe la clase u oficio "Pícaro"
     Cuando creo la clase u oficio "picaro"
@@ -37,7 +37,7 @@ Característica: Clases y oficios
     Cuando consulto la lista de clases y oficios
     Entonces la respuesta tiene 1 elementos
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: No se crea una clase u oficio sin nombre
     Cuando intento crear un elemento de tipo "clase u oficio" con el nombre " "
     Entonces la respuesta tiene el estado 400
@@ -46,7 +46,7 @@ Característica: Clases y oficios
     Cuando consulto la lista de clases y oficios
     Entonces la respuesta es una lista vacía
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: La lista va por orden alfabético sin mirar mayúsculas ni acentos
     Dado que existe la clase u oficio "Pícaro"
     Y que existe la clase u oficio "bardo"
@@ -59,7 +59,7 @@ Característica: Clases y oficios
       | Clérigo    |
       | Pícaro     |
 
-  @api @FR-001 @FR-002 @T03 @pending
+  @api @FR-001 @FR-002 @T03
   Escenario: Renombrar una clase u oficio
     Dado que existe la clase u oficio "Pícaro"
     Y que existe la clase u oficio "Bardo"
@@ -101,7 +101,7 @@ Característica: Clases y oficios
 
   # --- Búsqueda, menciones y contenidos (FR-003) ---
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Buscar una clase u oficio
     Dado que existe la clase u oficio "Pícaro"
     Y que existe el PNJ "Picarón"
@@ -112,7 +112,7 @@ Característica: Clases y oficios
     Entonces los resultados incluyen a "Pícaro"
     Y los resultados no incluyen a "Picarón"
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Mencionar una clase u oficio
     Dado que existe la clase u oficio "Pícaro"
     Y que existe el PNJ "Valther"
@@ -124,7 +124,7 @@ Característica: Clases y oficios
     Entonces la lista de menciones tiene 1 filas
     Y la lista de menciones incluye a "Valther" de tipo "PNJ" en "descripción"
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Los contenidos de la campaña cuentan las clases y oficios
     Dado que existe la clase u oficio "Pícaro"
     Y que existe la clase u oficio "Bardo"
@@ -171,7 +171,7 @@ Característica: Clases y oficios
     Cuando consulto la lista de clases y oficios
     Entonces la respuesta es una lista vacía
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Eliminar una clase u oficio conserva las copias
     Dado que existe la clase u oficio "Pícaro"
     Y que existe el PJ "Borin"

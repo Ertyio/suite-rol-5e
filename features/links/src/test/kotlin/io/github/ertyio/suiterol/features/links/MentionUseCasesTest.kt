@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
 import io.github.ertyio.suiterol.features.links.application.FindEntity
 import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
+import io.github.ertyio.suiterol.features.links.domain.Link
 import io.github.ertyio.suiterol.features.links.domain.MentionTokens
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -267,5 +268,26 @@ class MentionUseCasesTest {
         assertEquals(1, impact.highlights)
         assertEquals(2, impact.mentionedIn)
         assertFailsWith<EntityNotFound> { world.linkCounts(ref(EntityType.NPC, Uuid.random())) }
+    }
+
+    @Test
+    fun `link counts give the role links of a class and of a character`() {
+        val pc = entities.pc("Kael")
+        val picaro = entities.characterClass("Pícaro")
+        listOf(pc, elira).forEach { holder ->
+            val type = if (holder == pc) EntityType.PC else EntityType.NPC
+            world.links.insertIfAbsent(
+                Link(
+                    Uuid.generateV7(),
+                    LinkKind.HAS_CLASS,
+                    ref(type, holder),
+                    ref(EntityType.CHARACTER_CLASS, picaro),
+                    Instant.parse("2026-01-01T10:00:00Z"),
+                ),
+            )
+        }
+        assertEquals(2, world.linkCounts(ref(EntityType.CHARACTER_CLASS, picaro)).roles)
+        assertEquals(1, world.linkCounts(ref(EntityType.PC, pc)).roles)
+        assertEquals(0, world.linkCounts(ref(EntityType.LOCATION, puerto)).roles)
     }
 }

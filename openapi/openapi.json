@@ -1977,6 +1977,103 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/common-knowledge": {
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The copies and the sources.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcCommonKnowledgeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/common-knowledge/{sourceId}": {
+      "delete": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Remove the copy of a source from a player character.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The copy is removed."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC, or the PC has no copy.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/player-characters/{pcId}/attitudes": {
       "get": {
         "tags": [
@@ -2899,6 +2996,521 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/character-classes": {
+      "post": {
+        "tags": [
+          "Character"
+        ],
+        "summary": "Create a class or trade; only the name is required. A name equal (ignoring case, accents and extra spaces) to\nanother one's is refused.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCharacterClassRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created class.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterClassDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: the name is missing or too long.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-name`: the name is already used.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Character"
+        ],
+        "summary": "The classes and trades of the campaign, ordered alphabetically ignoring case and accents.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The classes as id and name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CharacterClassRefDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/character-classes/{classId}": {
+      "delete": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "Delete a class or trade, its block, its role links and its search document; the texts that mention it keep its\nlast name as plain text and the PCs keep their copies of its block.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The class is deleted."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or class.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Character"
+        ],
+        "summary": "Get a class or trade.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The class.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterClassDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or class.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Character"
+        ],
+        "summary": "Rename a class or trade. The body is a JSON object with an optional `name`; the texts that mention it carry\nthe new name.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated class.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterClassDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: the name is empty or too long.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or class.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-name`: the name is already used.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/character-classes/{classId}/deletion-impact": {
+      "get": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionImpactDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or class.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/common-knowledge/blocks/{sourceId}": {
+      "put": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "Write the common knowledge block of a source, with mentions in canonical form. A blank text deletes the block.\nThe copies of PCs do not change.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteBlockRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "of another type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonKnowledgeBlockDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: the text is too long, or the entity is",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or source.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "The common knowledge block of an organization, a location or a class, with the PCs that hold a copy of it and\nthe state of each copy.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The block; `text` is absent when the source has none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonKnowledgeBlockDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: the entity is of another type.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or source.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/common-knowledge/copies": {
+      "post": {
+        "tags": [
+          "Common"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyToPcsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "is of another type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommonKnowledgeBlockDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: the ids are not valid, or the source",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign, source or PC; nothing changes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`no-common-knowledge`: the source has no block.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/information": {
       "post": {
         "tags": [
@@ -3674,7 +4286,8 @@
           "npcs",
           "locations",
           "organizations",
-          "information"
+          "information",
+          "characterClasses"
         ],
         "properties": {
           "pcs": {
@@ -3690,6 +4303,9 @@
             "type": "integer"
           },
           "information": {
+            "type": "integer"
+          },
+          "characterClasses": {
             "type": "integer"
           }
         }
@@ -4095,7 +4711,8 @@
           "frequents",
           "operatesIn",
           "about",
-          "highlights"
+          "highlights",
+          "roles"
         ],
         "properties": {
           "memberships": {
@@ -4115,6 +4732,9 @@
           },
           "highlights": {
             "type": "integer"
+          },
+          "roles": {
+            "type": "integer"
           }
         }
       },
@@ -4124,7 +4744,8 @@
         "required": [
           "name",
           "links",
-          "mentionedIn"
+          "mentionedIn",
+          "commonKnowledgeCopies"
         ],
         "properties": {
           "name": {
@@ -4134,6 +4755,9 @@
             "$ref": "#/components/schemas/LinkCountsDto"
           },
           "mentionedIn": {
+            "type": "integer"
+          },
+          "commonKnowledgeCopies": {
             "type": "integer"
           },
           "contained": {
@@ -4355,6 +4979,96 @@
           },
           "active": {
             "type": "boolean"
+          }
+        }
+      },
+      "CopySourceDto": {
+        "type": "object",
+        "title": "CopySourceDto",
+        "required": [
+          "id",
+          "type",
+          "name",
+          "exists"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "exists": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CommonKnowledgeCopyDto": {
+        "type": "object",
+        "title": "CommonKnowledgeCopyDto",
+        "required": [
+          "source",
+          "text",
+          "copiedAt",
+          "outdated"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/CopySourceDto"
+          },
+          "text": {
+            "type": "string"
+          },
+          "copiedAt": {
+            "type": "string"
+          },
+          "outdated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SourceStateDto": {
+        "type": "object",
+        "title": "SourceStateDto",
+        "required": [
+          "sourceId",
+          "type",
+          "state"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      },
+      "PcCommonKnowledgeDto": {
+        "type": "object",
+        "title": "PcCommonKnowledgeDto",
+        "required": [
+          "copies",
+          "sources"
+        ],
+        "properties": {
+          "copies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonKnowledgeCopyDto"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceStateDto"
+            }
           }
         }
       },
@@ -4585,6 +5299,153 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EntityRefDto"
+            }
+          }
+        }
+      },
+      "CharacterClassRefDto": {
+        "type": "object",
+        "title": "CharacterClassRefDto",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateCharacterClassRequest": {
+        "type": "object",
+        "title": "CreateCharacterClassRequest",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CharacterClassDto": {
+        "type": "object",
+        "title": "CharacterClassDto",
+        "required": [
+          "id",
+          "name",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        }
+      },
+      "BlockSourceDto": {
+        "type": "object",
+        "title": "BlockSourceDto",
+        "required": [
+          "id",
+          "type",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "BlockAssigneeDto": {
+        "type": "object",
+        "title": "BlockAssigneeDto",
+        "required": [
+          "pcId",
+          "name",
+          "state"
+        ],
+        "properties": {
+          "pcId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      },
+      "CommonKnowledgeBlockDto": {
+        "type": "object",
+        "title": "CommonKnowledgeBlockDto",
+        "required": [
+          "source",
+          "assignees"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/BlockSourceDto"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockAssigneeDto"
+            }
+          }
+        }
+      },
+      "WriteBlockRequest": {
+        "type": "object",
+        "title": "WriteBlockRequest",
+        "properties": {
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CopyToPcsRequest": {
+        "type": "object",
+        "title": "CopyToPcsRequest",
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "pcIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }

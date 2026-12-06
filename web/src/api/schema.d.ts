@@ -1796,6 +1796,100 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/common-knowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    pcId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The copies and the sources. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PcCommonKnowledgeDto"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or PC. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/common-knowledge/{sourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove the copy of a source from a player character. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    pcId: string;
+                    sourceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The copy is removed. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign or PC, or the PC has no copy. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{campaignId}/player-characters/{pcId}/attitudes": {
         parameters: {
             query?: never;
@@ -2643,6 +2737,472 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/character-classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The classes and trades of the campaign, ordered alphabetically ignoring case and accents. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The classes as id and name. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CharacterClassRefDto"][];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create a class or trade; only the name is required. A name equal (ignoring case, accents and extra spaces) to
+         *     another one's is refused.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateCharacterClassRequest"];
+                };
+            };
+            responses: {
+                /** @description The created class. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CharacterClassDto"];
+                    };
+                };
+                /** @description `validation-failed`: the name is missing or too long. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `duplicate-name`: the name is already used. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["DuplicateNameProblem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/character-classes/{classId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a class or trade. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    classId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The class. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CharacterClassDto"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or class. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Delete a class or trade, its block, its role links and its search document; the texts that mention it keep its
+         *     last name as plain text and the PCs keep their copies of its block.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    classId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The class is deleted. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign or class. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Rename a class or trade. The body is a JSON object with an optional `name`; the texts that mention it carry
+         *     the new name.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    classId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["JsonElement"];
+                    };
+                };
+            };
+            responses: {
+                /** @description The updated class. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CharacterClassDto"];
+                    };
+                };
+                /** @description `validation-failed`: the name is empty or too long. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or class. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `duplicate-name`: the name is already used. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["DuplicateNameProblem"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/character-classes/{classId}/deletion-impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    classId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The counts. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeletionImpactDto"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or class. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/common-knowledge/blocks/{sourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The common knowledge block of an organization, a location or a class, with the PCs that hold a copy of it and
+         *     the state of each copy.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    sourceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The block; `text` is absent when the source has none. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommonKnowledgeBlockDto"];
+                    };
+                };
+                /** @description `validation-failed`: the entity is of another type. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or source. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        /**
+         * Write the common knowledge block of a source, with mentions in canonical form. A blank text deletes the block.
+         *     The copies of PCs do not change.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    sourceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["WriteBlockRequest"];
+                };
+            };
+            responses: {
+                /** @description of another type. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommonKnowledgeBlockDto"];
+                    };
+                };
+                /** @description `validation-failed`: the text is too long, or the entity is */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or source. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/common-knowledge/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CopyToPcsRequest"];
+                };
+            };
+            responses: {
+                /** @description is of another type. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommonKnowledgeBlockDto"];
+                    };
+                };
+                /** @description `validation-failed`: the ids are not valid, or the source */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign, source or PC; nothing changes. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `no-common-knowledge`: the source has no block. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{campaignId}/information": {
         parameters: {
             query?: never;
@@ -3234,6 +3794,7 @@ export interface components {
             locations: number;
             organizations: number;
             information: number;
+            characterClasses: number;
         };
         /** CampaignDetailsDto */
         CampaignDetailsDto: {
@@ -3335,12 +3896,14 @@ export interface components {
             operatesIn: number;
             about: number;
             highlights: number;
+            roles: number;
         };
         /** DeletionImpactDto */
         DeletionImpactDto: {
             name: string;
             links: components["schemas"]["LinkCountsDto"];
             mentionedIn: number;
+            commonKnowledgeCopies: number;
             contained?: number | null;
         };
         /** FrequentedLocationDto */
@@ -3397,6 +3960,31 @@ export interface components {
             description?: string | null;
             bonds?: string | null;
             active: boolean;
+        };
+        /** CopySourceDto */
+        CopySourceDto: {
+            id: string;
+            type: string;
+            name: string;
+            exists: boolean;
+        };
+        /** CommonKnowledgeCopyDto */
+        CommonKnowledgeCopyDto: {
+            source: components["schemas"]["CopySourceDto"];
+            text: string;
+            copiedAt: string;
+            outdated: boolean;
+        };
+        /** SourceStateDto */
+        SourceStateDto: {
+            sourceId: string;
+            type: string;
+            state: string;
+        };
+        /** PcCommonKnowledgeDto */
+        PcCommonKnowledgeDto: {
+            copies: components["schemas"]["CommonKnowledgeCopyDto"][];
+            sources: components["schemas"]["SourceStateDto"][];
         };
         /** AttitudeTowardsPcDto */
         AttitudeTowardsPcDto: {
@@ -3455,6 +4043,50 @@ export interface components {
             linkId: string;
             location: components["schemas"]["EntityRefDto"];
             path: components["schemas"]["EntityRefDto"][];
+        };
+        /** CharacterClassRefDto */
+        CharacterClassRefDto: {
+            id: string;
+            name: string;
+        };
+        /** CreateCharacterClassRequest */
+        CreateCharacterClassRequest: {
+            name?: string;
+        };
+        /** CharacterClassDto */
+        CharacterClassDto: {
+            id: string;
+            name: string;
+            createdAt: string;
+            updatedAt: string;
+        };
+        /** BlockSourceDto */
+        BlockSourceDto: {
+            id: string;
+            type: string;
+            name: string;
+        };
+        /** BlockAssigneeDto */
+        BlockAssigneeDto: {
+            pcId: string;
+            name: string;
+            state: string;
+        };
+        /** CommonKnowledgeBlockDto */
+        CommonKnowledgeBlockDto: {
+            source: components["schemas"]["BlockSourceDto"];
+            text?: string | null;
+            updatedAt?: string | null;
+            assignees: components["schemas"]["BlockAssigneeDto"][];
+        };
+        /** WriteBlockRequest */
+        WriteBlockRequest: {
+            text?: string | null;
+        };
+        /** CopyToPcsRequest */
+        CopyToPcsRequest: {
+            sourceId?: string;
+            pcIds?: string[];
         };
         /** AboutEntityDto */
         AboutEntityDto: {

@@ -8,7 +8,9 @@ import io.github.ertyio.suiterol.core.campaign.application.ListCampaigns
 import io.github.ertyio.suiterol.core.campaign.application.OpenCampaign
 import io.github.ertyio.suiterol.core.campaign.application.UpdateCampaign
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassUseCases
 import io.github.ertyio.suiterol.features.information.application.InformationUseCases
+import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeUseCases
 import io.github.ertyio.suiterol.features.links.application.FindEntity
 import io.github.ertyio.suiterol.features.links.application.LinkUseCases
 import io.github.ertyio.suiterol.features.links.application.MentionedIn
@@ -53,6 +55,12 @@ interface CampaignServices {
 
     /** The information items of the campaign. */
     val information: InformationUseCases
+
+    /** The classes and trades of the campaign (spec 008). */
+    val characterClasses: CharacterClassUseCases
+
+    /** The common knowledge blocks and copies of the campaign (spec 008). */
+    val knowledge: KnowledgeUseCases
 
     /** The texts that mention an entity (spec 007 FR-006). */
     val mentionedIn: MentionedIn

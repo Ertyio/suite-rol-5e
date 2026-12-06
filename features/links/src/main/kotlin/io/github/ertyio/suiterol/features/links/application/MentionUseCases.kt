@@ -204,6 +204,8 @@ data class LinkImpact(
     val about: Int,
     val highlights: Int,
     val mentionedIn: Int,
+    /** `HAS_CLASS` links of the entity: the characters that have a class, or the classes a character has (spec 008). */
+    val roles: Int,
 )
 
 /** FR-011: the counts the deletion impact shows. */
@@ -229,6 +231,7 @@ class LinkCounts(
             about = count(LinkKind.ABOUT),
             highlights = repository.highlightCountOf(target.id),
             mentionedIn = links.count { it.kind == LinkKind.MENTION && it.target.id == target.id },
+            roles = count(LinkKind.HAS_CLASS),
         )
     }
 }

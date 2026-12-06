@@ -41,28 +41,44 @@ fun interface PcDocumentRemover {
     fun remove(entityId: Uuid)
 }
 
+/** What deleting a PC does to its common knowledge copies; wired to `knowledge` in `apps/api` (spec 008 FR-020). */
+interface PcKnowledge {
+    /** How many copies the PC holds. */
+    fun copiesOf(pcId: Uuid): Int
+
+    /** Deletes every copy of the PC. */
+    fun pcRemoved(pcId: Uuid)
+}
+
 /** FR-011: what deleting the PC takes with it. */
 data class PcImpact(
     val name: String,
     val ties: PcLinkTies,
+    /** The copies of common knowledge it holds, which are deleted with it (spec 008 FR-020). */
+    val copies: Int,
 )
 
 /** FR-011: the counts the deletion dialog shows. */
 class PcDeletionImpact(
     private val repository: PcRepository,
     private val links: PcDeletionLinks,
+    private val knowledge: PcKnowledge,
 ) {
     /** Reads only. Throws [PcNotFound]. */
     operator fun invoke(id: Uuid): PcImpact {
         val pc = repository.find(id) ?: throw PcNotFound(id)
-        return PcImpact(pc.name, links.ties(id))
+        return PcImpact(pc.name, links.ties(id), knowledge.copiesOf(id))
     }
 }
 
-/** FR-012: deletes the PC, its links, its mentions (turned into text) and its search document, atomically. */
+/**
+ * FR-012: deletes the PC, its copies of common knowledge, its links, its mentions (turned into text) and its search
+ * document, atomically.
+ */
 class DeletePc(
     private val repository: PcRepository,
     private val links: PcDeletionLinks,
+    private val knowledge: PcKnowledge,
     private val documents: PcDocumentRemover,
     private val transactions: TransactionRunner,
 ) {
@@ -70,6 +86,7 @@ class DeletePc(
     operator fun invoke(id: Uuid) {
         transactions.inTransaction {
             repository.find(id) ?: throw PcNotFound(id)
+            knowledge.pcRemoved(id)
             links.removeAll(id)
             repository.delete(id)
             documents.remove(id)

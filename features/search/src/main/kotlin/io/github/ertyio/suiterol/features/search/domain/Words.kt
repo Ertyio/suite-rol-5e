@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.features.search.domain
 
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 
 /** The fields whose matches count as a match "in the name" (FR-024): the name and its disambiguator. */
 val NAME_GROUP: Set<String> = setOf("name", "disambiguator")
@@ -12,8 +13,34 @@ val NAME_GROUP: Set<String> = setOf("name", "disambiguator")
  */
 const val EMPHASIS_FIELD = "emphasis"
 
-/** The field a match in [field] is shown as: the emphasis spans are part of the text. */
-fun displayedField(field: String): String = if (field == EMPHASIS_FIELD) "text" else field
+/** The field of a source (organization, location, class) that holds the Markdown of its common knowledge block. */
+const val COMMON_KNOWLEDGE_FIELD = "commonKnowledge"
+
+/** The field of a source that holds the text of the bold spans of its block (spec 008 FR-019). */
+const val COMMON_KNOWLEDGE_EMPHASIS_FIELD = "commonKnowledgeEmphasis"
+
+/**
+ * The emphasis fields and the field each one is shown as: a match in the spans of bold text is shown as a match in
+ * the text it repeats (spec 007 FR-016, spec 008 FR-019).
+ */
+val EMPHASIS_FIELDS: Map<String, String> =
+    mapOf(
+        EMPHASIS_FIELD to "text",
+        COMMON_KNOWLEDGE_EMPHASIS_FIELD to COMMON_KNOWLEDGE_FIELD,
+    )
+
+/** The field a match in [field] is shown as: the emphasis spans are part of the text they repeat. */
+fun displayedField(field: String): String = EMPHASIS_FIELDS[field] ?: field
+
+/**
+ * The weak-field rule (spec 008 plan section 2.3, replacing the information-only rule of spec 007 FR-016): a field
+ * is weak when a match in it says little about what the entity is, the text of an information item or a common
+ * knowledge block. A result is weak when every field it matches in is weak.
+ */
+fun isWeakField(
+    type: EntityType,
+    field: String,
+): Boolean = (type == EntityType.INFORMATION && field == "text") || field == COMMON_KNOWLEDGE_FIELD
 
 private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
 

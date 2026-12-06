@@ -207,6 +207,8 @@ class FakeWorld :
 
     fun information(name: String): Uuid = add(EntityType.INFORMATION, name, null)
 
+    fun characterClass(name: String): Uuid = add(EntityType.CHARACTER_CLASS, name, null)
+
     private fun add(
         type: EntityType,
         name: String,

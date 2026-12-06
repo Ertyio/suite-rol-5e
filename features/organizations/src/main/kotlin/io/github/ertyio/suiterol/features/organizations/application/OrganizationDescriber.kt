@@ -11,6 +11,7 @@ import kotlin.uuid.Uuid
 /** Describes organizations to the rest of the system (ADR-0009): summary and search document (secret marked). */
 class OrganizationDescriber(
     private val repository: OrganizationRepository,
+    private val knowledge: OrganizationCommonKnowledge,
 ) : EntityDescriber {
     override val type: EntityType = EntityType.ORGANIZATION
 
@@ -24,5 +25,6 @@ class OrganizationDescriber(
             )
         }
 
-    override fun searchDocument(id: Uuid): SearchDocument? = repository.find(id)?.toSearchDocument()
+    override fun searchDocument(id: Uuid): SearchDocument? =
+        repository.find(id)?.let { searchDocumentOf(it, knowledge) }
 }

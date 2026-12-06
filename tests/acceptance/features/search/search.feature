@@ -768,7 +768,7 @@ Característica: Búsqueda directa
 
   # --- Bloques de conocimiento común (spec 008 FR-019) ---
 
-  @spec-008 @api @FR-019 @T03 @pending
+  @spec-008 @api @FR-019 @T03
   Escenario: Encontrar el texto de un bloque
     Dado que existe la organización "Gremio de la Marea"
     Y que existe la ubicación "Puerto Gris"
@@ -784,7 +784,7 @@ Característica: Búsqueda directa
     Y el resultado "Pícaro" es de tipo "CHARACTER_CLASS"
     Y el fragmento del resultado "Pícaro" resalta "trébol"
 
-  @spec-008 @api @FR-019 @T03 @pending
+  @spec-008 @api @FR-019 @T03
   Escenario: Un bloque que solo coincide en su texto va al final
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
@@ -796,7 +796,7 @@ Característica: Búsqueda directa
     Y el último resultado es "Gremio de la Marea"
     Y el resultado "Gremio de la Marea" indica la coincidencia en "commonKnowledge"
 
-  @spec-008 @api @FR-019 @T03 @pending
+  @spec-008 @api @FR-019 @T03
   Escenario: Un bloque que coincide en negrita se ordena con los demás
     Dado que existe la organización "Gremio de la Marea"
     Y que existe la organización "Culto del Abismo"
@@ -808,7 +808,7 @@ Característica: Búsqueda directa
     Y el resultado "Gremio de la Marea" aparece antes que "Culto del Abismo"
     Y el resultado "Gremio de la Marea" indica la coincidencia en "commonKnowledge"
 
-  @spec-008 @api @FR-019 @T03 @pending
+  @spec-008 @api @FR-019 @T03
   Escenario: Un bloque que coincide en el nombre de su fuente se ordena con los demás
     Dado que existe la organización "Hermanos del Tesoro"
     Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
@@ -819,7 +819,7 @@ Característica: Búsqueda directa
     Entonces el último resultado es "Culto del Abismo"
     Y el resultado "Hermanos del Tesoro" aparece antes que "Culto del Abismo"
 
-  @spec-008 @api @FR-019 @T03 @pending
+  @spec-008 @api @FR-019 @T03
   Escenario: Guardar un bloque actualiza la búsqueda
     Dado que existe la organización "Gremio de la Marea"
     Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Se saludan con un trébol"
@@ -834,7 +834,7 @@ Característica: Búsqueda directa
     Y busco "silbido"
     Entonces los resultados no incluyen a "Gremio de la Marea"
 
-  @spec-008 @api @FR-019 @T03 @pending
+  @spec-008 @api @FR-019 @T03
   Escenario: Cambiar la descripción de una fuente no borra su bloque de la búsqueda
     Dado que existe la organización "Gremio de la Marea"
     Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Se saludan con un trébol"
