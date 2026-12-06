@@ -56,7 +56,8 @@ related: [ADR-0002, ADR-0009, ADR-0010, ADR-0011, US-004, US-011, US-012, US-018
 4. **Conocimiento común.** Un **bloque** es un texto de conocimiento común que pertenece a una
    organización, una ubicación o una clase u oficio. El DM lo **asigna** a personajes concretos y edita su
    texto libremente, sin historial. Hacerse miembro de una organización solo hace que la app ofrezca
-   asignar su bloque; el DM confirma. Dejar la organización no quita la asignación.
+   asignar su bloque; el DM confirma. Dejar la organización no quita la asignación. (enmienda 2026-12-06,
+   ADR-0016: cada PJ guarda una copia del bloque que el DM actualiza a mano; sin oferta al hacerse miembro.)
 5. **Pendiente, entrega y conocido.** Lo nuevo (revelaciones, asignaciones, cambios de texto de un
    bloque) queda **pendiente** hasta su **entrega**, al empezar cada sesión (M1b) o cuando el DM pulsa
    "Actualizar"; entonces pasa a **conocido**. Cada pestaña del personaje (diario y conocimiento común)
@@ -66,7 +67,8 @@ related: [ADR-0002, ADR-0009, ADR-0010, ADR-0011, US-004, US-011, US-012, US-018
      al empezar la sesión 1. El diario la sitúa en la sesión en que ocurrió, aunque se registre más tarde.
    - El conocimiento común conocido es una copia del texto de cada bloque asignado. Cada entrega la
      sustituye por el texto actual; las asignaciones nuevas o quitadas y los cambios de texto quedan
-     pendientes hasta entonces.
+     pendientes hasta entonces. (enmienda 2026-12-06, ADR-0016: el conocimiento común no tiene pendiente
+     ni entrega; este punto sigue vigente para las revelaciones y el diario.)
 6. **Destinatarios concretos.** Revelaciones y asignaciones apuntan a personajes concretos. "Los PJs
    activos" (y en M1b "los participantes") son atajos que se convierten en personajes concretos en ese
    momento: nada apunta a un grupo. La pertenencia a organizaciones, las relaciones, las actitudes y la
@@ -89,7 +91,8 @@ related: [ADR-0002, ADR-0009, ADR-0010, ADR-0011, US-004, US-011, US-012, US-018
     cuándo ocurrió: lo entregado al empezar la sesión y los recuerdos que el DM destaca. Destacar un
     recuerdo no cambia su registro.
 11. **Por fases y sin rehacer.** El conocimiento común llega en M1a, con "Actualizar" como única entrega
-    hasta que haya sesiones. Revelaciones, diario y recuerdos recientes llegan en M1b. Los registros admiten
+    hasta que haya sesiones (enmienda 2026-12-06, ADR-0016: sin entrega; copias actualizadas a mano, también
+    en M1b). Revelaciones, diario y recuerdos recientes llegan en M1b. Los registros admiten
     añadir después, con migraciones aditivas, el acontecimiento de origen y los estados de M2. El
     conocimiento de PNJs (futuro) tiene otras reglas (el DM lo edita libremente) y no se decide aquí.
 
@@ -150,3 +153,9 @@ related: [ADR-0002, ADR-0009, ADR-0010, ADR-0011, US-004, US-011, US-012, US-018
   (M2, con su propio ADR).
 - Conocimiento de PNJs, buscador del diario y relevancia contextual (sin fase).
 - Interfaz, tipo de vínculo de la revelación parcial y formato de exportación (specs).
+
+## Enmiendas
+
+| Fecha | Cambio | Motivo | Origen |
+|-------|--------|--------|--------|
+| 2026-12-06 | Decisión, puntos 4, 5 (en lo que toca al conocimiento común) y 11: el conocimiento común es una copia por PJ que el DM actualiza a mano, sin pendiente, entrega ni oferta al hacerse miembro | ADR-0016 (aceptado) sustituye esa parte de la decisión; revelaciones, diario y el resto siguen vigentes | ADR-0016; registrada según ADR-0011, punto 2 |
