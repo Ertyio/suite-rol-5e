@@ -9,6 +9,7 @@ import io.github.ertyio.suiterol.core.campaign.application.OpenCampaign
 import io.github.ertyio.suiterol.core.campaign.application.UpdateCampaign
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.features.information.application.InformationUseCases
+import io.github.ertyio.suiterol.features.links.application.FindEntity
 import io.github.ertyio.suiterol.features.links.application.LinkUseCases
 import io.github.ertyio.suiterol.features.links.application.MentionedIn
 import io.github.ertyio.suiterol.features.locations.application.LocationUseCases
@@ -55,6 +56,9 @@ interface CampaignServices {
 
     /** The texts that mention an entity (spec 007 FR-006). */
     val mentionedIn: MentionedIn
+
+    /** The entity with an id, whatever its type (spec 007 FR-003). */
+    val findEntity: FindEntity
 }
 
 /** Port of the routes towards the composition root (plan 004 section 2.5). */

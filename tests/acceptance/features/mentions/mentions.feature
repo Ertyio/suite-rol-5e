@@ -184,6 +184,16 @@ Característica: Menciones con @
     Y consulto el elemento de tipo "PNJ" "Valther"
     Entonces el campo "description" de la respuesta es el texto con menciones "Rival de @[Elira Vance]"
 
+  @api @FR-003 @T05
+  Escenario: Una mención se resuelve por su id para abrir su ficha
+    Dado que existe la ubicación "Puerto Gris"
+    Cuando consulto la entidad del elemento de tipo "ubicación" "Puerto Gris" por su id
+    Entonces la respuesta tiene el estado 200
+    Y el campo "type" de la respuesta es "LOCATION"
+    Y el campo "name" de la respuesta es "Puerto Gris"
+    Cuando consulto una entidad desconocida por su id
+    Entonces la respuesta tiene el estado 404
+
   @api @FR-003 @T03
   Escenario: Un token a una entidad inexistente se muestra como texto
     Cuando creo la información con el título "Aviso" y el texto con menciones "Habló con @[Fantasma](desconocida) en el muelle"

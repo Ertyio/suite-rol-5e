@@ -55,6 +55,7 @@ import io.github.ertyio.suiterol.features.links.application.AttitudesOfNpc
 import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
+import io.github.ertyio.suiterol.features.links.application.FindEntity
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
 import io.github.ertyio.suiterol.features.links.application.HighlightRelation
@@ -420,6 +421,7 @@ private class CampaignWiring(
     override val organizations: OrganizationUseCases = organizationUseCases(clock)
     override val information: InformationUseCases = informationUseCases(clock)
     override val mentionedIn = MentionedIn(linkRepository, directory)
+    override val findEntity = FindEntity(directory)
 
     private fun locationUseCases(clock: Clock): LocationUseCases {
         val indexer = LocationSearchIndexer(indexEntity)

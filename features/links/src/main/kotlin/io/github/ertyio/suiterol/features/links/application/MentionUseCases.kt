@@ -186,6 +186,15 @@ class MentionedIn(
     }
 }
 
+/** FR-003: the entity a token points to, whatever its type, so the web can open its sheet from the id alone. */
+class FindEntity(
+    private val directory: EntityDirectory,
+) {
+    /** The summary of [entityId]. Throws [EntityNotFound] when no entity has this id. */
+    operator fun invoke(entityId: Uuid): EntitySummary =
+        directory.find(entityId) ?: throw EntityNotFound(EntityRef(EntityType.NPC, entityId))
+}
+
 /** FR-008: the ids of the entities of one type whose texts mention an entity. */
 class MentionSources(
     private val repository: LinkRepository,

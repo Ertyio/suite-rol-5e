@@ -38,57 +38,17 @@ export function entityRoute(
 }
 
 /**
- * A token holds only the id of the entity (ADR-0009), so its type is found by asking for its sheet in each
- * resource: only the right one answers 200 (an id of another campaign answers 404 everywhere, NFR-007).
+ * A token holds only the id of the entity (ADR-0009), so its type is asked for by id; an id of another campaign
+ * is unknown here (NFR-007) and gives null.
  */
 export async function findEntityType(campaignId: string, id: string): Promise<string | null> {
-  const probes: [string, () => Promise<{ response: Response }>][] = [
-    [
-      "NPC",
-      () =>
-        apiClient.GET("/api/campaigns/{campaignId}/npcs/{npcId}", {
-          params: { path: { campaignId, npcId: id } },
-        }),
-    ],
-    [
-      "PC",
-      () =>
-        apiClient.GET("/api/campaigns/{campaignId}/player-characters/{pcId}", {
-          params: { path: { campaignId, pcId: id } },
-        }),
-    ],
-    [
-      "LOCATION",
-      () =>
-        apiClient.GET("/api/campaigns/{campaignId}/locations/{locationId}", {
-          params: { path: { campaignId, locationId: id } },
-        }),
-    ],
-    [
-      "ORGANIZATION",
-      () =>
-        apiClient.GET("/api/campaigns/{campaignId}/organizations/{organizationId}", {
-          params: { path: { campaignId, organizationId: id } },
-        }),
-    ],
-    [
-      "INFORMATION",
-      () =>
-        apiClient.GET("/api/campaigns/{campaignId}/information/{infoId}", {
-          params: { path: { campaignId, infoId: id } },
-        }),
-    ],
-  ];
-  const attempts = probes.map(async ([type, probe]) => {
-    const { response } = await probe();
-    if (!response.ok) throw new Error("not this type");
-    return type;
-  });
-  try {
-    return await Promise.any(attempts);
-  } catch {
-    return null;
-  }
+  const { data, response } = await apiClient.GET(
+    "/api/campaigns/{campaignId}/entities/{entityId}",
+    {
+      params: { path: { campaignId, entityId: id } },
+    },
+  );
+  return response.ok && data ? data.type : null;
 }
 
 /** Opens the sheet of a mentioned entity given only its id (FR-003); does nothing outside a router. */

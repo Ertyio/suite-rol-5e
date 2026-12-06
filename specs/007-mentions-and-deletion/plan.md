@@ -110,6 +110,7 @@ Errors use the existing problem types. Every task that changes routes regenerate
 | Long texts (changed, T03) | The `PATCH` and `POST` responses of the five resources return the **canonical** text, which may differ from the text sent (current names, and missing targets turned into text) |
 | Suggestions (T03) | `GET /search?q=&match=names&exclude=<id>&limit=8`. `match` is `all` by default, and `limit` is 1-50 (default 50). The results are the existing search results. |
 | Mentioned in (T03) | `GET /entities/{entityId}/mentioned-in` → `[{source: {id, type, name, disambiguator?, draft, rumor}, field, updatedAt}]`, newest first; an unknown entity → 404 |
+| Entity by id (orchestrator, after T05) | `GET /entities/{entityId}` → `{type, id, name, disambiguator?, draft, rumor}`; unknown → 404. The web opens a mention's sheet with it (FR-003) |
 | View filter (T03) | `GET /information?entityId=` now also returns the items that mention the entity |
 | Impact (T04) | `GET /npcs/{id}/deletion-impact`, and the same for `player-characters`, `organizations` and `information`. Also `GET /locations/{id}/deletion-impact?contained=delete\|moveUp`. Each answers `{name, links: {memberships, attitudes, frequents, operatesIn, about, highlights}, mentionedIn, contained}`; `contained` is set only for locations. |
 | Delete (T04) | `DELETE /npcs/{id}`, `/player-characters/{id}`, `/organizations/{id}` → 204. `DELETE /locations/{id}?contained=delete\|moveUp` → 204; `contained` is required when it has children (400 otherwise). Unknown → 404. `DELETE /information/{id}` is unchanged. |
@@ -174,6 +175,8 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
 - No bulk canonicalisation of existing texts: no tokens exist before this spec.
 - No soft delete or tombstones; no change to the campaign deletion.
 - No change to CI, `scripts/`, hooks or the convention plugins.
+  - Exception approved by the owner (2026-12-06): the pre-commit SPDX check read only part of a staged blob and
+    failed on large files under `pipefail`; it is fixed in its own `fix(hooks)` commit.
 
 ## 7. Task breakdown guidance
 
@@ -219,6 +222,7 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
 - Rename callbacks: each owner calls `EntityRenamed`. `locations` and `organizations` call it next to their
   existing callbacks.
 - Suggestions reuse `GET /search` with `match=names`, `exclude` and `limit`, instead of a new endpoint.
+- **New** (orchestrator, 2026-12-06): `GET /entities/{entityId}` resolves a mention's type from its id, so a click asks once instead of probing the five sheet routes.
 - "Mencionada en" uses one cross-type route, `GET /entities/{entityId}/mentioned-in`, instead of five.
 - The impact uses one shape for all types, with zero counts for kinds a type cannot have.
 - The deletion dialog is a shared component, and the information sheet switches to it.

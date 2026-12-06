@@ -62,19 +62,11 @@ data class MentionedInDto(
     val updatedAt: String? = null,
 )
 
+private fun EntitySummary.toMentionSourceDto() =
+    MentionSourceDto(ref.type.name, ref.id.toString(), name, disambiguator, draft, rumor)
+
 private fun MentionedInEntry.toDto() =
-    MentionedInDto(
-        MentionSourceDto(
-            source.ref.type.name,
-            source.ref.id.toString(),
-            source.name,
-            source.disambiguator,
-            source.draft,
-            source.rumor,
-        ),
-        field.stored,
-        source.updatedAt?.toString(),
-    )
+    MentionedInDto(source.toMentionSourceDto(), field.stored, source.updatedAt?.toString())
 
 internal fun EntitySummary.toEntityRefDto() = EntityRefDto(ref.id.toString(), name, disambiguator)
 
@@ -224,5 +216,21 @@ fun Route.linkRoutes(gateway: CampaignGateway) {
         val id = call.campaignIdOrNotFound()
         val entityId = call.entityIdOrNotFound()
         call.respond(gateway.inCampaign(id) { it.mentionedIn(entityId) }.map { it.toDto() })
+    }
+
+    /*
+     * The entity with an id, whatever its type. A mention holds only the id, so the web asks here which sheet
+     * to open.
+     *
+     * Tag: Links
+     *
+     * Responses:
+     *  - 200 application/json The entity: its type, id, name and disambiguator.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or entity.
+     */
+    get("/api/campaigns/{campaignId}/entities/{entityId}") {
+        val id = call.campaignIdOrNotFound()
+        val entityId = call.entityIdOrNotFound()
+        call.respond(gateway.inCampaign(id) { it.findEntity(entityId) }.toMentionSourceDto())
     }
 }

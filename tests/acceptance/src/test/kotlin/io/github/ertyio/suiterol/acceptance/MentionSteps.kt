@@ -109,6 +109,15 @@ class MentionSteps {
         key: String,
     ) = world().get(world().campaignPath("entities", world().entityId(typeKey(type), key), "mentioned-in"))
 
+    @Cuando("consulto la entidad del elemento de tipo {string} {string} por su id")
+    fun entityById(
+        type: String,
+        key: String,
+    ) = world().get(world().campaignPath("entities", world().entityId(typeKey(type), key)))
+
+    @Cuando("consulto una entidad desconocida por su id")
+    fun unknownEntityById() = world().get(world().campaignPath("entities", randomId()))
+
     @Cuando("consulto dónde se menciona a una entidad desconocida")
     fun mentionedInUnknown() = world().get(world().campaignPath("entities", randomId(), "mentioned-in"))
 

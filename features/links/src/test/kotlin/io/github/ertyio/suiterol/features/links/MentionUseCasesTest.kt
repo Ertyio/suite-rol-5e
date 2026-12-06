@@ -6,6 +6,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
+import io.github.ertyio.suiterol.features.links.application.FindEntity
 import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
 import io.github.ertyio.suiterol.features.links.domain.MentionTokens
 import kotlin.test.Test
@@ -224,6 +225,17 @@ class MentionUseCasesTest {
         )
         assertEquals(setOf(MentionField.DESCRIPTION, MentionField.SECRET), entries.take(2).map { it.field }.toSet())
         assertFailsWith<EntityNotFound> { world.mentionedIn(Uuid.random()) }
+    }
+
+    // FindEntity
+
+    @Test
+    fun `find entity gives the summary of an id of any type and fails for an unknown id`() {
+        val nota = entities.information("Nota")
+        val found = FindEntity(entities)(nota)
+        assertEquals(EntityType.INFORMATION, found.ref.type)
+        assertEquals("Nota", found.name)
+        assertFailsWith<EntityNotFound> { FindEntity(entities)(Uuid.random()) }
     }
 
     // MentionSources
