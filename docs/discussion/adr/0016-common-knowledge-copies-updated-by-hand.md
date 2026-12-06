@@ -1,7 +1,7 @@
 ---
 id: ADR-0016
 title: El conocimiento común de un PJ es una copia por fuente que el DM actualiza a mano, sin pendiente ni entrega
-status: proposed         # proposed | accepted | rejected | superseded
+status: accepted         # proposed | accepted | rejected | superseded
 superseded_by: null      # ADR-XXXX si aplica
 date: 2026-12-06
 deciders: [propietario del proyecto]
