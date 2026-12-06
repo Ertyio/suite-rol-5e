@@ -69,7 +69,7 @@ Característica: Un mundo conectado
     Cuando pulso Ctrl+K y escribo "faro"
     Entonces veo la información "Dicen que el faro de Puerto Gris lleva dos noches apagado y…" como resultado con la insignia "Rumor"
 
-  @spec-007 @ui @FR-001 @FR-002 @FR-003 @FR-006 @T05 @pending
+  @spec-007 @ui @FR-001 @FR-002 @FR-003 @FR-006 @T05
   Escenario: Mencionar a Elira en el rumor del puerto, abrir su ficha desde la mención y verla en Mencionada en
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

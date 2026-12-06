@@ -6,6 +6,9 @@ const AFFECTED_PATHS = [
   "/api/campaigns/{campaignId}/npcs/{npcId}",
   "/api/campaigns/{campaignId}/npc-roles",
   "/api/campaigns/{campaignId}/locations/{locationId}/npcs",
+  // A text that mentions entities changes where they are mentioned and the information views (spec 007).
+  "/api/campaigns/{campaignId}/entities/{entityId}/mentioned-in",
+  "/api/campaigns/{campaignId}/information",
   "/api/campaigns/{campaignId}",
 ];
 

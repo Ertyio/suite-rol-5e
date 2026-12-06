@@ -4,6 +4,7 @@ import Paragraph from "@tiptap/extension-paragraph";
 import { Markdown, MarkdownManager } from "@tiptap/markdown";
 import type { Extensions } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { createMention, type MentionContext } from "./mentionExtension";
 
 /** The only link schemes the editor follows (NFR-007). Anything else is shown as plain text. */
 const ALLOWED_PROTOCOLS = /^(https?|mailto):/i;
@@ -92,7 +93,11 @@ const SafeLink = Link.extend({
   HTMLAttributes: { target: "_blank", rel: "noopener noreferrer" },
 });
 
-export function createRichTextExtensions(): Extensions {
+/**
+ * The extensions of every rich text field. `mentions` makes the `@` suggestion and the opening of a mention work;
+ * without it, tokens are still read and written as mentions.
+ */
+export function createRichTextExtensions(mentions?: MentionContext): Extensions {
   configureMarkdownParser();
   return [
     StarterKit.configure({
@@ -108,6 +113,7 @@ export function createRichTextExtensions(): Extensions {
     }),
     PlainParagraph,
     SafeLink,
+    createMention(mentions),
     Markdown,
   ];
 }

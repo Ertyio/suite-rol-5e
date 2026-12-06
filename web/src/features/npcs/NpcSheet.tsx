@@ -20,6 +20,7 @@ import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveFiel
 import type { components } from "../../api/schema";
 import { parseProblem } from "../../api/problems";
 import { InformationBlock } from "../../components/InformationBlock";
+import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { AttitudeBlock } from "./AttitudeBlock";
 import { NARRATIVE_STATUSES, PARTY_STANCES } from "./npcDimensions";
@@ -216,6 +217,8 @@ function NpcForm({
           />
           <RichTextEditor
             label={t("npcs.fields.description")}
+            campaignId={campaignId}
+            entityId={npc.id}
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
@@ -259,9 +262,12 @@ function NpcForm({
           <NpcOrganizations campaignId={campaignId} npcId={npc.id} />
           <AttitudeBlock campaignId={campaignId} npcId={npc.id} />
           <InformationBlock campaignId={campaignId} entityId={npc.id} />
+          <MentionedInBlock campaignId={campaignId} entityId={npc.id} />
           <SecretPart>
             <RichTextEditor
               ariaLabel={t("secret.title")}
+              campaignId={campaignId}
+              entityId={npc.id}
               {...secret.editorProps}
               error={state.fieldErrors.secret}
             />

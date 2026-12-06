@@ -9,6 +9,7 @@ import type { components } from "../../api/schema";
 import { DuplicateNameDialog } from "../../components/DuplicateNameDialog";
 import { refLabel } from "../../components/EntitySelect";
 import { InformationBlock } from "../../components/InformationBlock";
+import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
@@ -199,6 +200,8 @@ function OrgForm({
           />
           <RichTextEditor
             label={t("organizations.fields.description")}
+            campaignId={campaignId}
+            entityId={organization.id}
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
@@ -213,9 +216,12 @@ function OrgForm({
           <OrgMembers campaignId={campaignId} organizationId={organization.id} />
           <OrgLocations campaignId={campaignId} organizationId={organization.id} />
           <InformationBlock campaignId={campaignId} entityId={organization.id} />
+          <MentionedInBlock campaignId={campaignId} entityId={organization.id} />
           <SecretPart>
             <RichTextEditor
               ariaLabel={t("secret.title")}
+              campaignId={campaignId}
+              entityId={organization.id}
               {...secret.editorProps}
               error={state.fieldErrors.secret}
             />

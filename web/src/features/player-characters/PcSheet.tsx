@@ -24,6 +24,8 @@ import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveFiel
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 import { InformationBlock } from "../../components/InformationBlock";
+import { MentionedInBlock } from "../../components/MentionedInBlock";
+import { useMentionedIn } from "../../components/useMentionedIn";
 import { useEntityInformation } from "../../components/useEntityInformation";
 import { HighlightsTab, NpcsTab, OrganizationsTab, usePcRelations } from "./PcRelations";
 
@@ -159,6 +161,7 @@ function PcForm({
   const heading = refLabel({ name: saved.name, disambiguator: saved.disambiguator });
   const npcCount = relations.attitudes.data?.length ?? 0;
   const organizationCount = relations.organizations.data?.length ?? 0;
+  const mentionedCount = useMentionedIn(campaignId, pc.id).data?.length ?? 0;
   const informationCount = useEntityInformation(campaignId, pc.id).data?.length ?? 0;
 
   return (
@@ -218,6 +221,9 @@ function PcForm({
               <Tabs.Tab value="information">
                 {t("pcs.tabs.information", { count: informationCount })}
               </Tabs.Tab>
+              <Tabs.Tab value="mentioned">
+                {t("pcs.tabs.mentionedIn", { count: mentionedCount })}
+              </Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="highlights" pt="md">
               <HighlightsTab campaignId={campaignId} pcId={pc.id} relations={relations} />
@@ -231,11 +237,15 @@ function PcForm({
                 />
                 <RichTextEditor
                   label={t("pcs.fields.description")}
+                  campaignId={campaignId}
+                  entityId={pc.id}
                   {...description.editorProps}
                   error={state.fieldErrors.description}
                 />
                 <RichTextEditor
                   label={t("pcs.fields.bonds")}
+                  campaignId={campaignId}
+                  entityId={pc.id}
                   {...bonds.editorProps}
                   error={state.fieldErrors.bonds}
                 />
@@ -249,6 +259,9 @@ function PcForm({
             </Tabs.Panel>
             <Tabs.Panel value="information" pt="md">
               <InformationBlock campaignId={campaignId} entityId={pc.id} titled={false} />
+            </Tabs.Panel>
+            <Tabs.Panel value="mentioned" pt="md">
+              <MentionedInBlock campaignId={campaignId} entityId={pc.id} titled={false} showEmpty />
             </Tabs.Panel>
           </Tabs>
         </Stack>
