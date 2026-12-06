@@ -1,6 +1,6 @@
 ---
 spec: "007"
-status: approved         # draft | approved | in-progress | done
+status: in-progress      # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 007 Mentions and deletion
@@ -43,7 +43,7 @@ status: approved         # draft | approved | in-progress | done
   - `tests/architecture/`, `adapters/rest/src/main/kotlin/**/*Routes.kt`, `openapi/openapi.json`, `web/src/api/schema.d.ts`
 - **Done when:**
   - [ ] `scripts/test.sh core`, `scripts/test.sh features/links`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh adapters/markdown`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0 (earlier scenarios unchanged and passing)
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Feature files and Cucumber step definitions
 
@@ -66,7 +66,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; earlier scenarios still run)
   - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on missing endpoints or fields (say so in the report)
-- **Status:** todo
+- **Status:** done
 
 ## T03 — Mentions backend: sync on save, renames, "Mencionada en", suggestions
 
