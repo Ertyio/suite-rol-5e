@@ -173,7 +173,8 @@ describe("CharacterClassesPage", () => {
     expect(await screen.findByTestId("class-heading")).toHaveTextContent("Ladrón");
 
     await user.click(screen.getByRole("button", { name: "Menú de la ficha" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }, { timeout: 4000 }));
+    // `hidden: true`: in jsdom Mantine may mark the open menu as detached (see InformationPage.test.tsx).
+    await user.click(await screen.findByRole("menuitem", { name: "Eliminar", hidden: true }));
     const summary = await screen.findByTestId("deletion-summary");
     expect(summary).toHaveTextContent("2 personajes la tienen en sus roles");
     expect(summary).toHaveTextContent("mencionada en 1 texto");
