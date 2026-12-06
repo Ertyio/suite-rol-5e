@@ -89,9 +89,12 @@ conserva esa procedencia.
 ### Conocimiento de los personajes (F10) y diario del PJ (F19)
 - **Todo es del DM** hasta que lo comunica; ningún dato tiene visibilidad (ADR-0015). La ficha de un PJ
   (su trasfondo) es información del DM, no conocimiento.
-- **Conocimiento común (M1a):** saber de fondo en **bloques**. Cada organización, ubicación o clase u
-  oficio puede tener un bloque, que el DM edita libremente y **asigna** a PJs concretos. Al añadir un PJ a
-  una organización, la app ofrece asignarle su bloque y el DM confirma; dejarla no lo quita.
+- **Conocimiento común (M1a, ADR-0016):** saber de fondo en **bloques**. Cada organización, ubicación o
+  clase u oficio puede tener un bloque, que el DM edita libremente. Cada PJ guarda **una copia por fuente**,
+  que solo cambia cuando el DM la añade o la actualiza a mano: desde las filas de sus organizaciones y
+  ubicaciones conocidas, desde sus roles (todas sus clases u oficios) o desde el bloque (varios PJs). Una
+  copia que difiere del bloque se marca "Desactualizado". Cambiar o borrar la fuente, o dejar la
+  organización, no toca las copias; solo "Quitar" o eliminar el PJ las borra.
 - **Revelaciones (M1b):** comunicar una información, o la parte secreta completa de una ficha, a uno o
   varios personajes concretos. Cada revelación deja un **registro por personaje** con **copia del
   texto**; cambiar o borrar la fuente no lo cambia ni genera avisos, y rectificar es revelar de nuevo. En
@@ -105,13 +108,13 @@ conserva esa procedencia.
   afirma nunca.
 - "Conocido por …" de una información o de una parte secreta se deriva de las revelaciones entregadas;
   las que aún no lo están, "Pendiente para …"; sin ninguna entregada, "Solo el DM".
-- **Pendiente y conocido:** lo nuevo (revelaciones, asignaciones, cambios de un bloque) queda
-  **pendiente** hasta su **entrega**, al empezar una sesión o cuando el DM pulsa "Actualizar"; entonces
-  pasa a **conocido**. En M1a, sin sesiones, solo hay "Actualizar".
+- **Pendiente y conocido:** las revelaciones nuevas quedan **pendientes** hasta su **entrega**, al empezar
+  una sesión o cuando el DM pulsa "Actualizar"; entonces pasan a **conocidas**. El conocimiento común no
+  tiene pendiente ni entrega (ADR-0016).
 - **Vistas del PJ**, cada una con **versión del DM** (lo conocido y, aparte, lo pendiente) y **versión
   del jugador** (M2: solo lo conocido):
-  - **Conocimiento común (M1a):** los bloques asignados, con la organización, ubicación o clase u oficio
-    de la que proceden.
+  - **Conocimiento común (M1a):** sección plegable al final de la ficha del PJ, con una pestaña por copia
+    nombrada por su fuente, la marca "Desactualizado" y "Quitar". Sin pendiente (ADR-0016).
   - **Diario (M1b):** las revelaciones, por la sesión en que ocurrieron; una revelación anterior a la
     sesión 1 aparece en la sesión 1 y una registrada tarde se sitúa en su sesión. Si un acontecimiento le
     aporta conocimiento común (unirse a una organización…), el diario lo muestra seguido de "aprendió
@@ -147,7 +150,9 @@ activos se muestran primero y los inactivos en un grupo plegado; un PJ inactivo 
 vínculos y su conocimiento. Estar activo no es pertenecer a una party. En solo lectura, las actitudes
 que cada PNJ tiene hacia él (se registran una sola vez, en el PNJ) y sus vistas de conocimiento (F10,
 F19). Para no saturar la ficha, sus relaciones van en pestañas por tipo, plegables, y una pestaña
-"Destacadas", la que se abre por defecto, reúne las que el DM elige para la sesión. Sin nivel ni estadísticas; una clase u oficio solo le aporta conocimiento común (F10).
+"Destacadas", la que se abre por defecto, reúne las que el DM elige para la sesión. Tiene roles, como los PNJs, y
+una pestaña "Ubicaciones conocidas". Sin nivel ni estadísticas; una clase u oficio en sus roles solo le aporta
+conocimiento común (F10).
 
 ### F03 PNJs · F26 Historial narrativo
 
@@ -172,13 +177,14 @@ nota se guarda también como acontecimiento de la sesión, con el PNJ ya vincula
 
 ### F05 Ubicaciones
 Jerarquía sencilla para navegar (taberna › barrio › ciudad › reino), sin exigir que esté
-completa. Un PNJ "frecuenta" una o varias ubicaciones, sin coordenadas, agendas ni simulación. Se crean y
+completa. Un PNJ o un PJ "frecuenta" una o varias ubicaciones (en el PJ, "Ubicaciones conocidas"), sin coordenadas, agendas ni simulación. Se crean y
 enriquecen a medida que hacen falta. Pueden tener un bloque de conocimiento común (F10).
 
 ### F06 Organizaciones
 Nombre, descripción, parte secreta, conocimiento común, miembros (PNJs y PJs) y ubicaciones donde
 opera. Cubren las relaciones que cruzan la jerarquía de ubicaciones. Ser miembro no transmite
-conocimiento: al añadir un PJ, la app ofrece asignarle el conocimiento común y el DM decide (F10).
+conocimiento: desde la fila de la organización en la ficha del PJ, el DM añade o actualiza su copia del
+conocimiento común cuando quiere (F10, ADR-0016).
 
 ### Parte secreta (F03, F05, F06)
 Bloque de la ficha que el DM no quiere leer en voz alta ni mostrar: **salvaguarda de lectura**,
@@ -212,8 +218,8 @@ Los resultados indirectos no se mezclan con los directos.
 
 ### F10 Conocimiento · F19 Diario del PJ
 Reglas en §2. **M1a:** conocimiento común: bloques en organizaciones, ubicaciones y clases u oficios
-(entidad ligera: nombre y bloque, sin reglas de juego), asignación a PJs, oferta al añadir un miembro,
-versión del DM de la pestaña (lo conocido y lo pendiente) y "Actualizar". **M1b:** revelaciones (también antes de la
+(entidad ligera: nombre y bloque, sin reglas de juego, en los roles de PJs y PNJs), copias por PJ que el DM
+añade o actualiza a mano, marca "Desactualizado" y sección plegable en la ficha del PJ (ADR-0016). **M1b:** revelaciones (también antes de la
 sesión 1) y revelación parcial, entrega al empezar la sesión, diario por sesiones (estética sencilla,
 cercana a un diario real), recuerdos recientes, conocimiento aprendido por un acontecimiento y comunicar
 a otros PJs lo que figura en un diario. La versión del jugador llega en M2.
@@ -314,9 +320,10 @@ revela nada.
 | `features/locations` | Ubicaciones y su jerarquía ("dentro de") | F05 | M1a |
 | `features/organizations` | Organizaciones | F06 | M1a |
 | `features/information` | Información narrativa, marcas y plantillas | F07 | M1a |
-| `features/knowledge` | Conocimiento común (bloques, asignaciones, entregas); en M1b, revelaciones, diario del PJ y recuerdos recientes | F10, F19 | M1a |
+| `features/character-classes` | Clases u oficios | F10 | M1a |
+| `features/knowledge` | Conocimiento común (bloques y copias por PJ); en M1b, revelaciones, diario del PJ y recuerdos recientes | F10, F19 | M1a |
 | `features/images` | Imágenes de la campaña | F08 | M1a |
-| `features/links` | Almacén único de vínculos (4 tipos) y sincronización de menciones | F11 | M1a |
+| `features/links` | Almacén único de vínculos (`LinkKind`) y sincronización de menciones | F11 | M1a |
 | `features/search` | Índice FTS5, búsqueda directa y navegación contextual | F09 | M1a |
 | `features/portability` | Exportación e importación (campaña completa y Markdown suelto) | F12 | M1a |
 | `features/onboarding` | Primeros pasos y campaña de ejemplo | F13 | M1a |
@@ -335,8 +342,8 @@ revela nada.
   llamando a un caso de uso público de la otra (p. ej. `npcs` declara `LocationLinker`, implementado
   con "crear vínculo" de `links`).
 - Navegación, búsqueda y exportación solo conocen `EntityDescriber`.
-- Conocimiento (F10): `knowledge` guarda bloques, asignaciones, entregas y revelaciones, y los consulta
-  por personaje y por fuente; obtiene textos y nombres con puertos propios. Nada de eso son vínculos
+- Conocimiento (F10): `knowledge` guarda bloques y copias (M1a) y revelaciones (M1b), y los consulta
+  por personaje y por fuente; el texto de un bloque se indexa con su fuente; obtiene textos y nombres con puertos propios. Nada de eso son vínculos
   (ADR-0015).
 - Menciones: token `@[Nombre](entity:<uuid>)` en el Markdown de los textos. Al guardar un texto largo, su
   módulo dueño sincroniza los vínculos `MENTION` (uno por entidad mencionada y campo) mediante un puerto propio
@@ -346,7 +353,6 @@ revela nada.
 
 ### Pendiente de las specs de cada incremento
 - **Editor de textos largos** (menciones `@`, fragmentos incrustados) → spec de información (M1a).
-- **Clase u oficio** (módulo dueño de la entidad: `knowledge` u otro) → spec de conocimiento común (M1a).
 - **Revelación parcial** (tipo de vínculo con la original) → spec de conocimiento de M1b.
 - **Plantilla "Gancho"** frente a los ganchos de F27 → historia de ganchos (M1b).
 - **Historial narrativo (F26):** registro propio en `npcs` o derivado de la crónica → spec de M1b.
