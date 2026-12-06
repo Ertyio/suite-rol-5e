@@ -91,7 +91,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh features/search`, `scripts/test.sh apps/api`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T03` scenario is `@pending`
   - [ ] The report lists the local medians of every query of the performance test
-- **Status:** todo
+- **Status:** done
 
 ## T04 — Deletion backend: four entity types, impact, information through the same path
 
