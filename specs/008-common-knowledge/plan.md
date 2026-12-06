@@ -131,7 +131,7 @@ Every task that changes routes regenerates `openapi/openapi.json` and `web/src/a
 | Copies (T03) | `POST /common-knowledge/copies {sourceId, pcIds: [..]}` → 200 with the block shape (FR-011, FR-012, FR-014) |
 | PC (T03, extended by T04) | `GET /player-characters/{pcId}/common-knowledge` → `{copies: [{source: {id, type, name, exists}, text, copiedAt, outdated}], sources: [{sourceId, type, state}]}`. `sources` is empty until T04. `POST /player-characters/{pcId}/common-knowledge/classes` → the same shape (FR-013, T04). `DELETE /player-characters/{pcId}/common-knowledge/{sourceId}` → 204 |
 | Roles (T04) | PC `POST`/`PATCH` accept `roles: [..]` and the PC shape returns them. `GET /player-characters/roles?prefix=` and the NPC route return the union. `GET`/`PUT`/`DELETE /{npcs\|player-characters}/{id}/classes/{classId}`; `GET` lists `[{id, name}]` |
-| Known locations (T04) | `GET`/`PUT`/`DELETE /player-characters/{pcId}/frequents/{locationId}`, with the shape of the NPC routes |
+| Known locations (T04) | `GET /player-characters/{pcId}/frequented-locations` and `PUT`/`DELETE …/frequented-locations/{locationId}`, with the paths and shapes of the NPC routes |
 | Impact (T03) | The shape of spec 007 gains `links.roles` and `commonKnowledgeCopies`, which is "kept" for sources and "deleted" for a PC. A type that cannot have a count answers 0. |
 | Contents (T03) | `CampaignContentsDto` gains `characterClasses` |
 | Search (T03) | `types` accepts `CHARACTER_CLASS`; a hit in `commonKnowledge` gives field `commonKnowledge` and its fragment |

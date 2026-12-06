@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 
 /**
  * Steps of `roles-and-known-locations.feature` (contracts: plan 008 §2.5, "Roles" and "Known locations"): the free
- * roles of PCs and the locations they frequent, with the routes of `{pcId}/frequents/{locationId}`.
+ * roles of PCs and the locations they frequent, with the routes of `{pcId}/frequented-locations/{locationId}`, as NPCs.
  */
 class PcRoleSteps {
     @Dado("que existe el PJ {string} con los roles {string}")
@@ -57,7 +57,9 @@ class PcRoleSteps {
 
     @Cuando("indico que el PJ {string} conoce una ubicación desconocida")
     fun pcKnowsUnknownLocation(pc: String) =
-        world().put(world().campaignPath("player-characters", world().entityId("pc", pc), "frequents", randomId()))
+        world().put(
+            world().campaignPath("player-characters", world().entityId("pc", pc), "frequented-locations", randomId()),
+        )
 
     @Cuando("quito la ubicación {string} al PJ {string}")
     fun removeKnownLocation(
@@ -67,7 +69,7 @@ class PcRoleSteps {
 
     @Cuando("consulto las ubicaciones conocidas del PJ {string}")
     fun getKnownLocations(pc: String) =
-        world().get(world().campaignPath("player-characters", world().entityId("pc", pc), "frequents"))
+        world().get(world().campaignPath("player-characters", world().entityId("pc", pc), "frequented-locations"))
 
     @Entonces("la lista de ubicaciones del PJ incluye {string}")
     fun knownLocationsInclude(location: String) =
@@ -85,7 +87,7 @@ class PcRoleSteps {
     ) = world().campaignPath(
         "player-characters",
         world().entityId("pc", pc),
-        "frequents",
+        "frequented-locations",
         world().entityId("location", location),
     )
 }
