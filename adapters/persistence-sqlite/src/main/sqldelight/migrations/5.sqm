@@ -1,0 +1,6 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Schema changes of spec 007 (plan 007 section 3): the text that holds a MENTION link, and its unique index.
+-- 1.sqm-4.sqm stay untouched.
+ALTER TABLE link ADD COLUMN field TEXT;
+
+CREATE UNIQUE INDEX link_mention_unique ON link(source_id, field, target_id) WHERE kind = 'MENTION';

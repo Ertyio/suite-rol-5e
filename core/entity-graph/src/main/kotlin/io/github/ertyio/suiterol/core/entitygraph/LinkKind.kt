@@ -26,6 +26,12 @@ enum class LinkKind(
 
     /** An information item is about a PC, an NPC, a location or an organization. */
     ABOUT(setOf(INFORMATION), setOf(PC, NPC, LOCATION, ORGANIZATION)),
+
+    /**
+     * A long text of an entity mentions another entity with `@[Name](entity:<uuid>)` (ADR-0009). Any type may
+     * mention any type; the text is identified by a [MentionField].
+     */
+    MENTION(EntityType.entries.toSet(), EntityType.entries.toSet()),
     ;
 
     /** True when a link of this kind may go from an entity of type [source] to one of type [target]. */

@@ -57,4 +57,27 @@ class MarkdownPlainTextTest {
         assertEquals("one two", search.convert("**one** two"))
         assertEquals("one two", information.convert("**one** two"))
     }
+
+    private val id = "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+
+    @Test
+    fun `a mention token comes out as its name without the at sign or the address`() {
+        assertEquals("Elira prometió volver", converter.convert("@[Elira](entity:$id) prometió volver"))
+        assertEquals("Hola Elira y Bran", converter.convert("Hola @[Elira](entity:$id) y @[Bran](entity:$id)"))
+        assertEquals("a bold Elira", converter.convert("a **bold** @[Elira](entity:$id)"))
+    }
+
+    @Test
+    fun `a mention token with an escaped bracket keeps the bracket`() {
+        assertEquals("El Lobo] ruge", converter.convert("El @[Lobo\\]](entity:$id) ruge"))
+    }
+
+    @Test
+    fun `an ordinary link next to a token keeps only its text and an at sign of its own stays`() {
+        assertEquals(
+            "see the guild and Elira",
+            converter.convert("see [the guild](https://example.org/g) and @[Elira](entity:$id)"),
+        )
+        assertEquals("write to @the guild", converter.convert("write to @[the guild](https://example.org/g)"))
+    }
 }

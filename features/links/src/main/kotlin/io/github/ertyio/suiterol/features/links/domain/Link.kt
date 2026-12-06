@@ -5,10 +5,14 @@ import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-/** A typed link between two entities (ADR-0009 section 2). [attitude] and [note] are used by attitude links only. */
+/**
+ * A typed link between two entities (ADR-0009 section 2). [attitude] and [note] are used by attitude links only;
+ * [field] is set only for `MENTION` links: the long text of the source that holds the mention.
+ */
 data class Link(
     val id: Uuid,
     val kind: LinkKind,
@@ -17,6 +21,7 @@ data class Link(
     val createdAt: Instant,
     val attitude: String? = null,
     val note: String? = null,
+    val field: MentionField? = null,
 )
 
 /** A location an NPC frequents, with its [path] from the root of the location tree (itself last). */
