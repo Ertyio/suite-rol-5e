@@ -40,27 +40,90 @@ object KnowledgeText {
                 out
                     .append(text, last, from)
                     .append("@(entity:")
-                    .append(token.first)
+                    .append(token.id)
                     .append(')')
-                last = token.second
+                last = token.end
                 from = text.indexOf(OPEN, last)
             }
         }
         return out.append(text, last, text.length).toString()
     }
 
-    /** The id and the end (exclusive) of the token that starts at [start], or null when it is malformed. */
+    /**
+     * Spec 008 FR-018: [text] with every well-formed token showing the current name of its entity, from [nameOf], or
+     * its stored name as plain text when [nameOf] gives null (the entity no longer exists). The stored copy is not
+     * changed: this is applied when a copy is read.
+     */
+    fun withCurrentNames(
+        text: String,
+        nameOf: (Uuid) -> String?,
+    ): String {
+        val out = StringBuilder()
+        var last = 0
+        var from = text.indexOf(OPEN)
+        while (from >= 0) {
+            val token = tokenAt(text, from)
+            if (token == null) {
+                from = text.indexOf(OPEN, from + 1)
+            } else {
+                val current = nameOf(token.id)
+                out.append(text, last, from)
+                if (current == null) {
+                    out.append(token.name)
+                } else {
+                    out
+                        .append(OPEN)
+                        .append(escape(current))
+                        .append(MIDDLE)
+                        .append(token.id)
+                        .append(')')
+                }
+                last = token.end
+                from = text.indexOf(OPEN, last)
+            }
+        }
+        return out.append(text, last, text.length).toString()
+    }
+
+    /** The name as it appears inside a token: `\`, `[` and `]` escaped. */
+    private fun escape(name: String): String =
+        buildString {
+            for (c in name) {
+                if (c in ESCAPED) append('\\')
+                append(c)
+            }
+        }
+
+    /** A well-formed token: its entity id, its unescaped name and its end (exclusive). */
+    private class Token(
+        val id: Uuid,
+        val name: String,
+        val end: Int,
+    )
+
+    /** The token that starts at [start], or null when it is malformed. */
     private fun tokenAt(
         text: String,
         start: Int,
-    ): Pair<Uuid, Int>? {
-        val nameEnd = nameEnd(text, start + OPEN.length) ?: return null
+    ): Token? {
+        val nameStart = start + OPEN.length
+        val nameEnd = nameEnd(text, nameStart) ?: return null
         val idStart = nameEnd + MIDDLE.length
         val idEnd = idStart + UUID_LENGTH
         val closed = text.startsWith(MIDDLE, nameEnd) && idEnd < text.length && text[idEnd] == ')'
         val id = if (closed) runCatching { Uuid.parse(text.substring(idStart, idEnd)) }.getOrNull() else null
-        return id?.let { it to idEnd + 1 }
+        return id?.let { Token(it, unescape(text.substring(nameStart, nameEnd)), idEnd + 1) }
     }
+
+    private fun unescape(name: String): String =
+        buildString {
+            var i = 0
+            while (i < name.length) {
+                if (name[i] == '\\' && i + 1 < name.length && name[i + 1] in ESCAPED) i++
+                append(name[i])
+                i++
+            }
+        }
 
     /** The index of the `]` that ends the name that starts at [from]; null when the name is empty or not closed. */
     private fun nameEnd(

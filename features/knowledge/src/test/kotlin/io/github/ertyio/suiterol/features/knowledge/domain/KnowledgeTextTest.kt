@@ -63,4 +63,19 @@ class KnowledgeTextTest {
             KnowledgeText.reduced("@[A](entity:$id) y @[B](entity:$other)"),
         )
     }
+
+    @Test
+    fun `a copy shows current names and the stored name of a deleted entity as text (FR-018)`() {
+        val names = mapOf(id to "Elira [la Sabia]")
+        assertEquals(
+            "@[Elira \\[la Sabia\\]](entity:$id) y Bo[rin] mandan",
+            KnowledgeText.withCurrentNames("@[Elira](entity:$id) y @[Bo\\[rin\\]](entity:$other) mandan") { names[it] },
+        )
+    }
+
+    @Test
+    fun `malformed tokens are kept when names are applied`() {
+        val text = "@[Elira](entity:not-a-uuid) y @[](entity:$id)"
+        assertEquals(text, KnowledgeText.withCurrentNames(text) { "X" })
+    }
 }

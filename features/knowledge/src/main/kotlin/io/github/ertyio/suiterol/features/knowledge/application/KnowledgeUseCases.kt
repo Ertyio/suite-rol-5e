@@ -173,7 +173,7 @@ class PcCommonKnowledge(
                         .let {
                             CopyView(
                                 it,
-                                copy.text,
+                                KnowledgeText.withCurrentNames(copy.text) { id -> directory.find(id)?.name },
                                 copy.copiedAt,
                                 copyStateOf(copy, blocks[copy.source.id]) == CopyState.OUTDATED,
                             )

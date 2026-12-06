@@ -157,7 +157,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T06` scenario is `@pending`
   - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-008` scenario
-- **Status:** todo
+- **Status:** done
 
 ## T07 — Investigate the intermittent Vitest timeouts
 

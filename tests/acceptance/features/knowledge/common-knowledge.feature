@@ -503,4 +503,17 @@ Característica: Conocimiento común
     Cuando consulto el conocimiento común del PJ "Kael"
     Entonces la copia del elemento de tipo "organización" "Gremio de la Marea" tiene el texto con menciones "Todos respetan a @[Elira] y temen al trébol"
 
+  @api @FR-018 @T03
+  Escenario: Una copia muestra el nombre actual de quien menciona, o texto si ya no existe
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Borin"
+    Y que existe la organización "Gremio de la Marea"
+    Y que existe el PJ "Kael"
+    Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "@[Elira] y @[Borin] dirigen el gremio"
+    Y que el PJ "Kael" tiene la copia del conocimiento común del elemento de tipo "organización" "Gremio de la Marea"
+    Cuando renombro el elemento de tipo "PNJ" "Elira" como "Elira la Sabia"
+    Y elimino el elemento de tipo "PNJ" "Borin"
+    Y consulto el conocimiento común del PJ "Kael"
+    Entonces la copia del elemento de tipo "organización" "Gremio de la Marea" tiene el texto con menciones "@[Elira la Sabia] y Borin dirigen el gremio"
+
   # --- Un PNJ no recibe copias (FR-005, FR-006: ver roles-and-known-locations.feature) ---
