@@ -15,7 +15,8 @@ data class MentionToken(
  * The stored form of a mention, `@[Name](entity:<uuid>)` (ADR-0009, spec 007 FR-003): pure functions to find, write
  * and rewrite tokens in Markdown.
  *
- * In the name, `]` and `\` are escaped with a backslash. A token is malformed, and stays as ordinary text, when its
+ * In the name, `[`, `]` and `\` are escaped with a backslash, so Markdown never reads an unbalanced bracket.
+ * A token is malformed, and stays as ordinary text, when its
  * id is not a UUID, its name is empty or spans lines, or it is not closed. Nothing here knows Markdown: a token
  * inside a code span is still a token.
  */
@@ -29,11 +30,11 @@ object MentionTokens {
         id: Uuid,
     ): String = "$OPEN${escape(name)}$MIDDLE$id)"
 
-    /** The name as it appears inside a token: `\` and `]` escaped. */
+    /** The name as it appears inside a token: `\`, `[` and `]` escaped. */
     fun escape(name: String): String =
         buildString {
             for (c in name) {
-                if (c == '\\' || c == ']') append('\\')
+                if (c == '\\' || c == '[' || c == ']') append('\\')
                 append(c)
             }
         }
@@ -102,7 +103,7 @@ object MentionTokens {
         while (i < text.length && text[i] != ']') {
             val c = text[i]
             if (c == '\n' || c == '\r') return null
-            val escaped = c == '\\' && i + 1 < text.length && (text[i + 1] == '\\' || text[i + 1] == ']')
+            val escaped = c == '\\' && i + 1 < text.length && text[i + 1] in ESCAPED
             if (escaped) i++
             name.append(text[i])
             i++
@@ -111,4 +112,5 @@ object MentionTokens {
     }
 
     private const val UUID_LENGTH = 36
+    private const val ESCAPED = "\\[]"
 }

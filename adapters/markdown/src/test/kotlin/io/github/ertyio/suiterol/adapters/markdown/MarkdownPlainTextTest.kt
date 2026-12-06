@@ -73,6 +73,11 @@ class MarkdownPlainTextTest {
     }
 
     @Test
+    fun `a mention token with an escaped unbalanced opening bracket keeps the bracket`() {
+        assertEquals("El Lobo [de Hierro ruge", converter.convert("El @[Lobo \\[de Hierro](entity:$id) ruge"))
+    }
+
+    @Test
     fun `an ordinary link next to a token keeps only its text and an at sign of its own stays`() {
         assertEquals(
             "see the guild and Elira",

@@ -21,10 +21,17 @@ class MentionTokensTest {
     }
 
     @Test
-    fun `escapes closing brackets and backslashes in the name and reads them back`() {
+    fun `escapes brackets and backslashes in the name and reads them back`() {
         val token = MentionTokens.render("""Lobo] \ de [Hierro""", id)
-        assertEquals("""@[Lobo\] \\ de [Hierro](entity:$id)""", token)
+        assertEquals("""@[Lobo\] \\ de \[Hierro](entity:$id)""", token)
         assertEquals("""Lobo] \ de [Hierro""", MentionTokens.parse(token).single().name)
+    }
+
+    @Test
+    fun `reads a name with an unbalanced opening bracket`() {
+        val token = MentionTokens.render("Lobo [de Hierro", id)
+        assertEquals("@[Lobo \\[de Hierro](entity:$id)", token)
+        assertEquals("Lobo [de Hierro", MentionTokens.parse(token).single().name)
     }
 
     @Test
