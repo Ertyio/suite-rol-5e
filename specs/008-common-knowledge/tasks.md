@@ -137,7 +137,7 @@ status: approved         # draft | approved | in-progress | done
   - `web/e2e/`, `tests/acceptance/features/character-classes/character-classes.feature`, `tests/acceptance/features/player-characters/roles-and-known-locations.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T05` scenario is `@pending`
-- **Status:** todo
+- **Status:** done
 
 ## T06 — Web: blocks, copies, the PC's section and deletion counts
 
