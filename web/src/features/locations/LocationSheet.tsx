@@ -21,6 +21,7 @@ import type { components } from "../../api/schema";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { InformationBlock } from "../../components/InformationBlock";
+import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
@@ -241,6 +242,8 @@ function LocationForm({
           />
           <RichTextEditor
             label={t("locations.fields.description")}
+            campaignId={campaignId}
+            entityId={location.id}
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
@@ -281,9 +284,12 @@ function LocationForm({
           <LocationNpcs campaignId={campaignId} locationId={location.id} />
           <LocationOrganizations campaignId={campaignId} locationId={location.id} />
           <InformationBlock campaignId={campaignId} entityId={location.id} />
+          <MentionedInBlock campaignId={campaignId} entityId={location.id} />
           <SecretPart>
             <RichTextEditor
               ariaLabel={t("secret.title")}
+              campaignId={campaignId}
+              entityId={location.id}
               {...secret.editorProps}
               error={state.fieldErrors.secret}
             />

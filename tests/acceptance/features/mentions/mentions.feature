@@ -124,7 +124,7 @@ Característica: Menciones con @
     Entonces la respuesta tiene el estado 200
     Y hay 0 resultados
 
-  @ui @FR-001 @T05 @pending
+  @ui @FR-001 @T05
   Escenario: Escribir @El muestra sugerencias con su tipo
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y el PNJ "Elira"
     Y que existe la información "Elira vigila el faro de Puerto Gris" con el título "El faro vigilado"
@@ -137,7 +137,7 @@ Característica: Menciones con @
 
   # --- Insertar la mención (FR-002) ---
 
-  @ui @FR-002 @T05 @pending
+  @ui @FR-002 @T05
   Escenario: Elegir una sugerencia inserta la mención
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y el PNJ "Elira"
     Cuando abro la ficha de "Puerto Gris"
@@ -147,7 +147,7 @@ Característica: Menciones con @
     Cuando recargo la página y abro la ficha de "Puerto Gris"
     Entonces la descripción muestra "Elira" como mención
 
-  @ui @FR-002 @T05 @pending
+  @ui @FR-002 @T05
   Escenario: Escape deja el texto como está
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y el PNJ "Elira"
     Cuando abro la ficha de "Puerto Gris"
@@ -208,7 +208,7 @@ Característica: Menciones con @
     Cuando consulto dónde se menciona al elemento de tipo "PNJ" "Elira"
     Entonces la respuesta es una lista vacía
 
-  @ui @FR-003 @T05 @pending
+  @ui @FR-003 @T05
   Escenario: Pulsar una mención abre su ficha
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y el PNJ "Elira"
     Y que la descripción de "Puerto Gris" menciona a "Elira"

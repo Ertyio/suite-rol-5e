@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Input } from "@mantine/core";
 import { RichTextEditor as MantineRichTextEditor } from "@mantine/tiptap";
-import { useEditor } from "@tiptap/react";
-import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { useEditor, type Editor } from "@tiptap/react";
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { isSuggestionActive } from "./mentionExtension";
+import { MentionSource } from "./mentionSearch";
 import { createRichTextExtensions, toStoredMarkdown } from "./richTextExtensions";
+import { useOpenEntity } from "./useOpenEntity";
 
 interface Props {
   /** Visible label; also the accessible name of the editable area. */
@@ -20,6 +23,10 @@ interface Props {
   /** Called when `Escape` is pressed inside the editor. */
   onEscape?: () => void;
   error?: ReactNode;
+  /** The campaign whose entities `@` suggests; without it the field has no mention suggestions. */
+  campaignId?: string;
+  /** The entity whose sheet holds the field: it is never suggested for a mention of itself. */
+  entityId?: string;
 }
 
 /**
@@ -35,6 +42,8 @@ export function RichTextEditor({
   onBlur,
   onEscape,
   error,
+  campaignId,
+  entityId,
 }: Props) {
   const { t } = useTranslation();
   // The last Markdown this editor emitted or received, to tell an outside change from an echo of its own.
@@ -43,7 +52,17 @@ export function RichTextEditor({
   useEffect(() => {
     callbacks.current = { onChange, onEscape };
   });
-  const [extensions] = useState(createRichTextExtensions);
+  const open = useOpenEntity(campaignId);
+  const [mention] = useState(() => new MentionSource({ campaignId, entityId, open }));
+  useEffect(() => {
+    mention.update({ campaignId, entityId, open });
+  }, [mention, campaignId, entityId, open]);
+  const [extensions] = useState(() =>
+    createRichTextExtensions(campaignId ? mention.context : undefined),
+  );
+  const latest = useRef({ editor: null as Editor | null, value });
+  const force = useRef(false);
+  const deferred = useRef(false);
   const name = ariaLabel ?? label;
 
   const editor = useEditor({
@@ -56,8 +75,11 @@ export function RichTextEditor({
         "aria-multiline": "true",
         ...(name ? { "aria-label": name } : {}),
       },
-      handleKeyDown: (_view, event) => {
-        if (event.key === "Escape") callbacks.current.onEscape?.();
+      handleKeyDown: (view, event) => {
+        // `Escape` closes the open `@` list first (FR-002); only the next one restores the field.
+        const restores = event.key === "Escape" && !isSuggestionActive(view);
+        force.current = restores;
+        if (restores) callbacks.current.onEscape?.();
         return false;
       },
     },
@@ -68,16 +90,34 @@ export function RichTextEditor({
     },
   });
 
-  // An outside change (a saved value, `Escape`) replaces the content without counting as an edit.
+  // An outside change (a saved value, `Escape`) replaces the content without counting as an edit. The canonical
+  // text a save returns (current names of the mentions) never replaces what is being typed: while the field has
+  // focus it waits for the blur (plan 007 §2.7).
+  const applyOutsideValue = useCallback((next: string, current: Editor | null) => {
+    if (!current || next === synced.current) return;
+    if (current.isFocused && !force.current) {
+      deferred.current = true;
+      return;
+    }
+    force.current = false;
+    deferred.current = false;
+    synced.current = next;
+    current.commands.setContent(next, { contentType: "markdown", emitUpdate: false });
+  }, []);
   useEffect(() => {
-    if (!editor || value === synced.current) return;
-    synced.current = value;
-    editor.commands.setContent(value, { contentType: "markdown", emitUpdate: false });
-  }, [editor, value]);
+    latest.current = { editor, value };
+    applyOutsideValue(value, editor);
+  }, [editor, value, applyOutsideValue]);
 
   function handleBlur(event: FocusEvent<HTMLDivElement>) {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
       return; // focus moved to the toolbar, still inside the field
+    }
+    // A canonical text that arrived while the field had focus is shown now.
+    force.current = false;
+    if (deferred.current) {
+      const { editor: current, value: wanted } = latest.current;
+      queueMicrotask(() => applyOutsideValue(wanted, current));
     }
     onBlur?.();
   }

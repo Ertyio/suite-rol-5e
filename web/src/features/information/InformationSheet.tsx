@@ -286,6 +286,8 @@ function InformationForm({
           </Group>
           <RichTextEditor
             label={t("information.fields.text")}
+            campaignId={campaignId}
+            entityId={item.id}
             {...text.editorProps}
             error={blank ? t("information.sheet.textRequired") : state.fieldErrors.text}
           />

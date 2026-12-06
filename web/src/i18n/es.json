@@ -388,7 +388,8 @@
       "sheet": "Ficha",
       "npcs": "PNJs ({{count}})",
       "organizations": "Organizaciones ({{count}})",
-      "information": "Información ({{count}})"
+      "information": "Información ({{count}})",
+      "mentionedIn": "Mencionada en ({{count}})"
     },
     "highlights": {
       "empty": "Todavía no hay relaciones destacadas. En las pestañas «PNJs» y «Organizaciones», pulsa la estrella de una relación para verla aquí."
@@ -569,6 +570,26 @@
       "nothingFound": "No hay información que vincular.",
       "unlink": "Quitar el vínculo con {{name}}",
       "open": "Abrir {{name}}"
+    }
+  },
+  "mentions": {
+    "suggestions": {
+      "label": "Menciones sugeridas",
+      "empty": "Sin resultados",
+      "loading": "Buscando…"
+    },
+    "block": {
+      "title": "Mencionada en",
+      "error": "No se pudo cargar dónde se menciona.",
+      "empty": "Ningún texto la menciona.",
+      "bind": "Vincular",
+      "bindLabel": "Vincular {{name}} a esta ficha"
+    },
+    "fields": {
+      "description": "descripción",
+      "secret": "parte secreta",
+      "bonds": "vínculos",
+      "text": "texto"
     }
   }
 }

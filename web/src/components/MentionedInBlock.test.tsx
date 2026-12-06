@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { createMemoryHistory } from "@tanstack/react-router";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AppProviders } from "../app/AppProviders";
+import { createAppRouter } from "../app/router";
+
+const campaignId = "0190a000-0000-7000-8000-000000000001";
+const base = `/api/campaigns/${campaignId}`;
+const elira = { id: "0190a000-0000-7000-8000-0000000000a1", name: "Elira" };
+
+const source = (type: string, id: string, name: string, extra = {}) => ({
+  type,
+  id,
+  name,
+  draft: false,
+  rumor: false,
+  ...extra,
+});
+
+function stubApi(initial: unknown[]) {
+  let rows = initial;
+  const calls: { method: string; path: string }[] = [];
+  vi.stubGlobal("fetch", async (request: Request) => {
+    const url = new URL(request.url);
+    calls.push({ method: request.method, path: url.pathname });
+    if (url.pathname === base)
+      return Response.json({
+        id: campaignId,
+        name: "x",
+        createdAt: "x",
+        lastUsedAt: "x",
+        contents: {},
+      });
+    if (url.pathname === `${base}/entities/${elira.id}/mentioned-in`) return Response.json(rows);
+    if (request.method === "PUT" && url.pathname.includes("/about/")) {
+      rows = rows.filter(
+        (row) => (row as { source: { type: string } }).source.type !== "INFORMATION",
+      );
+      return new Response(null, { status: 204 });
+    }
+    if (url.pathname === `${base}/npcs/${elira.id}`)
+      return Response.json({ ...elira, roles: [], motivations: null });
+    if (url.pathname === `${base}/player-characters/${elira.id}`)
+      return Response.json({
+        ...elira,
+        active: true,
+        player: null,
+        description: null,
+        bonds: null,
+      });
+    return Response.json([]);
+  });
+  return calls;
+}
+
+function open(path: string) {
+  const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
+  render(<AppProviders router={router} />);
+}
+
+describe("MentionedInBlock", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("lists the texts that mention the entity with type, name, field and marks, and links an information row", async () => {
+    const calls = stubApi([
+      { source: source("INFORMATION", "i1", "Aviso", { draft: true, rumor: true }), field: "text" },
+      { source: source("NPC", "n1", "Valther", { disambiguator: "el herrero" }), field: "secret" },
+      { source: source("LOCATION", "l1", "Puerto Gris"), field: "description" },
+    ]);
+    open(`/campaigns/${campaignId}/npcs/${elira.id}`);
+    const block = await screen.findByRole("region", { name: "Mencionada en" });
+    const rows = within(block).getAllByRole("listitem");
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toHaveTextContent("Información");
+    expect(rows[0]).toHaveTextContent("Aviso");
+    expect(rows[0]).toHaveTextContent("Borrador");
+    expect(rows[0]).toHaveTextContent("Rumor");
+    expect(within(rows[0]!).getByRole("link", { name: "Aviso" })).toBeInTheDocument();
+    expect(rows[1]).toHaveTextContent("PNJ");
+    expect(rows[1]).toHaveTextContent("Valther (el herrero)");
+    expect(rows[1]).toHaveTextContent("parte secreta");
+    expect(rows[2]).toHaveTextContent("Ubicación");
+    expect(rows[2]).toHaveTextContent("descripción");
+    expect(within(rows[1]!).queryByRole("button", { name: /Vincular/ })).not.toBeInTheDocument();
+
+    await userEvent
+      .setup()
+      .click(within(rows[0]!).getByRole("button", { name: "Vincular Aviso a esta ficha" }));
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        method: "PUT",
+        path: `${base}/information/i1/about/${elira.id}`,
+      }),
+    );
+    await waitFor(() => expect(within(block).queryByText("Aviso")).not.toBeInTheDocument());
+  });
+
+  it("is not shown when nothing mentions the entity", async () => {
+    stubApi([]);
+    open(`/campaigns/${campaignId}/npcs/${elira.id}`);
+    await screen.findByRole("region", { name: "Información" });
+    expect(screen.queryByRole("region", { name: "Mencionada en" })).not.toBeInTheDocument();
+  });
+
+  it("is a tab with its count on the PC sheet, which stays with 0 rows", async () => {
+    stubApi([{ source: source("NPC", "n1", "Valther"), field: "description" }]);
+    open(`/campaigns/${campaignId}/player-characters/${elira.id}`);
+    const tab = await screen.findByRole("tab", { name: "Mencionada en (1)" });
+    await userEvent.setup().click(tab);
+    expect(await screen.findByRole("link", { name: "Valther" })).toBeInTheDocument();
+  });
+
+  it("keeps the PC tab with count 0 and says that nothing mentions the character", async () => {
+    stubApi([]);
+    open(`/campaigns/${campaignId}/player-characters/${elira.id}`);
+    const tab = await screen.findByRole("tab", { name: "Mencionada en (0)" });
+    await userEvent.setup().click(tab);
+    expect(await screen.findByText("Ningún texto la menciona.")).toBeInTheDocument();
+  });
+});
