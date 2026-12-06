@@ -5,6 +5,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.links.application.AboutSources
 import io.github.ertyio.suiterol.features.links.application.AboutTargets
@@ -18,12 +19,16 @@ import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
 import io.github.ertyio.suiterol.features.links.application.HighlightRelation
+import io.github.ertyio.suiterol.features.links.application.LinkCounts
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
 import io.github.ertyio.suiterol.features.links.application.LocationTree
 import io.github.ertyio.suiterol.features.links.application.LocationsOfOrganization
 import io.github.ertyio.suiterol.features.links.application.MemberOrganizations
 import io.github.ertyio.suiterol.features.links.application.MembersOfOrganization
 import io.github.ertyio.suiterol.features.links.application.MembershipChanged
+import io.github.ertyio.suiterol.features.links.application.MentionedIn
+import io.github.ertyio.suiterol.features.links.application.MentionedTexts
+import io.github.ertyio.suiterol.features.links.application.MentionsRenamed
 import io.github.ertyio.suiterol.features.links.application.NpcsOfLocation
 import io.github.ertyio.suiterol.features.links.application.OrganizationDetails
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfLocation
@@ -32,10 +37,12 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAllAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
+import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
 import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
 import io.github.ertyio.suiterol.features.links.application.RemoveMember
 import io.github.ertyio.suiterol.features.links.application.RemoveOperatesIn
 import io.github.ertyio.suiterol.features.links.application.SetAttitude
+import io.github.ertyio.suiterol.features.links.application.SyncMentions
 import io.github.ertyio.suiterol.features.links.application.UnhighlightRelation
 import io.github.ertyio.suiterol.features.links.domain.Link
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
@@ -47,6 +54,7 @@ class FakeLinks : LinkRepository {
     val rows = mutableListOf<Link>()
 
     override fun insertIfAbsent(link: Link): Boolean {
+        require(link.kind != LinkKind.MENTION)
         if (rows.any { it.kind == link.kind && it.source == link.source && it.target == link.target }) return false
         rows += link
         return true
@@ -122,6 +130,53 @@ class FakeLinks : LinkRepository {
         kind: LinkKind,
         targetIds: Collection<Uuid>,
     ): List<Link> = rows.filter { it.kind == kind && it.target.id in targetIds }
+
+    override fun replaceMentions(
+        sourceId: Uuid,
+        field: MentionField,
+        links: List<Link>,
+    ) {
+        rows.removeAll { it.kind == LinkKind.MENTION && it.source.id == sourceId && it.field == field }
+        rows += links
+    }
+
+    override fun involving(entityId: Uuid): List<Link> =
+        rows.filter { it.source.id == entityId || it.target.id == entityId }
+
+    override fun highlightCountOf(entityId: Uuid): Int {
+        val ids = involving(entityId).mapTo(mutableSetOf()) { it.id }
+        return highlights.count { (linkId, holder) -> linkId in ids || holder == entityId }
+    }
+
+    override fun deleteAllOf(entityId: Uuid) {
+        val gone = involving(entityId).mapTo(mutableSetOf()) { it.id }
+        highlights.removeAll { (linkId, holder) -> linkId in gone || holder == entityId }
+        rows.removeAll { it.id in gone }
+    }
+}
+
+/** The long texts of the entities, keyed by entity and field; records what was written. */
+class FakeTexts : MentionedTexts {
+    val texts = mutableMapOf<Pair<EntityRef, MentionField>, String>()
+    val writes = mutableListOf<Triple<EntityRef, MentionField, String>>()
+
+    /** Called after each write, as the owner of an untitled information item would report a rename. */
+    var afterWrite: (EntityRef) -> Unit = {}
+
+    override fun read(
+        source: EntityRef,
+        field: MentionField,
+    ): String? = texts[source to field]
+
+    override fun write(
+        source: EntityRef,
+        field: MentionField,
+        markdown: String,
+    ) {
+        texts[source to field] = markdown
+        writes += Triple(source, field, markdown)
+        afterWrite(source)
+    }
 }
 
 /** NPCs and locations (with parents) held in memory; plays both [EntityDirectory] and [LocationTree]. */
@@ -165,6 +220,24 @@ class FakeWorld :
     }
 
     override fun summary(ref: EntityRef): EntitySummary? = summaries[ref]
+
+    fun rename(
+        ref: EntityRef,
+        name: String,
+    ) {
+        summaries[ref] = summaries.getValue(ref).copy(name = name)
+    }
+
+    fun touch(
+        ref: EntityRef,
+        updatedAt: Instant,
+    ) {
+        summaries[ref] = summaries.getValue(ref).copy(updatedAt = updatedAt)
+    }
+
+    fun forget(ref: EntityRef) {
+        summaries.remove(ref)
+    }
 
     override fun path(locationId: Uuid): List<EntitySummary> {
         val path = mutableListOf<EntitySummary>()
@@ -245,4 +318,10 @@ class World {
     val aboutTargets = AboutTargets(links, entities)
     val aboutSources = AboutSources(links)
     val removeAllAbout = RemoveAllAbout(links, transactions)
+    val texts = FakeTexts()
+    val sync = SyncMentions(links, entities, transactions, FixedClock)
+    val renamed = MentionsRenamed(links, entities, texts, transactions)
+    val removeEntityLinks = RemoveEntityLinks(links, texts, transactions, changed, membership)
+    val mentionedIn = MentionedIn(links, entities)
+    val linkCounts = LinkCounts(links, entities)
 }

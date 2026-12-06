@@ -12,9 +12,13 @@ Package `io.github.ertyio.suiterol.core.entitygraph`:
 - `EntityType` (`NPC`, `LOCATION`, `PC`, `ORGANIZATION`, `INFORMATION`) and `EntityRef(type, id)`.
 - `LinkKind` with `sourceTypes`, `targetTypes` and `admits(source, target)`: `FREQUENTS` ({NPC} -> LOCATION),
   `MEMBER_OF` ({NPC, PC} -> ORGANIZATION), `OPERATES_IN` ({ORGANIZATION} -> LOCATION), `ATTITUDE_TOWARDS`
-  ({NPC} -> PC), `ABOUT` ({INFORMATION} -> {PC, NPC, LOCATION, ORGANIZATION}). Nothing has a visibility (ADR-0015).
+  ({NPC} -> PC), `ABOUT` ({INFORMATION} -> {PC, NPC, LOCATION, ORGANIZATION}), `MENTION` (any type -> any type: a
+  long text mentions an entity, ADR-0009). Nothing has a visibility (ADR-0015).
+- `MentionField` (`DESCRIPTION`, `SECRET`, `BONDS`, `TEXT`, each with its `stored` value): the long texts that can hold
+  mentions; it identifies the text of a `MENTION` link.
 - `EntitySummary` (with `inactive`, set only for inactive PCs, and `draft` and `rumor`, set only for information
-  items), `SearchField` (with `markdown`: the text is Markdown and is indexed as plain text), `SearchDocument`.
+  items, and `updatedAt`, null when the describer does not know it), `SearchField` (with `markdown`: the text is
+  Markdown and is indexed as plain text), `SearchDocument`.
 - `EntityDescriber` (port): `type`, `summary(id)`, `searchDocument(id)`.
 - `TransactionRunner` (port): `inTransaction(block)`; nested calls join the outer transaction.
 

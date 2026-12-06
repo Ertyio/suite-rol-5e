@@ -5,6 +5,7 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.SuiteDatabase
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
 import io.github.ertyio.suiterol.features.links.domain.Link
 import kotlin.time.Instant
@@ -22,6 +23,7 @@ class SqliteLinkRepository(
     private val queries = database.linkQueries
 
     override fun insertIfAbsent(link: Link): Boolean {
+        require(link.kind != LinkKind.MENTION) { "a MENTION link is stored with replaceMentions" }
         if (exists(link.kind, link.source.id, link.target.id)) return false
         queries.insertLink(
             link.id.toString(),
@@ -118,6 +120,43 @@ class SqliteLinkRepository(
         return queries.selectToTargets(kind.name, targetIds.map { it.toString() }, ::row).executeAsList()
     }
 
+    override fun replaceMentions(
+        sourceId: Uuid,
+        field: MentionField,
+        links: List<Link>,
+    ) {
+        database.transaction {
+            queries.deleteMentionsOfField(sourceId.toString(), field.stored)
+            links.forEach { link ->
+                require(link.kind == LinkKind.MENTION && link.source.id == sourceId && link.field == field) {
+                    "not a MENTION link of ${field.stored} from $sourceId: $link"
+                }
+                queries.insertMention(
+                    link.id.toString(),
+                    link.source.type.name,
+                    link.source.id.toString(),
+                    link.target.type.name,
+                    link.target.id.toString(),
+                    link.createdAt.toEpochMilliseconds(),
+                    field.stored,
+                )
+            }
+        }
+    }
+
+    override fun involving(entityId: Uuid): List<Link> =
+        queries.selectInvolving(entityId.toString(), ::row).executeAsList()
+
+    override fun highlightCountOf(entityId: Uuid): Int =
+        queries.countHighlightsInvolving(entityId.toString()).executeAsOne().toInt()
+
+    override fun deleteAllOf(entityId: Uuid) {
+        database.transaction {
+            queries.deleteHighlightsInvolving(entityId.toString())
+            queries.deleteLinksInvolving(entityId.toString())
+        }
+    }
+
     private fun exists(
         kind: LinkKind,
         sourceId: Uuid,
@@ -137,6 +176,7 @@ private fun row(
     createdAt: Long,
     attitude: String?,
     note: String?,
+    field: String?,
 ) = Link(
     id = Uuid.parse(id),
     kind = LinkKind.valueOf(kind),
@@ -145,4 +185,5 @@ private fun row(
     createdAt = Instant.fromEpochMilliseconds(createdAt),
     attitude = attitude,
     note = note,
+    field = field?.let(MentionField::fromStored),
 )
