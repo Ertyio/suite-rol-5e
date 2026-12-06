@@ -161,3 +161,42 @@ Característica: Vista de información
     Entonces veo que ninguna información coincide
     Cuando pulso "Quitar filtros"
     Entonces veo "Valther vende mapas falsos" en la lista
+
+  @spec-007 @api @FR-008 @T03 @pending
+  Escenario: Filtrar la vista por una entidad incluye las menciones
+    Dado que existe el PNJ "Elira"
+    Y que existe la información con el título "Vinculada" y el texto con menciones "Elira vigila el faro"
+    Y que la información "Vinculada" está vinculada a la entidad de tipo "PNJ" "Elira"
+    Y que existe la información con el título "Mencionada" y el texto con menciones "Dicen que @[Elira] se fue"
+    Y que existe la información con el título "Ambas" y el texto con menciones "@[Elira] sigue aquí"
+    Y que la información "Ambas" está vinculada a la entidad de tipo "PNJ" "Elira"
+    Y que existe la información "Nada que ver con ella"
+    Cuando consulto la lista de información con los filtros:
+      | Entidad | PNJ Elira |
+    Entonces la respuesta tiene el estado 200
+    Y la lista de información tiene 3 elementos
+    Y la lista de información contiene a "Vinculada"
+    Y la lista de información contiene a "Mencionada"
+    Y la lista de información contiene a "Ambas"
+    Y la lista de información no contiene a "Nada que ver con ella"
+
+  @spec-007 @api @FR-008 @T03 @pending
+  Escenario: La vista combina la entidad mencionada con los demás filtros
+    Dado que existe el PNJ "Elira"
+    Y que existe la información con el título "Canon" y el texto con menciones "@[Elira] manda"
+    Y que existe la información con el título "Rumor" y el texto con menciones "Dicen que @[Elira] huyó"
+    Y que la información "Rumor" es un rumor
+    Cuando consulto la lista de información con los filtros:
+      | Entidad | PNJ Elira    |
+      | Rumor   | Solo rumores |
+    Entonces la lista de información tiene 1 elementos
+    Y la lista de información contiene a "Rumor"
+
+  @spec-007 @api @FR-008 @T03 @pending
+  Escenario: Al quitar la mención la información sale del filtro
+    Dado que existe el PNJ "Elira"
+    Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con @[Elira]"
+    Cuando escribo el texto con menciones "Ojo con ella" en la información "Aviso"
+    Y consulto la lista de información con los filtros:
+      | Entidad | PNJ Elira |
+    Entonces la respuesta es una lista vacía
