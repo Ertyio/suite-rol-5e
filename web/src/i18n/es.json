@@ -591,5 +591,43 @@
       "bonds": "vínculos",
       "text": "texto"
     }
+  },
+  "deletion": {
+    "menu": "Menú de la ficha",
+    "menuItem": "Eliminar",
+    "title": "Eliminar {{name}}",
+    "titlePerson": "Eliminar a {{name}}",
+    "loadingTitle": "Eliminar",
+    "loading": "Calculando el impacto…",
+    "error": "No se pudo calcular el impacto.",
+    "summary": "Lo que se perderá",
+    "links": {
+      "memberships_one": "{{count}} pertenencia a una organización",
+      "memberships_other": "{{count}} pertenencias a organizaciones",
+      "attitudes_one": "{{count}} actitud",
+      "attitudes_other": "{{count}} actitudes",
+      "frequents_one": "{{count}} ubicación frecuentada",
+      "frequents_other": "{{count}} ubicaciones frecuentadas",
+      "operatesIn_one": "{{count}} ubicación donde opera",
+      "operatesIn_other": "{{count}} ubicaciones donde opera",
+      "about_one": "{{count}} información vinculada",
+      "about_other": "{{count}} informaciones vinculadas",
+      "highlights_one": "{{count}} destacado",
+      "highlights_other": "{{count}} destacados"
+    },
+    "mentionedIn_one": "mencionada en {{count}} texto",
+    "mentionedIn_other": "mencionada en {{count}} textos",
+    "noLinks": "No tiene vínculos ni menciones.",
+    "mentionsStay": "Las menciones quedarán como texto.",
+    "irreversible": "No se puede deshacer.",
+    "contains_one": "Contiene {{count}} ubicación.",
+    "contains_other": "Contiene {{count}} ubicaciones.",
+    "moveUp": "Subirlas un nivel",
+    "deleteContained": "Eliminar también las {{count}} contenidas",
+    "chosenMoveUp": "Las contenidas subirán un nivel.",
+    "chosenDelete": "Se eliminarán también las {{count}} contenidas.",
+    "back": "Elegir otra opción",
+    "cancel": "Cancelar",
+    "submit": "Eliminar"
   }
 }

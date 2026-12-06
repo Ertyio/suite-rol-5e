@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
+import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { DuplicateNameDialog } from "../../components/DuplicateNameDialog";
 import { refLabel } from "../../components/EntitySelect";
 import { InformationBlock } from "../../components/InformationBlock";
@@ -182,10 +183,13 @@ function OrgForm({
             <Title order={2} data-testid="organization-heading">
               {heading}
             </Title>
-            {/* Always mounted so screen readers announce the text when it appears. */}
-            <Text size="sm" c="green.9" role="status" aria-live="polite">
-              {justSaved ? t("organizations.sheet.saved") : ""}
-            </Text>
+            <Group gap="xs" wrap="nowrap">
+              {/* Always mounted so screen readers announce the text when it appears. */}
+              <Text size="sm" c="green.9" role="status" aria-live="polite">
+                {justSaved ? t("organizations.sheet.saved") : ""}
+              </Text>
+              <DeleteEntityMenu campaignId={campaignId} kind="organizations" id={organization.id} />
+            </Group>
           </Group>
           {state.message && <Alert color="red">{state.message}</Alert>}
           <TextInput
