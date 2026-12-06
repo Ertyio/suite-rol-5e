@@ -765,3 +765,79 @@ Característica: Búsqueda directa
     Cuando busco "tesoro"
     Entonces el último resultado es "Rumor"
     Y el resultado "El tesoro del faro" aparece antes que "Bran"
+
+  # --- Bloques de conocimiento común (spec 008 FR-019) ---
+
+  @spec-008 @api @FR-019 @T03 @pending
+  Escenario: Encontrar el texto de un bloque
+    Dado que existe la organización "Gremio de la Marea"
+    Y que existe la ubicación "Puerto Gris"
+    Y que existe la clase u oficio "Pícaro"
+    Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Se saludan con un trébol de plata"
+    Y que el conocimiento común del elemento de tipo "ubicación" "Puerto Gris" es "Aquí cuelgan un trébol en cada puerta"
+    Y que el conocimiento común del elemento de tipo "clase u oficio" "Pícaro" es "Marcan las puertas con un trébol"
+    Cuando busco "trebol"
+    Entonces los resultados incluyen a "Gremio de la Marea"
+    Y los resultados incluyen a "Puerto Gris"
+    Y los resultados incluyen a "Pícaro"
+    Y el resultado "Pícaro" indica la coincidencia en "commonKnowledge"
+    Y el resultado "Pícaro" es de tipo "CHARACTER_CLASS"
+    Y el fragmento del resultado "Pícaro" resalta "trébol"
+
+  @spec-008 @api @FR-019 @T03 @pending
+  Escenario: Un bloque que solo coincide en su texto va al final
+    Dado que existe la organización "Gremio de la Marea"
+    Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
+    Y que existe la ubicación "Cueva del Tesoro"
+    Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Todos hablan de un tesoro bajo el faro"
+    Cuando busco "tesoro"
+    Entonces el primer resultado es "Cueva del Tesoro"
+    Y el resultado "Bran" aparece antes que "Gremio de la Marea"
+    Y el último resultado es "Gremio de la Marea"
+    Y el resultado "Gremio de la Marea" indica la coincidencia en "commonKnowledge"
+
+  @spec-008 @api @FR-019 @T03 @pending
+  Escenario: Un bloque que coincide en negrita se ordena con los demás
+    Dado que existe la organización "Gremio de la Marea"
+    Y que existe la organización "Culto del Abismo"
+    Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
+    Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Todos hablan de un **tesoro** bajo el faro"
+    Y que el conocimiento común del elemento de tipo "organización" "Culto del Abismo" es "Se habla de un tesoro"
+    Cuando busco "tesoro"
+    Entonces el último resultado es "Culto del Abismo"
+    Y el resultado "Gremio de la Marea" aparece antes que "Culto del Abismo"
+    Y el resultado "Gremio de la Marea" indica la coincidencia en "commonKnowledge"
+
+  @spec-008 @api @FR-019 @T03 @pending
+  Escenario: Un bloque que coincide en el nombre de su fuente se ordena con los demás
+    Dado que existe la organización "Hermanos del Tesoro"
+    Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
+    Y que el conocimiento común del elemento de tipo "organización" "Hermanos del Tesoro" es "Se reúnen en la taberna"
+    Y que existe la organización "Culto del Abismo"
+    Y que el conocimiento común del elemento de tipo "organización" "Culto del Abismo" es "Se habla de un tesoro"
+    Cuando busco "tesoro"
+    Entonces el último resultado es "Culto del Abismo"
+    Y el resultado "Hermanos del Tesoro" aparece antes que "Culto del Abismo"
+
+  @spec-008 @api @FR-019 @T03 @pending
+  Escenario: Guardar un bloque actualiza la búsqueda
+    Dado que existe la organización "Gremio de la Marea"
+    Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Se saludan con un trébol"
+    Cuando busco "trebol"
+    Entonces los resultados incluyen a "Gremio de la Marea"
+    Cuando escribo en el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" el texto "Se saludan con un silbido"
+    Y busco "trebol"
+    Entonces los resultados no incluyen a "Gremio de la Marea"
+    Cuando busco "silbido"
+    Entonces los resultados incluyen a "Gremio de la Marea"
+    Cuando vacío el conocimiento común del elemento de tipo "organización" "Gremio de la Marea"
+    Y busco "silbido"
+    Entonces los resultados no incluyen a "Gremio de la Marea"
+
+  @spec-008 @api @FR-019 @T03 @pending
+  Escenario: Cambiar la descripción de una fuente no borra su bloque de la búsqueda
+    Dado que existe la organización "Gremio de la Marea"
+    Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Se saludan con un trébol"
+    Cuando completo la organización "Gremio de la Marea" con la descripción "Gremio de marineros" y los tipos "gremio"
+    Y busco "trebol"
+    Entonces los resultados incluyen a "Gremio de la Marea"

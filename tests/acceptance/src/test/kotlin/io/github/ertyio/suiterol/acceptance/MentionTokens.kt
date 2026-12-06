@@ -36,8 +36,8 @@ internal fun resolveMentions(text: String): String =
     }
 
 private val PLACEHOLDER = Regex("""@\[([^\]]*)](?:\(([^)]*)\))?""")
-private val EXPLICIT = Regex("""(PNJ|PJ|ubicación|organización|información)(?: en ([^:]+))?: (.+)""")
-private val ALL_TYPES = listOf("PNJ", "PJ", "ubicación", "organización", "información")
+private val EXPLICIT = Regex("""(PNJ|PJ|ubicación|organización|clase u oficio|información)(?: en ([^:]+))?: (.+)""")
+private val ALL_TYPES = listOf("PNJ", "PJ", "ubicación", "organización", "clase u oficio", "información")
 
 private fun uniqueId(key: String): String {
     val w = world()

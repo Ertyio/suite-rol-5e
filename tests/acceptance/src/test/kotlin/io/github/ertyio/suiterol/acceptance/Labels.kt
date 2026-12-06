@@ -33,6 +33,7 @@ object Labels {
             "PJ" to "PC",
             "ubicación" to "LOCATION",
             "organización" to "ORGANIZATION",
+            "clase u oficio" to "CHARACTER_CLASS",
             "información" to "INFORMATION",
         )
 
