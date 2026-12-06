@@ -70,7 +70,7 @@ Característica: Clases y oficios
     Entonces la respuesta tiene el estado 409
     Y el problema es "duplicate-name"
 
-  @ui @FR-001 @T05 @pending
+  @ui @FR-001 @T05
   Escenario: La sección lista las clases y oficios
     Dado que abro la campaña "La Costa Rota" con las clases u oficios "Pícaro" y "Bardo"
     Cuando voy a la sección "Clases y oficios"

@@ -27,7 +27,7 @@ import { AttitudeBlock } from "./AttitudeBlock";
 import { NARRATIVE_STATUSES, PARTY_STANCES } from "./npcDimensions";
 import { FrequentedLocations } from "./FrequentedLocations";
 import { NpcOrganizations } from "./NpcOrganizations";
-import { RolesInput } from "./RolesInput";
+import { RolesInput } from "../../components/RolesInput";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
 import { npcLabel } from "./npcLabel";
 import { useInvalidateNpcs } from "./useInvalidateNpcs";
@@ -255,6 +255,9 @@ function NpcForm({
             />
           </Group>
           <RolesInput
+            campaignId={campaignId}
+            owner="npcs"
+            ownerId={npc.id}
             roles={roles}
             onChange={changeRoles}
             search={roleSearch}
@@ -262,7 +265,7 @@ function NpcForm({
             suggestions={suggestions.data ?? []}
             error={state.fieldErrors.roles}
           />
-          <FrequentedLocations campaignId={campaignId} npcId={npc.id} />
+          <FrequentedLocations campaignId={campaignId} ownerId={npc.id} />
           <NpcOrganizations campaignId={campaignId} npcId={npc.id} />
           <AttitudeBlock campaignId={campaignId} npcId={npc.id} />
           <InformationBlock campaignId={campaignId} entityId={npc.id} />

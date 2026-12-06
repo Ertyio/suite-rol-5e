@@ -23,7 +23,12 @@ import { useInvalidateWorld } from "./useInvalidateWorld";
 type Impact = components["schemas"]["DeletionImpactDto"];
 
 export type DeletableKind =
-  "npcs" | "player-characters" | "organizations" | "locations" | "information";
+  | "npcs"
+  | "player-characters"
+  | "organizations"
+  | "locations"
+  | "information"
+  | "character-classes";
 type Mode = "delete" | "moveUp";
 
 const LINK_KINDS = [
@@ -33,6 +38,7 @@ const LINK_KINDS = [
   "operatesIn",
   "about",
   "highlights",
+  "roles",
 ] as const;
 
 const PERSONAL: DeletableKind[] = ["npcs", "player-characters"];
@@ -208,6 +214,11 @@ export function DeleteEntityMenu({ campaignId, kind, id, onDeleted }: MenuProps)
         return void navigate({
           to: "/campaigns/$campaignId/organizations/{-$organizationId}",
           params: { campaignId, organizationId: undefined },
+        });
+      case "character-classes":
+        return void navigate({
+          to: "/campaigns/$campaignId/character-classes/{-$classId}",
+          params: { campaignId, classId: undefined },
         });
       case "locations":
         return void navigate({

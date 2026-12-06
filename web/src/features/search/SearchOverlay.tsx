@@ -21,6 +21,7 @@ const TYPE_FILTERS = [
   { type: "PC", label: "search.types.pc" },
   { type: "LOCATION", label: "search.types.location" },
   { type: "ORGANIZATION", label: "search.types.organization" },
+  { type: "CHARACTER_CLASS", label: "search.types.character_class" },
   { type: "INFORMATION", label: "search.types.information" },
 ] as const;
 
@@ -29,6 +30,7 @@ const TYPE_BADGES: Record<string, { label: string; color: string }> = {
   PC: { label: "search.types.pc", color: "grape" },
   LOCATION: { label: "search.types.location", color: "teal" },
   ORGANIZATION: { label: "search.types.organization", color: "orange" },
+  CHARACTER_CLASS: { label: "search.types.character_class", color: "indigo" },
   INFORMATION: { label: "search.types.information", color: "cyan" },
 };
 
@@ -86,6 +88,11 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
       void navigate({
         to: "/campaigns/$campaignId/organizations/{-$organizationId}",
         params: { campaignId, organizationId: result.id },
+      });
+    } else if (result.type === "CHARACTER_CLASS") {
+      void navigate({
+        to: "/campaigns/$campaignId/character-classes/{-$classId}",
+        params: { campaignId, classId: result.id },
       });
     } else {
       void navigate({

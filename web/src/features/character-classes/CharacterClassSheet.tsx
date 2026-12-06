@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { Alert, Box, Group, Loader, Stack, Text, TextInput, Title } from "@mantine/core";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { $api } from "../../api/client";
+import { parseProblem } from "../../api/problems";
+import type { components } from "../../api/schema";
+import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
+import { MentionedInBlock } from "../../components/MentionedInBlock";
+import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
+import { useEntityWrite } from "../../components/useEntityWrite";
+import { useInvalidateWorld } from "../../components/useInvalidateWorld";
+import { ClassDuplicateDialog } from "./ClassDuplicateDialog";
+import { ClassHolders } from "./ClassHolders";
+
+type CharacterClass = components["schemas"]["CharacterClassDto"];
+
+interface Props {
+  campaignId: string;
+  classId: string;
+  onOpenClass: (classId: string) => void;
+}
+
+/** Loads the sheet; the form below is keyed by id so its state restarts when another class is selected. */
+export function CharacterClassSheet({ campaignId, classId, onOpenClass }: Props) {
+  const { t } = useTranslation();
+  const { data, isPending, isFetchedAfterMount, error } = $api.useQuery(
+    "get",
+    "/api/campaigns/{campaignId}/character-classes/{classId}",
+    { params: { path: { campaignId, classId } } },
+  );
+  // The form copies the entity once, so it waits for a read made after opening the sheet: a cached copy may
+  // predate a save that ended after the sheet was closed.
+  if ((isPending || !isFetchedAfterMount) && !error) {
+    return (
+      <Group role="status">
+        <Loader size="sm" />
+        <Text>{t("classes.sheet.loading")}</Text>
+      </Group>
+    );
+  }
+  if (error || !data) {
+    const notFound = parseProblem(error).status === 404;
+    return (
+      <Alert color="red">{t(notFound ? "classes.sheet.notFound" : "classes.sheet.error")}</Alert>
+    );
+  }
+  return <ClassForm key={data.id} campaignId={campaignId} item={data} onOpenClass={onOpenClass} />;
+}
+
+function ClassForm({
+  campaignId,
+  item,
+  onOpenClass,
+}: {
+  campaignId: string;
+  item: CharacterClass;
+  onOpenClass: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const patch = $api.useMutation(
+    "patch",
+    "/api/campaigns/{campaignId}/character-classes/{classId}",
+  );
+  const invalidate = useInvalidateWorld();
+  const { state, fail, reset } = useEntityWrite();
+  const queue = useSaveQueue();
+  const [saved, setSaved] = useState(item);
+  const [justSaved, setJustSaved] = useState(false);
+
+  // The "Guardado" mark fades after a moment.
+  useEffect(() => {
+    if (!justSaved) return;
+    const timer = setTimeout(() => setJustSaved(false), 2500);
+    return () => clearTimeout(timer);
+  }, [justSaved]);
+
+  const name = useAutosaveField({
+    saved: saved.name,
+    queue,
+    onRestore: reset,
+    save: async (value) => {
+      reset();
+      try {
+        const updated = await patch.mutateAsync({
+          params: { path: { campaignId, classId: item.id } },
+          body: { name: value } as never,
+        });
+        setSaved(updated);
+        setJustSaved(true);
+        void invalidate();
+        return updated.name;
+      } catch (error) {
+        setJustSaved(false);
+        fail(error);
+        return null;
+      }
+    },
+  });
+
+  return (
+    <>
+      <Box component="section" aria-label={t("classes.sheet.label", { name: saved.name })}>
+        <Stack>
+          <Group justify="space-between" align="flex-start" wrap="nowrap">
+            <Title order={2} data-testid="class-heading">
+              {saved.name}
+            </Title>
+            <Group gap="xs" wrap="nowrap">
+              {/* Always mounted so screen readers announce the text when it appears. */}
+              <Text size="sm" c="green.9" role="status" aria-live="polite">
+                {justSaved ? t("classes.sheet.saved") : ""}
+              </Text>
+              <DeleteEntityMenu campaignId={campaignId} kind="character-classes" id={item.id} />
+            </Group>
+          </Group>
+          {state.message && <Alert color="red">{state.message}</Alert>}
+          <TextInput
+            label={t("classes.fields.name")}
+            {...name.inputProps}
+            error={state.fieldErrors.name}
+          />
+          {/* Slot of the "Conocimiento común" block (spec 008 T06), after the name. */}
+          <ClassHolders campaignId={campaignId} classId={item.id} />
+          <MentionedInBlock campaignId={campaignId} entityId={item.id} />
+        </Stack>
+      </Box>
+      {state.duplicate && (
+        <ClassDuplicateDialog
+          matches={state.duplicate}
+          onOpen={(match) => {
+            reset();
+            name.reset();
+            onOpenClass(match.id);
+          }}
+          onRename={() => reset()}
+        />
+      )}
+    </>
+  );
+}

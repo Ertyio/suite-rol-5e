@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { findEntityType } from "./useOpenEntity";
+import { entityRoute, findEntityType } from "./useOpenEntity";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -26,5 +26,14 @@ describe("findEntityType", () => {
       Response.json({ type: "about:blank", status: 404 }, { status: 404 }),
     );
     expect(await findEntityType("c1", "missing")).toBeNull();
+  });
+});
+
+describe("entityRoute", () => {
+  it("opens a class or trade on its own sheet and not on the location sheet", () => {
+    expect(entityRoute("CHARACTER_CLASS", "c1", "k1")).toEqual({
+      to: "/campaigns/$campaignId/character-classes/{-$classId}",
+      params: { campaignId: "c1", classId: "k1" },
+    });
   });
 });
