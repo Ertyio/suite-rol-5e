@@ -100,7 +100,7 @@ date: 2026-12-06
 | F1 | Fixed: a PC's dialog says "N conocimientos comunes, que se eliminan con él"; Vitest case first (red, then green) | 6dd9f1a |
 | F2 | Fixed: `assigned_one` / `assigned_other`; Vitest and e2e expect "Asignado a 1 PJ" | 6dd9f1a |
 | F3 | Fixed: the confirmation names the source and the PC; Vitest asserts it | 6dd9f1a |
-| F4 | Pending the owner: keep the two requests and link the existing class on `duplicate-name` (recorded as an assumption), or a create-and-link route (spec change) | — |
+| F4 | Accepted by the owner (2026-12-06): the two requests and linking an existing class stay, recorded in spec §8 | spec 008 §8 |
 | F5 | Deferred: disabling Mantine's `hideDetached` once in the test setup is a test-infrastructure change; noted for the end-of-M1a review | — |
 | F6 | Fixed: no defaults in `toSearchDocument` of organizations and locations | 6dd9f1a |
 | F7 | Fixed: the scenario's texts make bm25 rank the competing block first; with the organization's emphasis field dropped, one FR-019 scenario fails, and it passes when restored | 6dd9f1a |

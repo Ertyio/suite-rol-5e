@@ -281,6 +281,12 @@ Doc 31 assumptions 5 and 6 (pending removals, pending changes) no longer apply: 
 - Performance targets: 300 ms for updating one block's copies for 50 PCs and for reading a PC with 30 copies
   (NFR-004).
 
+From the review (finding F4), confirmed by the owner on 2026-12-06:
+
+- "Crear clase u oficio «…»" in the roles field creates the class and then links it, as two requests. When a class
+  with that name already exists, it links the existing one without the duplicate-name dialog. If the link fails,
+  the class stays created and unlinked, with a generic error (FR-006).
+
 ## 9. Open questions
 
 - [x] ADR-0016 must be accepted (and ADR-0015 amended) before this spec is approved. Answer (owner, 2026-12-06):
@@ -292,3 +298,4 @@ Doc 31 assumptions 5 and 6 (pending removals, pending changes) no longer apply: 
 - 2026-12-06 — approved by the owner, with ADR-0016 accepted, the **New** assumptions of §8 confirmed, the full
   scope kept although larger than size M, and a manual test of every FR before the review (NFR-010)
 - 2026-12-06 — manual test of every FR passed (NFR-010), recorded by the orchestrator from the owner's answer
+- 2026-12-06 — review finding F4 accepted by the owner as an assumption (§8)
