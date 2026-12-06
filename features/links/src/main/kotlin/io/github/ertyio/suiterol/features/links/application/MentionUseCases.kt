@@ -140,7 +140,7 @@ class RemoveEntityLinks(
             repository.deleteAllOf(target.id)
             ties
                 .filter { it.kind == LinkKind.FREQUENTS }
-                .map { it.source.id }
+                .map { it.source }
                 .distinct()
                 .forEach(frequentsChanged::changed)
             ties

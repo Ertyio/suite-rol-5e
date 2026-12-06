@@ -41,7 +41,7 @@ fun Route.playerCharacterRoutes(gateway: CampaignGateway) {
     post("/api/campaigns/{campaignId}/player-characters") {
         val id = call.campaignIdOrNotFound()
         val body = call.receiveEntityBody<CreatePlayerCharacterRequest>()
-        val new = NewPc(body.name, body.disambiguator, body.player, body.description, body.bonds)
+        val new = NewPc(body.name, body.disambiguator, body.player, body.description, body.bonds, body.roles.orEmpty())
         call.respond(HttpStatusCode.Created, gateway.inCampaign(id) { it.playerCharacters.create(new) }.toDto())
     }
 
@@ -62,7 +62,7 @@ fun Route.playerCharacterRoutes(gateway: CampaignGateway) {
 
     /*
      * Change a player character. The body is a JSON object with optional `name`, `disambiguator`, `player`,
-     * `description`, `bonds` and `active`: an absent member is unchanged and `null` clears it (not `active`).
+     * `description`, `bonds`, `roles` and `active`: an absent member is unchanged and `null` clears it (not `active`).
      *
      * Tag: Player characters
      *

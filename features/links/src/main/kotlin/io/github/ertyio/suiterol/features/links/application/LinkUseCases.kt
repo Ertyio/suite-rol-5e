@@ -40,6 +40,15 @@ class LinkUseCases(
     val removeAbout: RemoveAbout,
     val aboutTargets: AboutTargets,
     val aboutSources: AboutSources,
+    val addPcFrequents: AddPcFrequents,
+    val removePcFrequents: RemovePcFrequents,
+    val pcFrequents: PcFrequents,
+    val pcsOfLocation: PcsOfLocation,
+    val setClass: SetClass,
+    val unsetClass: UnsetClass,
+    val classesOf: ClassesOf,
+    val classHolders: ClassHolders,
+    val knowledgeSourcesOf: KnowledgeSourcesOf,
 )
 
 internal fun EntityDirectory.require(ref: EntityRef): EntitySummary = summary(ref) ?: throw EntityNotFound(ref)
@@ -47,6 +56,8 @@ internal fun EntityDirectory.require(ref: EntityRef): EntitySummary = summary(re
 internal fun npcRef(id: Uuid) = EntityRef(EntityType.NPC, id)
 
 internal fun pcRef(id: Uuid) = EntityRef(EntityType.PC, id)
+
+internal fun characterClassRef(id: Uuid) = EntityRef(EntityType.CHARACTER_CLASS, id)
 
 internal fun locationRef(id: Uuid) = EntityRef(EntityType.LOCATION, id)
 
@@ -97,7 +108,7 @@ class AddFrequents(
                         clock.now(),
                     ),
                 )
-            if (stored) frequentsChanged.changed(npcId)
+            if (stored) frequentsChanged.changed(npcRef(npcId))
         }
     }
 }
@@ -113,7 +124,7 @@ class RemoveFrequents(
         locationId: Uuid,
     ) {
         transactions.inTransaction {
-            if (repository.delete(LinkKind.FREQUENTS, npcId, locationId)) frequentsChanged.changed(npcId)
+            if (repository.delete(LinkKind.FREQUENTS, npcId, locationId)) frequentsChanged.changed(npcRef(npcId))
         }
     }
 }
@@ -153,6 +164,7 @@ class NpcsOfLocation(
         val relativePaths = tree.relativePaths(opened, includeContained)
         return repository
             .toTargets(LinkKind.FREQUENTS, relativePaths.keys)
+            .filter { it.source.type == EntityType.NPC }
             .mapNotNull { link ->
                 val (location, relative) = relativePaths.getValue(link.target.id)
                 directory.summary(link.source)?.let { NpcAtLocation(it, location, relative) }

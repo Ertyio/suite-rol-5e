@@ -5,6 +5,7 @@ import io.github.ertyio.suiterol.rest.AppInfo
 import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.campaignRoutes
 import io.github.ertyio.suiterol.rest.characterClassRoutes
+import io.github.ertyio.suiterol.rest.characterRoutes
 import io.github.ertyio.suiterol.rest.deletionRoutes
 import io.github.ertyio.suiterol.rest.informationRoutes
 import io.github.ertyio.suiterol.rest.installProblemDetails
@@ -48,6 +49,7 @@ fun Application.apiModule(
             playerCharacterRoutes(it)
             organizationRoutes(it)
             characterClassRoutes(it)
+            characterRoutes(it)
             knowledgeRoutes(it)
             informationRoutes(it)
             linkRoutes(it)

@@ -133,6 +133,13 @@ class NpcUseCasesTest {
     }
 
     @Test
+    fun `suggestions include the roles of the PCs`() {
+        world.add("Elira", roles = listOf("mercader"))
+        world.pcRoles += listOf("mercenario", "explorador")
+        assertEquals(listOf("mercader", "mercenario"), world.suggestions("mer"))
+    }
+
+    @Test
     fun `suggestions are limited to 20`() {
         world.add("Elira", roles = (1..30).map { "rol%02d".format(it) })
         assertEquals(20, world.suggestions("rol").size)

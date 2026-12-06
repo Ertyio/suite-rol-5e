@@ -20,6 +20,7 @@ class PcUseCases(
     val list: ListPcs,
     val update: UpdatePc,
     val rewriteText: RewritePcText,
+    val roleSuggestions: SuggestPcRoles,
     val delete: DeletePc,
     val deletionImpact: PcDeletionImpact,
 )
@@ -31,6 +32,7 @@ data class NewPc(
     val player: String? = null,
     val description: String? = null,
     val bonds: String? = null,
+    val roles: List<String> = emptyList(),
 )
 
 /** Requested changes of a PC; a [Change.Keep] field (or a null [active]) is left as it is. */
@@ -40,6 +42,7 @@ data class PcChanges(
     val player: Change<String?> = Change.Keep,
     val description: Change<String?> = Change.Keep,
     val bonds: Change<String?> = Change.Keep,
+    val roles: Change<List<String>> = Change.Keep,
     val active: Boolean? = null,
 )
 
@@ -64,14 +67,17 @@ private class Validated(
     val player: String?,
     val description: String?,
     val bonds: String?,
+    val roles: List<String>,
 )
 
+@Suppress("LongParameterList")
 private fun validate(
     name: String,
     disambiguator: String?,
     player: String?,
     description: String?,
     bonds: String?,
+    roles: List<String>,
 ): Validated =
     TextRules.validate {
         Validated(
@@ -80,6 +86,7 @@ private fun validate(
             optional("player", player, TextRules.NAME_MAX),
             optional("description", description, TextRules.LONG_TEXT_MAX),
             optional("bonds", bonds, TextRules.LONG_TEXT_MAX),
+            tags("roles", roles, TextRules.TAG_MAX),
         )
     }
 
@@ -93,7 +100,7 @@ class CreatePc(
 ) {
     /** Throws `InvalidFields` or [DuplicatePcName]; nothing is saved then. The description and bonds are canonical. */
     operator fun invoke(new: NewPc): PlayerCharacter {
-        val valid = validate(new.name, new.disambiguator, new.player, new.description, new.bonds)
+        val valid = validate(new.name, new.disambiguator, new.player, new.description, new.bonds, new.roles)
         return transactions.inTransaction {
             val matches = repository.sameNameAs(valid.name, valid.disambiguator, except = null)
             if (matches.isNotEmpty()) throw DuplicatePcName(matches)
@@ -110,6 +117,7 @@ class CreatePc(
                     active = true,
                     createdAt = now,
                     updatedAt = now,
+                    roles = valid.roles,
                 )
             repository.insert(pc)
             indexer.index(pc.toSearchDocument())
@@ -139,6 +147,7 @@ class UpdatePc(
     private val repository: PcRepository,
     private val indexer: PcSearchIndexer,
     private val organizationNames: PcOrganizationNames,
+    private val locationNames: PcLocationNames,
     private val mentions: TextMentions,
     private val entityRenamed: EntityRenamed,
     private val transactions: TransactionRunner,
@@ -161,6 +170,7 @@ class UpdatePc(
                     if (changes.player is Change.Set) changes.player.value else current.player,
                     if (changes.description is Change.Set) changes.description.value else current.description,
                     if (changes.bonds is Change.Set) changes.bonds.value else current.bonds,
+                    (changes.roles as? Change.Set)?.value ?: current.roles,
                 )
             if (renamed(current, valid)) {
                 val matches = repository.sameNameAs(valid.name, valid.disambiguator, except = id)
@@ -173,11 +183,12 @@ class UpdatePc(
                     player = valid.player,
                     description = canonical(id, MentionField.DESCRIPTION, changes.description, valid.description),
                     bonds = canonical(id, MentionField.BONDS, changes.bonds, valid.bonds),
+                    roles = valid.roles,
                     active = changes.active ?: current.active,
                     updatedAt = clock.now(),
                 )
             repository.update(updated)
-            indexer.index(updated.toSearchDocument(organizationNames.of(id)))
+            indexer.index(updated.toSearchDocument(organizationNames.of(id), locationNames.of(id)))
             if (current.name != updated.name || current.disambiguator != updated.disambiguator) {
                 entityRenamed.renamed(id)
             }
@@ -207,6 +218,7 @@ class RewritePcText(
     private val repository: PcRepository,
     private val indexer: PcSearchIndexer,
     private val organizationNames: PcOrganizationNames,
+    private val locationNames: PcLocationNames,
     private val transactions: TransactionRunner,
 ) {
     /** Throws [PcNotFound], or [IllegalArgumentException] for a [field] a PC has no text for. */
@@ -224,7 +236,27 @@ class RewritePcText(
                     else -> throw IllegalArgumentException("A PC has no text '${field.stored}'")
                 }
             repository.update(rewritten)
-            indexer.index(rewritten.toSearchDocument(organizationNames.of(id)))
+            indexer.index(rewritten.toSearchDocument(organizationNames.of(id), locationNames.of(id)))
         }
     }
 }
+
+/** Spec 008 FR-005: the roles of PCs and NPCs that start with the typed text, at most 20, sorted. */
+class SuggestPcRoles(
+    private val roles: CampaignRoles,
+) {
+    operator fun invoke(prefix: String): List<String> {
+        val key = NameKey.of(prefix).value
+        return roles
+            .all()
+            .filter { NameKey.of(it).value.startsWith(key) }
+            .groupBy { NameKey.of(it) }
+            .map { (roleKey, variants) -> roleKey.value to variants.min() }
+            .sortedBy { it.first }
+            .map { it.second }
+            .take(MAX_SUGGESTIONS)
+    }
+}
+
+/** The suggestion limit of roles (plan 004 section 2.6). */
+const val MAX_SUGGESTIONS = 20

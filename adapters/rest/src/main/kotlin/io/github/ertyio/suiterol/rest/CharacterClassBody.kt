@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.rest
 
+import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassNotFound
 import io.github.ertyio.suiterol.features.characterclasses.application.DuplicateCharacterClassName
 import io.github.ertyio.suiterol.features.characterclasses.domain.CharacterClass
@@ -35,12 +36,26 @@ data class CharacterClassDto(
     val updatedAt: String,
 )
 
+/** A PC or an NPC that has a class or trade. */
+@Serializable
+data class ClassHolderDto(
+    val id: String,
+    /** `PC` or `NPC`. */
+    val type: String,
+    val name: String,
+    val disambiguator: String? = null,
+)
+
 /** Body of `POST /api/campaigns/{campaignId}/character-classes`. */
 @Serializable
 data class CreateCharacterClassRequest(
     /** Required, at most 120 characters, unique ignoring case and accents. */
     val name: String = "",
 )
+
+internal fun EntitySummary.toHolderDto() = ClassHolderDto(ref.id.toString(), ref.type.name, name, disambiguator)
+
+internal fun EntitySummary.toClassRefDto() = CharacterClassRefDto(ref.id.toString(), name)
 
 internal fun CharacterClassRef.toDto() = CharacterClassRefDto(id.toString(), name)
 

@@ -80,7 +80,7 @@ Característica: Clases y oficios
 
   # --- La ficha (FR-002) ---
 
-  @api @FR-002 @T04 @pending
+  @api @FR-002 @T04
   Escenario: La ficha de la clase lista quién la tiene
     Dado que existe la clase u oficio "Pícaro"
     Y que existe el PJ "Borin"
@@ -136,7 +136,7 @@ Característica: Clases y oficios
 
   # --- Eliminar (FR-004) ---
 
-  @api @FR-004 @T04 @pending
+  @api @FR-004 @T04
   Escenario: El resumen de una clase u oficio cuenta quién la tiene y dónde se menciona
     Dado que existe la clase u oficio "Pícaro"
     Y que existe el PJ "Borin"
@@ -152,7 +152,7 @@ Característica: Clases y oficios
     Y el campo "mentionedIn" de la respuesta es el número 1
     Y el campo "commonKnowledgeCopies" de la respuesta es el número 0
 
-  @api @FR-004 @T04 @pending
+  @api @FR-004 @T04
   Escenario: Eliminar una clase u oficio la quita de los roles
     Dado que existe la clase u oficio "Pícaro"
     Y que existe el PJ "Borin"

@@ -147,7 +147,7 @@ Característica: Conocimiento común
     Y consulto el conocimiento común del PJ "Kael"
     Entonces la copia del elemento de tipo "organización" "Gremio de la Marea" está al día
 
-  @api @FR-016 @T04 @pending
+  @api @FR-016 @T04
   Escenario: Dejar de conocer una ubicación conserva la copia
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PJ "Mira"
@@ -159,7 +159,7 @@ Característica: Conocimiento común
     Entonces la copia del elemento de tipo "ubicación" "Puerto Gris" está al día
     Y la fuente del elemento de tipo "ubicación" "Puerto Gris" no figura
 
-  @api @FR-016 @T04 @pending
+  @api @FR-016 @T04
   Escenario: Quitar una clase u oficio a un PJ conserva la copia
     Dado que existe la clase u oficio "Pícaro"
     Y que existe el PJ "Borin"
@@ -266,7 +266,7 @@ Característica: Conocimiento común
     Cuando consulto el conocimiento común del PJ "Kael"
     Entonces la lista "copies" de la respuesta está vacía
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Escenario: Las fuentes del PJ muestran si falta la copia, está desactualizada o al día
     Dado que existe la organización "Gremio de la Marea"
     Y que existe la organización "Culto del Abismo"
@@ -303,7 +303,7 @@ Característica: Conocimiento común
 
   # --- Las clases de un PJ (FR-013) ---
 
-  @api @FR-013 @T04 @pending
+  @api @FR-013 @T04
   Escenario: Actualizar el conocimiento común de las clases de un PJ
     Dado que existe el PJ "Borin"
     Y que existe la organización "Gremio de la Marea"
@@ -327,7 +327,7 @@ Característica: Conocimiento común
     Y la fuente del elemento de tipo "clase u oficio" "Pícaro" figura como "Al día"
     Y la fuente del elemento de tipo "clase u oficio" "Guerrero" no figura
 
-  @api @FR-013 @T04 @pending
+  @api @FR-013 @T04
   Escenario: Actualizar las clases reemplaza las copias desactualizadas y deja las demás
     Dado que existe el PJ "Borin"
     Y que existe la clase u oficio "Pícaro"

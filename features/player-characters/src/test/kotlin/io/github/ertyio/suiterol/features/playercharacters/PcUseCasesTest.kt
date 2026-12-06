@@ -10,6 +10,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
+import io.github.ertyio.suiterol.features.playercharacters.application.CampaignRoles
 import io.github.ertyio.suiterol.features.playercharacters.application.CreatePc
 import io.github.ertyio.suiterol.features.playercharacters.application.DeletePc
 import io.github.ertyio.suiterol.features.playercharacters.application.DuplicatePcName
@@ -23,11 +24,13 @@ import io.github.ertyio.suiterol.features.playercharacters.application.PcDescrib
 import io.github.ertyio.suiterol.features.playercharacters.application.PcDocumentRemover
 import io.github.ertyio.suiterol.features.playercharacters.application.PcKnowledge
 import io.github.ertyio.suiterol.features.playercharacters.application.PcLinkTies
+import io.github.ertyio.suiterol.features.playercharacters.application.PcLocationNames
 import io.github.ertyio.suiterol.features.playercharacters.application.PcNotFound
 import io.github.ertyio.suiterol.features.playercharacters.application.PcOrganizationNames
 import io.github.ertyio.suiterol.features.playercharacters.application.PcRepository
 import io.github.ertyio.suiterol.features.playercharacters.application.PcSearchIndexer
 import io.github.ertyio.suiterol.features.playercharacters.application.RewritePcText
+import io.github.ertyio.suiterol.features.playercharacters.application.SuggestPcRoles
 import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
 import io.github.ertyio.suiterol.features.playercharacters.domain.PlayerCharacter
 import kotlin.test.Test
@@ -55,6 +58,8 @@ private class FakeRepository : PcRepository {
     override fun findByNameKey(key: NameKey): List<PlayerCharacter> = rows.values.filter { NameKey.of(it.name) == key }
 
     override fun all(): List<PlayerCharacter> = rows.values.toList()
+
+    override fun allRoles(): List<String> = rows.values.flatMap { it.roles }.distinct()
 
     override fun delete(id: Uuid) {
         rows.remove(id)
@@ -86,6 +91,18 @@ private class FakeOrganizationNames : PcOrganizationNames {
     override fun of(pcId: Uuid): List<String> = names[pcId].orEmpty()
 }
 
+private class FakeLocationNames : PcLocationNames {
+    val names = mutableMapOf<Uuid, List<String>>()
+
+    override fun of(pcId: Uuid): List<String> = names[pcId].orEmpty()
+}
+
+private class FakeCampaignRoles : CampaignRoles {
+    var roles = listOf<String>()
+
+    override fun all(): List<String> = roles
+}
+
 private object FixedClock : Clock {
     override fun now(): Instant = Instant.parse("2026-01-01T10:00:00Z")
 }
@@ -98,8 +115,11 @@ class PcUseCasesTest {
     private val renamed = RecordingRenamed()
     private val create = CreatePc(repository, indexer, mentions, transactions, FixedClock)
     private val organizationNames = FakeOrganizationNames()
-    private val update = UpdatePc(repository, indexer, organizationNames, mentions, renamed, transactions, FixedClock)
-    private val rewrite = RewritePcText(repository, indexer, organizationNames, transactions)
+    private val locationNames = FakeLocationNames()
+    private val campaignRoles = FakeCampaignRoles()
+    private val update =
+        UpdatePc(repository, indexer, organizationNames, locationNames, mentions, renamed, transactions, FixedClock)
+    private val rewrite = RewritePcText(repository, indexer, organizationNames, locationNames, transactions)
 
     private fun fieldErrors(block: () -> Unit): List<FieldError> = assertFailsWith<InvalidFields> { block() }.errors
 
@@ -198,7 +218,7 @@ class PcUseCasesTest {
     @Test
     fun `the describer marks inactive PCs and exposes the search fields`() {
         val pc = create(NewPc("Kael", "el joven", "Marta", "Guerrero", "Hermano de Elira"))
-        val describer = PcDescriber(repository, organizationNames)
+        val describer = PcDescriber(repository, organizationNames, locationNames)
         assertEquals(false, describer.summary(pc.id)?.inactive)
         update(pc.id, PcChanges(active = false))
         assertEquals(true, describer.summary(pc.id)?.inactive)
@@ -212,7 +232,7 @@ class PcUseCasesTest {
     @Test
     fun `the search document and every update carry the organizations of the PC`() {
         val pc = create(NewPc("Kael"))
-        val describer = PcDescriber(repository, organizationNames)
+        val describer = PcDescriber(repository, organizationNames, locationNames)
         assertNull(describer.searchDocument(pc.id)?.fields?.find { it.key == "organizations" })
         organizationNames.names[pc.id] = listOf("Gremio de la Marea")
         val field = describer.searchDocument(pc.id)!!.fields.single { it.key == "organizations" }
@@ -317,6 +337,69 @@ class PcUseCasesTest {
         assertEquals(emptyList(), deletionLinks.removed)
         assertEquals(setOf(id), repository.rows.keys)
         assertFailsWith<PcNotFound> { deletionImpact(Uuid.random()) }
+    }
+
+    @Test
+    fun `roles are trimmed, deduplicated ignoring case, kept in order and indexed as tags`() {
+        val pc = create(NewPc("Borin", roles = listOf("mercenario", "  Mercenario ", "líder")))
+        assertEquals(listOf("mercenario", "líder"), pc.roles)
+        assertEquals(
+            "mercenario, líder",
+            indexer.documents
+                .single()
+                .fields
+                .single { it.key == "tags" }
+                .text,
+        )
+        assertEquals(listOf("explorador"), update(pc.id, PcChanges(roles = Change.Set(listOf("explorador")))).roles)
+        assertEquals(listOf("explorador"), update(pc.id, PcChanges(player = Change.Set("Ana"))).roles)
+        assertEquals(emptyList(), update(pc.id, PcChanges(roles = Change.Set(emptyList()))).roles)
+    }
+
+    @Test
+    fun `a role longer than 40 characters is rejected and nothing changes`() {
+        val pc = create(NewPc("Borin", roles = listOf("mercenario")))
+        assertEquals(
+            listOf(FieldError("roles", FieldErrorCode.TOO_LONG)),
+            fieldErrors { update(pc.id, PcChanges(roles = Change.Set(listOf("x".repeat(41))))) },
+        )
+        assertEquals(listOf("mercenario"), repository.find(pc.id)?.roles)
+    }
+
+    @Test
+    fun `the search document carries the known locations and a rewrite keeps them`() {
+        val pc = create(NewPc("Mira"))
+        locationNames.names[pc.id] = listOf("Puerto Gris", "Costa")
+        update(pc.id, PcChanges(player = Change.Set("Ana")))
+        val text = {
+            indexer.documents
+                .last()
+                .fields
+                .single { it.key == "locations" }
+                .text
+        }
+        assertEquals("Puerto Gris, Costa", text())
+        rewrite(pc.id, MentionField.BONDS, "Texto")
+        assertEquals("Puerto Gris, Costa", text())
+        assertEquals(
+            "Puerto Gris, Costa",
+            PcDescriber(repository, organizationNames, locationNames)
+                .searchDocument(pc.id)!!
+                .fields
+                .single {
+                    it.key ==
+                        "locations"
+                }.text,
+        )
+    }
+
+    @Test
+    fun `suggests the union of roles that start with the text, once per case variant, sorted`() {
+        campaignRoles.roles = listOf("mercenario", "Mercader", "MERCENARIO", "explorador")
+        val suggest = SuggestPcRoles(campaignRoles)
+        assertEquals(listOf("MERCENARIO", "Mercader").sortedBy { NameKey.of(it).value }, suggest("mer"))
+        assertEquals(listOf("explorador"), suggest("EXP"))
+        assertEquals(emptyList(), suggest("zzz"))
     }
 }
 
