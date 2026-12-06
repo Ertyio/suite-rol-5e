@@ -1,12 +1,12 @@
 ---
 id: "008"
 slug: common-knowledge
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-027]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015, ADR-0016]
 branch: spec/008-common-knowledge
 owner_session: m1a
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-06) # human approval is required before status: approved
 ---
 
 # Spec 008 — Common knowledge: blocks of organizations, locations and classes or trades, copied to PCs by hand
@@ -186,6 +186,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | NFR-007 | The investigation of the Vitest timeouts (F3 of the spec 007 review) ends in a report: either a fix with a run of the web suite under CPU load that passes 5 times in a row, or the measurements that show it is load on the machine and a recommendation. |
 | NFR-008 | Works offline (ADR-0004). Every new dependency, its licence and whether it ships with the app are named in the plan and the task reports, and pass the licence check (ADR-0008). |
 | NFR-009 | `scripts/test.sh all` and `scripts/test.sh e2e` pass locally and in CI. |
+| NFR-010 | Before the review, the owner runs a manual test that covers every FR of this spec in the web app, from a script of steps per FR written by the orchestrator; its result is recorded in this spec (owner, 2026-12-06: the feature is visual). |
 
 ## 6. Acceptance
 
@@ -225,6 +226,7 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 | NFR-006 | `@ui` scenarios driven by keyboard where they apply + review checklist |
 | NFR-007 | Task report of the investigation |
 | NFR-008, NFR-009 | Licence check, plan and task reports, CI run of the branch |
+| NFR-010 | The owner's manual test, recorded before `review-passed` |
 
 ## 7. Domain terms
 
@@ -240,7 +242,7 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 ## 8. Agent-introduced assumptions
 
 > The owner accepted the assumptions of doc 31 (1-13) on 2026-12-06; they are repeated here. Items marked
-> **New** were introduced while writing this spec and are not decided yet.
+> **New** were introduced while writing this spec; the owner confirmed them on 2026-12-06.
 
 From doc 31 (accepted):
 
@@ -281,8 +283,11 @@ Doc 31 assumptions 5 and 6 (pending removals, pending changes) no longer apply: 
 
 ## 9. Open questions
 
-- [ ] ADR-0016 must be accepted (and ADR-0015 amended) before this spec is approved.
+- [x] ADR-0016 must be accepted (and ADR-0015 amended) before this spec is approved. Answer (owner, 2026-12-06):
+  ADR-0016 accepted and ADR-0015 amended.
 
 ## 10. Changelog
 
 - 2026-12-06 — created (draft) from the owner's answers to doc 31 (both rounds) and ADR-0016 (proposed)
+- 2026-12-06 — approved by the owner, with ADR-0016 accepted, the **New** assumptions of §8 confirmed, the full
+  scope kept although larger than size M, and a manual test of every FR before the review (NFR-010)

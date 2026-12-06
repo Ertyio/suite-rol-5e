@@ -1,7 +1,7 @@
 ---
 id: US-027
 title: dar a los PJs el conocimiento común de organizaciones, ubicaciones y clases u oficios
-status: ready            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
