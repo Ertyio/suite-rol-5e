@@ -1,6 +1,6 @@
 ---
 spec: "007"
-status: draft            # draft | approved | in-progress | done
+status: approved         # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 007 Mentions and deletion
@@ -30,7 +30,7 @@ status: draft            # draft | approved | in-progress | done
 - **Scope:**
   - `core/entity-graph`: plan §2.2 (`LinkKind.MENTION`, `EntitySummary.updatedAt = null`, `MentionField`), with KDoc and unit tests; update `MODULE.md` and the `.api` dump; only the compile fixes the new values force elsewhere (exhaustive `when`)
   - Migration `5.sqm` with plan §3; `1.sqm`-`4.sqm` untouched; the NFR-003 migration test (a version-4 database with every entity type and link kind migrates to 5 with every row kept)
-  - `features/links`: `MentionTokens`, `SyncMentions`, `MentionsRenamed`, `RemoveEntityLinks`, `MentionedIn`, `LinkCounts` and the port `MentionedTexts` (plan §2.3), with unit tests over fake ports; the repository operations of plan §3 and their SQL in `link.sq`, with integration tests. Nothing outside `links` calls them yet
+  - `features/links` (including the self-token rule and the visited set of plan §2.3): `MentionTokens`, `SyncMentions`, `MentionsRenamed`, `RemoveEntityLinks`, `MentionedIn`, `LinkCounts` and the port `MentionedTexts` (plan §2.3), with unit tests over fake ports; the repository operations of plan §3 and their SQL in `link.sq`, with integration tests. Nothing outside `links` calls them yet
   - `adapters/markdown`: tokens in plain text (plan §2.4), with its unit tests
   - Architecture tests keep passing; check that no feature imports `links`
 - **Out of scope:** wiring in `apps/api`, routes, the owners of texts (T03, T04); web.
@@ -75,7 +75,7 @@ status: draft            # draft | approved | in-progress | done
 - **Depends on:** T01, T02
 - **Read first:** spec 007 §4 (FR-001-FR-010), NFR-004, §8; plan 007 §1, §2.3, §2.5, §2.6, §4, §5; `features/links/` (T01's use cases); the application layers of `features/{npcs,locations,organizations,player-characters,information}`; `features/search/`; `apps/api/src/main/kotlin/io/github/ertyio/suiterol/api/Composition.kt`; `apps/api/src/test/kotlin/io/github/ertyio/suiterol/api/SearchPerformanceTest.kt`; `adapters/persistence-sqlite/src/main/kotlin/io/github/ertyio/suiterol/adapters/persistencesqlite/search/SqliteSearchIndexStore.kt` (its KDoc on `UNINDEXED` columns); `tests/acceptance/features/mentions/`
 - **Scope:**
-  - The five owners of long texts (plan §2.3 T03 row): their own `TextMentions` and `EntityRenamed` ports, called inside the write transaction; `RewriteText` without touching `updatedAt`; describers fill `updatedAt`; unit tests with fake ports
+  - The five owners of long texts (plan §2.3 T03 row): their own `TextMentions` and `EntityRenamed` ports, called inside the write transaction; `RewriteText` without touching `updatedAt` (in `information`, with the display-name cascade of plan §2.3); describers fill `updatedAt`; unit tests with fake ports
   - `features/search`: the name-only mode with `exclude` and `limit` (plan §2.3), unit tests
   - `features/information`: the `entityId` filter also takes the items that mention the entity (FR-008)
   - `apps/api`: wiring of plan §2.5, including `MentionedTexts` over the five `RewriteText` use cases
