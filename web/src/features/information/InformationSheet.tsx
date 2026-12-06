@@ -8,8 +8,6 @@ import {
   Group,
   List,
   Loader,
-  Menu,
-  Modal,
   Stack,
   Switch,
   Text,
@@ -22,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import type { components } from "../../api/schema";
+import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { EntitySelect, refLabel } from "../../components/EntitySelect";
 import { InformationMarks } from "../../components/InformationMarks";
 import { RichTextEditor } from "../../components/RichTextEditor";
@@ -133,7 +132,6 @@ function InformationForm({
     "delete",
     "/api/campaigns/{campaignId}/information/{infoId}/about/{entityId}",
   );
-  const remove = $api.useMutation("delete", "/api/campaigns/{campaignId}/information/{infoId}");
   const invalidate = useInvalidateWorld();
   const { state, fail, reset } = useEntityWrite();
   const queue = useSaveQueue();
@@ -142,7 +140,6 @@ function InformationForm({
   const [rumor, setRumor] = useState(item.rumor);
   const [justSaved, setJustSaved] = useState(false);
   const [linking, setLinking] = useState(false);
-  const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   // The "Guardado" mark fades after a moment.
@@ -215,19 +212,6 @@ function InformationForm({
     params: { path: { campaignId, infoId: item.id, entityId } },
   });
 
-  async function confirmDelete() {
-    setMessage(null);
-    try {
-      await remove.mutateAsync({ params: { path: { campaignId, infoId: item.id } } });
-      setConfirming(false);
-      await invalidate();
-      onDeleted();
-    } catch (error) {
-      setConfirming(false);
-      setMessage(t(problemMessageKey(parseProblem(error).slug)));
-    }
-  }
-
   const heading = saved.displayName;
   const blank = text.value.trim() === "";
 
@@ -247,22 +231,12 @@ function InformationForm({
               <Text size="sm" c="green.9" role="status" aria-live="polite">
                 {justSaved ? t("information.sheet.saved") : ""}
               </Text>
-              <Menu position="bottom-end">
-                <Menu.Target>
-                  <ActionIcon
-                    variant="subtle"
-                    color="gray"
-                    aria-label={t("information.sheet.menu")}
-                  >
-                    {"⋯"}
-                  </ActionIcon>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item color="red" onClick={() => setConfirming(true)}>
-                    {t("information.sheet.delete")}
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
+              <DeleteEntityMenu
+                campaignId={campaignId}
+                kind="information"
+                id={item.id}
+                onDeleted={onDeleted}
+              />
             </Group>
           </Group>
           {state.message && <Alert color="red">{state.message}</Alert>}
@@ -343,23 +317,6 @@ function InformationForm({
           </Stack>
         </Stack>
       </Box>
-      <Modal
-        opened={confirming}
-        onClose={() => setConfirming(false)}
-        title={t("information.delete.title")}
-      >
-        <Stack>
-          <Text>{t("information.delete.message", { count: item.about.length })}</Text>
-          <Group justify="flex-end">
-            <Button variant="default" onClick={() => setConfirming(false)}>
-              {t("information.delete.cancel")}
-            </Button>
-            <Button color="red" loading={remove.isPending} onClick={() => void confirmDelete()}>
-              {t("information.delete.submit")}
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
     </>
   );
 }

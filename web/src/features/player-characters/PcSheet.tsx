@@ -23,6 +23,7 @@ import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
+import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { useMentionedIn } from "../../components/useMentionedIn";
@@ -176,10 +177,13 @@ function PcForm({
                   <Title order={2} data-testid="pc-heading">
                     {heading}
                   </Title>
-                  {/* Always mounted so screen readers announce the text when it appears. */}
-                  <Text size="sm" c="green.9" role="status" aria-live="polite">
-                    {justSaved ? t("pcs.sheet.saved") : ""}
-                  </Text>
+                  <Group gap="xs" wrap="nowrap">
+                    {/* Always mounted so screen readers announce the text when it appears. */}
+                    <Text size="sm" c="green.9" role="status" aria-live="polite">
+                      {justSaved ? t("pcs.sheet.saved") : ""}
+                    </Text>
+                    <DeleteEntityMenu campaignId={campaignId} kind="player-characters" id={pc.id} />
+                  </Group>
                 </Group>
                 {state.message && <Alert color="red">{state.message}</Alert>}
                 <Group grow align="flex-start">

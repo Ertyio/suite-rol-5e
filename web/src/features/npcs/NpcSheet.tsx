@@ -19,6 +19,7 @@ import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import type { components } from "../../api/schema";
 import { parseProblem } from "../../api/problems";
+import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
@@ -199,10 +200,13 @@ function NpcForm({
             <Title order={2} data-testid="npc-heading">
               {heading}
             </Title>
-            {/* Always mounted so screen readers announce the text when it appears. */}
-            <Text size="sm" c="green.9" role="status" aria-live="polite">
-              {justSaved ? t("npcs.sheet.saved") : ""}
-            </Text>
+            <Group gap="xs" wrap="nowrap">
+              {/* Always mounted so screen readers announce the text when it appears. */}
+              <Text size="sm" c="green.9" role="status" aria-live="polite">
+                {justSaved ? t("npcs.sheet.saved") : ""}
+              </Text>
+              <DeleteEntityMenu campaignId={campaignId} kind="npcs" id={npc.id} />
+            </Group>
           </Group>
           {state.message && <Alert color="red">{state.message}</Alert>}
           <TextInput

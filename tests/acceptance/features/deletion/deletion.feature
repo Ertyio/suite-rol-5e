@@ -102,7 +102,7 @@ Característica: Eliminar entidades
       | organización |
       | información  |
 
-  @ui @FR-011 @T06 @pending
+  @ui @FR-011 @T06
   Escenario: Eliminar pide confirmación
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y el PNJ "Elira"
     Y que el PNJ "Elira" frecuenta "Puerto Gris" y está mencionada en 2 textos
@@ -114,14 +114,14 @@ Característica: Eliminar entidades
     Entonces se cierra la ficha
     Y "Elira" no aparece en la lista de PNJs ni en la búsqueda
 
-  @ui @FR-011 @T06 @pending
+  @ui @FR-011 @T06
   Escenario: Se pide confirmación aunque no haya vínculos
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y el PNJ "Elira"
     Cuando abro la ficha de "Elira"
     Y elijo "Eliminar" en el menú de la ficha
     Entonces veo el diálogo "Eliminar a Elira" con el botón "Eliminar"
 
-  @ui @FR-011 @T06 @pending
+  @ui @FR-011 @T06
   Escenario: Cancelar no elimina nada
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y el PNJ "Elira"
     Cuando abro la ficha de "Elira"
@@ -404,7 +404,7 @@ Característica: Eliminar entidades
     Cuando consulto el elemento de tipo "ubicación" "Puerto Gris"
     Entonces la respuesta tiene el estado 200
 
-  @ui @FR-014 @T06 @pending
+  @ui @FR-014 @T06
   Escenario: El diálogo de una ubicación con contenidas ofrece dos opciones
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y la ubicación "Muelle" dentro de "Puerto Gris"
     Cuando abro la ficha de "Puerto Gris"

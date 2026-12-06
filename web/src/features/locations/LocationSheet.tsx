@@ -20,6 +20,7 @@ import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
+import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
@@ -207,10 +208,13 @@ function LocationForm({
             <Title order={2} data-testid="location-heading">
               {heading}
             </Title>
-            {/* Always mounted so screen readers announce the text when it appears. */}
-            <Text size="sm" c="green.9" role="status" aria-live="polite">
-              {justSaved ? t("locations.sheet.saved") : ""}
-            </Text>
+            <Group gap="xs" wrap="nowrap">
+              {/* Always mounted so screen readers announce the text when it appears. */}
+              <Text size="sm" c="green.9" role="status" aria-live="polite">
+                {justSaved ? t("locations.sheet.saved") : ""}
+              </Text>
+              <DeleteEntityMenu campaignId={campaignId} kind="locations" id={location.id} />
+            </Group>
           </Group>
           <Text size="sm" data-testid="location-path">
             <Text span fw={600}>
