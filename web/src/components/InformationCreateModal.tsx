@@ -64,6 +64,7 @@ export function InformationCreateModal({ campaignId, aboutEntityId, onClose, onC
           />
           <RichTextEditor
             label={t("information.fields.text")}
+            campaignId={campaignId}
             value={text}
             onChange={(markdown) => {
               setText(markdown);

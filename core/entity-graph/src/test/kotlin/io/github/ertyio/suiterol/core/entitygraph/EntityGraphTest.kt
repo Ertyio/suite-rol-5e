@@ -116,4 +116,28 @@ class EntityGraphTest {
             }
         assertEquals(3, runner.inTransaction { runner.inTransaction { 3 } })
     }
+
+    @Test
+    fun `MENTION goes from any entity type to any entity type`() {
+        for (source in EntityType.entries) {
+            for (target in EntityType.entries) {
+                assertTrue(LinkKind.MENTION.admits(source, target))
+            }
+        }
+    }
+
+    @Test
+    fun `summary has no update instant by default`() {
+        assertNull(EntitySummary(EntityRef(EntityType.NPC, id), "Elira").updatedAt)
+    }
+
+    @Test
+    fun `mention fields carry their stored value`() {
+        assertEquals(
+            listOf("description", "secret", "bonds", "text"),
+            MentionField.entries.map { it.stored },
+        )
+        assertEquals(MentionField.BONDS, MentionField.fromStored("bonds"))
+        assertNull(MentionField.fromStored("title"))
+    }
 }

@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.playercharacters.application
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.campaign.domain.TextRules
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.playercharacters.domain.PcRef
 import io.github.ertyio.suiterol.features.playercharacters.domain.PlayerCharacter
@@ -12,11 +13,15 @@ import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 /** The bundle of use cases the REST layer receives. */
+@Suppress("LongParameterList")
 class PcUseCases(
     val create: CreatePc,
     val get: GetPc,
     val list: ListPcs,
     val update: UpdatePc,
+    val rewriteText: RewritePcText,
+    val delete: DeletePc,
+    val deletionImpact: PcDeletionImpact,
 )
 
 /** Values of a new PC; text values are validated and trimmed by [CreatePc]. */
@@ -82,24 +87,26 @@ private fun validate(
 class CreatePc(
     private val repository: PcRepository,
     private val indexer: PcSearchIndexer,
+    private val mentions: TextMentions,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
-    /** Throws `InvalidFields` or [DuplicatePcName]; nothing is saved then. */
+    /** Throws `InvalidFields` or [DuplicatePcName]; nothing is saved then. The description and bonds are canonical. */
     operator fun invoke(new: NewPc): PlayerCharacter {
         val valid = validate(new.name, new.disambiguator, new.player, new.description, new.bonds)
         return transactions.inTransaction {
             val matches = repository.sameNameAs(valid.name, valid.disambiguator, except = null)
             if (matches.isNotEmpty()) throw DuplicatePcName(matches)
             val now = clock.now()
+            val id = Uuid.generateV7()
             val pc =
                 PlayerCharacter(
-                    Uuid.generateV7(),
+                    id,
                     valid.name,
                     valid.disambiguator,
                     valid.player,
-                    valid.description,
-                    valid.bonds,
+                    mentions.sync(id, MentionField.DESCRIPTION, valid.description),
+                    mentions.sync(id, MentionField.BONDS, valid.bonds),
                     active = true,
                     createdAt = now,
                     updatedAt = now,
@@ -127,14 +134,20 @@ class ListPcs(
 }
 
 /** FR-001, FR-003, FR-023: changes values of a PC, including whether it is active. */
+@Suppress("LongParameterList")
 class UpdatePc(
     private val repository: PcRepository,
     private val indexer: PcSearchIndexer,
     private val organizationNames: PcOrganizationNames,
+    private val mentions: TextMentions,
+    private val entityRenamed: EntityRenamed,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
-    /** Throws `InvalidFields`, [PcNotFound] or [DuplicatePcName]; nothing changes then. */
+    /**
+     * Throws `InvalidFields`, [PcNotFound] or [DuplicatePcName]; nothing changes then. A description or bonds text
+     * that is set is stored canonical and its mentions are synchronised; a rename reaches the texts that mention it.
+     */
     operator fun invoke(
         id: Uuid,
         changes: PcChanges,
@@ -158,15 +171,25 @@ class UpdatePc(
                     name = valid.name,
                     disambiguator = valid.disambiguator,
                     player = valid.player,
-                    description = valid.description,
-                    bonds = valid.bonds,
+                    description = canonical(id, MentionField.DESCRIPTION, changes.description, valid.description),
+                    bonds = canonical(id, MentionField.BONDS, changes.bonds, valid.bonds),
                     active = changes.active ?: current.active,
                     updatedAt = clock.now(),
                 )
             repository.update(updated)
             indexer.index(updated.toSearchDocument(organizationNames.of(id)))
+            if (current.name != updated.name || current.disambiguator != updated.disambiguator) {
+                entityRenamed.renamed(id)
+            }
             updated
         }
+
+    private fun canonical(
+        id: Uuid,
+        field: MentionField,
+        change: Change<String?>,
+        value: String?,
+    ): String? = if (change is Change.Set) mentions.sync(id, field, value) else value
 
     private fun renamed(
         current: PlayerCharacter,
@@ -174,4 +197,34 @@ class UpdatePc(
     ): Boolean =
         NameKey.of(current.name) != NameKey.of(valid.name) ||
             current.disambiguator?.let(NameKey::of) != valid.disambiguator?.let(NameKey::of)
+}
+
+/**
+ * FR-013 of spec 007: stores a text rewritten because a mention changed (a rename or a deletion), without touching
+ * `updatedAt`, and reindexes the PC. The links do not change.
+ */
+class RewritePcText(
+    private val repository: PcRepository,
+    private val indexer: PcSearchIndexer,
+    private val organizationNames: PcOrganizationNames,
+    private val transactions: TransactionRunner,
+) {
+    /** Throws [PcNotFound], or [IllegalArgumentException] for a [field] a PC has no text for. */
+    operator fun invoke(
+        id: Uuid,
+        field: MentionField,
+        markdown: String,
+    ) {
+        transactions.inTransaction {
+            val current = repository.requirePc(id)
+            val rewritten =
+                when (field) {
+                    MentionField.DESCRIPTION -> current.copy(description = markdown)
+                    MentionField.BONDS -> current.copy(bonds = markdown)
+                    else -> throw IllegalArgumentException("A PC has no text '${field.stored}'")
+                }
+            repository.update(rewritten)
+            indexer.index(rewritten.toSearchDocument(organizationNames.of(id)))
+        }
+    }
 }

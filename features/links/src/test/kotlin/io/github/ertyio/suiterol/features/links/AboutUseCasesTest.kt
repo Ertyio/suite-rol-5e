@@ -68,15 +68,4 @@ class AboutUseCasesTest {
         assertEquals(setOf(first, second), world.aboutSources(elira))
         assertEquals(emptyMap(), world.aboutTargets(emptyList()))
     }
-
-    @Test
-    fun `removing every link of an item keeps those of other items`() {
-        val first = entities.information("Uno")
-        val second = entities.information("Dos")
-        val elira = entities.npc("Elira")
-        world.addAbout(first, elira)
-        world.addAbout(second, elira)
-        world.removeAllAbout(first)
-        assertEquals(setOf(second), world.aboutSources(elira))
-    }
 }

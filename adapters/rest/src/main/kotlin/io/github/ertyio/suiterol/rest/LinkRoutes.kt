@@ -5,6 +5,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.features.links.application.AboutTargetNotFound
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
 import io.github.ertyio.suiterol.features.links.application.LinkNotFound
+import io.github.ertyio.suiterol.features.links.application.MentionedInEntry
 import io.github.ertyio.suiterol.features.links.domain.FrequentedLocation
 import io.github.ertyio.suiterol.features.links.domain.NpcAtLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
@@ -36,6 +37,36 @@ data class NpcAtLocationDto(
     /** From just below the location that was asked for down to [location]; empty when it is the same one. */
     val relativePath: List<EntityRefDto>,
 )
+
+/** The entity whose text mentions another one. */
+@Serializable
+data class MentionSourceDto(
+    /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION` or `INFORMATION`. */
+    val type: String,
+    val id: String,
+    val name: String,
+    val disambiguator: String? = null,
+    /** Information items only: not yet canon. False for every other type. */
+    val draft: Boolean,
+    /** Information items only: a belief that may be false. False for every other type. */
+    val rumor: Boolean,
+)
+
+/** A long text that mentions an entity. */
+@Serializable
+data class MentionedInDto(
+    val source: MentionSourceDto,
+    /** The text of the source: `description`, `secret`, `bonds` or `text`. */
+    val field: String,
+    /** When the source last changed (ISO 8601), absent when unknown. */
+    val updatedAt: String? = null,
+)
+
+private fun EntitySummary.toMentionSourceDto() =
+    MentionSourceDto(ref.type.name, ref.id.toString(), name, disambiguator, draft, rumor)
+
+private fun MentionedInEntry.toDto() =
+    MentionedInDto(source.toMentionSourceDto(), field.stored, source.updatedAt?.toString())
 
 internal fun EntitySummary.toEntityRefDto() = EntityRefDto(ref.id.toString(), name, disambiguator)
 
@@ -167,5 +198,39 @@ fun Route.linkRoutes(gateway: CampaignGateway) {
         val new = NewNpc(body.name, body.disambiguator, body.description, body.motivations, body.roles.orEmpty())
         val npc = gateway.inCampaign(id) { it.npcs.createAtLocation(locationId, new) }
         call.respond(HttpStatusCode.Created, npc.toDto())
+    }
+
+    /*
+     * The long texts that mention an entity, the most recently changed first, one row per text.
+     * Information items also about the entity are left out: they show in its information list.
+     *
+     * A sheet that mentions the entity in two fields has two rows.
+     *
+     * Tag: Links
+     *
+     * Responses:
+     *  - 200 application/json The texts; empty when nothing mentions the entity.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or entity.
+     */
+    get("/api/campaigns/{campaignId}/entities/{entityId}/mentioned-in") {
+        val id = call.campaignIdOrNotFound()
+        val entityId = call.entityIdOrNotFound()
+        call.respond(gateway.inCampaign(id) { it.mentionedIn(entityId) }.map { it.toDto() })
+    }
+
+    /*
+     * The entity with an id, whatever its type. A mention holds only the id, so the web asks here which sheet
+     * to open.
+     *
+     * Tag: Links
+     *
+     * Responses:
+     *  - 200 application/json The entity: its type, id, name and disambiguator.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or entity.
+     */
+    get("/api/campaigns/{campaignId}/entities/{entityId}") {
+        val id = call.campaignIdOrNotFound()
+        val entityId = call.entityIdOrNotFound()
+        call.respond(gateway.inCampaign(id) { it.findEntity(entityId) }.toMentionSourceDto())
     }
 }

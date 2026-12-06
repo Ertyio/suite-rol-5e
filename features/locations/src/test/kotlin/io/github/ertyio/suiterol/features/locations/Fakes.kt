@@ -12,6 +12,7 @@ import io.github.ertyio.suiterol.features.locations.application.LocationReposito
 import io.github.ertyio.suiterol.features.locations.application.LocationSearchIndexer
 import io.github.ertyio.suiterol.features.locations.application.LocationTree
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
+import io.github.ertyio.suiterol.features.locations.application.RewriteLocationText
 import io.github.ertyio.suiterol.features.locations.application.SuggestLocationTypes
 import io.github.ertyio.suiterol.features.locations.application.UpdateLocation
 import io.github.ertyio.suiterol.features.locations.domain.Location
@@ -39,6 +40,19 @@ class FakeRepository : LocationRepository {
     override fun all(): List<Location> = rows.values.toList()
 
     override fun allTypes(): List<String> = rows.values.flatMap { it.types }.distinct()
+
+    override fun delete(id: Uuid) {
+        rows.remove(id)
+    }
+
+    override fun moveChildren(
+        fromParentId: Uuid,
+        toParentId: Uuid?,
+    ) {
+        rows.replaceAll { _, location ->
+            if (location.parentId == fromParentId) location.copy(parentId = toParentId) else location
+        }
+    }
 
     override fun count(): Int = rows.size
 }
@@ -77,9 +91,12 @@ class World {
     val repository = FakeRepository()
     val indexer = RecordingIndexer()
     val transactions = CountingTransactions()
-    val create = CreateLocation(repository, indexer, transactions, FixedClock)
+    val mentions = RecordingMentions()
+    val renamed = RecordingRenamed()
+    val create = CreateLocation(repository, indexer, mentions, transactions, FixedClock)
     val renamedOrMoved = RecordingRenamedOrMoved()
-    val update = UpdateLocation(repository, indexer, transactions, FixedClock, renamedOrMoved)
+    val update = UpdateLocation(repository, indexer, mentions, renamed, transactions, FixedClock, renamedOrMoved)
+    val rewrite = RewriteLocationText(repository, indexer, transactions)
     val get = GetLocation(repository)
     val tree = LocationTree(repository)
     val suggestions = SuggestLocationTypes(repository)

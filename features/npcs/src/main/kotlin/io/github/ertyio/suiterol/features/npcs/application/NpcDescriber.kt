@@ -17,7 +17,14 @@ class NpcDescriber(
     override val type: EntityType = EntityType.NPC
 
     override fun summary(id: Uuid): EntitySummary? =
-        repository.find(id)?.let { EntitySummary(EntityRef(EntityType.NPC, it.id), it.name, it.disambiguator) }
+        repository.find(id)?.let {
+            EntitySummary(
+                EntityRef(EntityType.NPC, it.id),
+                it.name,
+                it.disambiguator,
+                updatedAt = it.updatedAt,
+            )
+        }
 
     override fun searchDocument(id: Uuid): SearchDocument? =
         repository.find(id)?.toSearchDocument(locationNames.of(id), organizationNames.of(id))

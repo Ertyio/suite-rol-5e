@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.features.playercharacters.application
 
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.playercharacters.domain.PlayerCharacter
 import kotlin.uuid.Uuid
@@ -21,6 +22,9 @@ interface PcRepository {
     /** Every PC, in no particular order. */
     fun all(): List<PlayerCharacter>
 
+    /** Removes the PC; its links and search document are removed by the caller. */
+    fun delete(id: Uuid)
+
     fun count(): Int
 }
 
@@ -36,4 +40,25 @@ fun interface PcOrganizationNames {
 /** Keeps the search document of a PC in sync; wired to the search feature in `apps/api` (FR-023). */
 fun interface PcSearchIndexer {
     fun index(document: SearchDocument)
+}
+
+/**
+ * Synchronises the mentions of a long text of an entity of this feature and returns the canonical text to store
+ * (spec 007 FR-003, FR-004); wired to `links` in `apps/api`. Called inside the write transaction, before indexing.
+ */
+fun interface TextMentions {
+    /** [markdown] null means no text. */
+    fun sync(
+        entityId: Uuid,
+        field: MentionField,
+        markdown: String?,
+    ): String?
+}
+
+/**
+ * Called inside the write transaction after the name or disambiguator of an entity of this feature changed, so the
+ * texts that mention it carry the new name and are reindexed (FR-010); wired to `links` in `apps/api`.
+ */
+fun interface EntityRenamed {
+    fun renamed(entityId: Uuid)
 }

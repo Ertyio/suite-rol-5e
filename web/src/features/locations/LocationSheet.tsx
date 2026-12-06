@@ -20,7 +20,9 @@ import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
+import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { InformationBlock } from "../../components/InformationBlock";
+import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
@@ -206,10 +208,13 @@ function LocationForm({
             <Title order={2} data-testid="location-heading">
               {heading}
             </Title>
-            {/* Always mounted so screen readers announce the text when it appears. */}
-            <Text size="sm" c="green.9" role="status" aria-live="polite">
-              {justSaved ? t("locations.sheet.saved") : ""}
-            </Text>
+            <Group gap="xs" wrap="nowrap">
+              {/* Always mounted so screen readers announce the text when it appears. */}
+              <Text size="sm" c="green.9" role="status" aria-live="polite">
+                {justSaved ? t("locations.sheet.saved") : ""}
+              </Text>
+              <DeleteEntityMenu campaignId={campaignId} kind="locations" id={location.id} />
+            </Group>
           </Group>
           <Text size="sm" data-testid="location-path">
             <Text span fw={600}>
@@ -241,6 +246,8 @@ function LocationForm({
           />
           <RichTextEditor
             label={t("locations.fields.description")}
+            campaignId={campaignId}
+            entityId={location.id}
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
@@ -281,9 +288,12 @@ function LocationForm({
           <LocationNpcs campaignId={campaignId} locationId={location.id} />
           <LocationOrganizations campaignId={campaignId} locationId={location.id} />
           <InformationBlock campaignId={campaignId} entityId={location.id} />
+          <MentionedInBlock campaignId={campaignId} entityId={location.id} />
           <SecretPart>
             <RichTextEditor
               ariaLabel={t("secret.title")}
+              campaignId={campaignId}
+              entityId={location.id}
               {...secret.editorProps}
               error={state.fieldErrors.secret}
             />

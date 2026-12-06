@@ -6,9 +6,11 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
+import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { DuplicateNameDialog } from "../../components/DuplicateNameDialog";
 import { refLabel } from "../../components/EntitySelect";
 import { InformationBlock } from "../../components/InformationBlock";
+import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
@@ -181,10 +183,13 @@ function OrgForm({
             <Title order={2} data-testid="organization-heading">
               {heading}
             </Title>
-            {/* Always mounted so screen readers announce the text when it appears. */}
-            <Text size="sm" c="green.9" role="status" aria-live="polite">
-              {justSaved ? t("organizations.sheet.saved") : ""}
-            </Text>
+            <Group gap="xs" wrap="nowrap">
+              {/* Always mounted so screen readers announce the text when it appears. */}
+              <Text size="sm" c="green.9" role="status" aria-live="polite">
+                {justSaved ? t("organizations.sheet.saved") : ""}
+              </Text>
+              <DeleteEntityMenu campaignId={campaignId} kind="organizations" id={organization.id} />
+            </Group>
           </Group>
           {state.message && <Alert color="red">{state.message}</Alert>}
           <TextInput
@@ -199,6 +204,8 @@ function OrgForm({
           />
           <RichTextEditor
             label={t("organizations.fields.description")}
+            campaignId={campaignId}
+            entityId={organization.id}
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
@@ -213,9 +220,12 @@ function OrgForm({
           <OrgMembers campaignId={campaignId} organizationId={organization.id} />
           <OrgLocations campaignId={campaignId} organizationId={organization.id} />
           <InformationBlock campaignId={campaignId} entityId={organization.id} />
+          <MentionedInBlock campaignId={campaignId} entityId={organization.id} />
           <SecretPart>
             <RichTextEditor
               ariaLabel={t("secret.title")}
+              campaignId={campaignId}
+              entityId={organization.id}
               {...secret.editorProps}
               error={state.fieldErrors.secret}
             />

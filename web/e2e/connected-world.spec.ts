@@ -178,3 +178,52 @@ test("note the harbour rumour, link it to Puerto Gris and find it from the view"
   await expect(result).toContainText("Información");
   await expect(result).toContainText("Rumor");
 });
+
+// @ui scenario "Mencionar a Elira en el rumor del puerto, abrir su ficha desde la mención y verla en Mencionada en"
+// of the same feature (spec 007 FR-001, FR-002, FR-003, FR-006), run on the production build, driving only the UI.
+
+test("mention Elira in the harbour rumour, open her sheet from it and see it in Mencionada en", async ({
+  page,
+}) => {
+  const name = `La Costa Rota ${randomUUID()}`;
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nueva campaña" }).click();
+  await page.getByLabel("Nombre").fill(name);
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await page.getByRole("button", { name: `Abrir campaña ${name}` }).click();
+  await expect(page.getByTestId("campaign-name")).toHaveText(name);
+  const sideBar = page.getByRole("navigation");
+
+  await sideBar.getByRole("link", { name: "PNJs" }).click();
+  await page.getByRole("button", { name: "Nuevo PNJ" }).click();
+  await page.getByRole("dialog").getByLabel("Nombre").fill("Elira");
+  await page.getByRole("dialog").getByRole("button", { name: "Crear" }).click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+
+  await sideBar.getByRole("link", { name: "Información" }).click();
+  await page.getByRole("button", { name: "Nueva información", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Texto" }).click();
+  await page.keyboard.type("Dicen que @eli");
+  await expect(page.getByRole("option", { name: /Elira/ })).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type(" vigila el faro");
+  await dialog.getByRole("button", { name: "Crear" }).click();
+
+  await expect(page.getByTestId("information-heading")).toHaveText(
+    "Dicen que Elira vigila el faro",
+  );
+  const text = page.getByRole("textbox", { name: "Texto" });
+  const mention = text.getByRole("link", { name: "Elira" });
+  await expect(mention).toBeVisible();
+
+  await mention.click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  const mentioned = page.getByRole("region", { name: "Mencionada en" });
+  await expect(mentioned).toContainText("Dicen que Elira vigila el faro");
+  await expect(
+    mentioned.getByRole("link", { name: "Dicen que Elira vigila el faro" }),
+  ).toBeVisible();
+});

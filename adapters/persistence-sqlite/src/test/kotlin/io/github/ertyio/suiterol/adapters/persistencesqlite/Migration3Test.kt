@@ -96,6 +96,7 @@ class Migration3Test {
                     "created_at",
                     "attitude",
                     "note",
+                    "field", // added by 5.sqm (spec 007)
                 ),
                 linkColumns,
             )

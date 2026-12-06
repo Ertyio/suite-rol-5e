@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.features.npcs.application
 
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.npcs.domain.Npc
 import kotlin.uuid.Uuid
@@ -24,6 +25,9 @@ interface NpcRepository {
 
     /** The distinct roles in use (case variants may repeat). */
     fun allRoles(): List<String>
+
+    /** Removes the NPC and its roles; its links and search document are removed by the caller. */
+    fun delete(id: Uuid)
 
     fun count(): Int
 }
@@ -58,4 +62,25 @@ fun interface FrequentedLocationNames {
 fun interface MemberOrganizationNames {
     /** Empty when the NPC belongs to no organization or does not exist. */
     fun of(npcId: Uuid): List<String>
+}
+
+/**
+ * Synchronises the mentions of a long text of an entity of this feature and returns the canonical text to store
+ * (spec 007 FR-003, FR-004); wired to `links` in `apps/api`. Called inside the write transaction, before indexing.
+ */
+fun interface TextMentions {
+    /** [markdown] null means no text. */
+    fun sync(
+        entityId: Uuid,
+        field: MentionField,
+        markdown: String?,
+    ): String?
+}
+
+/**
+ * Called inside the write transaction after the name or disambiguator of an entity of this feature changed, so the
+ * texts that mention it carry the new name and are reindexed (FR-010); wired to `links` in `apps/api`.
+ */
+fun interface EntityRenamed {
+    fun renamed(entityId: Uuid)
 }

@@ -232,7 +232,7 @@ Característica: Información
     Y que existe la información "Elira vigila el faro de Puerto Gris" vinculada a "Puerto Gris" y a "Elira"
     Cuando abro la información "Elira vigila el faro de Puerto Gris"
     Y elijo "Eliminar" en el menú de la ficha
-    Entonces veo la confirmación "Se eliminará la información y sus 2 vínculos"
+    Entonces veo la confirmación "vinculada a 2 entidades"
     Cuando confirmo la eliminación
     Entonces se cierra la ficha
     Y la lista de información no contiene "Elira vigila el faro de Puerto Gris"
@@ -273,3 +273,54 @@ Característica: Información
     Y escribo el título "Los mapas de Valther" y el texto "Valther vende mapas falsos en el muelle"
     Y confirmo la creación
     Entonces se abre la ficha de "Los mapas de Valther"
+
+  @spec-007 @api @FR-015 @T04
+  Escenario: El resumen de una información cuenta sus vínculos y sus menciones
+    Dado que existe el PNJ "Elira"
+    Y que existe la ubicación "Puerto Gris"
+    Y que existe la información "Valther vende mapas falsos" con el título "Plan del muelle"
+    Y que la información "Plan del muelle" está vinculada a la entidad de tipo "PNJ" "Elira"
+    Y que la información "Plan del muelle" está vinculada a la entidad de tipo "ubicación" "Puerto Gris"
+    Y que el campo "descripción" del elemento de tipo "PNJ" "Elira" tiene el texto "Sabe del @[Plan del muelle] y de @[Plan del muelle]"
+    Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con el @[Plan del muelle]"
+    Cuando consulto el impacto de eliminar el elemento de tipo "información" "Plan del muelle"
+    Entonces la respuesta tiene el estado 200
+    Y el campo "name" de la respuesta es "Plan del muelle"
+    Y el campo "links.about" de la respuesta es el número 2
+    Y el campo "mentionedIn" de la respuesta es el número 2
+
+  @spec-007 @api @FR-015 @T04
+  Escenario: Eliminar una información mencionada deja el texto
+    Dado que existe la información "Valther vende mapas falsos" con el título "Plan del muelle"
+    Y que existe el PNJ "Elira"
+    Y que el campo "descripción" del elemento de tipo "PNJ" "Elira" tiene el texto "Sabe del @[Plan del muelle]"
+    Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con el @[Plan del muelle]"
+    Cuando elimino la información "Plan del muelle"
+    Entonces la respuesta tiene el estado 204
+    Cuando consulto el elemento de tipo "PNJ" "Elira"
+    Entonces el campo "description" de la respuesta es "Sabe del Plan del muelle"
+    Cuando consulto la información "Aviso"
+    Entonces el campo "text" de la respuesta es "Ojo con el Plan del muelle"
+    Cuando busco "plan"
+    Entonces los resultados incluyen a "Aviso"
+    Y los resultados incluyen a "Elira"
+
+  @spec-007 @api @FR-015 @T04
+  Escenario: Eliminar una información sin título deja su nombre derivado del texto
+    Dado que existe la información "Valther vende mapas falsos"
+    Y que existe el PNJ "Elira"
+    Y que el campo "descripción" del elemento de tipo "PNJ" "Elira" tiene el texto "Sabe que @[Valther vende mapas falsos]"
+    Cuando elimino la información "Valther vende mapas falsos"
+    Y consulto el elemento de tipo "PNJ" "Elira"
+    Entonces el campo "description" de la respuesta es "Sabe que Valther vende mapas falsos"
+
+  @spec-007 @api @FR-015 @FR-013 @T04
+  Escenario: Eliminar una información mencionada no mueve el orden de la vista
+    Dado que existe la información "Valther vende mapas falsos" con el título "Plan del muelle"
+    Y que existe la información con el título "Antigua" y el texto con menciones "Del @[Plan del muelle]"
+    Y que existe la información "El faro lleva dos noches apagado"
+    Cuando elimino la información "Plan del muelle"
+    Y consulto la lista de información
+    Entonces la lista de información está en este orden:
+      | El faro lleva dos noches apagado |
+      | Antigua                          |

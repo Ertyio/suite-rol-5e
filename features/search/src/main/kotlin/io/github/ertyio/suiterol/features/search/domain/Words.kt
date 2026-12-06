@@ -6,6 +6,15 @@ import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 /** The fields whose matches count as a match "in the name" (FR-024): the name and its disambiguator. */
 val NAME_GROUP: Set<String> = setOf("name", "disambiguator")
 
+/**
+ * The field of an information item that holds the text of its strong-emphasis spans (spec 007 FR-016). It is a
+ * text field, never in the name group; a match in it makes the item a strong match and is shown as a match in `text`.
+ */
+const val EMPHASIS_FIELD = "emphasis"
+
+/** The field a match in [field] is shown as: the emphasis spans are part of the text. */
+fun displayedField(field: String): String = if (field == EMPHASIS_FIELD) "text" else field
+
 private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
 
 /**

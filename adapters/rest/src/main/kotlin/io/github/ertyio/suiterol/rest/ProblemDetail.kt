@@ -84,6 +84,7 @@ fun Application.installProblemDetails() {
             call.respondProblem(ProblemSlug.DELETION_NOT_CONFIRMED, HttpStatusCode.BadRequest)
         }
         locationProblems()
+        deletionProblems()
         npcProblems()
         linkProblems()
         pcProblems()

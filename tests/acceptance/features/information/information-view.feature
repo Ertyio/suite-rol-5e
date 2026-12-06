@@ -161,3 +161,44 @@ Característica: Vista de información
     Entonces veo que ninguna información coincide
     Cuando pulso "Quitar filtros"
     Entonces veo "Valther vende mapas falsos" en la lista
+
+  @spec-007 @api @FR-008 @T07
+  Escenario: Filtrar la vista por una entidad muestra solo las vinculadas
+    Dado que existe el PNJ "Elira"
+    Y que existe la información con el título "Vinculada" y el texto con menciones "Elira vigila el faro"
+    Y que la información "Vinculada" está vinculada a la entidad de tipo "PNJ" "Elira"
+    Y que existe la información con el título "Mencionada" y el texto con menciones "Dicen que @[Elira] se fue"
+    Y que existe la información con el título "Ambas" y el texto con menciones "@[Elira] sigue aquí"
+    Y que la información "Ambas" está vinculada a la entidad de tipo "PNJ" "Elira"
+    Y que existe la información "Nada que ver con ella"
+    Cuando consulto la lista de información con los filtros:
+      | Entidad | PNJ Elira |
+    Entonces la respuesta tiene el estado 200
+    Y la lista de información tiene 2 elementos
+    Y la lista de información contiene a "Vinculada"
+    Y la lista de información contiene a "Ambas"
+    Y la lista de información no contiene a "Mencionada"
+    Y la lista de información no contiene a "Nada que ver con ella"
+
+  @spec-007 @api @FR-008 @T07
+  Escenario: La vista combina la entidad con los demás filtros
+    Dado que existe el PNJ "Elira"
+    Y que existe la información con el título "Canon" y el texto con menciones "Elira manda"
+    Y que la información "Canon" está vinculada a la entidad de tipo "PNJ" "Elira"
+    Y que existe la información con el título "Rumor" y el texto con menciones "Dicen que Elira huyó"
+    Y que la información "Rumor" está vinculada a la entidad de tipo "PNJ" "Elira"
+    Y que la información "Rumor" es un rumor
+    Cuando consulto la lista de información con los filtros:
+      | Entidad | PNJ Elira    |
+      | Rumor   | Solo rumores |
+    Entonces la lista de información tiene 1 elementos
+    Y la lista de información contiene a "Rumor"
+
+  @spec-007 @ui @FR-008 @T07
+  Escenario: Elegir una entidad marca Vinculadas
+    Dado que abro la campaña "La Costa Rota" con el PNJ "Elira"
+    Cuando voy a la sección "Información"
+    Y elijo "Elira" en el filtro de entidad
+    Entonces el filtro "Vínculos" muestra "Vinculadas" y no se puede cambiar
+    Cuando quito la entidad del filtro
+    Entonces el filtro "Vínculos" muestra "Vinculadas" y se puede cambiar

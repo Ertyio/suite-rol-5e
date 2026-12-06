@@ -655,3 +655,113 @@ Característica: Búsqueda directa
     Cuando elimino la información "Valther vende brújulas"
     Y busco "brújulas"
     Entonces hay 0 resultados
+
+  @spec-007 @api @FR-009 @T03
+  Escenario: El fragmento muestra el nombre, no el token
+    Dado que existe el PNJ "Elira"
+    Y que existe la información con el título "Aviso" y el texto con menciones "Dicen que @[Elira] vigila el faro"
+    Cuando busco "vigila"
+    Entonces los resultados incluyen a "Aviso"
+    Y el fragmento del resultado "Aviso" resalta "vigila"
+    Y el fragmento del resultado "Aviso" contiene "Elira"
+    Y el fragmento del resultado "Aviso" no contiene "@["
+    Y el fragmento del resultado "Aviso" no contiene "]("
+    Y el fragmento del resultado "Aviso" no contiene "entity:"
+
+  @spec-007 @api @FR-009 @T03
+  Escenario: Los textos de las fichas también se indexan con el nombre de lo que mencionan
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Valther"
+    Y que el campo "descripción" del elemento de tipo "PNJ" "Valther" tiene el texto "Rival de @[Elira]"
+    Cuando busco "rival"
+    Entonces los resultados incluyen a "Valther"
+    Y el fragmento del resultado "Valther" contiene "Elira"
+    Y el fragmento del resultado "Valther" no contiene "entity:"
+    Cuando busco "entity"
+    Entonces hay 0 resultados
+
+  @spec-007 @api @FR-009 @T03
+  Escenario: Buscar el nombre de lo mencionado encuentra también el texto
+    Dado que existe el PNJ "Elira"
+    Y que existe la información con el título "Aviso" y el texto con menciones "Dicen que @[Elira] vigila el faro"
+    Cuando busco "elira"
+    Entonces los resultados incluyen a "Elira"
+    Y los resultados incluyen a "Aviso"
+
+  @spec-007 @api @FR-010 @T03
+  Esquema del escenario: Tras renombrar, se encuentra el texto por el nombre nuevo
+    Dado que existe <articulo> <tipo> "<nombre>"
+    Y que existe la información con el título "Aviso" y el texto con menciones "Dicen que @[<nombre>] sabe algo"
+    Cuando busco "<nuevo>"
+    Entonces los resultados no incluyen a "Aviso"
+    Cuando renombro el elemento de tipo "<tipo>" "<nombre>" como "<nuevo>"
+    Y busco "<nuevo>"
+    Entonces los resultados incluyen a "Aviso"
+    Cuando busco "<nombre>"
+    Entonces los resultados no incluyen a "Aviso"
+
+    Ejemplos:
+      | articulo | tipo         | nombre      | nuevo      |
+      | el       | PNJ          | Elira       | Selene     |
+      | el       | PJ           | Kael        | Torbellino |
+      | la       | ubicación    | Puerto Gris | Bahía Roja |
+      | la       | organización | Gremio      | Cofradía   |
+
+  @spec-007 @api @FR-010 @T03
+  Escenario: Al cambiar el título de una información se reindexan los textos que la mencionan
+    Dado que existe la información "Valther vende mapas falsos" con el título "Plan del muelle"
+    Y que existe el PNJ "Elira"
+    Y que el campo "descripción" del elemento de tipo "PNJ" "Elira" tiene el texto "Sabe del @[Plan del muelle]"
+    Cuando cambio el título de la información "Plan del muelle" a "Engaño del puerto"
+    Y busco "engaño"
+    Entonces los resultados incluyen a "Elira"
+    Cuando busco "muelle"
+    Entonces los resultados no incluyen a "Elira"
+    Cuando consulto el elemento de tipo "PNJ" "Elira"
+    Entonces el campo "description" de la respuesta es el texto con menciones "Sabe del @[Engaño del puerto](información: Engaño del puerto)"
+
+  @spec-007 @api @FR-010 @T03
+  Escenario: Renombrar una entidad que menciona una información sin título renombra a quienes mencionan esa información
+    Dado que existe el PNJ "Elira"
+    Y que existe la información con el texto con menciones "@[Elira] prometió ayudar"
+    Y que existe el PNJ "Valther"
+    Y que el campo "descripción" del elemento de tipo "PNJ" "Valther" tiene el texto "Cuenta con la @[Elira prometió ayudar]"
+    Cuando renombro el elemento de tipo "PNJ" "Elira" como "Selene"
+    Y busco "selene"
+    Entonces los resultados incluyen a "Valther"
+    Cuando consulto el elemento de tipo "PNJ" "Valther"
+    Entonces el campo "description" de la respuesta es el texto con menciones "Cuenta con la @[Selene prometió ayudar](información: Elira prometió ayudar)"
+    Cuando busco "elira"
+    Entonces los resultados no incluyen a "Valther"
+
+  # --- Orden de la información en la búsqueda (spec 007 FR-016, decisión del propietario 2026-12-06) ---
+
+  @spec-007 @api @FR-016 @T07
+  Escenario: Una información que solo coincide en su texto va al final
+    Dado que existe la información "Hay un tesoro bajo el faro" con el título "Aviso"
+    Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
+    Y que existe la ubicación "Cueva del Tesoro"
+    Cuando busco "tesoro"
+    Entonces el primer resultado es "Cueva del Tesoro"
+    Y el resultado "Bran" aparece antes que "Aviso"
+    Y el último resultado es "Aviso"
+
+  @spec-007 @api @FR-016 @T07
+  Escenario: Una información que coincide en negrita se ordena con las demás
+    Dado que existe la información "Hay un **tesoro** bajo el faro" con el título "Aviso"
+    Y que existe la información "Se habla de un tesoro" con el título "Rumor"
+    Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
+    Cuando busco "tesoro"
+    Entonces el último resultado es "Rumor"
+    Y el resultado "Aviso" aparece antes que "Rumor"
+    Y el resultado "Aviso" indica la coincidencia en "text"
+    Y el fragmento del resultado "Aviso" resalta "tesoro"
+
+  @spec-007 @api @FR-016 @T07
+  Escenario: Una información que coincide en su título se ordena con las demás
+    Dado que existe la información "Nadie lo sabe" con el título "El tesoro del faro"
+    Y que existe la información "Se habla de un tesoro" con el título "Rumor"
+    Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
+    Cuando busco "tesoro"
+    Entonces el último resultado es "Rumor"
+    Y el resultado "El tesoro del faro" aparece antes que "Bran"

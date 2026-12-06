@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.api
 import io.github.ertyio.suiterol.rest.AppInfo
 import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.campaignRoutes
+import io.github.ertyio.suiterol.rest.deletionRoutes
 import io.github.ertyio.suiterol.rest.informationRoutes
 import io.github.ertyio.suiterol.rest.installProblemDetails
 import io.github.ertyio.suiterol.rest.linkRoutes
@@ -48,6 +49,7 @@ fun Application.apiModule(
             linkRoutes(it)
             relationRoutes(it)
             searchRoutes(it)
+            deletionRoutes(it)
         }
         web?.let { staticWebRoutes(it) }
     }

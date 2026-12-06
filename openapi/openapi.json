@@ -424,6 +424,65 @@
       }
     },
     "/api/campaigns/{campaignId}/locations/{locationId}": {
+      "delete": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "Delete a location, its links and its search document; the search documents of the NPCs that frequented it\nare rebuilt and the texts that mention it keep its last name as plain text. `contained` is required when it",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "contained",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The location is deleted."
+          },
+          "400": {
+            "description": "`validation-failed`: `contained` is missing although it",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "has locations inside, or is not `delete` or `moveUp`; nothing changes."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or location.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "tags": [
           "Locations"
@@ -760,6 +819,71 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/locations/{locationId}/deletion-impact": {
+      "get": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "What deleting a location takes with it. With `contained=delete` the counts also cover every location inside\nit; with `moveUp` (the default) they cover the location alone. `contained` of the answer is the number of\nlocations inside it, at every level. Changes nothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "contained",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionImpactDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: `contained` is not `delete` or `moveUp`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or location.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/location-types": {
       "get": {
         "tags": [
@@ -945,6 +1069,45 @@
       }
     },
     "/api/campaigns/{campaignId}/npcs/{npcId}": {
+      "delete": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "Delete an NPC, its links and highlights and its search document; the texts that mention it keep its last name\nas plain text, without changing their order.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The NPC is deleted."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or NPC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "tags": [
           "NPCs"
@@ -1441,6 +1604,54 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/npcs/{npcId}/deletion-impact": {
+      "get": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionImpactDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or NPC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/npc-roles": {
       "get": {
         "tags": [
@@ -1602,6 +1813,45 @@
       }
     },
     "/api/campaigns/{campaignId}/player-characters/{pcId}": {
+      "delete": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "Delete a player character, its links and highlights and its search document; the texts that mention it keep\nits last name as plain text.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The PC is deleted."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "tags": [
           "Player"
@@ -1931,6 +2181,54 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/deletion-impact": {
+      "get": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionImpactDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/organizations": {
       "post": {
         "tags": [
@@ -2042,6 +2340,45 @@
       }
     },
     "/api/campaigns/{campaignId}/organizations/{organizationId}": {
+      "delete": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "Delete an organization, its links and its search document; the search documents of its members are rebuilt\nand the texts that mention it keep its last name as plain text.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The organization is deleted."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or organization.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "tags": [
           "Organizations"
@@ -2447,6 +2784,54 @@
                   "items": {
                     "$ref": "#/components/schemas/LocationOfOrganizationDto"
                   }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or organization.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/organizations/{organizationId}/deletion-impact": {
+      "get": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionImpactDto"
                 }
               }
             }
@@ -2916,6 +3301,153 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/information/{infoId}/deletion-impact": {
+      "get": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "infoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionImpactDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or item.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/entities/{entityId}/mentioned-in": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "The long texts that mention an entity, the most recently changed first, one row per text.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The texts; empty when nothing mentions the entity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MentionedInDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or entity.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/entities/{entityId}": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "The entity with an id, whatever its type. A mention holds only the id, so the web asks here which sheet\nto open.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The entity: its type, id, name and disambiguator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MentionSourceDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or entity.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/search": {
       "get": {
         "tags": [
@@ -2944,11 +3476,32 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "match",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "The results.",
+            "description": "`limit` is not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2958,7 +3511,7 @@
             }
           },
           "400": {
-            "description": "`validation-failed`: a `type` is not valid.",
+            "description": "`validation-failed`: a `type`, `match`, `exclude` or",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3533,6 +4086,64 @@
           }
         }
       },
+      "LinkCountsDto": {
+        "type": "object",
+        "title": "LinkCountsDto",
+        "required": [
+          "memberships",
+          "attitudes",
+          "frequents",
+          "operatesIn",
+          "about",
+          "highlights"
+        ],
+        "properties": {
+          "memberships": {
+            "type": "integer"
+          },
+          "attitudes": {
+            "type": "integer"
+          },
+          "frequents": {
+            "type": "integer"
+          },
+          "operatesIn": {
+            "type": "integer"
+          },
+          "about": {
+            "type": "integer"
+          },
+          "highlights": {
+            "type": "integer"
+          }
+        }
+      },
+      "DeletionImpactDto": {
+        "type": "object",
+        "title": "DeletionImpactDto",
+        "required": [
+          "name",
+          "links",
+          "mentionedIn"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/LinkCountsDto"
+          },
+          "mentionedIn": {
+            "type": "integer"
+          },
+          "contained": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
       "FrequentedLocationDto": {
         "type": "object",
         "title": "FrequentedLocationDto",
@@ -4102,6 +4713,62 @@
             "items": {
               "$ref": "#/components/schemas/AboutEntityDto"
             }
+          }
+        }
+      },
+      "MentionSourceDto": {
+        "type": "object",
+        "title": "MentionSourceDto",
+        "required": [
+          "type",
+          "id",
+          "name",
+          "draft",
+          "rumor"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "rumor": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MentionedInDto": {
+        "type": "object",
+        "title": "MentionedInDto",
+        "required": [
+          "source",
+          "field"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/MentionSourceDto"
+          },
+          "field": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

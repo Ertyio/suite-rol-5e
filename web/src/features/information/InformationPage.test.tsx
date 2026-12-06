@@ -60,6 +60,22 @@ function stubApi(initial: Row[], hooks: { holdPatch?: () => Promise<void> } = {}
           .map(dto),
       );
     }
+    const impactOf = url.pathname.match(/\/information\/([^/]+)\/deletion-impact$/)?.[1];
+    if (impactOf) {
+      const found = rows.find((candidate) => candidate.id === impactOf);
+      return Response.json({
+        name: found ? (found.title ?? found.text) : "",
+        links: {
+          memberships: 0,
+          attitudes: 0,
+          frequents: 0,
+          operatesIn: 0,
+          about: found?.about.length ?? 0,
+          highlights: 0,
+        },
+        mentionedIn: 0,
+      });
+    }
     const id = url.pathname.match(/\/information\/([^/]+)$/)?.[1];
     const row = rows.find((candidate) => candidate.id === id);
     if (row && request.method === "GET") return Response.json(dto(row));
@@ -145,6 +161,28 @@ describe("Information section", () => {
     expect(queries.at(-1)).toBe("");
   });
 
+  it("choosing an entity sets 'Vinculadas' and fixes it; removing the entity frees it again (FR-008)", async () => {
+    const { queries } = stubApi([{ ...valther, about: [elira] }]);
+    open();
+    const user = userEvent.setup();
+    await screen.findByText("Valther vende mapas falsos");
+    const linked = () => screen.getByRole("radiogroup", { name: "Vínculos" });
+    const radio = (name: string) => within(linked()).getByRole("radio", { name });
+
+    await user.click(screen.getByRole("combobox", { name: "Entidad" }));
+    await user.click(await screen.findByRole("option", { name: /Elira/, hidden: true }));
+
+    await waitFor(() => expect(queries.at(-1)).toBe(`?linked=true&entityId=${elira.id}`));
+    expect(radio("Vinculadas")).toBeChecked();
+    expect(radio("Vinculadas")).toBeDisabled();
+    expect(radio("Sin vincular")).toBeDisabled();
+
+    await user.click(screen.getByLabelText("Quitar la selección"));
+    await waitFor(() => expect(radio("Todas")).toBeEnabled());
+    expect(radio("Vinculadas")).toBeChecked();
+    await waitFor(() => expect(queries.at(-1)).toBe("?linked=true"));
+  });
+
   it("does not remember the filters when the section is left", async () => {
     stubApi([valther]);
     const router = open();
@@ -177,9 +215,7 @@ describe("Information section", () => {
     await user.click(await screen.findByRole("button", { name: "Menú de la ficha" }));
     await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }));
     const dialog = await screen.findByRole("dialog");
-    expect(
-      within(dialog).getByText("Se eliminará la información y sus 2 vínculos"),
-    ).toBeInTheDocument();
+    expect(await within(dialog).findByText("vinculada a 2 entidades")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(calls.some((call) => call.method === "DELETE")).toBe(false);
@@ -196,7 +232,7 @@ describe("Information section", () => {
     await user.click(await screen.findByRole("button", { name: "Menú de la ficha" }));
     await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Se eliminará la información")).toBeInTheDocument();
+    expect(await within(dialog).findByText("No tiene vínculos ni menciones.")).toBeInTheDocument();
   });
 
   it("deletes after confirming and closes the sheet", async () => {
@@ -206,11 +242,8 @@ describe("Information section", () => {
 
     await user.click(await screen.findByRole("button", { name: "Menú de la ficha" }));
     await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }));
-    await user.click(
-      within(await screen.findByRole("dialog")).getByRole("button", {
-        name: "Eliminar definitivamente",
-      }),
-    );
+    const dialog = await screen.findByRole("dialog");
+    await user.click(await within(dialog).findByRole("button", { name: "Eliminar" }));
     await waitFor(() =>
       expect(screen.queryByTestId("information-heading")).not.toBeInTheDocument(),
     );

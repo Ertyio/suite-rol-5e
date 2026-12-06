@@ -13,6 +13,13 @@ ktor {
     }
 }
 
+// The compiler extension infers request bodies and query parameters by following calls into other files
+// (e.g. InformationBody.kt). An incremental compile of a routes file alone drops that metadata, and
+// openApiUpdate then writes a contract without them. Always compile this module in full.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    incremental = false
+}
+
 dependencies {
     implementation(project(":core:entity-graph"))
     implementation(project(":core:campaign"))

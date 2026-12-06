@@ -68,3 +68,19 @@ Característica: Un mundo conectado
     Entonces veo "Dicen que el faro de Puerto Gris lleva dos noches apagado y…" con la insignia "Rumor" y vinculada a "Puerto Gris"
     Cuando pulso Ctrl+K y escribo "faro"
     Entonces veo la información "Dicen que el faro de Puerto Gris lleva dos noches apagado y…" como resultado con la insignia "Rumor"
+
+  @spec-007 @ui @FR-001 @FR-002 @FR-003 @FR-006 @T05
+  Escenario: Mencionar a Elira en el rumor del puerto, abrir su ficha desde la mención y verla en Mencionada en
+    Dado que abro la página de inicio
+    Cuando creo la campaña "La Costa Rota" desde la lista de campañas
+    Y abro la campaña "La Costa Rota"
+    Y voy a la sección "PNJs" y creo el PNJ "Elira"
+    Y voy a la sección "Información" y pulso "Nueva información"
+    Y escribo el texto "Dicen que @eli" en la información
+    Y elijo la sugerencia "Elira" con el teclado
+    Y escribo " vigila el faro" a continuación
+    Y confirmo la creación
+    Entonces la información muestra "Elira" como mención
+    Cuando pulso la mención "Elira"
+    Entonces se abre la ficha de "Elira"
+    Y la ficha de "Elira" muestra en "Mencionada en" la información "Dicen que Elira vigila el faro"

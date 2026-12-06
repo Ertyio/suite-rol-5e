@@ -6,11 +6,13 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.search.domain.FragmentPart
 import io.github.ertyio.suiterol.features.search.domain.NAME_GROUP
+import io.github.ertyio.suiterol.features.search.domain.displayedField
 import io.github.ertyio.suiterol.features.search.domain.fuzzyCandidates
 import io.github.ertyio.suiterol.features.search.domain.minimumTermLength
 import io.github.ertyio.suiterol.features.search.domain.searchedWords
 import io.github.ertyio.suiterol.features.search.domain.trimFragment
 import io.github.ertyio.suiterol.features.search.domain.withoutStopWords
+import kotlin.uuid.Uuid
 
 /** Maximum number of results of a search (FR-024). */
 const val MAX_RESULTS = 50
@@ -64,17 +66,47 @@ class SearchEntities(
     private val store: SearchIndexStore,
     private val summaries: ResultSummaries = ResultSummaries { emptyMap() },
 ) {
+    /**
+     * [namesOnly] keeps only the entities whose words all match the name group (name and disambiguator), as the
+     * mention suggestions need (spec 007 FR-001); an information item without a title has no name, so it is never
+     * found. [exclude] leaves out the entity with that id; it is dropped before the [limit] is applied.
+     */
     operator fun invoke(
         query: String,
         types: Set<EntityType> = emptySet(),
         limit: Int = MAX_RESULTS,
+        namesOnly: Boolean = false,
+        exclude: Uuid? = null,
     ): List<SearchResult> {
         val words = withoutStopWords(searchedWords(query))
         if (words.isEmpty()) return emptyList()
-        val exact = store.find(words.map { listOf(TermAlternative(it, prefix = true)) }, NAME_GROUP, limit, types)
-        val results = exact.map { it.toResult(approximate = false) }
-        val approximate = if (results.size >= limit) emptyList() else approximateOnly(words, exact, types, limit)
-        return withSummaries((results + approximate).take(limit))
+        val wanted = limit + if (exclude == null) 0 else 1
+
+        fun List<IndexHit>.kept() = filter { (!namesOnly || it.field in NAME_GROUP) && it.ref.id != exclude }
+
+        // The store already puts weak information items last (FR-016); approximate hits are still looked for while
+        // the strong exact hits do not fill the limit, and they go before the weak items.
+        val prefixes = words.map { listOf(TermAlternative(it, prefix = true)) }
+        val exact = store.find(prefixes, NAME_GROUP, wanted, types).kept()
+        val strongExact = if (namesOnly) exact.size else exact.count { !it.isWeakInformation() }
+        val approximate =
+            if (strongExact >= limit) emptyList() else approximateOnly(words, exact, types, wanted).kept()
+        val ranked = exact.map { it to false } + approximate.map { it to true }
+        val ordered = if (namesOnly) ranked else weakInformationLast(ranked)
+        return withSummaries(ordered.take(limit).toResults())
+    }
+
+    private fun List<Pair<IndexHit, Boolean>>.toResults() = map { (hit, approximate) -> hit.toResult(approximate) }
+
+    private fun IndexHit.isWeakInformation() = ref.type == EntityType.INFORMATION && !strong
+
+    /**
+     * Spec 007 FR-016: a stable partition that moves the information items with no strong match (a name field or a
+     * word in bold) after every other result, approximate ones included; each group keeps its order.
+     */
+    private fun weakInformationLast(ranked: List<Pair<IndexHit, Boolean>>): List<Pair<IndexHit, Boolean>> {
+        val (weak, rest) = ranked.partition { (hit, _) -> hit.isWeakInformation() }
+        return rest + weak
     }
 
     /**
@@ -100,14 +132,11 @@ class SearchEntities(
         exact: List<IndexHit>,
         types: Set<EntityType>,
         limit: Int,
-    ): List<SearchResult> {
+    ): List<IndexHit> {
         val alternatives = words.map { word -> listOf(TermAlternative(word, prefix = true)) + candidatesOf(word) }
         if (alternatives.all { it.size == 1 }) return emptyList()
         val known = exact.map { it.ref }.toSet()
-        return store
-            .find(alternatives, NAME_GROUP, limit, types)
-            .filter { it.ref !in known }
-            .map { it.toResult(approximate = true) }
+        return store.find(alternatives, NAME_GROUP, limit, types).filter { it.ref !in known }
     }
 
     private fun candidatesOf(word: String): List<TermAlternative> =
@@ -119,7 +148,7 @@ class SearchEntities(
             ref = ref,
             name = name,
             disambiguator = disambiguator,
-            matchedField = if (inName) null else field,
+            matchedField = if (inName) null else displayedField(field),
             fragment = if (inName) null else trimFragment(parts),
             approximate = approximate,
         )

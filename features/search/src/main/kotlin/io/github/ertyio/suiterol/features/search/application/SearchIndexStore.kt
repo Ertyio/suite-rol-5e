@@ -21,6 +21,11 @@ data class IndexHit(
     val disambiguator: String?,
     val field: String,
     val parts: List<FragmentPart>,
+    /**
+     * True when some searched word matches in a name field or in the `emphasis` field (spec 007 FR-016), whatever
+     * the best field of [parts] is.
+     */
+    val strong: Boolean = false,
 )
 
 /** Port towards the full-text index of the open campaign (ADR-0010). */
@@ -35,7 +40,10 @@ interface SearchIndexStore {
      * The entities in which every element of [words] (one of its alternatives) matches some field, the
      * words possibly in different fields. Entities whose words all match in [nameFields] come first, then
      * the others, each group by relevance. One hit per entity: for the name group any of its [nameFields]
-     * (parts may be empty), otherwise the best field outside [nameFields] with its highlighted parts.
+     * (parts may be empty), otherwise the best field outside [nameFields] with its highlighted parts (the `emphasis`
+     * field only when no other field matches). [IndexHit.strong] tells that a word matches in a name field or in
+     * `emphasis`. Information items without a strong match come after every other hit (spec 007 FR-016), so the
+     * [limit] never keeps one in place of a later hit.
      * Only entities whose type is in [types] (every type when empty), applied before the [limit]. At most [limit] hits.
      */
     fun find(

@@ -98,6 +98,8 @@ export function InformationPage() {
             fullWidth
             aria-label={t("information.filters.linked.label")}
             value={filters.linked}
+            // Spec 007 FR-008: while an entity is chosen only linked items are listed, so the filter is fixed.
+            disabled={filters.entityId !== null}
             onChange={(value) => setFilters({ ...filters, linked: value as Filters["linked"] })}
             data={[
               { value: "all", label: t("information.filters.linked.all") },
@@ -110,7 +112,9 @@ export function InformationPage() {
             kind="entity"
             label={t("information.filters.entity")}
             value={filters.entityId}
-            onChange={(entityId) => setFilters({ ...filters, entityId })}
+            onChange={(entityId) =>
+              setFilters({ ...filters, entityId, linked: entityId ? "true" : filters.linked })
+            }
             clearable
           />
         </Stack>

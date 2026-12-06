@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.locations.application
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.campaign.domain.TextRules
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.locations.domain.Location
 import io.github.ertyio.suiterol.features.locations.domain.LocationNode
@@ -14,6 +15,7 @@ import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 /** The bundle of use cases the REST layer receives (plan 004 section 2.5). */
+@Suppress("LongParameterList")
 class LocationUseCases(
     val create: CreateLocation,
     val get: GetLocation,
@@ -21,6 +23,9 @@ class LocationUseCases(
     val update: UpdateLocation,
     val typeSuggestions: SuggestLocationTypes,
     val descendantsOf: DescendantsOf,
+    val rewriteText: RewriteLocationText,
+    val delete: DeleteLocation,
+    val deletionImpact: LocationDeletionImpact,
 )
 
 /** A location with its path from the root (itself included) and its directly contained locations. */
@@ -108,10 +113,14 @@ private fun validate(
 class CreateLocation(
     private val repository: LocationRepository,
     private val indexer: LocationSearchIndexer,
+    private val mentions: TextMentions,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
-    /** Throws `InvalidFields`, [LocationNotFound] (unknown parent) or [DuplicateLocationName]. */
+    /**
+     * Throws `InvalidFields`, [LocationNotFound] (unknown parent) or [DuplicateLocationName]. The description and the
+     * secret are stored canonical.
+     */
     operator fun invoke(new: NewLocation): LocationDetails {
         val valid = validate(new.name, new.disambiguator, new.description, new.types, new.secret)
         return transactions.inTransaction {
@@ -119,17 +128,18 @@ class CreateLocation(
             val matches = repository.sameNameAs(valid.name, valid.disambiguator, except = null)
             if (matches.isNotEmpty()) throw DuplicateLocationName(matches)
             val now = clock.now()
+            val id = Uuid.generateV7()
             val location =
                 Location(
-                    Uuid.generateV7(),
+                    id,
                     valid.name,
                     valid.disambiguator,
-                    valid.description,
+                    mentions.sync(id, MentionField.DESCRIPTION, valid.description),
                     valid.types,
                     new.parentId,
                     now,
                     now,
-                    valid.secret,
+                    mentions.sync(id, MentionField.SECRET, valid.secret),
                 )
             repository.insert(location)
             indexer.index(location.toSearchDocument())
@@ -164,16 +174,20 @@ class LocationTree(
 }
 
 /** FR-017, FR-019, FR-013, FR-026: changes values, type tags or the parent (moving the contained locations along). */
+@Suppress("LongParameterList")
 class UpdateLocation(
     private val repository: LocationRepository,
     private val indexer: LocationSearchIndexer,
+    private val mentions: TextMentions,
+    private val entityRenamed: EntityRenamed,
     private val transactions: TransactionRunner,
     private val clock: Clock,
     private val renamedOrMoved: LocationRenamedOrMoved,
 ) {
     /**
      * Throws `InvalidFields`, [LocationNotFound] (location or new parent), [LocationCycle] or
-     * [DuplicateLocationName]; nothing changes then.
+     * [DuplicateLocationName]; nothing changes then. A description or secret that is set is stored canonical and its
+     * mentions are synchronised; a rename reaches the texts that mention the location.
      */
     operator fun invoke(
         id: Uuid,
@@ -199,21 +213,30 @@ class UpdateLocation(
                 current.copy(
                     name = valid.name,
                     disambiguator = valid.disambiguator,
-                    description = valid.description,
+                    description = canonical(id, MentionField.DESCRIPTION, changes.description, valid.description),
                     types = valid.types,
-                    secret = valid.secret,
+                    secret = canonical(id, MentionField.SECRET, changes.secret, valid.secret),
                     parentId = parentId,
                     updatedAt = clock.now(),
                 )
             repository.update(updated)
             indexer.index(updated.toSearchDocument())
-            if (updated.name != current.name || updated.disambiguator != current.disambiguator ||
-                updated.parentId != current.parentId
-            ) {
-                renamedOrMoved.changed(id)
-            }
+            if (nameChanged(current, updated)) entityRenamed.renamed(id)
+            if (nameChanged(current, updated) || updated.parentId != current.parentId) renamedOrMoved.changed(id)
             repository.detailsOf(updated)
         }
+
+    private fun nameChanged(
+        before: Location,
+        after: Location,
+    ): Boolean = before.name != after.name || before.disambiguator != after.disambiguator
+
+    private fun canonical(
+        id: Uuid,
+        field: MentionField,
+        change: Change<String?>,
+        value: String?,
+    ): String? = if (change is Change.Set) mentions.sync(id, field, value) else value
 
     private fun renamed(
         current: Location,
@@ -233,6 +256,35 @@ class UpdateLocation(
         while (ancestor != null && seen.add(ancestor)) {
             if (ancestor == id) throw LocationCycle(id)
             ancestor = repository.find(ancestor)?.parentId
+        }
+    }
+}
+
+/**
+ * FR-013 of spec 007: stores a text rewritten because a mention changed (a rename or a deletion), without touching
+ * `updatedAt`, and reindexes the location. The links do not change.
+ */
+class RewriteLocationText(
+    private val repository: LocationRepository,
+    private val indexer: LocationSearchIndexer,
+    private val transactions: TransactionRunner,
+) {
+    /** Throws [LocationNotFound], or [IllegalArgumentException] for a [field] a location has no text for. */
+    operator fun invoke(
+        id: Uuid,
+        field: MentionField,
+        markdown: String,
+    ) {
+        transactions.inTransaction {
+            val current = repository.requireLocation(id)
+            val rewritten =
+                when (field) {
+                    MentionField.DESCRIPTION -> current.copy(description = markdown)
+                    MentionField.SECRET -> current.copy(secret = markdown)
+                    else -> throw IllegalArgumentException("A location has no text '${field.stored}'")
+                }
+            repository.update(rewritten)
+            indexer.index(rewritten.toSearchDocument())
         }
     }
 }

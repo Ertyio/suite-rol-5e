@@ -182,4 +182,14 @@ class SqliteSearchIndexStoreTest {
             val both = setOf(EntityType.NPC, EntityType.LOCATION)
             assertEquals(3, store.find(prefix("marinero"), setOf("name"), 3, both).size)
         }
+
+    @Test
+    fun `information items without a strong match come last, before the limit`() =
+        withStore { store ->
+            repeat(3) { index(store, EntityType.INFORMATION, "text" to "tesoro numero $it") }
+            val bold = index(store, EntityType.INFORMATION, "text" to "un tesoro escondido", "emphasis" to "tesoro")
+            val bran = index(store, EntityType.NPC, "name" to "Bran", "description" to "guarda el tesoro")
+            val hits = store.find(prefix("tesoro"), setOf("name", "disambiguator"), 2)
+            assertEquals(setOf(bold, bran), hits.map { it.ref }.toSet())
+        }
 }

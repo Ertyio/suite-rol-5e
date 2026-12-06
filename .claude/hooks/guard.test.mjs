@@ -182,3 +182,59 @@ test("the main checkout, a session branch and a detached HEAD stay unrestricted"
 test("the other rules still apply inside a task worktree", () => {
   assert.equal(runIn(task1, "LICENSE").status, 2);
 });
+
+// --- Bash writes: redirections, tee, sed -i, perl -i, cp and mv get the same rules -----------------------
+const runBash = (command, cwd) =>
+  spawnSync("node", [guard], {
+    input: JSON.stringify({ tool_name: "Bash", cwd, tool_input: { command } }),
+    encoding: "utf8",
+  });
+
+const bashBlocked = [
+  ["sed -i on LICENSE", root, "sed -i 's/a/b/' LICENSE"],
+  ["a redirection into LICENSE", root, "echo x > LICENSE"],
+  ["an appending redirection into an accepted ADR", root, "echo x >>docs/discussion/adr/0001-a.md"],
+  ["tee -a into LICENSE after a pipe", root, "printf x | tee -a /dev/null LICENSE"],
+  ["a fd redirection into LICENSE", root, "make 2> LICENSE"],
+  ["&> into LICENSE", root, "make &> LICENSE"],
+  ["sed -i with -e on a published migration", root, "sed -E -i.bak -e 's/a/b/' adapters/x/src/main/sqldelight/migrations/1.sqm"],
+  ["a write after a literal cd", root, "cd docs/discussion && echo x > adr/0001-a.md"],
+  ["sed -i outside the allowed files of a task", task1, "sed -i 's/@pending//' other/a.feature"],
+  ["perl -pi outside the allowed files of a task", task1, "perl -pi -e 's/a/b/' other/a.txt"],
+  ["cp into a file outside the allowed files", task1, "cp web/src/a.ts other/b.ts"],
+  ["mv into an existing folder outside the allowed files", task1, "mv x.txt specs"],
+  ["a heredoc written into a file outside the allowed files", task1, "cat > other/n.txt <<'EOF'\nweb/src/a.ts\nEOF"],
+];
+for (const [name, cwd, command] of bashBlocked) {
+  test(`Bash: blocks ${name}`, () => {
+    const r = runBash(command, cwd);
+    assert.equal(r.status, 2, r.stderr);
+    assert.match(r.stderr, /Blocked by .*Bash command/);
+  });
+}
+
+const bashAllowed = [
+  ["a quoted >", root, "echo 'a > LICENSE' \"b >> LICENSE\""],
+  ["reading LICENSE and duplicating fds", root, "grep -n x LICENSE 2>&1 | head >&2"],
+  ["discarding output", root, "cat LICENSE > /dev/null 2>&1"],
+  ["sed without -i", root, "sed -n 1p LICENSE"],
+  ["a target built from a variable", root, 'F=LICENSE; sed -i s/a/b/ "$F"'],
+  ["a heredoc body that mentions a redirection", root, "git commit -F - <<'EOF'\nsee > LICENSE\nEOF\necho done"],
+  ["a log outside the repository", root, "node x.js > /tmp/guard-test-log.txt"],
+  ["a comment", root, "true # > LICENSE"],
+  ["sed -i inside the allowed files of a task", task1, "sed -i 's/a/b/' web/src/a.ts"],
+  ["the task report", task1, "echo x >> docs/reports/001-x/2026-12-03-T01-report.md"],
+  ["a write after a literal cd into an allowed folder", task1, "cd web && echo x > src/a.ts"],
+  ["cp into an allowed file", task1, "cp other/a.ts web/src/a.ts"],
+  ["any write in a session worktree", session, "echo x > anything.txt"],
+];
+for (const [name, cwd, command] of bashAllowed) {
+  test(`Bash: allows ${name}`, () => {
+    const r = runBash(command, cwd);
+    assert.equal(r.status, 0, r.stderr);
+  });
+}
+
+test("Bash: ignores a payload without a command", () => {
+  assert.equal(runBash(undefined, root).status, 0);
+});

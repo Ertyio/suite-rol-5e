@@ -16,8 +16,14 @@ class InfoItemDescriber(
 
     override fun summary(id: Uuid): EntitySummary? =
         repository.find(id)?.let {
-            EntitySummary(it.ref, it.displayName(plain::convert), draft = it.draft, rumor = it.rumor)
+            EntitySummary(
+                it.ref,
+                it.displayName(plain::convert),
+                draft = it.draft,
+                rumor = it.rumor,
+                updatedAt = it.updatedAt,
+            )
         }
 
-    override fun searchDocument(id: Uuid): SearchDocument? = repository.find(id)?.toSearchDocument()
+    override fun searchDocument(id: Uuid): SearchDocument? = repository.find(id)?.toSearchDocument(plain::emphasis)
 }

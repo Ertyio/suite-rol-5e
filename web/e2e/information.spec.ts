@@ -10,6 +10,7 @@ import { randomUUID } from "node:crypto";
 //   ofrece quitar filtros" (FR-013)
 // - information/marks.feature "Las marcas se distinguen en la ficha vinculada" (FR-011)
 // - campaigns/campaigns.feature "El diálogo de eliminar muestra también la información" (FR-020)
+// - information/information-view.feature (spec 007 @T07) "Elegir una entidad marca Vinculadas" (FR-008)
 // Every test creates its own campaign with a unique name.
 
 async function createCampaign(request: APIRequestContext) {
@@ -71,8 +72,8 @@ test("deleting an item asks for confirmation, then closes the sheet and keeps th
   await expect(page.getByTestId("information-heading")).toHaveText(text);
   await openMenuItem(page, "Eliminar");
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("Se eliminará la información y sus 2 vínculos");
-  await dialog.getByRole("button", { name: "Eliminar definitivamente" }).click();
+  await expect(dialog).toContainText("vinculada a 2 entidades");
+  await dialog.getByRole("button", { name: "Eliminar", exact: true }).click();
 
   await expect(page.getByTestId("information-heading")).toHaveCount(0);
   await expect(page.getByTestId("information-empty")).toBeVisible();
@@ -243,4 +244,26 @@ test("the delete dialog of a campaign counts its information too (FR-020)", asyn
   await expect(page.getByRole("dialog").getByTestId("delete-contents")).toHaveText(
     "Contiene 1 PJ, 2 PNJs, 1 ubicación, 1 organización y 3 informaciones.",
   );
+});
+
+test("choosing an entity in the view sets 'Vinculadas' and fixes it until it is removed (spec 007 FR-008)", async ({
+  page,
+  request,
+}) => {
+  const { id: campaignId } = await createCampaign(request);
+  await create(request, campaignId, "npcs", { name: "Elira" });
+
+  await page.goto(`/campaigns/${campaignId}/npcs`);
+  await page.getByRole("navigation").getByRole("link", { name: "Información" }).click();
+  await page.getByRole("combobox", { name: "Entidad" }).click();
+  await page.getByRole("option", { name: /Elira/ }).click();
+
+  const linked = page.getByRole("radiogroup", { name: "Vínculos" });
+  await expect(linked.getByRole("radio", { name: "Vinculadas" })).toBeChecked();
+  await expect(linked.getByRole("radio", { name: "Todas" })).toBeDisabled();
+  await expect(linked.getByRole("radio", { name: "Sin vincular" })).toBeDisabled();
+
+  await page.getByLabel("Quitar la selección").click();
+  await expect(linked.getByRole("radio", { name: "Todas" })).toBeEnabled();
+  await expect(linked.getByRole("radio", { name: "Vinculadas" })).toBeChecked();
 });

@@ -50,7 +50,9 @@ for f in "${staged[@]}"; do
     *.kt | *.kts | *.ts | *.tsx | *.js | *.mjs | *.sh | *.sq | *.sqm | *.css) ;;
     *) [[ "$f" == .githooks/* ]] || continue ;;
   esac
-  git show ":$f" 2>/dev/null | head -n 5 | grep -qF "$header" || missing+=("$f")
+  # Read the whole blob: with pipefail, `head` or `grep -q` closing the pipe early kills `git show` with SIGPIPE
+  # and reports a header that is there (spec 007: a 41 KB file failed every time).
+  git show ":$f" 2>/dev/null | sed -n '1,5p' | grep -F "$header" >/dev/null || missing+=("$f")
 done
 if (( ${#missing[@]} > 0 )); then
   printf '  missing header: %s\n' "${missing[@]}" >&2

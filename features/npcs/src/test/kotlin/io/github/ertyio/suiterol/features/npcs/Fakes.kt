@@ -14,6 +14,7 @@ import io.github.ertyio.suiterol.features.npcs.application.NewNpc
 import io.github.ertyio.suiterol.features.npcs.application.NpcLocationLinker
 import io.github.ertyio.suiterol.features.npcs.application.NpcRepository
 import io.github.ertyio.suiterol.features.npcs.application.NpcSearchIndexer
+import io.github.ertyio.suiterol.features.npcs.application.RewriteNpcText
 import io.github.ertyio.suiterol.features.npcs.application.SuggestNpcRoles
 import io.github.ertyio.suiterol.features.npcs.application.UpdateNpc
 import io.github.ertyio.suiterol.features.npcs.domain.Npc
@@ -39,6 +40,10 @@ class FakeRepository : NpcRepository {
     override fun all(): List<Npc> = rows.values.toList()
 
     override fun allRoles(): List<String> = rows.values.flatMap { it.roles }.distinct()
+
+    override fun delete(id: Uuid) {
+        rows.remove(id)
+    }
 
     override fun count(): Int = rows.size
 }
@@ -96,8 +101,12 @@ class World {
     val transactions = CountingTransactions()
     val locationNames = FakeLocationNames()
     val organizationNames = FakeOrganizationNames()
-    val create = CreateNpc(repository, indexer, transactions, FixedClock)
-    val update = UpdateNpc(repository, indexer, locationNames, organizationNames, transactions, FixedClock)
+    val mentions = RecordingMentions()
+    val renamed = RecordingRenamed()
+    val create = CreateNpc(repository, indexer, mentions, transactions, FixedClock)
+    val update =
+        UpdateNpc(repository, indexer, locationNames, organizationNames, mentions, renamed, transactions, FixedClock)
+    val rewrite = RewriteNpcText(repository, indexer, locationNames, organizationNames, transactions)
     val linker = RecordingLinker()
     val createAtLocation = CreateNpcAtLocation(create, linker, transactions)
     val get = GetNpc(repository)

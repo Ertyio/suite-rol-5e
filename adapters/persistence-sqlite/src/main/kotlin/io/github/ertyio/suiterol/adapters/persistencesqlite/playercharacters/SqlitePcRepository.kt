@@ -57,6 +57,10 @@ class SqlitePcRepository(
 
     override fun all(): List<PlayerCharacter> = queries.selectAll(::row).executeAsList()
 
+    override fun delete(id: Uuid) {
+        queries.deletePc(id.toString())
+    }
+
     override fun count(): Int = queries.countAll().executeAsOne().toInt()
 }
 

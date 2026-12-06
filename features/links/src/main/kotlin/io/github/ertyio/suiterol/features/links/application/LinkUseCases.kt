@@ -40,7 +40,6 @@ class LinkUseCases(
     val removeAbout: RemoveAbout,
     val aboutTargets: AboutTargets,
     val aboutSources: AboutSources,
-    val removeAllAbout: RemoveAllAbout,
 )
 
 internal fun EntityDirectory.require(ref: EntityRef): EntitySummary = summary(ref) ?: throw EntityNotFound(ref)

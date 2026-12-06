@@ -62,6 +62,11 @@ class SqliteOrganizationRepository(
 
     override fun allTypes(): List<String> = queries.distinctTypes().executeAsList()
 
+    override fun delete(id: Uuid) {
+        queries.deleteTypes(id.toString())
+        queries.deleteOrganization(id.toString())
+    }
+
     override fun count(): Int = queries.countAll().executeAsOne().toInt()
 
     private fun storeTypes(organization: Organization) {

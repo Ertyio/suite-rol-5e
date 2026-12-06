@@ -52,13 +52,20 @@ internal class FakeStore : SearchIndexStore {
                     if (allInName) {
                         perWord[0].first { it.key in nameFields }
                     } else {
-                        perWord.flatten().first { it.key !in nameFields }
+                        perWord.flatten().let { rows ->
+                            rows.firstOrNull { it.key !in nameFields && it.key != "emphasis" }
+                                ?: rows.first { it.key !in nameFields }
+                        }
                     }
+                val strong = perWord.flatten().any { it.key in nameFields || it.key == "emphasis" }
                 val name = fields.firstOrNull { it.key == "name" }?.text.orEmpty()
                 val disambiguator = fields.firstOrNull { it.key == "disambiguator" }?.text
-                IndexHit(ref, name, disambiguator, row.key, listOf(FragmentPart(row.text, true)))
+                IndexHit(ref, name, disambiguator, row.key, listOf(FragmentPart(row.text, true)), strong)
             }
-        return hits.sortedBy { it.field !in nameFields }.take(limit)
+        return hits
+            .sortedWith(
+                compareBy({ it.ref.type == EntityType.INFORMATION && !it.strong }, { it.field !in nameFields }),
+            ).take(limit)
     }
 
     private fun matches(
@@ -234,5 +241,102 @@ class SearchEntitiesTest {
         assertEquals(listOf("El Lago Negro"), search("el").map { it.name })
         search("De LA")
         assertEquals(listOf("de", "la"), store.findCalls.last().map { it.first().term })
+    }
+
+    @Test
+    fun `names only keeps the entities whose words all match the name group`() {
+        val byName = add("Elira")
+        val byDisambiguator = add("Corvus", disambiguator = "amigo de Elira")
+        add("Valther", description = "Rival de Elira")
+        assertEquals(listOf(byName, byDisambiguator), search("elira", namesOnly = true).map { it.ref })
+        assertEquals(3, search("elira").size)
+        assertEquals(emptyList(), search("rival", namesOnly = true))
+    }
+
+    @Test
+    fun `names only does not fill the limit with text matches and applies the limit after dropping text hits`() {
+        repeat(3) { add("Mara $it", description = "mara mara") }
+        add("Valther", description = "mara")
+        assertEquals(2, search("mara", limit = 2, namesOnly = true).size)
+        assertEquals(3, search("mara", namesOnly = true).size)
+    }
+
+    @Test
+    fun `an excluded entity is left out before the limit is applied`() {
+        val self = add("Elira Vance")
+        val other = add("Elira Gris")
+        assertEquals(listOf(other), search("eli", limit = 1, exclude = self.id).map { it.ref })
+        assertEquals(listOf(other), search("eli", namesOnly = true, exclude = self.id).map { it.ref })
+    }
+
+    @Test
+    fun `names only still finds a name with a typo, as an approximate match`() {
+        val ref = add("Puerto Gris")
+        val result = search("Pueto", namesOnly = true).single()
+        assertEquals(ref, result.ref)
+        assertEquals(true, result.approximate)
+    }
+
+    private fun addInformation(
+        text: String,
+        title: String? = null,
+        emphasis: String? = null,
+    ): EntityRef {
+        val ref = EntityRef(EntityType.INFORMATION, Uuid.random())
+        val fields =
+            listOfNotNull(
+                title?.let { SearchField("name", it, false) },
+                SearchField("text", text, false),
+                emphasis?.let { SearchField("emphasis", it, false) },
+            )
+        index(SearchDocument(ref, fields))
+        return ref
+    }
+
+    @Test
+    fun `an information item that matches only in its ordinary text goes after every other result`() {
+        val weak = addInformation("hay un tesoro")
+        val npc = add("Bran", description = "guarda el tesoro")
+        val approximate = add("Tesoro Viejo")
+        val strong = addInformation("nadie lo sabe", title = "El tesoro", emphasis = null)
+        assertEquals(listOf(approximate, strong, npc, weak), search("tesoro").map { it.ref })
+    }
+
+    @Test
+    fun `an information item that matches in bold keeps its place and is shown as a text match`() {
+        val weak = addInformation("se habla de un tesoro")
+        val bold = addInformation("hay un tesoro bajo el faro", emphasis = "tesoro")
+        val npc = add("Bran", description = "guarda el tesoro")
+        val results = search("tesoro")
+        assertEquals(listOf(bold, npc, weak), results.map { it.ref })
+        val shown = results.first { it.ref == bold }
+        assertEquals("text", shown.matchedField)
+        assertEquals(listOf(FragmentPart("hay un tesoro bajo el faro", true)), shown.fragment)
+    }
+
+    @Test
+    fun `weak information items keep their relative order and the type filter alone puts strong ones first`() {
+        val first = addInformation("un tesoro")
+        val second = addInformation("otro tesoro")
+        val bold = addInformation("el tesoro", emphasis = "tesoro")
+        assertEquals(
+            listOf(bold, first, second),
+            search("tesoro", types = setOf(EntityType.INFORMATION)).map { it.ref },
+        )
+    }
+
+    @Test
+    fun `weak information items never take the place of a later result within the limit`() {
+        val weak = (1..3).map { addInformation("tesoro numero $it") }
+        val bran = add("Bran", description = "guarda el tesoro")
+        val ines = add("Ines", description = "busca el tesoro")
+        assertEquals(listOf(bran, ines, weak[0]), search("tesoro", limit = 3).map { it.ref })
+    }
+
+    @Test
+    fun `names only does not reorder`() {
+        val weak = addInformation("un tesoro", title = "Tesoro")
+        val npc = add("Tesoro del gremio")
+        assertEquals(setOf(weak, npc), search("tesoro", namesOnly = true).map { it.ref }.toSet())
     }
 }

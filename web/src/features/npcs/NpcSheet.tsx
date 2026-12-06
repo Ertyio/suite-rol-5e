@@ -19,7 +19,9 @@ import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import type { components } from "../../api/schema";
 import { parseProblem } from "../../api/problems";
+import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { InformationBlock } from "../../components/InformationBlock";
+import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { AttitudeBlock } from "./AttitudeBlock";
 import { NARRATIVE_STATUSES, PARTY_STANCES } from "./npcDimensions";
@@ -198,10 +200,13 @@ function NpcForm({
             <Title order={2} data-testid="npc-heading">
               {heading}
             </Title>
-            {/* Always mounted so screen readers announce the text when it appears. */}
-            <Text size="sm" c="green.9" role="status" aria-live="polite">
-              {justSaved ? t("npcs.sheet.saved") : ""}
-            </Text>
+            <Group gap="xs" wrap="nowrap">
+              {/* Always mounted so screen readers announce the text when it appears. */}
+              <Text size="sm" c="green.9" role="status" aria-live="polite">
+                {justSaved ? t("npcs.sheet.saved") : ""}
+              </Text>
+              <DeleteEntityMenu campaignId={campaignId} kind="npcs" id={npc.id} />
+            </Group>
           </Group>
           {state.message && <Alert color="red">{state.message}</Alert>}
           <TextInput
@@ -216,6 +221,8 @@ function NpcForm({
           />
           <RichTextEditor
             label={t("npcs.fields.description")}
+            campaignId={campaignId}
+            entityId={npc.id}
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
@@ -259,9 +266,12 @@ function NpcForm({
           <NpcOrganizations campaignId={campaignId} npcId={npc.id} />
           <AttitudeBlock campaignId={campaignId} npcId={npc.id} />
           <InformationBlock campaignId={campaignId} entityId={npc.id} />
+          <MentionedInBlock campaignId={campaignId} entityId={npc.id} />
           <SecretPart>
             <RichTextEditor
               ariaLabel={t("secret.title")}
+              campaignId={campaignId}
+              entityId={npc.id}
               {...secret.editorProps}
               error={state.fieldErrors.secret}
             />

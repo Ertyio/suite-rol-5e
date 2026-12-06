@@ -90,6 +90,7 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
   The orchestrator writes the brief from `docs/templates/agent-brief.md`.
 - In a task worktree the hook blocks edits outside the task's "Allowed files" (backtick spans of `tasks.md` on
   `spec/<scope>`; `*`, `**`, `{a,b}`, trailing `/` = folder) and outside its report: report, do not edit.
+  It also parses Bash writes (redirections, `tee`, `sed -i`, `perl -i`, `cp`, `mv`) as a best effort.
 - Sub-agents finish with a report (`scripts/new-doc.sh report <spec> <task>`, ≤ 60 lines).
 - Reviews use `docs/templates/review.md` over a tag range; the reviewer is read-only.
 
