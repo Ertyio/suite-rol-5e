@@ -94,7 +94,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/knowledge`, `scripts/test.sh features/search`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T03` scenario is `@pending`
   - [ ] The report lists the local medians of the performance test
-- **Status:** todo
+- **Status:** done
 
 ## T04 — Roles and known locations backend
 
