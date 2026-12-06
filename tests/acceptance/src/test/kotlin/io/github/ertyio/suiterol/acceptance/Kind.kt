@@ -20,6 +20,7 @@ enum class Kind(
     LOCATION("location", "locations"),
     PC("pc", "player-characters"),
     ORGANIZATION("organization", "organizations"),
+    CHARACTER_CLASS("class", "character-classes"),
     ;
 
     companion object {
@@ -29,7 +30,8 @@ enum class Kind(
                 "ubicación" -> LOCATION
                 "PJ" -> PC
                 "organización" -> ORGANIZATION
-                else -> error("unknown entity type '$word' (expected PNJ, PJ, ubicación or organización)")
+                "clase u oficio" -> CHARACTER_CLASS
+                else -> error("unknown entity type '$word' (expected PNJ, PJ, ubicación, organización, clase u oficio)")
             }
     }
 }
