@@ -1,0 +1,41 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+selectBlock:
+SELECT * FROM common_knowledge_block WHERE source_id = ?;
+
+selectBlocks:
+SELECT * FROM common_knowledge_block WHERE source_id IN ?;
+
+upsertBlock:
+INSERT OR REPLACE INTO common_knowledge_block(source_id, source_type, text, updated_at) VALUES (?, ?, ?, ?);
+
+deleteBlock:
+DELETE FROM common_knowledge_block WHERE source_id = ?;
+
+selectCopy:
+SELECT * FROM common_knowledge_copy WHERE pc_id = ? AND source_id = ?;
+
+selectCopiesOfPc:
+SELECT * FROM common_knowledge_copy WHERE pc_id = ?;
+
+selectCopiesOfSource:
+SELECT * FROM common_knowledge_copy WHERE source_id = ?;
+
+upsertCopy:
+INSERT OR REPLACE INTO common_knowledge_copy(pc_id, source_id, source_type, source_name, text, copied_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+deleteCopy:
+DELETE FROM common_knowledge_copy WHERE pc_id = ? AND source_id = ?;
+
+deleteCopiesOfPc:
+DELETE FROM common_knowledge_copy WHERE pc_id = ?;
+
+renameSourceInCopies:
+UPDATE common_knowledge_copy SET source_name = ? WHERE source_id = ?;
+
+countCopiesOfSource:
+SELECT count(*) FROM common_knowledge_copy WHERE source_id = ?;
+
+countCopiesOfPc:
+SELECT count(*) FROM common_knowledge_copy WHERE pc_id = ?;

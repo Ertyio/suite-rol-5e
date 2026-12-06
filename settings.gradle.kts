@@ -28,6 +28,8 @@ include(
     ":features:organizations",
     ":features:search",
     ":features:information",
+    ":features:character-classes",
+    ":features:knowledge",
     ":apps:api",
     ":adapters:rest",
     ":adapters:persistence-sqlite",

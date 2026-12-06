@@ -1,0 +1,38 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Schema changes of spec 008 (plan 008 section 3): classes or trades, the roles of PCs, and the common knowledge
+-- blocks and copies. 1.sqm-5.sqm stay untouched. HAS_CLASS and the FREQUENTS links of PCs are rows of `link`.
+CREATE TABLE character_class (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX character_class_name_key ON character_class(name_key);
+
+CREATE TABLE pc_role (
+    pc_id TEXT NOT NULL REFERENCES player_character(id) ON DELETE CASCADE,
+    role TEXT NOT NULL,
+    role_key TEXT NOT NULL,
+    PRIMARY KEY (pc_id, role_key)
+);
+CREATE INDEX pc_role_role_key ON pc_role(role_key);
+
+CREATE TABLE common_knowledge_block (
+    source_id TEXT NOT NULL PRIMARY KEY,
+    source_type TEXT NOT NULL,
+    text TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+-- A copy has no foreign key to its source: it outlives it (spec 008 FR-016).
+CREATE TABLE common_knowledge_copy (
+    pc_id TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    source_type TEXT NOT NULL,
+    source_name TEXT NOT NULL,
+    text TEXT NOT NULL,
+    copied_at INTEGER NOT NULL,
+    PRIMARY KEY (pc_id, source_id)
+);
+CREATE INDEX common_knowledge_copy_source_id ON common_knowledge_copy(source_id);

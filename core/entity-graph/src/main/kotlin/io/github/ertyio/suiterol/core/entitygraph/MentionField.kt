@@ -19,6 +19,9 @@ enum class MentionField(
 
     /** The text of an information item. */
     TEXT("text"),
+
+    /** The common knowledge block of an organization, a location or a class (spec 008). */
+    COMMON_KNOWLEDGE("commonKnowledge"),
     ;
 
     companion object {

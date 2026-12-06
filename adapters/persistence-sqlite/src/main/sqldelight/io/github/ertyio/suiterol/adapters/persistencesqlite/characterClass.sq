@@ -1,0 +1,22 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+insertCharacterClass:
+INSERT INTO character_class(id, name, name_key, created_at, updated_at) VALUES (?, ?, ?, ?, ?);
+
+updateCharacterClass:
+UPDATE character_class SET name = ?, name_key = ?, updated_at = ? WHERE id = ?;
+
+selectById:
+SELECT * FROM character_class WHERE id = ?;
+
+selectByNameKey:
+SELECT * FROM character_class WHERE name_key = ?;
+
+selectAll:
+SELECT * FROM character_class;
+
+countAll:
+SELECT count(*) FROM character_class;
+
+deleteCharacterClass:
+DELETE FROM character_class WHERE id = ?;

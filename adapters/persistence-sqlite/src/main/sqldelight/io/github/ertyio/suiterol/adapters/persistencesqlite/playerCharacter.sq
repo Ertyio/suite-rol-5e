@@ -26,3 +26,15 @@ SELECT count(*) FROM player_character;
 
 deletePc:
 DELETE FROM player_character WHERE id = ?;
+
+deleteRoles:
+DELETE FROM pc_role WHERE pc_id = ?;
+
+insertRole:
+INSERT INTO pc_role(pc_id, role, role_key) VALUES (?, ?, ?);
+
+allRoleRows:
+SELECT pc_id, role FROM pc_role ORDER BY rowid;
+
+distinctRoles:
+SELECT DISTINCT role FROM pc_role;

@@ -34,6 +34,8 @@ dependencies {
     implementation(project(":features:organizations"))
     implementation(project(":features:search"))
     implementation(project(":features:information"))
+    implementation(project(":features:character-classes"))
+    implementation(project(":features:knowledge"))
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.content.negotiation)

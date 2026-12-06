@@ -13,9 +13,16 @@ class EntityGraphTest {
     private val id = Uuid.random()
 
     @Test
-    fun `entity types are NPC, LOCATION, PC, ORGANIZATION and INFORMATION`() {
+    fun `entity types are NPC, LOCATION, PC, ORGANIZATION, INFORMATION and CHARACTER_CLASS`() {
         assertEquals(
-            listOf(EntityType.NPC, EntityType.LOCATION, EntityType.PC, EntityType.ORGANIZATION, EntityType.INFORMATION),
+            listOf(
+                EntityType.NPC,
+                EntityType.LOCATION,
+                EntityType.PC,
+                EntityType.ORGANIZATION,
+                EntityType.INFORMATION,
+                EntityType.CHARACTER_CLASS,
+            ),
             EntityType.entries,
         )
     }
@@ -28,7 +35,7 @@ class EntityGraphTest {
 
     @Test
     fun `link kinds declare their source types and target types`() {
-        assertEquals(setOf(EntityType.NPC), LinkKind.FREQUENTS.sourceTypes)
+        assertEquals(setOf(EntityType.NPC, EntityType.PC), LinkKind.FREQUENTS.sourceTypes)
         assertEquals(setOf(EntityType.LOCATION), LinkKind.FREQUENTS.targetTypes)
         assertEquals(setOf(EntityType.NPC, EntityType.PC), LinkKind.MEMBER_OF.sourceTypes)
         assertEquals(setOf(EntityType.ORGANIZATION), LinkKind.MEMBER_OF.targetTypes)
@@ -46,7 +53,8 @@ class EntityGraphTest {
             LinkKind.ABOUT.targetTypes,
         )
         for (target in EntityType.entries) {
-            assertEquals(target != EntityType.INFORMATION, LinkKind.ABOUT.admits(EntityType.INFORMATION, target))
+            val expected = target != EntityType.INFORMATION && target != EntityType.CHARACTER_CLASS
+            assertEquals(expected, LinkKind.ABOUT.admits(EntityType.INFORMATION, target))
         }
         assertFalse(LinkKind.ABOUT.admits(EntityType.NPC, EntityType.LOCATION))
         assertFalse(LinkKind.FREQUENTS.admits(EntityType.INFORMATION, EntityType.LOCATION))
@@ -55,7 +63,8 @@ class EntityGraphTest {
     @Test
     fun `admits checks both ends`() {
         assertTrue(LinkKind.FREQUENTS.admits(EntityType.NPC, EntityType.LOCATION))
-        assertFalse(LinkKind.FREQUENTS.admits(EntityType.PC, EntityType.LOCATION))
+        assertTrue(LinkKind.FREQUENTS.admits(EntityType.PC, EntityType.LOCATION))
+        assertFalse(LinkKind.FREQUENTS.admits(EntityType.ORGANIZATION, EntityType.LOCATION))
         assertFalse(LinkKind.FREQUENTS.admits(EntityType.NPC, EntityType.ORGANIZATION))
         assertTrue(LinkKind.MEMBER_OF.admits(EntityType.NPC, EntityType.ORGANIZATION))
         assertTrue(LinkKind.MEMBER_OF.admits(EntityType.PC, EntityType.ORGANIZATION))
@@ -127,6 +136,16 @@ class EntityGraphTest {
     }
 
     @Test
+    fun `HAS_CLASS goes from a PC or an NPC to a class`() {
+        assertEquals(setOf(EntityType.PC, EntityType.NPC), LinkKind.HAS_CLASS.sourceTypes)
+        assertEquals(setOf(EntityType.CHARACTER_CLASS), LinkKind.HAS_CLASS.targetTypes)
+        assertTrue(LinkKind.HAS_CLASS.admits(EntityType.PC, EntityType.CHARACTER_CLASS))
+        assertTrue(LinkKind.HAS_CLASS.admits(EntityType.NPC, EntityType.CHARACTER_CLASS))
+        assertFalse(LinkKind.HAS_CLASS.admits(EntityType.ORGANIZATION, EntityType.CHARACTER_CLASS))
+        assertFalse(LinkKind.HAS_CLASS.admits(EntityType.PC, EntityType.NPC))
+    }
+
+    @Test
     fun `summary has no update instant by default`() {
         assertNull(EntitySummary(EntityRef(EntityType.NPC, id), "Elira").updatedAt)
     }
@@ -134,10 +153,11 @@ class EntityGraphTest {
     @Test
     fun `mention fields carry their stored value`() {
         assertEquals(
-            listOf("description", "secret", "bonds", "text"),
+            listOf("description", "secret", "bonds", "text", "commonKnowledge"),
             MentionField.entries.map { it.stored },
         )
         assertEquals(MentionField.BONDS, MentionField.fromStored("bonds"))
+        assertEquals(MentionField.COMMON_KNOWLEDGE, MentionField.fromStored("commonKnowledge"))
         assertNull(MentionField.fromStored("title"))
     }
 }
