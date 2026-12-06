@@ -60,6 +60,15 @@ function SourceLink({ campaignId, source }: { campaignId: string; source: Row["s
           {label}
         </Link>
       );
+    case "CHARACTER_CLASS":
+      return (
+        <Link
+          to="/campaigns/$campaignId/character-classes/{-$classId}"
+          params={{ campaignId, classId: source.id }}
+        >
+          {label}
+        </Link>
+      );
     default:
       return (
         <Link

@@ -10,38 +10,72 @@ import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect
 
 const AFFECTED_PATHS = [
   "/api/campaigns/{campaignId}/npcs/{npcId}/frequented-locations",
+  "/api/campaigns/{campaignId}/player-characters/{pcId}/frequented-locations",
+  "/api/campaigns/{campaignId}/player-characters/{pcId}",
+  "/api/campaigns/{campaignId}/player-characters",
+  "/api/campaigns/{campaignId}/search",
   "/api/campaigns/{campaignId}/locations/{locationId}/npcs",
   "/api/campaigns/{campaignId}/locations/{locationId}",
 ];
 
 interface Props {
   campaignId: string;
-  npcId: string;
+  /** The NPC or PC whose locations are listed. */
+  ownerId: string;
+  /** NPCs frequent locations; PCs know them (spec 008 FR-007). Same routes and shapes. */
+  owner?: "npcs" | "player-characters";
 }
 
 /**
  * Locations an NPC frequents (FR-021, FR-023), each with its path, and removable. "Añadir ubicación" shows one
  * searchable selector of the existing locations; choosing one saves it at once (spec 004 §8). It also offers
- * "Crear ubicación «texto»", which creates the location at the root and links it (spec 005 FR-027).
+ * "Crear ubicación «texto»", which creates the location at the root and links it (spec 005 FR-027). The same
+ * component serves the PC tab "Ubicaciones conocidas" (spec 008 FR-007) with its own texts.
  */
-export function FrequentedLocations({ campaignId, npcId }: Props) {
+export function FrequentedLocations({ campaignId, ownerId, owner = "npcs" }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const { data, isPending, isError } = $api.useQuery(
+  const isNpc = owner === "npcs";
+  const texts = isNpc ? "npcs.locations" : "pcs.locations";
+  const npcList = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/npcs/{npcId}/frequented-locations",
-    { params: { path: { campaignId, npcId } } },
+    { params: { path: { campaignId, npcId: ownerId } } },
+    { enabled: isNpc },
   );
-  const add = $api.useMutation(
+  const pcList = $api.useQuery(
+    "get",
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/frequented-locations",
+    { params: { path: { campaignId, pcId: ownerId } } },
+    { enabled: !isNpc },
+  );
+  const { data, isPending, isError } = isNpc ? npcList : pcList;
+  const addNpc = $api.useMutation(
     "put",
     "/api/campaigns/{campaignId}/npcs/{npcId}/frequented-locations/{locationId}",
   );
-  const remove = $api.useMutation(
+  const addPc = $api.useMutation(
+    "put",
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/frequented-locations/{locationId}",
+  );
+  const removeNpc = $api.useMutation(
     "delete",
     "/api/campaigns/{campaignId}/npcs/{npcId}/frequented-locations/{locationId}",
   );
+  const removePc = $api.useMutation(
+    "delete",
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/frequented-locations/{locationId}",
+  );
+  const addLocation = (locationId: string) =>
+    isNpc
+      ? addNpc.mutateAsync({ params: { path: { campaignId, npcId: ownerId, locationId } } })
+      : addPc.mutateAsync({ params: { path: { campaignId, pcId: ownerId, locationId } } });
+  const removeLocation = (locationId: string) =>
+    isNpc
+      ? removeNpc.mutateAsync({ params: { path: { campaignId, npcId: ownerId, locationId } } })
+      : removePc.mutateAsync({ params: { path: { campaignId, pcId: ownerId, locationId } } });
 
   const refresh = () =>
     queryClient.invalidateQueries({
@@ -61,14 +95,14 @@ export function FrequentedLocations({ campaignId, npcId }: Props) {
   const chosen = new Set((data ?? []).map((entry) => entry.location.id));
 
   return (
-    <Stack gap="xs" component="section" aria-label={t("npcs.locations.title")}>
+    <Stack gap="xs" component="section" aria-label={t(`${texts}.title`)}>
       <Group justify="space-between">
         <Title order={3} size="h5">
-          {t("npcs.locations.title")}
+          {t(`${texts}.title`)}
         </Title>
         {!adding && (
           <Button size="xs" variant="default" onClick={() => setAdding(true)}>
-            {t("npcs.locations.add")}
+            {t(`${texts}.add`)}
           </Button>
         )}
       </Group>
@@ -80,30 +114,32 @@ export function FrequentedLocations({ campaignId, npcId }: Props) {
               campaignId={campaignId}
               kind="location"
               creatable={["location"]}
-              label={t("npcs.locations.select")}
-              placeholder={t("npcs.locations.placeholder")}
+              label={t(`${texts}.select`)}
+              placeholder={t(`${texts}.placeholder`)}
               value={null}
               excludeIds={[...chosen]}
               focusOnMount
               onChange={(locationId) => {
                 if (!locationId) return;
                 setAdding(false);
-                void write(() =>
-                  add.mutateAsync({ params: { path: { campaignId, npcId, locationId } } }),
-                );
+                void write(() => addLocation(locationId));
               }}
             />
           </div>
           <Button variant="subtle" onClick={() => setAdding(false)}>
-            {t("npcs.locations.cancel")}
+            {t(`${texts}.cancel`)}
           </Button>
         </Group>
       )}
-      {isPending && <Text c="dimmed">{t("npcs.locations.loading")}</Text>}
-      {isError && <Alert color="red">{t("npcs.locations.error")}</Alert>}
-      {data && data.length === 0 && <Text c="dimmed">{t("npcs.locations.empty")}</Text>}
+      {isPending && <Text c="dimmed">{t(`${texts}.loading`)}</Text>}
+      {isError && <Alert color="red">{t(`${texts}.error`)}</Alert>}
+      {data && data.length === 0 && <Text c="dimmed">{t(`${texts}.empty`)}</Text>}
       {data && data.length > 0 && (
-        <List listStyleType="none" spacing={4} data-testid="npc-locations">
+        <List
+          listStyleType="none"
+          spacing={4}
+          data-testid={isNpc ? "npc-locations" : "pc-locations"}
+        >
           {data.map((entry) => (
             <List.Item key={entry.location.id}>
               <Group gap="xs" wrap="nowrap">
@@ -117,14 +153,8 @@ export function FrequentedLocations({ campaignId, npcId }: Props) {
                   variant="subtle"
                   color="red"
                   size="sm"
-                  aria-label={t("npcs.locations.remove", { name: refLabel(entry.location) })}
-                  onClick={() =>
-                    void write(() =>
-                      remove.mutateAsync({
-                        params: { path: { campaignId, npcId, locationId: entry.location.id } },
-                      }),
-                    )
-                  }
+                  aria-label={t(`${texts}.remove`, { name: refLabel(entry.location) })}
+                  onClick={() => void write(() => removeLocation(entry.location.id))}
                 >
                   {"×"}
                 </ActionIcon>

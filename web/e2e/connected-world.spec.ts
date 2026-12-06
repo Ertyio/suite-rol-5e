@@ -58,6 +58,7 @@ test("register Kael, see Elira's distrust and find the Gremio de la Marea", asyn
     "PNJs",
     "Ubicaciones",
     "Organizaciones",
+    "Clases y oficios",
     "Información",
   ]);
 

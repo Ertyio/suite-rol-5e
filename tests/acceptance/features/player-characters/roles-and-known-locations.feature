@@ -93,7 +93,7 @@ Característica: Roles y ubicaciones conocidas de los PJs
     Cuando actualizo el conocimiento común del elemento de tipo "clase u oficio" "Pícaro" para el PNJ "Elira"
     Entonces la respuesta tiene el estado 404
 
-  @ui @FR-006 @T05 @pending
+  @ui @FR-006 @T05
   Escenario: Crear una clase u oficio desde los roles
     Dado que abro la campaña "La Costa Rota" con el PJ "Borin"
     Cuando abro la ficha de "Borin"

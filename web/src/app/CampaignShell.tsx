@@ -107,6 +107,16 @@ export function CampaignShell() {
           )}
         />
         <NavLink
+          label={t("shell.classes")}
+          renderRoot={(props) => (
+            <Link
+              {...props}
+              to="/campaigns/$campaignId/character-classes/{-$classId}"
+              params={{ campaignId: data.id }}
+            />
+          )}
+        />
+        <NavLink
           label={t("shell.information")}
           renderRoot={(props) => (
             <Link

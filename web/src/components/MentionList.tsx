@@ -7,7 +7,7 @@ import { InformationMarks } from "./InformationMarks";
 /** One entity offered by the `@` suggestion. */
 export interface MentionItem {
   id: string;
-  /** API type: `NPC`, `PC`, `LOCATION`, `ORGANIZATION` or `INFORMATION`. */
+  /** API type: `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `CHARACTER_CLASS` or `INFORMATION`. */
   type: string;
   name: string;
   disambiguator?: string | null;
@@ -33,6 +33,7 @@ const TYPE_COLORS: Record<string, string> = {
   PC: "grape",
   LOCATION: "teal",
   ORGANIZATION: "orange",
+  CHARACTER_CLASS: "indigo",
   INFORMATION: "cyan",
 };
 
