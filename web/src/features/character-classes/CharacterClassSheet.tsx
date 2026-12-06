@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
+import { CommonKnowledgeBlock } from "../../components/CommonKnowledgeBlock";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
@@ -120,7 +121,7 @@ function ClassForm({
             {...name.inputProps}
             error={state.fieldErrors.name}
           />
-          {/* Slot of the "Conocimiento común" block (spec 008 T06), after the name. */}
+          <CommonKnowledgeBlock campaignId={campaignId} sourceId={item.id} />
           <ClassHolders campaignId={campaignId} classId={item.id} />
           <MentionedInBlock campaignId={campaignId} entityId={item.id} />
         </Stack>

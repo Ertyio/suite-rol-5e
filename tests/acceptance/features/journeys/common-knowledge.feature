@@ -12,7 +12,7 @@ Característica: Un viaje por el conocimiento común
   Como DM
   Quiero escribir el conocimiento común del gremio, dárselo a Kael y verlo en su ficha
 
-  @ui @FR-008 @FR-011 @FR-012 @FR-017 @T06 @pending
+  @ui @FR-008 @FR-011 @FR-012 @FR-017 @T06
   Escenario: Escribir el conocimiento común del gremio, dárselo a Kael desde su ficha y verlo en su conocimiento común
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

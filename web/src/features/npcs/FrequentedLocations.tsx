@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
+import { CommonKnowledgeRowButton } from "../../components/CommonKnowledgeRowButton";
 import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 
 const AFFECTED_PATHS = [
@@ -149,6 +150,15 @@ export function FrequentedLocations({ campaignId, ownerId, owner = "npcs" }: Pro
                 >
                   {pathLabel(entry.path)}
                 </Link>
+                {!isNpc && (
+                  <CommonKnowledgeRowButton
+                    campaignId={campaignId}
+                    pcId={ownerId}
+                    sourceId={entry.location.id}
+                    sourceName={refLabel(entry.location)}
+                    onError={setMessage}
+                  />
+                )}
                 <ActionIcon
                   variant="subtle"
                   color="red"

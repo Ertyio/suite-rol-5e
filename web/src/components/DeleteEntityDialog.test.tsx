@@ -51,9 +51,15 @@ function stubApi(options: { failDelete?: boolean } = {}) {
         name: "Puerto Gris",
         links: { ...noLinks, frequents: all ? 3 : 1 },
         mentionedIn: all ? 4 : 1,
+        commonKnowledgeCopies: all ? 3 : 2,
         contained: 1,
       });
     }
+    if (path === `${base}/common-knowledge/blocks/${portId}`)
+      return Response.json({
+        source: { id: portId, type: "LOCATION", name: "Puerto Gris" },
+        assignees: [],
+      });
     if (request.method === "DELETE" && path === `${base}/npcs/${npcId}`) {
       if (options.failDelete)
         return Response.json(
@@ -116,6 +122,16 @@ describe("DeleteEntityDialog", () => {
     expect(within(dialog).getByText("Las menciones quedarán como texto.")).toBeInTheDocument();
     expect(within(dialog).getByText("No se puede deshacer.")).toBeInTheDocument();
     expect(within(dialog).queryByText(/actitud/)).not.toBeInTheDocument();
+  });
+
+  it("says how many PCs keep their copy of the common knowledge of a location (spec 008 FR-004)", async () => {
+    stubApi();
+    open(`locations/${portId}`);
+    const dialog = await chooseDelete(userEvent.setup());
+    expect(
+      await within(dialog).findByText("2 PJs conservan su copia del conocimiento común"),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/roles/)).not.toBeInTheDocument();
   });
 
   it("cancelling deletes nothing", async () => {

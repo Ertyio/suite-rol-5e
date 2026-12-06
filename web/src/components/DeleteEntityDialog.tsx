@@ -136,13 +136,18 @@ export function DeleteEntityDialog({ campaignId, kind, id, onClose, onDeleted }:
                 })}
               </Text>
             )}
-            {counts.length > 0 || data.mentionedIn > 0 ? (
+            {counts.length > 0 || data.mentionedIn > 0 || data.commonKnowledgeCopies > 0 ? (
               <List aria-label={t("deletion.summary")} data-testid="deletion-summary">
                 {counts.map((item) => (
                   <List.Item key={item.key}>{item.text}</List.Item>
                 ))}
                 {data.mentionedIn > 0 && (
                   <List.Item>{t("deletion.mentionedIn", { count: data.mentionedIn })}</List.Item>
+                )}
+                {data.commonKnowledgeCopies > 0 && (
+                  <List.Item>
+                    {t("deletion.copiesKept", { count: data.commonKnowledgeCopies })}
+                  </List.Item>
                 )}
               </List>
             ) : (

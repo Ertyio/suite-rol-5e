@@ -61,9 +61,11 @@
       "confirm": "Escribe el nombre de la campaña para confirmar",
       "submit": "Eliminar definitivamente",
       "cancel": "Cancelar",
-      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}}, {{organizations}} y {{information}}.",
+      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}}, {{organizations}}, {{classes}} y {{information}}.",
       "information_one": "{{count}} información",
-      "information_other": "{{count}} informaciones"
+      "information_other": "{{count}} informaciones",
+      "classes_one": "{{count}} clase u oficio",
+      "classes_other": "{{count}} clases u oficios"
     }
   },
   "shell": {
@@ -290,7 +292,8 @@
       "secret": "Parte secreta",
       "organizations": "Organizaciones",
       "title": "Título",
-      "text": "Texto"
+      "text": "Texto",
+      "commonKnowledge": "Conocimiento común"
     },
     "filter": {
       "label": "Tipo de resultado",
@@ -603,7 +606,8 @@
       "description": "descripción",
       "secret": "parte secreta",
       "bonds": "vínculos",
-      "text": "texto"
+      "text": "texto",
+      "commonKnowledge": "conocimiento común"
     }
   },
   "deletion": {
@@ -646,7 +650,9 @@
     "chosenDelete": "Se eliminarán también las {{count}} contenidas.",
     "back": "Elegir otra opción",
     "cancel": "Cancelar",
-    "submit": "Eliminar"
+    "submit": "Eliminar",
+    "copiesKept_one": "{{count}} PJ conserva su copia del conocimiento común",
+    "copiesKept_other": "{{count}} PJs conservan su copia del conocimiento común"
   },
   "classes": {
     "title": "Clases y oficios",
@@ -692,6 +698,52 @@
       "remove": "Quitar la clase u oficio {{name}}",
       "open": "Abrir la ficha de {{name}}",
       "error": "No se pudo cambiar la clase u oficio."
+    }
+  },
+  "commonKnowledge": {
+    "title": "Conocimiento común",
+    "editor": "Conocimiento común",
+    "loading": "Cargando el conocimiento común…",
+    "error": "No se pudo cargar el conocimiento común.",
+    "assigned": "Asignado a {{count}} PJs",
+    "unassigned": "Sin asignar",
+    "assignees": "PJs con copia",
+    "states": {
+      "UP_TO_DATE": "Al día",
+      "OUTDATED": "Desactualizado",
+      "NONE": "Sin asignar"
+    },
+    "update": "Actualizar conocimiento común",
+    "dialog": {
+      "title": "Actualizar conocimiento común de {{name}}",
+      "list": "PJs de la campaña",
+      "loading": "Cargando los PJs…",
+      "error": "No se pudieron cargar los PJs.",
+      "empty": "La campaña no tiene PJs.",
+      "all": "Todos",
+      "active": "Los activos",
+      "submit": "Actualizar",
+      "cancel": "Cancelar"
+    },
+    "row": {
+      "add": "Añadir conocimiento común",
+      "addFor": "Añadir conocimiento común de {{name}}",
+      "update": "Actualizar conocimiento común",
+      "updateFor": "Actualizar conocimiento común de {{name}}",
+      "upToDate": "Conocimiento común al día"
+    },
+    "pc": {
+      "section": "Conocimiento común ({{count}})",
+      "empty": "Sin conocimiento común registrado",
+      "tabs": "Conocimiento común por fuente",
+      "outdated": "Desactualizado",
+      "deletedSource": "{{name}} (eliminada)",
+      "remove": "Quitar",
+      "removeTitle": "Quitar el conocimiento común de {{name}}",
+      "removeConfirm": "Se quitará la copia de «{{name}}» de este PJ. No se puede deshacer.",
+      "removeSubmit": "Quitar",
+      "removeCancel": "Cancelar",
+      "classesButton": "Actualizar conocimiento común"
     }
   }
 }

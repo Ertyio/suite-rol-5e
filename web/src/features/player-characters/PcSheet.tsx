@@ -31,6 +31,7 @@ import { useMentionedIn } from "../../components/useMentionedIn";
 import { useEntityInformation } from "../../components/useEntityInformation";
 import { RolesInput } from "../../components/RolesInput";
 import { FrequentedLocations } from "../npcs/FrequentedLocations";
+import { PcClassesKnowledgeButton, PcCommonKnowledge } from "./PcCommonKnowledge";
 import { HighlightsTab, NpcsTab, OrganizationsTab, usePcRelations } from "./PcRelations";
 
 type Pc = components["schemas"]["PlayerCharacterDto"];
@@ -296,6 +297,8 @@ function PcForm({
                   suggestions={roleSuggestions.data ?? []}
                   error={state.fieldErrors.roles}
                 />
+                <PcClassesKnowledgeButton campaignId={campaignId} pcId={pc.id} />
+                <PcCommonKnowledge campaignId={campaignId} pcId={pc.id} />
               </Stack>
             </Tabs.Panel>
             <Tabs.Panel value="npcs" pt="md">
