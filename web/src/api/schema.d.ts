@@ -2625,6 +2625,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/entities/{entityId}/mentioned-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The long texts that mention an entity, the most recently changed first, one row per text. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    entityId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The texts; empty when nothing mentions the entity. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MentionedInDto"][];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or entity. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{campaignId}/search": {
         parameters: {
             query?: never;
@@ -2637,6 +2685,9 @@ export interface paths {
                 query?: {
                     q?: string;
                     type?: string;
+                    match?: string;
+                    exclude?: string;
+                    limit?: string;
                 };
                 header?: never;
                 path: {
@@ -2646,7 +2697,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The results. */
+                /** @description `limit` is not valid. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2655,7 +2706,7 @@ export interface paths {
                         "application/json": components["schemas"]["SearchResponse"];
                     };
                 };
-                /** @description `validation-failed`: a `type` is not valid. */
+                /** @description `validation-failed`: a `type`, `match`, `exclude` or */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2969,6 +3020,21 @@ export interface components {
             rumor: boolean;
             updatedAt: string;
             about: components["schemas"]["AboutEntityDto"][];
+        };
+        /** MentionSourceDto */
+        MentionSourceDto: {
+            type: string;
+            id: string;
+            name: string;
+            disambiguator?: string | null;
+            draft: boolean;
+            rumor: boolean;
+        };
+        /** MentionedInDto */
+        MentionedInDto: {
+            source: components["schemas"]["MentionSourceDto"];
+            field: string;
+            updatedAt?: string | null;
         };
         /** FragmentPartDto */
         FragmentPartDto: {

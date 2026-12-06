@@ -162,7 +162,7 @@ Característica: Vista de información
     Cuando pulso "Quitar filtros"
     Entonces veo "Valther vende mapas falsos" en la lista
 
-  @spec-007 @api @FR-008 @T03 @pending
+  @spec-007 @api @FR-008 @T03
   Escenario: Filtrar la vista por una entidad incluye las menciones
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Vinculada" y el texto con menciones "Elira vigila el faro"
@@ -180,7 +180,7 @@ Característica: Vista de información
     Y la lista de información contiene a "Ambas"
     Y la lista de información no contiene a "Nada que ver con ella"
 
-  @spec-007 @api @FR-008 @T03 @pending
+  @spec-007 @api @FR-008 @T03
   Escenario: La vista combina la entidad mencionada con los demás filtros
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Canon" y el texto con menciones "@[Elira] manda"
@@ -192,7 +192,7 @@ Característica: Vista de información
     Entonces la lista de información tiene 1 elementos
     Y la lista de información contiene a "Rumor"
 
-  @spec-007 @api @FR-008 @T03 @pending
+  @spec-007 @api @FR-008 @T03
   Escenario: Al quitar la mención la información sale del filtro
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con @[Elira]"

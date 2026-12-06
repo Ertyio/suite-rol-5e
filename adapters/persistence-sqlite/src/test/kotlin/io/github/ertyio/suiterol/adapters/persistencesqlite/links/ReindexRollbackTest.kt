@@ -28,6 +28,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
+import io.github.ertyio.suiterol.features.organizations.application.EntityRenamed as OrganizationEntityRenamed
+import io.github.ertyio.suiterol.features.organizations.application.TextMentions as OrganizationTextMentions
 
 /** FR-023, ADR-0010: when reindexing fails, the membership or the rename that caused it is undone (real SQLite). */
 class ReindexRollbackTest {
@@ -83,13 +85,28 @@ class ReindexRollbackTest {
             val organizations = SqliteOrganizationRepository(connection.database)
             val transactions = SqliteTransactionRunner(connection.database)
             val indexer = OrganizationSearchIndexer {}
-            val create = CreateOrganization(organizations, indexer, transactions, Clock.System)
+            val create =
+                CreateOrganization(
+                    organizations,
+                    indexer,
+                    OrganizationTextMentions {
+                        _,
+                        _,
+                        text,
+                        ->
+                        text
+                    },
+                    transactions,
+                    Clock.System,
+                )
             val created = create(NewOrganization("Gremio"))
             val update =
                 UpdateOrganization(
                     organizations,
                     indexer,
                     OrganizationRenamed { error("reindex failed") },
+                    OrganizationTextMentions { _, _, text -> text },
+                    OrganizationEntityRenamed {},
                     transactions,
                     Clock.System,
                 )

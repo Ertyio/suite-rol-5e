@@ -6,6 +6,7 @@ import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
 import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
+import io.github.ertyio.suiterol.features.links.domain.MentionTokens
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
 import io.github.ertyio.suiterol.features.npcs.application.NpcChanges
@@ -15,8 +16,12 @@ import io.github.ertyio.suiterol.rest.AppInfo
 import io.github.ertyio.suiterol.rest.CampaignServices
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import java.nio.file.Files
 import kotlin.test.Test
@@ -32,6 +37,10 @@ import kotlin.uuid.Uuid
  * unfiltered and with each filter) answers in under 300 ms, measured as the median of 10 requests after a warm-up. The
  * requests go through the real routes and the real composition, so the time is the server's, from request to
  * response.
+ *
+ * Spec 007 NFR-004 adds mentions to the seeded texts (every NPC and information item mentions another entity, and
+ * 200 information items mention one NPC), a name-only suggestion query, the view filtered by the most mentioned
+ * entity, and the rename of that entity, which rewrites the 200 texts and must answer in under 1 s.
  */
 class SearchPerformanceTest {
     private val perType = 500
@@ -110,6 +119,11 @@ class SearchPerformanceTest {
             "Mesa",
         )
 
+    private fun mention(
+        name: String,
+        id: Uuid,
+    ) = MentionTokens.render(name, id)
+
     private fun nameOf(
         words: List<String>,
         index: Int,
@@ -166,7 +180,9 @@ class SearchPerformanceTest {
             services.locations
                 .create(NewLocation(nameOf(given, i), parentId = parent, secret = secret))
                 .location.id
-        val npc = services.npcs.create(NewNpc(nameOf(given, i), description = "Mercader del puerto $i"))
+        val place = locations.last()
+        val description = "Mercader del puerto $i, socio de ${mention(nameOf(given, i), place)}"
+        val npc = services.npcs.create(NewNpc(nameOf(given, i), description = description))
         npcs += npc.id
         if (i % 4 == 0) {
             services.npcs.update(npc.id, NpcChanges(secret = Change.Set("Vigila el faro en secreto $i")))
@@ -185,7 +201,8 @@ class SearchPerformanceTest {
         npc: Uuid,
     ) {
         val title = if (i % 2 == 0) "Los mapas de Valther $i" else null
-        val text = "Valther vende **mapas** falsos en el muelle del faro número $i"
+        val famous = if (i < MENTIONS_OF_ONE) " y habló con ${mention("Elira Valdor", npcs[0])}" else ""
+        val text = "Valther vende **mapas** falsos en el muelle del faro número $i, según ${mention("X", npc)}$famous"
         val about = if (i % 3 == 0) npc else null
         val item =
             services.information
@@ -210,6 +227,17 @@ class SearchPerformanceTest {
                 Query("secret part", "tesoro faro"),
                 Query("information text", "mapas faro"),
                 Query("information filtered by type", "mapas", listOf("INFORMATION")),
+                Query("mention suggestions", "eli", extra = mapOf("match" to "names", "limit" to "8")),
+                Query(
+                    "mention suggestions excluding one",
+                    "eli",
+                    extra =
+                        mapOf(
+                            "match" to "names",
+                            "limit" to "8",
+                            "exclude" to npcs[0].toString(),
+                        ),
+                ),
             )
         val views =
             listOf(
@@ -231,6 +259,7 @@ class SearchPerformanceTest {
                     client.get("/api/campaigns/$campaign/search") {
                         parameter("q", query.text)
                         query.types.forEach { parameter("type", it) }
+                        query.extra.forEach { (name, value) -> parameter(name, value) }
                     }
                 assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
                 return response.bodyAsText().length
@@ -256,10 +285,24 @@ class SearchPerformanceTest {
             }
             queries.forEach { query -> median("search '${query.name}'") { run(query) } }
             views.forEach { view -> median(view.name) { runView(view) } }
+
+            // The rename rewrites the 200 texts that mention the first NPC; each run gives it a new name.
+            suspend fun rename(round: Int): Int {
+                val response =
+                    client.patch("/api/campaigns/$campaign/npcs/${npcs[0]}") {
+                        contentType(ContentType.Application.Json)
+                        setBody("""{"name":"Elira Renombrada $round"}""")
+                    }
+                assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
+                return response.bodyAsText().length
+            }
+            var round = 0
+            median(RENAME) { rename(round++) }
         }
         medians.forEach { (name, millis) -> println("PERF $name median: $millis ms") }
         medians.forEach { (name, millis) ->
-            assertTrue(millis.milliseconds < LIMIT, "the query '$name' took a median of $millis ms (limit $LIMIT)")
+            val limit = if (name == RENAME) RENAME_LIMIT else LIMIT
+            assertTrue(millis.milliseconds < limit, "the query '$name' took a median of $millis ms (limit $limit)")
         }
     }
 
@@ -272,12 +315,16 @@ class SearchPerformanceTest {
         val name: String,
         val text: String,
         val types: List<String> = emptyList(),
+        val extra: Map<String, String> = emptyMap(),
     )
 
     private companion object {
         const val WARM_UP_RUNS = 3
         const val RUNS = 10
         val LIMIT = 300.milliseconds
+        val RENAME_LIMIT = 1000.milliseconds
+        const val RENAME = "rename of an entity mentioned in 200 texts"
+        const val MENTIONS_OF_ONE = 200
         const val BATCH = 10
     }
 }

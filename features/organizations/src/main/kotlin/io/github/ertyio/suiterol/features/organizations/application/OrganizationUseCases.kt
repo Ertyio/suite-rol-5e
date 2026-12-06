@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.organizations.application
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.campaign.domain.TextRules
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.organizations.domain.MAX_SUGGESTIONS
 import io.github.ertyio.suiterol.features.organizations.domain.Organization
@@ -19,6 +20,7 @@ class OrganizationUseCases(
     val list: ListOrganizations,
     val update: UpdateOrganization,
     val typeSuggestions: SuggestOrganizationTypes,
+    val rewriteText: RewriteOrganizationText,
 )
 
 /** Values of a new organization; text values are validated and trimmed by [CreateOrganization]. */
@@ -83,24 +85,29 @@ private fun validate(
 class CreateOrganization(
     private val repository: OrganizationRepository,
     private val indexer: OrganizationSearchIndexer,
+    private val mentions: TextMentions,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
-    /** Throws `InvalidFields` or [DuplicateOrganizationName]; nothing is saved then. */
+    /**
+     * Throws `InvalidFields` or [DuplicateOrganizationName]; nothing is saved then. The description and the secret
+     * are stored canonical.
+     */
     operator fun invoke(new: NewOrganization): Organization {
         val valid = validate(new.name, new.disambiguator, new.description, new.types, new.secret)
         return transactions.inTransaction {
             val matches = repository.sameNameAs(valid.name, valid.disambiguator, except = null)
             if (matches.isNotEmpty()) throw DuplicateOrganizationName(matches)
             val now = clock.now()
+            val id = Uuid.generateV7()
             val organization =
                 Organization(
-                    Uuid.generateV7(),
+                    id,
                     valid.name,
                     valid.disambiguator,
-                    valid.description,
+                    mentions.sync(id, MentionField.DESCRIPTION, valid.description),
                     valid.types,
-                    valid.secret,
+                    mentions.sync(id, MentionField.SECRET, valid.secret),
                     now,
                     now,
                 )
@@ -127,14 +134,21 @@ class ListOrganizations(
 }
 
 /** FR-012, FR-017, FR-023: changes values, types or secret part of an organization. */
+@Suppress("LongParameterList")
 class UpdateOrganization(
     private val repository: OrganizationRepository,
     private val indexer: OrganizationSearchIndexer,
     private val organizationRenamed: OrganizationRenamed,
+    private val mentions: TextMentions,
+    private val entityRenamed: EntityRenamed,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
-    /** Throws `InvalidFields`, [OrganizationNotFound] or [DuplicateOrganizationName]; nothing changes then. */
+    /**
+     * Throws `InvalidFields`, [OrganizationNotFound] or [DuplicateOrganizationName]; nothing changes then. A
+     * description or secret that is set is stored canonical and its mentions are synchronised; a rename reaches the
+     * texts that mention the organization.
+     */
     operator fun invoke(
         id: Uuid,
         changes: OrganizationChanges,
@@ -157,18 +171,26 @@ class UpdateOrganization(
                 current.copy(
                     name = valid.name,
                     disambiguator = valid.disambiguator,
-                    description = valid.description,
+                    description = canonical(id, MentionField.DESCRIPTION, changes.description, valid.description),
                     types = valid.types,
-                    secret = valid.secret,
+                    secret = canonical(id, MentionField.SECRET, changes.secret, valid.secret),
                     updatedAt = clock.now(),
                 )
             repository.update(updated)
             indexer.index(updated.toSearchDocument())
             if (current.name != updated.name || current.disambiguator != updated.disambiguator) {
                 organizationRenamed.renamed(id)
+                entityRenamed.renamed(id)
             }
             updated
         }
+
+    private fun canonical(
+        id: Uuid,
+        field: MentionField,
+        change: Change<String?>,
+        value: String?,
+    ): String? = if (change is Change.Set) mentions.sync(id, field, value) else value
 
     private fun renamed(
         current: Organization,
@@ -176,6 +198,35 @@ class UpdateOrganization(
     ): Boolean =
         NameKey.of(current.name) != NameKey.of(valid.name) ||
             current.disambiguator?.let(NameKey::of) != valid.disambiguator?.let(NameKey::of)
+}
+
+/**
+ * FR-013 of spec 007: stores a text rewritten because a mention changed (a rename or a deletion), without touching
+ * `updatedAt`, and reindexes the organization. The links do not change.
+ */
+class RewriteOrganizationText(
+    private val repository: OrganizationRepository,
+    private val indexer: OrganizationSearchIndexer,
+    private val transactions: TransactionRunner,
+) {
+    /** Throws [OrganizationNotFound], or [IllegalArgumentException] for a [field] an organization has no text for. */
+    operator fun invoke(
+        id: Uuid,
+        field: MentionField,
+        markdown: String,
+    ) {
+        transactions.inTransaction {
+            val current = repository.requireOrg(id)
+            val rewritten =
+                when (field) {
+                    MentionField.DESCRIPTION -> current.copy(description = markdown)
+                    MentionField.SECRET -> current.copy(secret = markdown)
+                    else -> throw IllegalArgumentException("An organization has no text '${field.stored}'")
+                }
+            repository.update(rewritten)
+            indexer.index(rewritten.toSearchDocument())
+        }
+    }
 }
 
 /** FR-012: the types already used in the campaign that start with the typed text, at most 20, sorted. */

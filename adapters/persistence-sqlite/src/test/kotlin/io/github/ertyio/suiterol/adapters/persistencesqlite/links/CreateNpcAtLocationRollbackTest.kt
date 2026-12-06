@@ -69,7 +69,7 @@ class CreateNpcAtLocationRollbackTest {
             )
         val linker = NpcLocationLinker { npc, location -> addFrequents(npc, location) }
         val indexer = NpcSearchIndexer(IndexDocument(searchStore)::invoke)
-        val create = CreateNpc(npcs, indexer, transactions, Clock.System)
+        val create = CreateNpc(npcs, indexer, { _, _, text -> text }, transactions, Clock.System)
         block(CreateNpcAtLocation(create, linker, transactions), npcs, SearchEntities(searchStore), links)
     }
 

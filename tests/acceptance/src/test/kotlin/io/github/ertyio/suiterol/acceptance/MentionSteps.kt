@@ -150,14 +150,28 @@ class MentionSteps {
     @Entonces("la lista de menciones tiene {int} filas")
     fun rowCount(count: Int) = assertEquals(count, rows().size, "rows of ${world().body}")
 
-    /** [type] is the label of the scenarios (PNJ...), [field] one of descripción, parte secreta, vínculos, texto. */
+    /**
+     * [type] is the label of the scenarios (PNJ...), [field] one of descripción, parte secreta, vínculos, texto. A
+     * sheet that mentions the entity in two fields has two rows, so the row is looked up by name and field.
+     */
     @Entonces("la lista de menciones incluye a {string} de tipo {string} en {string}")
     fun rowIncluded(
         key: String,
         type: String,
         field: String,
     ) {
-        val row = assertNotNull(find(key), "no row '$key' in ${world().body}")
+        val named = rows().filter { ServerWorld.display(it.getValue("source")) == key }
+        assertTrue(named.isNotEmpty(), "no row '$key' in ${world().body}")
+        val row =
+            assertNotNull(
+                named.firstOrNull {
+                    it
+                        .getValue("field")
+                        .jsonPrimitive.content
+                        .lowercase() == fieldName(field)
+                },
+                "no row '$key' for the field '$field' in ${world().body}",
+            )
         assertEquals(
             Labels.searchType(type),
             row
@@ -165,14 +179,6 @@ class MentionSteps {
                 .jsonObject
                 .getValue("type")
                 .jsonPrimitive.content,
-        )
-        assertEquals(
-            fieldName(field),
-            row
-                .getValue("field")
-                .jsonPrimitive.content
-                .lowercase(),
-            "field of '$key'",
         )
     }
 

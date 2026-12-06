@@ -7,6 +7,7 @@ import io.github.ertyio.suiterol.core.campaign.domain.FieldErrorCode
 import io.github.ertyio.suiterol.core.campaign.domain.InvalidFields
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.organizations.application.CreateOrganization
@@ -19,6 +20,7 @@ import io.github.ertyio.suiterol.features.organizations.application.Organization
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationNotFound
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationRepository
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationSearchIndexer
+import io.github.ertyio.suiterol.features.organizations.application.RewriteOrganizationText
 import io.github.ertyio.suiterol.features.organizations.application.SuggestOrganizationTypes
 import io.github.ertyio.suiterol.features.organizations.application.UpdateOrganization
 import io.github.ertyio.suiterol.features.organizations.domain.Organization
@@ -72,10 +74,21 @@ private object FixedClock : Clock {
 class OrganizationUseCasesTest {
     private val repository = FakeRepository()
     private val indexer = RecordingIndexer()
-    private val create = CreateOrganization(repository, indexer, ImmediateTransactions, FixedClock)
+    private val mentions = RecordingMentions()
+    private val mentionRenames = RecordingRenamed()
+    private val create = CreateOrganization(repository, indexer, mentions, ImmediateTransactions, FixedClock)
     private val renamed = mutableListOf<Uuid>()
     private val update =
-        UpdateOrganization(repository, indexer, { renamed += it }, ImmediateTransactions, FixedClock)
+        UpdateOrganization(
+            repository,
+            indexer,
+            { renamed += it },
+            mentions,
+            mentionRenames,
+            ImmediateTransactions,
+            FixedClock,
+        )
+    private val rewrite = RewriteOrganizationText(repository, indexer, ImmediateTransactions)
 
     private fun fieldErrors(block: () -> Unit): List<FieldError> = assertFailsWith<InvalidFields> { block() }.errors
 
@@ -208,5 +221,56 @@ class OrganizationUseCasesTest {
         assertEquals(listOf(organization.id, organization.id), renamed)
         update(organization.id, OrganizationChanges(disambiguator = Change.Set("de Ventormenta")))
         assertEquals(2, renamed.size)
+    }
+
+    @Test
+    fun `new texts are synchronised and stored canonical`() {
+        val organization =
+            create(NewOrganization("Gremio", description = "Lo fundó el viejo", secret = "Teme al viejo"))
+        assertEquals("Lo fundó el nuevo", organization.description)
+        assertEquals("Teme al nuevo", organization.secret)
+        assertEquals(
+            listOf(
+                MentionCall(organization.id, MentionField.DESCRIPTION, "Lo fundó el viejo"),
+                MentionCall(organization.id, MentionField.SECRET, "Teme al viejo"),
+            ),
+            mentions.calls,
+        )
+    }
+
+    @Test
+    fun `only the texts that are set are synchronised`() {
+        val id = create(NewOrganization("Gremio")).id
+        mentions.calls.clear()
+        update(id, OrganizationChanges(types = Change.Set(listOf("gremio"))))
+        assertEquals(emptyList<MentionCall>(), mentions.calls)
+        val updated = update(id, OrganizationChanges(description = Change.Set("Del viejo")))
+        assertEquals("Del nuevo", updated.description)
+        assertEquals(listOf(MentionCall(id, MentionField.DESCRIPTION, "Del viejo")), mentions.calls)
+    }
+
+    @Test
+    fun `a change of name or disambiguator is reported to the mentions, other changes are not`() {
+        val id = create(NewOrganization("Gremio")).id
+        update(id, OrganizationChanges(types = Change.Set(listOf("gremio"))))
+        assertEquals(emptyList<Uuid>(), mentionRenames.ids)
+        update(id, OrganizationChanges(name = Change.Set("Gremio Mayor")))
+        update(id, OrganizationChanges(disambiguator = Change.Set("del puerto")))
+        assertEquals(listOf(id, id), mentionRenames.ids)
+        assertEquals(listOf(id, id), renamed)
+    }
+
+    @Test
+    fun `rewriting a text keeps updatedAt and reindexes`() {
+        val id = create(NewOrganization("Gremio")).id
+        val before = repository.rows.getValue(id)
+        val documents = indexer.documents.size
+        rewrite(id, MentionField.SECRET, "Vigila a Elira")
+        val after = repository.rows.getValue(id)
+        assertEquals("Vigila a Elira", after.secret)
+        assertEquals(before.updatedAt, after.updatedAt)
+        assertEquals(documents + 1, indexer.documents.size)
+        assertFailsWith<IllegalArgumentException> { rewrite(id, MentionField.BONDS, "x") }
+        assertFailsWith<OrganizationNotFound> { rewrite(Uuid.random(), MentionField.SECRET, "x") }
     }
 }

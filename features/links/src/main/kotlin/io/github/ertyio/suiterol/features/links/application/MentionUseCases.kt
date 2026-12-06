@@ -186,6 +186,21 @@ class MentionedIn(
     }
 }
 
+/** FR-008: the ids of the entities of one type whose texts mention an entity. */
+class MentionSources(
+    private val repository: LinkRepository,
+) {
+    /** The sources of type [type] with a `MENTION` link to [entityId], in no particular order. */
+    operator fun invoke(
+        entityId: Uuid,
+        type: EntityType,
+    ): Set<Uuid> =
+        repository
+            .toTargets(LinkKind.MENTION, listOf(entityId))
+            .filter { it.source.type == type }
+            .mapTo(linkedSetOf()) { it.source.id }
+}
+
 /** What deleting an entity would take with it, by kind of link (FR-011). */
 data class LinkImpact(
     val memberships: Int,

@@ -16,7 +16,7 @@ Característica: Mencionada en
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-006 @T03 @pending
+  @api @FR-006 @T03
   Escenario: La ficha muestra dónde se la menciona, lo más reciente primero
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Elira ha vuelto: @[Elira]"
@@ -35,7 +35,7 @@ Característica: Mencionada en
     Y la lista de menciones incluye a "Valther" de tipo "PNJ" en "descripción"
     Y la lista de menciones incluye a "Aviso" de tipo "información" en "texto"
 
-  @api @FR-006 @T03 @pending
+  @api @FR-006 @T03
   Escenario: Editar un texto que menciona lo sube al principio de la lista
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con @[Elira]"
@@ -47,7 +47,7 @@ Característica: Mencionada en
       | Aviso   |
       | Valther |
 
-  @api @FR-006 @T03 @pending
+  @api @FR-006 @T03
   Escenario: Se indica el campo de la ficha que menciona
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"
@@ -58,7 +58,7 @@ Característica: Mencionada en
     Y la lista de menciones incluye a "Gremio" de tipo "organización" en "descripción"
     Y la lista de menciones incluye a "Gremio" de tipo "organización" en "parte secreta"
 
-  @api @FR-006 @T03 @pending
+  @api @FR-006 @T03
   Esquema del escenario: Cualquier tipo de entidad puede ser mencionado
     Dado que existe <articulo> <tipo> "<entidad>"
     Y que existe la información con el título "Aviso" y el texto con menciones "Se habla de @[<entidad>]"
@@ -74,7 +74,7 @@ Característica: Mencionada en
       | la       | ubicación    | Puerto Gris |
       | la       | organización | Gremio      |
 
-  @api @FR-006 @T03 @pending
+  @api @FR-006 @T03
   Escenario: Una información también puede ser mencionada
     Dado que existe la información "Valther vende mapas falsos" con el título "Plan del muelle"
     Y que existe el PNJ "Elira"
@@ -83,7 +83,7 @@ Característica: Mencionada en
     Entonces la lista de menciones tiene 1 filas
     Y la lista de menciones incluye a "Elira" de tipo "PNJ" en "descripción"
 
-  @api @FR-006 @T03 @pending
+  @api @FR-006 @T03
   Escenario: Una información vinculada y mencionada aparece una sola vez
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con @[Elira]"
@@ -95,20 +95,20 @@ Característica: Mencionada en
     Entonces la lista de información tiene 1 elementos
     Y la lista de información contiene a "Aviso"
 
-  @api @FR-006 @T03 @pending
+  @api @FR-006 @T03
   Escenario: Sin menciones la lista está vacía
     Dado que existe el PNJ "Elira"
     Cuando consulto dónde se menciona al elemento de tipo "PNJ" "Elira"
     Entonces la respuesta tiene el estado 200
     Y la respuesta es una lista vacía
 
-  @api @FR-006 @T03 @pending
+  @api @FR-006 @T03
   Escenario: Preguntar por una entidad desconocida
     Cuando consulto dónde se menciona a una entidad desconocida
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-007 @T03 @pending
+  @api @FR-007 @T03
   Escenario: Vincular desde Mencionada en
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con @[Elira]"
@@ -120,7 +120,7 @@ Característica: Mencionada en
     Entonces la lista de menciones no incluye a "Aviso"
     Y la información "Aviso" trata de la entidad de tipo "PNJ" "Elira"
 
-  @api @FR-007 @T03 @pending
+  @api @FR-007 @T03
   Escenario: Desvincular devuelve la información a Mencionada en mientras siga mencionando
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con @[Elira]"
@@ -129,7 +129,7 @@ Característica: Mencionada en
     Y consulto dónde se menciona al elemento de tipo "PNJ" "Elira"
     Entonces la lista de menciones incluye a "Aviso" de tipo "información" en "texto"
 
-  @api @FR-007 @T03 @pending
+  @api @FR-007 @T03
   Escenario: Vincular no quita la mención del texto
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con @[Elira]"

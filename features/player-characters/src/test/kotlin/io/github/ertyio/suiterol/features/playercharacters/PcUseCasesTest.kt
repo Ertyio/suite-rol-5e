@@ -7,6 +7,7 @@ import io.github.ertyio.suiterol.core.campaign.domain.FieldErrorCode
 import io.github.ertyio.suiterol.core.campaign.domain.InvalidFields
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.playercharacters.application.CreatePc
@@ -20,6 +21,7 @@ import io.github.ertyio.suiterol.features.playercharacters.application.PcNotFoun
 import io.github.ertyio.suiterol.features.playercharacters.application.PcOrganizationNames
 import io.github.ertyio.suiterol.features.playercharacters.application.PcRepository
 import io.github.ertyio.suiterol.features.playercharacters.application.PcSearchIndexer
+import io.github.ertyio.suiterol.features.playercharacters.application.RewritePcText
 import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
 import io.github.ertyio.suiterol.features.playercharacters.domain.PlayerCharacter
 import kotlin.test.Test
@@ -82,9 +84,12 @@ class PcUseCasesTest {
     private val repository = FakeRepository()
     private val indexer = RecordingIndexer()
     private val transactions = CountingTransactions()
-    private val create = CreatePc(repository, indexer, transactions, FixedClock)
+    private val mentions = RecordingMentions()
+    private val renamed = RecordingRenamed()
+    private val create = CreatePc(repository, indexer, mentions, transactions, FixedClock)
     private val organizationNames = FakeOrganizationNames()
-    private val update = UpdatePc(repository, indexer, organizationNames, transactions, FixedClock)
+    private val update = UpdatePc(repository, indexer, organizationNames, mentions, renamed, transactions, FixedClock)
+    private val rewrite = RewritePcText(repository, indexer, organizationNames, transactions)
 
     private fun fieldErrors(block: () -> Unit): List<FieldError> = assertFailsWith<InvalidFields> { block() }.errors
 
@@ -212,5 +217,55 @@ class PcUseCasesTest {
                 .single { it.key == "organizations" }
                 .text,
         )
+    }
+
+    @Test
+    fun `new texts are synchronised and stored canonical`() {
+        val pc = create(NewPc("Kael", description = "Amigo del viejo", bonds = "Deuda con el viejo"))
+        assertEquals("Amigo del nuevo", pc.description)
+        assertEquals("Deuda con el nuevo", pc.bonds)
+        assertEquals(
+            listOf(
+                MentionCall(pc.id, MentionField.DESCRIPTION, "Amigo del viejo"),
+                MentionCall(pc.id, MentionField.BONDS, "Deuda con el viejo"),
+            ),
+            mentions.calls,
+        )
+    }
+
+    @Test
+    fun `only the texts that are set are synchronised`() {
+        val id = create(NewPc("Kael")).id
+        mentions.calls.clear()
+        update(id, PcChanges(player = Change.Set("Ana")))
+        assertEquals(emptyList<MentionCall>(), mentions.calls)
+        val updated = update(id, PcChanges(bonds = Change.Set("Debe al viejo")))
+        assertEquals("Debe al nuevo", updated.bonds)
+        assertEquals(listOf(MentionCall(id, MentionField.BONDS, "Debe al viejo")), mentions.calls)
+    }
+
+    @Test
+    fun `a change of name or disambiguator is reported to the mentions, other changes are not`() {
+        val id = create(NewPc("Kael")).id
+        update(id, PcChanges(player = Change.Set("Ana"), active = false))
+        assertEquals(emptyList<Uuid>(), renamed.ids)
+        update(id, PcChanges(name = Change.Set("Kael Vos")))
+        update(id, PcChanges(disambiguator = Change.Set("el joven")))
+        assertEquals(listOf(id, id), renamed.ids)
+    }
+
+    @Test
+    fun `rewriting a text keeps updatedAt and reindexes`() {
+        val id = create(NewPc("Kael")).id
+        val before = repository.rows.getValue(id)
+        val documents = indexer.documents.size
+        rewrite(id, MentionField.BONDS, "Debe a Elira")
+        val after = repository.rows.getValue(id)
+        assertEquals("Debe a Elira", after.bonds)
+        assertEquals(before.updatedAt, after.updatedAt)
+        assertEquals(documents + 1, indexer.documents.size)
+        assertEquals(emptyList<Uuid>(), renamed.ids)
+        assertFailsWith<IllegalArgumentException> { rewrite(id, MentionField.SECRET, "x") }
+        assertFailsWith<PcNotFound> { rewrite(Uuid.random(), MentionField.BONDS, "x") }
     }
 }

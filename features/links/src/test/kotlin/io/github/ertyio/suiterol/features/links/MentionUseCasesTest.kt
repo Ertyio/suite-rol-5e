@@ -226,6 +226,21 @@ class MentionUseCasesTest {
         assertFailsWith<EntityNotFound> { world.mentionedIn(Uuid.random()) }
     }
 
+    // MentionSources
+
+    @Test
+    fun `mention sources give the ids of the sources of one type that mention the entity`() {
+        val noteA = ref(EntityType.INFORMATION, entities.information("Nota A"))
+        val noteB = ref(EntityType.INFORMATION, entities.information("Nota B"))
+        listOf(noteA, noteB, source).forEach { world.sync(it, MentionField.TEXT, token("Elira", elira)) }
+        world.sync(noteB, MentionField.DESCRIPTION, token("Elira", elira))
+        world.sync(noteA, MentionField.DESCRIPTION, token("Puerto", puerto))
+        assertEquals(setOf(noteA.id, noteB.id), world.mentionSources(elira, EntityType.INFORMATION))
+        assertEquals(setOf(source.id), world.mentionSources(elira, EntityType.NPC))
+        assertEquals(setOf(noteA.id), world.mentionSources(puerto, EntityType.INFORMATION))
+        assertEquals(emptySet(), world.mentionSources(gremio, EntityType.INFORMATION))
+    }
+
     // LinkCounts
 
     @Test

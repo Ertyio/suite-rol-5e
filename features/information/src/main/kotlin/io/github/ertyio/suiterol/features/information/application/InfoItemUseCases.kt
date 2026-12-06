@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.information.application
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.TextRules
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.information.domain.InfoItem
 import io.github.ertyio.suiterol.features.information.domain.TEXT_MAX
@@ -21,6 +22,7 @@ class InformationUseCases(
     val link: LinkAbout,
     val unlink: UnlinkAbout,
     val delete: DeleteInfoItem,
+    val rewriteText: RewriteInfoText,
 )
 
 /** An item with the name FR-002 gives it and the entities it is about. */
@@ -82,23 +84,27 @@ private fun viewsOf(
 }
 
 /** FR-001, FR-004: creates an item from its text alone, optionally linked to one entity. */
+@Suppress("LongParameterList")
 class CreateInfoItem(
     private val repository: InfoItemRepository,
     private val indexer: InfoSearchIndexer,
     private val about: AboutLinks,
     private val plain: PlainText,
+    private val mentions: TextMentions,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
     /**
      * Throws `InvalidFields`, or the not-found error of `links` for an unknown [NewInfoItem.aboutEntityId]; nothing
-     * is saved then.
+     * is saved then. The text is stored canonical.
      */
     operator fun invoke(new: NewInfoItem): InfoItemView {
         val valid = validate(new.title, new.text)
         return transactions.inTransaction {
             val now = clock.now()
-            val item = InfoItem(Uuid.generateV7(), valid.title, valid.text, false, false, now, now)
+            val id = Uuid.generateV7()
+            val text = mentions.sync(id, MentionField.TEXT, valid.text) ?: valid.text
+            val item = InfoItem(id, valid.title, text, false, false, now, now)
             repository.insert(item)
             indexer.index(item.toSearchDocument())
             new.aboutEntityId?.let { about.add(item.id, it) }
@@ -118,15 +124,22 @@ class GetInfoItem(
 }
 
 /** FR-003, FR-009, FR-010: changes title, text or marks; any change moves the item to the top of the view. */
+@Suppress("LongParameterList")
 class UpdateInfoItem(
     private val repository: InfoItemRepository,
     private val indexer: InfoSearchIndexer,
     private val about: AboutLinks,
     private val plain: PlainText,
+    private val mentions: TextMentions,
+    private val entityRenamed: EntityRenamed,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
-    /** Throws `InvalidFields` or [InfoItemNotFound]; nothing changes then. */
+    /**
+     * Throws `InvalidFields` or [InfoItemNotFound]; nothing changes then. A text that is set is stored canonical and
+     * its mentions are synchronised; when the name of the item changes (its title or, untitled, its text), the texts
+     * that mention it follow.
+     */
     operator fun invoke(
         id: Uuid,
         changes: InfoItemChanges,
@@ -138,18 +151,58 @@ class UpdateInfoItem(
                     if (changes.title is Change.Set) changes.title.value else current.title,
                     (changes.text as? Change.Set)?.value ?: current.text,
                 )
+            val text =
+                if (changes.text is Change.Set) {
+                    mentions.sync(id, MentionField.TEXT, valid.text) ?: valid.text
+                } else {
+                    valid.text
+                }
             val updated =
                 current.copy(
                     title = valid.title,
-                    text = valid.text,
+                    text = text,
                     draft = (changes.draft as? Change.Set)?.value ?: current.draft,
                     rumor = (changes.rumor as? Change.Set)?.value ?: current.rumor,
                     updatedAt = clock.now(),
                 )
             repository.update(updated)
             indexer.index(updated.toSearchDocument())
+            if (updated.displayName(plain::convert) != current.displayName(plain::convert)) {
+                entityRenamed.renamed(id)
+            }
             viewsOf(listOf(updated), about, plain).single()
         }
+}
+
+/**
+ * FR-013 of spec 007: stores the text rewritten because a mention changed (a rename or a deletion), without touching
+ * `updatedAt`, and reindexes the item. The links do not change. An untitled item takes its name from its text, so
+ * when the rewrite changes it the texts that mention the item follow (plan 007 section 2.3).
+ */
+class RewriteInfoText(
+    private val repository: InfoItemRepository,
+    private val indexer: InfoSearchIndexer,
+    private val plain: PlainText,
+    private val entityRenamed: EntityRenamed,
+    private val transactions: TransactionRunner,
+) {
+    /** Throws [InfoItemNotFound], or [IllegalArgumentException] for a [field] that is not the text. */
+    operator fun invoke(
+        id: Uuid,
+        field: MentionField,
+        markdown: String,
+    ) {
+        require(field == MentionField.TEXT) { "An information item has no text '${field.stored}'" }
+        transactions.inTransaction {
+            val current = repository.require(id)
+            val rewritten = current.copy(text = markdown)
+            repository.update(rewritten)
+            indexer.index(rewritten.toSearchDocument())
+            if (rewritten.displayName(plain::convert) != current.displayName(plain::convert)) {
+                entityRenamed.renamed(id)
+            }
+        }
+    }
 }
 
 /** FR-005, FR-010, FR-012: links an item to an entity; the item moves to the top, its marks stay. */
@@ -190,7 +243,10 @@ class UnlinkAbout(
     }
 }
 
-/** FR-006, FR-012, FR-013: the items of the campaign, filtered, the most recently changed first. */
+/**
+ * FR-006, FR-012, FR-013: the items of the campaign, filtered, the most recently changed first. The entity filter
+ * takes the items about the entity and, since spec 007 FR-008, those that mention it.
+ */
 class ListInfoItems(
     private val repository: InfoItemRepository,
     private val about: AboutLinks,
@@ -198,7 +254,7 @@ class ListInfoItems(
 ) {
     operator fun invoke(filter: InfoFilter = InfoFilter()): List<InfoItemView> {
         val draft = filter.canon?.let { it == CanonFilter.DRAFT }
-        val ofEntity = filter.entityId?.let(about::itemsAbout)
+        val ofEntity = filter.entityId?.let { about.itemsAbout(it) + about.itemsMentioning(it) }
         val items = repository.all(draft, filter.rumor).filter { ofEntity == null || it.id in ofEntity }
         val views = viewsOf(items, about, plain)
         return if (filter.linked == null) views else views.filter { (it.about.isNotEmpty()) == filter.linked }

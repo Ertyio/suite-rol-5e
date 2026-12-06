@@ -15,7 +15,14 @@ class OrganizationDescriber(
     override val type: EntityType = EntityType.ORGANIZATION
 
     override fun summary(id: Uuid): EntitySummary? =
-        repository.find(id)?.let { EntitySummary(EntityRef(EntityType.ORGANIZATION, it.id), it.name, it.disambiguator) }
+        repository.find(id)?.let {
+            EntitySummary(
+                EntityRef(EntityType.ORGANIZATION, it.id),
+                it.name,
+                it.disambiguator,
+                updatedAt = it.updatedAt,
+            )
+        }
 
     override fun searchDocument(id: Uuid): SearchDocument? = repository.find(id)?.toSearchDocument()
 }

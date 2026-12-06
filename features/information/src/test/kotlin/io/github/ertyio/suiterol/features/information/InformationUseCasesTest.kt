@@ -7,12 +7,14 @@ import io.github.ertyio.suiterol.core.campaign.domain.InvalidFields
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.information.application.AboutLinks
 import io.github.ertyio.suiterol.features.information.application.CanonFilter
 import io.github.ertyio.suiterol.features.information.application.CreateInfoItem
 import io.github.ertyio.suiterol.features.information.application.DeleteInfoItem
+import io.github.ertyio.suiterol.features.information.application.EntityRenamed
 import io.github.ertyio.suiterol.features.information.application.GetInfoItem
 import io.github.ertyio.suiterol.features.information.application.InfoFilter
 import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
@@ -24,6 +26,8 @@ import io.github.ertyio.suiterol.features.information.application.LinkAbout
 import io.github.ertyio.suiterol.features.information.application.ListInfoItems
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
 import io.github.ertyio.suiterol.features.information.application.PlainText
+import io.github.ertyio.suiterol.features.information.application.RewriteInfoText
+import io.github.ertyio.suiterol.features.information.application.TextMentions
 import io.github.ertyio.suiterol.features.information.application.UnlinkAbout
 import io.github.ertyio.suiterol.features.information.application.UpdateInfoItem
 import io.github.ertyio.suiterol.features.information.domain.InfoItem
@@ -109,8 +113,42 @@ private class FakeAbout : AboutLinks {
     override fun itemsAbout(entityId: Uuid): Set<Uuid> =
         links.filter { it.second == entityId }.mapTo(mutableSetOf()) { it.first }
 
+    /** The items that mention each entity. */
+    val mentioning = mutableMapOf<Uuid, Set<Uuid>>()
+
+    override fun itemsMentioning(entityId: Uuid): Set<Uuid> = mentioning[entityId].orEmpty()
+
     override fun removeAll(itemId: Uuid) {
         links.removeAll { it.first == itemId }
+    }
+}
+
+/** One call of [TextMentions.sync]. */
+private data class MentionCall(
+    val entityId: Uuid,
+    val field: MentionField,
+    val markdown: String?,
+)
+
+/** Records the syncs and canonicalises the text by replacing "viejo" with "nuevo", as a rename would. */
+private class FakeMentions : TextMentions {
+    val calls = mutableListOf<MentionCall>()
+
+    override fun sync(
+        entityId: Uuid,
+        field: MentionField,
+        markdown: String?,
+    ): String? {
+        calls += MentionCall(entityId, field, markdown)
+        return markdown?.replace("viejo", "nuevo")
+    }
+}
+
+private class FakeRenamed : EntityRenamed {
+    val ids = mutableListOf<Uuid>()
+
+    override fun renamed(entityId: Uuid) {
+        ids += entityId
     }
 }
 
@@ -136,9 +174,12 @@ class InformationUseCasesTest {
     private val indexer = FakeIndexer()
     private val about = FakeAbout()
     private val clock = TickingClock()
-    private val create = CreateInfoItem(repository, indexer, about, plain, Direct, clock)
+    private val mentions = FakeMentions()
+    private val renamed = FakeRenamed()
+    private val create = CreateInfoItem(repository, indexer, about, plain, mentions, Direct, clock)
     private val get = GetInfoItem(repository, about, plain)
-    private val update = UpdateInfoItem(repository, indexer, about, plain, Direct, clock)
+    private val update = UpdateInfoItem(repository, indexer, about, plain, mentions, renamed, Direct, clock)
+    private val rewrite = RewriteInfoText(repository, indexer, plain, renamed, Direct)
     private val list = ListInfoItems(repository, about, plain)
     private val link = LinkAbout(repository, about, Direct, clock)
     private val unlink = UnlinkAbout(repository, about, Direct, clock)
@@ -303,5 +344,76 @@ class InformationUseCasesTest {
         )
         assertNull(describer.summary(Uuid.random()))
         assertNull(describer.searchDocument(Uuid.random()))
+    }
+
+    @Test
+    fun `a new text is synchronised and stored canonical`() {
+        val view = create(NewInfoItem("Habla el viejo"))
+        assertEquals("Habla el nuevo", view.item.text)
+        assertEquals(listOf(MentionCall(view.item.id, MentionField.TEXT, "Habla el viejo")), mentions.calls)
+        assertEquals(
+            "Habla el nuevo",
+            indexer.documents
+                .getValue(view.item.ref)
+                .fields
+                .single()
+                .text,
+        )
+    }
+
+    @Test
+    fun `only a text that is set is synchronised`() {
+        val id = create(NewInfoItem("Texto")).item.id
+        mentions.calls.clear()
+        update(id, InfoItemChanges(rumor = Change.Set(true)))
+        assertEquals(emptyList<MentionCall>(), mentions.calls)
+        val view = update(id, InfoItemChanges(text = Change.Set("otro viejo")))
+        assertEquals("otro nuevo", view.item.text)
+        assertEquals(listOf(MentionCall(id, MentionField.TEXT, "otro viejo")), mentions.calls)
+    }
+
+    @Test
+    fun `a rename is reported when the display name changes and not otherwise`() {
+        val titled = create(NewInfoItem("Texto", title = "Plan")).item.id
+        update(titled, InfoItemChanges(text = Change.Set("Otro texto"), rumor = Change.Set(true)))
+        assertEquals(emptyList<Uuid>(), renamed.ids)
+        update(titled, InfoItemChanges(title = Change.Set("Plan B")))
+        update(titled, InfoItemChanges(title = Change.Set(null)))
+        assertEquals(listOf(titled, titled), renamed.ids)
+        renamed.ids.clear()
+        update(titled, InfoItemChanges(text = Change.Set("Texto final")))
+        assertEquals(listOf(titled), renamed.ids)
+    }
+
+    @Test
+    fun `rewriting a text keeps updatedAt, reindexes, and reports the rename of an untitled item`() {
+        val untitled = create(NewInfoItem("Habla Elira")).item
+        val titled = create(NewInfoItem("Habla Elira", title = "Plan")).item
+        rewrite(untitled.id, MentionField.TEXT, "Habla Elira Vance")
+        rewrite(titled.id, MentionField.TEXT, "Habla Elira Vance")
+        assertEquals(untitled.updatedAt, repository.rows.getValue(untitled.id).updatedAt)
+        assertEquals("Habla Elira Vance", repository.rows.getValue(titled.id).text)
+        assertEquals(
+            "Habla Elira Vance",
+            indexer.documents
+                .getValue(titled.ref)
+                .fields
+                .last()
+                .text,
+        )
+        assertEquals(listOf(untitled.id), renamed.ids)
+        assertFailsWith<IllegalArgumentException> { rewrite(titled.id, MentionField.SECRET, "x") }
+        assertFailsWith<InfoItemNotFound> { rewrite(Uuid.random(), MentionField.TEXT, "x") }
+    }
+
+    @Test
+    fun `the entity filter also takes the items that mention the entity`() {
+        val elira = about.entity("Elira")
+        val about1 = create(NewInfoItem("Sobre ella", aboutEntityId = elira)).item.id
+        val mentions1 = create(NewInfoItem("La menciona")).item.id
+        create(NewInfoItem("Otra"))
+        about.mentioning[elira] = setOf(mentions1, about1)
+        assertEquals(setOf("Sobre ella", "La menciona"), names(InfoFilter(entityId = elira)).toSet())
+        assertEquals(listOf("La menciona"), names(InfoFilter(entityId = elira, linked = false)))
     }
 }
