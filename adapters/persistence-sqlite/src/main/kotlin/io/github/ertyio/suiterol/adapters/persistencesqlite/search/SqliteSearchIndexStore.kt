@@ -10,6 +10,7 @@ import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.search.application.IndexHit
 import io.github.ertyio.suiterol.features.search.application.SearchIndexStore
 import io.github.ertyio.suiterol.features.search.application.TermAlternative
+import io.github.ertyio.suiterol.features.search.domain.EMPHASIS_FIELD
 import io.github.ertyio.suiterol.features.search.domain.FragmentPart
 import kotlin.uuid.Uuid
 
@@ -64,7 +65,12 @@ class SqliteSearchIndexStore(
         val candidates = LinkedHashMap<EntityRef, Candidate>()
         words.forEachIndexed { index, alternatives ->
             matchingRows(matchExpression(listOf(alternatives)), types).forEach { row ->
-                candidates.getOrPut(row.ref) { Candidate(words.size) }.add(index, row, row.field in nameFields)
+                candidates.getOrPut(row.ref) { Candidate(words.size) }.add(
+                    index,
+                    row,
+                    row.field in nameFields,
+                    row.field == EMPHASIS_FIELD,
+                )
             }
         }
         // Name group first, then the best relevance; the sort is stable, so ties keep the order of the rows.
@@ -79,10 +85,10 @@ class SqliteSearchIndexStore(
                 val name = labels[ref to "name"].orEmpty()
                 val disambiguator = labels[ref to "disambiguator"]
                 if (candidate.allInName()) {
-                    IndexHit(ref, name, disambiguator, candidate.nameField!!, emptyList())
+                    IndexHit(ref, name, disambiguator, candidate.nameField!!, emptyList(), strong = true)
                 } else {
                     val best = bestTextRow(ref, matchExpression(words), nameFields)
-                    IndexHit(ref, name, disambiguator, best.field, best.parts)
+                    IndexHit(ref, name, disambiguator, best.field, best.parts, strong = candidate.strong)
                 }
             }
     }
@@ -106,11 +112,17 @@ class SqliteSearchIndexStore(
         private val inName = BooleanArray(size)
         var nameField: String? = null
 
+        /** A word matches in a name field or in the emphasis field (spec 007 FR-016). */
+        var strong = false
+            private set
+
         fun add(
             word: Int,
             row: Row,
             nameRow: Boolean,
+            emphasisRow: Boolean,
         ) {
+            if (nameRow || emphasisRow) strong = true
             best[word] = minOf(best[word] ?: row.rank, row.rank)
             if (nameRow) {
                 inName[word] = true
@@ -152,7 +164,10 @@ class SqliteSearchIndexStore(
             }.value
     }
 
-    /** The best ranked row of [ref] outside [nameFields] that matches any word of [expression], highlighted. */
+    /**
+     * The best ranked row of [ref] outside [nameFields] that matches any word of [expression], highlighted. The
+     * emphasis field comes last: it repeats words of the text, which is what a result shows (spec 007 FR-016).
+     */
     private fun bestTextRow(
         ref: EntityRef,
         expression: String,
@@ -165,7 +180,7 @@ class SqliteSearchIndexStore(
                 "SELECT field, bm25(search_entry), highlight(search_entry, 3, char(1), char(2)) " +
                     "FROM search_entry " +
                     "WHERE search_entry MATCH ? AND entity_type = ? AND entity_id = ? AND field NOT IN ($marks) " +
-                    "ORDER BY bm25(search_entry), rowid LIMIT 1",
+                    "ORDER BY field = '$EMPHASIS_FIELD', bm25(search_entry), rowid LIMIT 1",
                 { cursor ->
                     check(cursor.next().value) { "no text row for a match outside the name group" }
                     val parts = partsOf(cursor.getString(2).orEmpty())

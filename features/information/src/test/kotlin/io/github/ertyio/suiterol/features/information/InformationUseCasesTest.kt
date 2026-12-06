@@ -131,11 +131,6 @@ private class FakeAbout : AboutLinks {
     override fun itemsAbout(entityId: Uuid): Set<Uuid> =
         links.filter { it.second == entityId }.mapTo(mutableSetOf()) { it.first }
 
-    /** The items that mention each entity. */
-    val mentioning = mutableMapOf<Uuid, Set<Uuid>>()
-
-    override fun itemsMentioning(entityId: Uuid): Set<Uuid> = mentioning[entityId].orEmpty()
-
     override fun removeAll(itemId: Uuid) {
         links.removeAll { it.first == itemId }
     }
@@ -185,7 +180,13 @@ private class TickingClock : Clock {
 }
 
 /** Drops `*` and `_` marks, which is all the tests need from the real converter. */
-private val plain = PlainText { it.replace("*", "").replace("_", "") }
+private val plain =
+    object : PlainText {
+        override fun convert(markdown: String) = markdown.replace("*", "").replace("_", "")
+
+        override fun emphasis(markdown: String) =
+            Regex("\\*\\*(.+?)\\*\\*").findAll(markdown).joinToString("\n") { it.groupValues[1] }
+    }
 
 class InformationUseCasesTest {
     private val repository = FakeRepository()
@@ -368,14 +369,10 @@ class InformationUseCasesTest {
         assertEquals("Texto", summary.name)
         assertTrue(summary.rumor)
         assertFalse(summary.draft)
-        assertEquals(
-            "**Texto**",
-            describer
-                .searchDocument(id)!!
-                .fields
-                .single()
-                .text,
-        )
+        val fields = describer.searchDocument(id)!!.fields
+        assertEquals(listOf("text", "emphasis"), fields.map { it.key })
+        assertEquals(listOf("**Texto**", "Texto"), fields.map { it.text })
+        assertEquals(listOf(true, false), fields.map { it.markdown })
         assertNull(describer.summary(Uuid.random()))
         assertNull(describer.searchDocument(Uuid.random()))
     }
@@ -441,13 +438,12 @@ class InformationUseCasesTest {
     }
 
     @Test
-    fun `the entity filter also takes the items that mention the entity`() {
+    fun `the entity filter takes only the items linked to the entity`() {
         val elira = about.entity("Elira")
-        val about1 = create(NewInfoItem("Sobre ella", aboutEntityId = elira)).item.id
-        val mentions1 = create(NewInfoItem("La menciona")).item.id
+        create(NewInfoItem("Sobre ella", aboutEntityId = elira))
+        create(NewInfoItem("La menciona sin vincular"))
         create(NewInfoItem("Otra"))
-        about.mentioning[elira] = setOf(mentions1, about1)
-        assertEquals(setOf("Sobre ella", "La menciona"), names(InfoFilter(entityId = elira)).toSet())
-        assertEquals(listOf("La menciona"), names(InfoFilter(entityId = elira, linked = false)))
+        assertEquals(listOf("Sobre ella"), names(InfoFilter(entityId = elira)))
+        assertEquals(emptyList<String>(), names(InfoFilter(entityId = elira, linked = false)))
     }
 }

@@ -25,5 +25,5 @@ class InfoItemDescriber(
             )
         }
 
-    override fun searchDocument(id: Uuid): SearchDocument? = repository.find(id)?.toSearchDocument()
+    override fun searchDocument(id: Uuid): SearchDocument? = repository.find(id)?.toSearchDocument(plain::emphasis)
 }

@@ -26,7 +26,6 @@ import io.github.ertyio.suiterol.features.links.application.LocationsOfOrganizat
 import io.github.ertyio.suiterol.features.links.application.MemberOrganizations
 import io.github.ertyio.suiterol.features.links.application.MembersOfOrganization
 import io.github.ertyio.suiterol.features.links.application.MembershipChanged
-import io.github.ertyio.suiterol.features.links.application.MentionSources
 import io.github.ertyio.suiterol.features.links.application.MentionedIn
 import io.github.ertyio.suiterol.features.links.application.MentionedTexts
 import io.github.ertyio.suiterol.features.links.application.MentionsRenamed
@@ -324,6 +323,5 @@ class World {
     val renamed = MentionsRenamed(links, entities, texts, transactions)
     val removeEntityLinks = RemoveEntityLinks(links, texts, transactions, changed, membership)
     val mentionedIn = MentionedIn(links, entities)
-    val mentionSources = MentionSources(links)
     val linkCounts = LinkCounts(links, entities)
 }

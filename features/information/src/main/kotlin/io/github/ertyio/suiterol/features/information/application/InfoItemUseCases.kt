@@ -107,7 +107,7 @@ class CreateInfoItem(
             val text = mentions.sync(id, MentionField.TEXT, valid.text) ?: valid.text
             val item = InfoItem(id, valid.title, text, false, false, now, now)
             repository.insert(item)
-            indexer.index(item.toSearchDocument())
+            indexer.index(item.toSearchDocument(plain::emphasis))
             new.aboutEntityId?.let { about.add(item.id, it) }
             viewsOf(listOf(item), about, plain).single()
         }
@@ -167,7 +167,7 @@ class UpdateInfoItem(
                     updatedAt = clock.now(),
                 )
             repository.update(updated)
-            indexer.index(updated.toSearchDocument())
+            indexer.index(updated.toSearchDocument(plain::emphasis))
             if (updated.displayName(plain::convert) != current.displayName(plain::convert)) {
                 entityRenamed.renamed(id)
             }
@@ -198,7 +198,7 @@ class RewriteInfoText(
             val current = repository.require(id)
             val rewritten = current.copy(text = markdown)
             repository.update(rewritten)
-            indexer.index(rewritten.toSearchDocument())
+            indexer.index(rewritten.toSearchDocument(plain::emphasis))
             if (rewritten.displayName(plain::convert) != current.displayName(plain::convert)) {
                 entityRenamed.renamed(id)
             }
@@ -255,7 +255,7 @@ class ListInfoItems(
 ) {
     operator fun invoke(filter: InfoFilter = InfoFilter()): List<InfoItemView> {
         val draft = filter.canon?.let { it == CanonFilter.DRAFT }
-        val ofEntity = filter.entityId?.let { about.itemsAbout(it) + about.itemsMentioning(it) }
+        val ofEntity = filter.entityId?.let { about.itemsAbout(it) }
         val items = repository.all(draft, filter.rumor).filter { ofEntity == null || it.id in ofEntity }
         val views = viewsOf(items, about, plain)
         return if (filter.linked == null) views else views.filter { (it.about.isNotEmpty()) == filter.linked }

@@ -28,6 +28,11 @@ class SearchSteps {
         assertEquals(key, ServerWorld.display(first), "first result of ${world().body}")
     }
 
+    @Entonces("el último resultado es {string}")
+    fun lastResultIs(key: String) {
+        assertEquals(key, ServerWorld.display(results().last()), "last result of ${world().body}")
+    }
+
     @Entonces("los resultados incluyen a {string}")
     fun resultsInclude(key: String) = assertNotNull(find(key), "no result '$key' in ${world().body}")
 

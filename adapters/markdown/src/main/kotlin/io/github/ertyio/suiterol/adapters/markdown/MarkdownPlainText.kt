@@ -15,6 +15,7 @@ import org.commonmark.node.Node
 import org.commonmark.node.OrderedList
 import org.commonmark.node.Paragraph
 import org.commonmark.node.SoftLineBreak
+import org.commonmark.node.StrongEmphasis
 import org.commonmark.node.Text
 import org.commonmark.parser.Parser
 import io.github.ertyio.suiterol.features.information.application.PlainText as InformationPlainText
@@ -39,6 +40,38 @@ class MarkdownPlainText :
         val out = StringBuilder()
         render(parser.parse(markdown), out)
         return out.toString().trimEnd('\n')
+    }
+
+    /**
+     * The plain text of each outermost strong-emphasis span (`**…**`, `__…__`), one per line, a mention as its
+     * name (spec 007 FR-016); nothing inside code or raw HTML counts.
+     */
+    override fun emphasis(markdown: String): String {
+        if (markdown.isEmpty()) return ""
+        val spans = mutableListOf<String>()
+        collectStrong(parser.parse(markdown), spans)
+        return spans.joinToString("\n")
+    }
+
+    private fun collectStrong(
+        node: Node,
+        spans: MutableList<String>,
+    ) {
+        var child = node.firstChild
+        while (child != null) {
+            if (child is StrongEmphasis) {
+                val out = StringBuilder()
+                renderChildren(child, out)
+                out
+                    .toString()
+                    .trim()
+                    .takeIf { it.isNotEmpty() }
+                    ?.let(spans::add)
+            } else {
+                collectStrong(child, spans)
+            }
+            child = child.next
+        }
     }
 
     private fun render(

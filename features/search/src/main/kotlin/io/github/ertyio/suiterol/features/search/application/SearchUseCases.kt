@@ -6,6 +6,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.search.domain.FragmentPart
 import io.github.ertyio.suiterol.features.search.domain.NAME_GROUP
+import io.github.ertyio.suiterol.features.search.domain.displayedField
 import io.github.ertyio.suiterol.features.search.domain.fuzzyCandidates
 import io.github.ertyio.suiterol.features.search.domain.minimumTermLength
 import io.github.ertyio.suiterol.features.search.domain.searchedWords
@@ -85,10 +86,25 @@ class SearchEntities(
 
         val prefixes = words.map { listOf(TermAlternative(it, prefix = true)) }
         val exact = store.find(prefixes, NAME_GROUP, wanted, types).kept()
-        val results = exact.take(limit).map { it.toResult(approximate = false) }
+        val results = exact.take(limit).map { it to false }
         val approximate =
-            if (results.size >= limit) emptyList() else approximateOnly(words, exact, types, wanted).kept().take(limit)
-        return withSummaries((results + approximate.map { it.toResult(approximate = true) }).take(limit))
+            if (results.size >= limit) {
+                emptyList()
+            } else {
+                approximateOnly(words, exact, types, wanted).kept().take(limit).map { it to true }
+            }
+        val ranked = (results + approximate).take(limit)
+        val ordered = if (namesOnly) ranked else weakInformationLast(ranked)
+        return withSummaries(ordered.map { (hit, approximate) -> hit.toResult(approximate) })
+    }
+
+    /**
+     * Spec 007 FR-016: a stable partition that moves the information items with no strong match (a name field or a
+     * word in bold) after every other result, approximate ones included; each group keeps its order.
+     */
+    private fun weakInformationLast(ranked: List<Pair<IndexHit, Boolean>>): List<Pair<IndexHit, Boolean>> {
+        val (weak, rest) = ranked.partition { (hit, _) -> hit.ref.type == EntityType.INFORMATION && !hit.strong }
+        return rest + weak
     }
 
     /**
@@ -130,7 +146,7 @@ class SearchEntities(
             ref = ref,
             name = name,
             disambiguator = disambiguator,
-            matchedField = if (inName) null else field,
+            matchedField = if (inName) null else displayedField(field),
             fragment = if (inName) null else trimFragment(parts),
             approximate = approximate,
         )

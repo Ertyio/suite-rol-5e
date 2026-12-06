@@ -161,6 +161,28 @@ describe("Information section", () => {
     expect(queries.at(-1)).toBe("");
   });
 
+  it("choosing an entity sets 'Vinculadas' and fixes it; removing the entity frees it again (FR-008)", async () => {
+    const { queries } = stubApi([{ ...valther, about: [elira] }]);
+    open();
+    const user = userEvent.setup();
+    await screen.findByText("Valther vende mapas falsos");
+    const linked = () => screen.getByRole("radiogroup", { name: "Vínculos" });
+    const radio = (name: string) => within(linked()).getByRole("radio", { name });
+
+    await user.click(screen.getByRole("combobox", { name: "Entidad" }));
+    await user.click(await screen.findByRole("option", { name: /Elira/, hidden: true }));
+
+    await waitFor(() => expect(queries.at(-1)).toBe(`?linked=true&entityId=${elira.id}`));
+    expect(radio("Vinculadas")).toBeChecked();
+    expect(radio("Vinculadas")).toBeDisabled();
+    expect(radio("Sin vincular")).toBeDisabled();
+
+    await user.click(screen.getByLabelText("Quitar la selección"));
+    await waitFor(() => expect(radio("Todas")).toBeEnabled());
+    expect(radio("Vinculadas")).toBeChecked();
+    await waitFor(() => expect(queries.at(-1)).toBe("?linked=true"));
+  });
+
   it("does not remember the filters when the section is left", async () => {
     stubApi([valther]);
     const router = open();
