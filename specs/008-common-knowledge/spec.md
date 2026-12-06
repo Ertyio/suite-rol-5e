@@ -1,7 +1,7 @@
 ---
 id: "008"
 slug: common-knowledge
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: [US-027]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015, ADR-0016]
 branch: spec/008-common-knowledge
@@ -304,3 +304,4 @@ asked only that CI allow more than the local limits (NFR-004).
 - 2026-12-06 — review finding F4 accepted by the owner as an assumption (§8)
 - 2026-12-06 — performance limits apply locally; CI allows 3× (owner, after an intermittent CI failure of the
   performance test)
+- 2026-12-06 — merged into `main` (PR #15); status `implemented`
