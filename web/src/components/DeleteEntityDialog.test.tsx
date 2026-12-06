@@ -10,6 +10,7 @@ import { stubEditorLayout } from "./richTextTestUtils";
 const campaignId = "0190a000-0000-7000-8000-000000000001";
 const npcId = "0190a000-0000-7000-8000-0000000000a1";
 const portId = "0190a000-0000-7000-8000-0000000000b1";
+const pcId = "0190a000-0000-7000-8000-0000000000c1";
 const base = `/api/campaigns/${campaignId}`;
 
 const noLinks = {
@@ -55,6 +56,17 @@ function stubApi(options: { failDelete?: boolean } = {}) {
         contained: 1,
       });
     }
+    if (path === `${base}/player-characters/${pcId}/deletion-impact`)
+      return Response.json({
+        name: "Kael",
+        links: { ...noLinks, memberships: 1 },
+        mentionedIn: 0,
+        commonKnowledgeCopies: 2,
+      });
+    if (path === `${base}/player-characters/${pcId}`)
+      return Response.json({ id: pcId, name: "Kael", active: true, roles: [] });
+    if (path === `${base}/player-characters/${pcId}/common-knowledge`)
+      return Response.json({ copies: [], sources: [] });
     if (path === `${base}/common-knowledge/blocks/${portId}`)
       return Response.json({
         source: { id: portId, type: "LOCATION", name: "Puerto Gris" },
@@ -132,6 +144,16 @@ describe("DeleteEntityDialog", () => {
       await within(dialog).findByText("2 PJs conservan su copia del conocimiento común"),
     ).toBeInTheDocument();
     expect(within(dialog).queryByText(/roles/)).not.toBeInTheDocument();
+  });
+
+  it("says the common knowledge of a PC goes with it, not that PCs keep it (spec 008 FR-020)", async () => {
+    stubApi();
+    open(`player-characters/${pcId}`);
+    const dialog = await chooseDelete(userEvent.setup());
+    expect(
+      await within(dialog).findByText("2 conocimientos comunes, que se eliminan con él"),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/conserva/)).not.toBeInTheDocument();
   });
 
   it("cancelling deletes nothing", async () => {

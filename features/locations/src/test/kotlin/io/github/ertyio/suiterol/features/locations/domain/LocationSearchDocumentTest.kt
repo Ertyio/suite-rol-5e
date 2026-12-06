@@ -22,7 +22,7 @@ class LocationSearchDocumentTest {
                 Instant.fromEpochMilliseconds(0),
                 secret = "Un *tesoro*",
             )
-        val markdown = location.toSearchDocument().fields.associate { it.key to it.markdown }
+        val markdown = location.toSearchDocument(null, null).fields.associate { it.key to it.markdown }
         assertEquals(
             mapOf(
                 "name" to false,

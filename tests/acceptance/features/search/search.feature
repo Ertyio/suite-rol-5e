@@ -801,8 +801,9 @@ Característica: Búsqueda directa
     Dado que existe la organización "Gremio de la Marea"
     Y que existe la organización "Culto del Abismo"
     Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
-    Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Todos hablan de un **tesoro** bajo el faro"
-    Y que el conocimiento común del elemento de tipo "organización" "Culto del Abismo" es "Se habla de un tesoro"
+    # Sin la regla de la negrita, bm25 pondría el Culto (texto corto, "tesoro" repetido) antes que el Gremio.
+    Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Todos en el puerto hablan desde hace siglos de un **tesoro** escondido bajo el faro viejo, guardado por la marea y por los marineros más antiguos del gremio"
+    Y que el conocimiento común del elemento de tipo "organización" "Culto del Abismo" es "Tesoro, tesoro, tesoro"
     Cuando busco "tesoro"
     Entonces el último resultado es "Culto del Abismo"
     Y el resultado "Gremio de la Marea" aparece antes que "Culto del Abismo"

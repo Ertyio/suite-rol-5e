@@ -146,7 +146,13 @@ export function DeleteEntityDialog({ campaignId, kind, id, onClose, onDeleted }:
                 )}
                 {data.commonKnowledgeCopies > 0 && (
                   <List.Item>
-                    {t("deletion.copiesKept", { count: data.commonKnowledgeCopies })}
+                    {t(
+                      // A PC's own copies go with it; a source's copies stay with their PCs (FR-020).
+                      kind === "player-characters"
+                        ? "deletion.copiesDeleted"
+                        : "deletion.copiesKept",
+                      { count: data.commonKnowledgeCopies },
+                    )}
                   </List.Item>
                 )}
               </List>

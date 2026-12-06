@@ -298,7 +298,7 @@ function PcForm({
                   error={state.fieldErrors.roles}
                 />
                 <PcClassesKnowledgeButton campaignId={campaignId} pcId={pc.id} />
-                <PcCommonKnowledge campaignId={campaignId} pcId={pc.id} />
+                <PcCommonKnowledge campaignId={campaignId} pcId={pc.id} pcName={pc.name} />
               </Stack>
             </Tabs.Panel>
             <Tabs.Panel value="npcs" pt="md">

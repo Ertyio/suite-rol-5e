@@ -31,8 +31,8 @@ data class Location(
      * (spec 008 FR-019).
      */
     fun toSearchDocument(
-        commonKnowledge: String? = null,
-        commonKnowledgeEmphasis: String? = null,
+        commonKnowledge: String?,
+        commonKnowledgeEmphasis: String?,
     ): SearchDocument =
         SearchDocument(
             EntityRef(EntityType.LOCATION, id),

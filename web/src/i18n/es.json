@@ -652,7 +652,9 @@
     "cancel": "Cancelar",
     "submit": "Eliminar",
     "copiesKept_one": "{{count}} PJ conserva su copia del conocimiento común",
-    "copiesKept_other": "{{count}} PJs conservan su copia del conocimiento común"
+    "copiesKept_other": "{{count}} PJs conservan su copia del conocimiento común",
+    "copiesDeleted_one": "{{count}} conocimiento común, que se elimina con él",
+    "copiesDeleted_other": "{{count}} conocimientos comunes, que se eliminan con él"
   },
   "classes": {
     "title": "Clases y oficios",
@@ -705,7 +707,8 @@
     "editor": "Conocimiento común",
     "loading": "Cargando el conocimiento común…",
     "error": "No se pudo cargar el conocimiento común.",
-    "assigned": "Asignado a {{count}} PJs",
+    "assigned_one": "Asignado a {{count}} PJ",
+    "assigned_other": "Asignado a {{count}} PJs",
     "unassigned": "Sin asignar",
     "assignees": "PJs con copia",
     "states": {
@@ -740,7 +743,7 @@
       "deletedSource": "{{name}} (eliminada)",
       "remove": "Quitar",
       "removeTitle": "Quitar el conocimiento común de {{name}}",
-      "removeConfirm": "Se quitará la copia de «{{name}}» de este PJ. No se puede deshacer.",
+      "removeConfirm": "Se quitará la copia de «{{name}}» de {{pc}}. No se puede deshacer.",
       "removeSubmit": "Quitar",
       "removeCancel": "Cancelar",
       "classesButton": "Actualizar conocimiento común"

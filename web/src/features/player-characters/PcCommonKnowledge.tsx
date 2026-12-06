@@ -27,7 +27,15 @@ type Copy = components["schemas"]["CommonKnowledgeCopyDto"];
  * default, with one inner tab per copy named after its source (alphabetically), the copied text as read-only rich
  * text, the mark "Desactualizado" and "Quitar" with its confirmation. Fully usable with the keyboard (NFR-006).
  */
-export function PcCommonKnowledge({ campaignId, pcId }: { campaignId: string; pcId: string }) {
+export function PcCommonKnowledge({
+  campaignId,
+  pcId,
+  pcName,
+}: {
+  campaignId: string;
+  pcId: string;
+  pcName: string;
+}) {
   const { t } = useTranslation();
   const bodyId = useId();
   const knowledge = usePcCommonKnowledge(campaignId, pcId);
@@ -79,7 +87,7 @@ export function PcCommonKnowledge({ campaignId, pcId }: { campaignId: string; pc
             </Tabs.List>
             {copies.map((copy) => (
               <Tabs.Panel key={copy.source.id} value={copy.source.id} pt="sm">
-                <CopyPanel campaignId={campaignId} pcId={pcId} copy={copy} />
+                <CopyPanel campaignId={campaignId} pcId={pcId} pcName={pcName} copy={copy} />
               </Tabs.Panel>
             ))}
           </Tabs>
@@ -89,7 +97,17 @@ export function PcCommonKnowledge({ campaignId, pcId }: { campaignId: string; pc
   );
 }
 
-function CopyPanel({ campaignId, pcId, copy }: { campaignId: string; pcId: string; copy: Copy }) {
+function CopyPanel({
+  campaignId,
+  pcId,
+  pcName,
+  copy,
+}: {
+  campaignId: string;
+  pcId: string;
+  pcName: string;
+  copy: Copy;
+}) {
   const { t } = useTranslation();
   const invalidate = useInvalidateWorld();
   const remove = $api.useMutation(
@@ -140,7 +158,9 @@ function CopyPanel({ campaignId, pcId, copy }: { campaignId: string; pcId: strin
           title={t("commonKnowledge.pc.removeTitle", { name: copy.source.name })}
         >
           <Stack>
-            <Text>{t("commonKnowledge.pc.removeConfirm", { name: copy.source.name })}</Text>
+            <Text>
+              {t("commonKnowledge.pc.removeConfirm", { name: copy.source.name, pc: pcName })}
+            </Text>
             {message && <Alert color="red">{message}</Alert>}
             <Group justify="flex-end">
               <Button variant="default" onClick={() => setConfirming(false)}>

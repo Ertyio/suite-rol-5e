@@ -218,7 +218,7 @@ describe("common knowledge", () => {
         world({ blockText: null, assignees: [{ pcId: kael, name: "Kael", state: "UP_TO_DATE" }] }),
       );
       open(`organizations/${orgId}`);
-      expect(await screen.findByRole("button", { name: /Asignado a 1 PJs/ })).toBeInTheDocument();
+      expect(await screen.findByRole("button", { name: /Asignado a 1 PJ$/ })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Actualizar conocimiento común" })).toBeDisabled();
     });
 
@@ -478,6 +478,7 @@ describe("common knowledge", () => {
       await user.click(screen.getByRole("tab", { name: /Gremio de la Marea/ }));
       await user.click(await screen.findByRole("button", { name: "Quitar" }));
       const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByText(/«Gremio de la Marea» de Kael/)).toBeInTheDocument();
       expect(calls.some((call) => call.method === "DELETE")).toBe(false);
       await user.click(within(dialog).getByRole("button", { name: "Quitar" }));
       await waitFor(() =>

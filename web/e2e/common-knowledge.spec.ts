@@ -235,6 +235,6 @@ test("write the guild's common knowledge, give it to Kael from his sheet and see
   await expect(
     page
       .getByRole("region", { name: "Conocimiento común" })
-      .getByRole("button", { name: /Asignado a 1 PJs/ }),
+      .getByRole("button", { name: /Asignado a 1 PJ$/ }),
   ).toBeVisible();
 });
