@@ -41,7 +41,7 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 1 | `campaigns-npcs-locations` (**hecha**: validó ADR-0009 y ADR-0010) | US-001, US-005, US-008, US-009, US-019 (búsqueda por nombre y texto) | L |
 | 2 | `world-entities` (**hecha**) | US-004, US-006, US-007, US-010, US-011 | L |
 | 3 | `information` (**hecha**) | US-013 (salvo `@`), US-025, US-026 | M |
-| 4 | `mentions-and-deletion` | US-017, US-021, US-013-5 | M |
+| 4 | `mentions-and-deletion` (**hecha**) | US-017, US-021, US-013-5 | M |
 | 5 | `common-knowledge` (ADR-0015) | US-027 | M |
 | 6 | `relations-navigation` | US-018, US-020 | M |
 | 7 | `campaign-images` | US-016 | S |
