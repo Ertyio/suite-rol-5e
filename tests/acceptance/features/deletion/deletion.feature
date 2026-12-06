@@ -468,7 +468,7 @@ Característica: Eliminar entidades
     Cuando consulto el impacto de eliminar el elemento de tipo "organización" "Gremio de la Marea"
     Entonces el campo "commonKnowledgeCopies" de la respuesta es el número 1
 
-  @spec-008 @api @FR-020 @T04 @pending
+  @spec-008 @api @FR-020 @T04
   Escenario: Eliminar un PJ borra sus clases u oficios
     Dado que existe la clase u oficio "Pícaro"
     Y que existe el PJ "Borin"

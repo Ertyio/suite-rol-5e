@@ -116,7 +116,7 @@ status: approved         # draft | approved | in-progress | done
   - `tests/acceptance/features/player-characters/roles-and-known-locations.feature`, `tests/acceptance/features/knowledge/common-knowledge.feature`, `tests/acceptance/features/character-classes/character-classes.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh features/player-characters`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
-- **Status:** todo
+- **Status:** done
 
 ## T05 — Web: classes and trades, roles and known locations
 
