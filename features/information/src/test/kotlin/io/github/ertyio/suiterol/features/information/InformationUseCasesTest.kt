@@ -131,7 +131,7 @@ private class FakeAbout : AboutLinks {
     override fun itemsAbout(entityId: Uuid): Set<Uuid> =
         links.filter { it.second == entityId }.mapTo(mutableSetOf()) { it.first }
 
-    override fun removeAll(itemId: Uuid) {
+    fun removeAll(itemId: Uuid) {
         links.removeAll { it.first == itemId }
     }
 }

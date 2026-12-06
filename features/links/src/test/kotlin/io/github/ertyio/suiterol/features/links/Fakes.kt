@@ -35,7 +35,6 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfLocat
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
-import io.github.ertyio.suiterol.features.links.application.RemoveAllAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
 import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
@@ -317,7 +316,6 @@ class World {
     val removeAbout = RemoveAbout(links, transactions)
     val aboutTargets = AboutTargets(links, entities)
     val aboutSources = AboutSources(links)
-    val removeAllAbout = RemoveAllAbout(links, transactions)
     val texts = FakeTexts()
     val sync = SyncMentions(links, entities, transactions, FixedClock)
     val renamed = MentionsRenamed(links, entities, texts, transactions)

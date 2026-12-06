@@ -246,7 +246,7 @@ class UnlinkAbout(
 
 /**
  * FR-006, FR-012, FR-013: the items of the campaign, filtered, the most recently changed first. The entity filter
- * takes the items about the entity and, since spec 007 FR-008, those that mention it.
+ * takes only the items about the entity (spec 007 FR-008 as amended): those that only mention it are not listed.
  */
 class ListInfoItems(
     private val repository: InfoItemRepository,

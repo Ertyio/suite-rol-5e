@@ -76,7 +76,6 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfLocat
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
-import io.github.ertyio.suiterol.features.links.application.RemoveAllAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
 import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
@@ -496,7 +495,6 @@ private class CampaignWiring(
             removeAbout = RemoveAbout(linkRepository, transactions),
             aboutTargets = AboutTargets(linkRepository, directory),
             aboutSources = AboutSources(linkRepository),
-            removeAllAbout = RemoveAllAbout(linkRepository, transactions),
         )
 
     private fun npcUseCases(clock: Clock): NpcUseCases {
@@ -703,8 +701,6 @@ private class LinkedAbout(
     override fun targetsOf(itemIds: Collection<Uuid>) = links.aboutTargets(itemIds)
 
     override fun itemsAbout(entityId: Uuid) = links.aboutSources(entityId)
-
-    override fun removeAll(itemId: Uuid) = links.removeAllAbout(itemId)
 }
 
 /** The repositories of the five owners of long texts, for reading them. */

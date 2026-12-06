@@ -77,13 +77,3 @@ class AboutSources(
     operator fun invoke(entityId: Uuid): Set<Uuid> =
         repository.toTargets(LinkKind.ABOUT, listOf(entityId)).mapTo(linkedSetOf()) { it.source.id }
 }
-
-/** FR-021: removes every `ABOUT` link of an item that is being deleted. */
-class RemoveAllAbout(
-    private val repository: LinkRepository,
-    private val transactions: TransactionRunner,
-) {
-    operator fun invoke(itemId: Uuid) {
-        transactions.inTransaction { repository.deleteFromSource(LinkKind.ABOUT, itemId) }
-    }
-}

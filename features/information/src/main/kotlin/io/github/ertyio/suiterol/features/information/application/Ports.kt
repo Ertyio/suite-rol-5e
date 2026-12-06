@@ -73,9 +73,6 @@ interface AboutLinks {
 
     /** The ids of the items about the entity [entityId]. */
     fun itemsAbout(entityId: Uuid): Set<Uuid>
-
-    /** Removes every link of the item. */
-    fun removeAll(itemId: Uuid)
 }
 
 /**
