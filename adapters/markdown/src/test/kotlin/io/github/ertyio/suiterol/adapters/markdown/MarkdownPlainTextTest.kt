@@ -85,4 +85,23 @@ class MarkdownPlainTextTest {
         )
         assertEquals("write to @the guild", converter.convert("write to @[the guild](https://example.org/g)"))
     }
+
+    @Test
+    fun `emphasis gives the plain text of each strong span, one per line`() {
+        assertEquals("tesoro\nfaro", converter.emphasis("Hay un **tesoro** y __faro__ y *cursiva*"))
+        assertEquals("", converter.emphasis("sin negrita, solo *cursiva* y `**codigo**`"))
+        assertEquals("", converter.emphasis(""))
+        assertEquals("uno dos", converter.emphasis("**uno dos**"))
+    }
+
+    @Test
+    fun `a mention token inside bold is indexed as the name of the entity`() {
+        assertEquals("Elira", converter.emphasis("Dicen que **@[Elira](entity:$id)** huyó"))
+        assertEquals("la Elira vieja", converter.emphasis("**la @[Elira](entity:$id) vieja**"))
+    }
+
+    @Test
+    fun `a nested strong span is taken once`() {
+        assertEquals("a b c", converter.emphasis("**a __b__ c**"))
+    }
 }

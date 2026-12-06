@@ -67,7 +67,6 @@ import io.github.ertyio.suiterol.features.links.application.LocationsOfOrganizat
 import io.github.ertyio.suiterol.features.links.application.MemberOrganizations
 import io.github.ertyio.suiterol.features.links.application.MembersOfOrganization
 import io.github.ertyio.suiterol.features.links.application.MembershipChanged
-import io.github.ertyio.suiterol.features.links.application.MentionSources
 import io.github.ertyio.suiterol.features.links.application.MentionedIn
 import io.github.ertyio.suiterol.features.links.application.MentionedTexts
 import io.github.ertyio.suiterol.features.links.application.MentionsRenamed
@@ -383,7 +382,6 @@ private class CampaignWiring(
     private val syncMentions = SyncMentions(linkRepository, directory, transactions, clock)
     private val mentionsRenamed =
         MentionsRenamed(linkRepository, directory, OwnedTexts(this, repositories()), transactions)
-    private val mentionSources = MentionSources(linkRepository)
     private val removeEntityLinks =
         RemoveEntityLinks(linkRepository, OwnedTexts(this, repositories()), transactions, reindexNpc, reindexMember)
     private val linkCounts = LinkCounts(linkRepository, directory)
@@ -621,7 +619,7 @@ private class CampaignWiring(
 
     private fun informationUseCases(clock: Clock): InformationUseCases {
         val indexer = InfoItemIndexer(index, RemoveDocument(searchStore))
-        val about = LinkedAbout({ links }, mentionSources)
+        val about = LinkedAbout { links }
         val mentions = InfoTextMentions { id, field, text -> sync(EntityType.INFORMATION, id, field, text) }
         val entityRenamed = InfoEntityRenamed { renamed(EntityType.INFORMATION, it) }
         val deletionLinks =
@@ -689,7 +687,6 @@ private class InfoItemIndexer(
 /** The `ABOUT` links as `information` sees them, over the `links` use cases (ADR-0002: no feature imports another). */
 private class LinkedAbout(
     private val linksProvider: () -> LinkUseCases,
-    private val mentionSources: MentionSources,
 ) : AboutLinks {
     private val links get() = linksProvider()
 
@@ -706,8 +703,6 @@ private class LinkedAbout(
     override fun targetsOf(itemIds: Collection<Uuid>) = links.aboutTargets(itemIds)
 
     override fun itemsAbout(entityId: Uuid) = links.aboutSources(entityId)
-
-    override fun itemsMentioning(entityId: Uuid) = mentionSources(entityId, EntityType.INFORMATION)
 
     override fun removeAll(itemId: Uuid) = links.removeAllAbout(itemId)
 }

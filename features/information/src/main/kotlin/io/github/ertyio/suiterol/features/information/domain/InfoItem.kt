@@ -40,13 +40,18 @@ data class InfoItem(
      */
     fun displayName(plain: (String) -> String): String = title ?: excerpt(plain(text))
 
-    /** The search document: the title as `name` when there is one, and the text as Markdown (FR-016, FR-018). */
-    fun toSearchDocument(): SearchDocument =
+    /**
+     * The search document: the title as `name` when there is one, the text as Markdown (FR-016, FR-018) and, when
+     * the text has strong-emphasis spans, `emphasis` with their plain text ([emphasisOf] extracts it; spec 007
+     * FR-016).
+     */
+    fun toSearchDocument(emphasisOf: (String) -> String): SearchDocument =
         SearchDocument(
             ref,
             buildList {
                 title?.let { add(SearchField("name", it, secret = false)) }
                 add(SearchField("text", text, secret = false, markdown = true))
+                emphasisOf(text).takeIf { it.isNotBlank() }?.let { add(SearchField("emphasis", it, secret = false)) }
             },
         )
 }

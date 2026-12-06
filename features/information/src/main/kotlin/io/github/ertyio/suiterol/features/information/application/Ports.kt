@@ -40,9 +40,15 @@ interface InfoSearchIndexer {
 }
 
 /** Converts Markdown into plain text; implemented by `adapters/markdown`. */
-fun interface PlainText {
+interface PlainText {
     /** The plain text of [markdown]: no formatting marks, with every line break kept. */
     fun convert(markdown: String): String
+
+    /**
+     * The plain text of the strong-emphasis spans (`**…**`, `__…__`) of [markdown], one per line, a mention token
+     * as its name (spec 007 FR-016); empty when there are none.
+     */
+    fun emphasis(markdown: String): String
 }
 
 /** The `ABOUT` links of the items; wired to the `links` use cases in `apps/api` (ADR-0002). */
@@ -67,9 +73,6 @@ interface AboutLinks {
 
     /** The ids of the items about the entity [entityId]. */
     fun itemsAbout(entityId: Uuid): Set<Uuid>
-
-    /** The ids of the items whose text mentions the entity [entityId] (spec 007 FR-008). */
-    fun itemsMentioning(entityId: Uuid): Set<Uuid>
 
     /** Removes every link of the item. */
     fun removeAll(itemId: Uuid)

@@ -162,7 +162,7 @@ Característica: Vista de información
     Cuando pulso "Quitar filtros"
     Entonces veo "Valther vende mapas falsos" en la lista
 
-  @spec-007 @api @FR-008 @T07 @pending
+  @spec-007 @api @FR-008 @T07
   Escenario: Filtrar la vista por una entidad muestra solo las vinculadas
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Vinculada" y el texto con menciones "Elira vigila el faro"
@@ -180,7 +180,7 @@ Característica: Vista de información
     Y la lista de información no contiene a "Mencionada"
     Y la lista de información no contiene a "Nada que ver con ella"
 
-  @spec-007 @api @FR-008 @T07 @pending
+  @spec-007 @api @FR-008 @T07
   Escenario: La vista combina la entidad con los demás filtros
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Canon" y el texto con menciones "Elira manda"
@@ -194,7 +194,7 @@ Característica: Vista de información
     Entonces la lista de información tiene 1 elementos
     Y la lista de información contiene a "Rumor"
 
-  @spec-007 @ui @FR-008 @T07 @pending
+  @spec-007 @ui @FR-008 @T07
   Escenario: Elegir una entidad marca Vinculadas
     Dado que abro la campaña "La Costa Rota" con el PNJ "Elira"
     Cuando voy a la sección "Información"

@@ -736,7 +736,7 @@ Característica: Búsqueda directa
 
   # --- Orden de la información en la búsqueda (spec 007 FR-016, decisión del propietario 2026-12-06) ---
 
-  @spec-007 @api @FR-016 @T07 @pending
+  @spec-007 @api @FR-016 @T07
   Escenario: Una información que solo coincide en su texto va al final
     Dado que existe la información "Hay un tesoro bajo el faro" con el título "Aviso"
     Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
@@ -746,7 +746,7 @@ Característica: Búsqueda directa
     Y el resultado "Bran" aparece antes que "Aviso"
     Y el último resultado es "Aviso"
 
-  @spec-007 @api @FR-016 @T07 @pending
+  @spec-007 @api @FR-016 @T07
   Escenario: Una información que coincide en negrita se ordena con las demás
     Dado que existe la información "Hay un **tesoro** bajo el faro" con el título "Aviso"
     Y que existe la información "Se habla de un tesoro" con el título "Rumor"
@@ -757,7 +757,7 @@ Característica: Búsqueda directa
     Y el resultado "Aviso" indica la coincidencia en "text"
     Y el fragmento del resultado "Aviso" resalta "tesoro"
 
-  @spec-007 @api @FR-016 @T07 @pending
+  @spec-007 @api @FR-016 @T07
   Escenario: Una información que coincide en su título se ordena con las demás
     Dado que existe la información "Nadie lo sabe" con el título "El tesoro del faro"
     Y que existe la información "Se habla de un tesoro" con el título "Rumor"
