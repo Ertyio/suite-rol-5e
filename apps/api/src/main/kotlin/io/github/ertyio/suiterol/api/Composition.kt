@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.IndexDatabase
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignCatalog
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorage
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRunner
+import io.github.ertyio.suiterol.adapters.persistencesqlite.characterclasses.SqliteCharacterClassRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.information.SqliteInfoItemRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.links.SqliteLinkRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.locations.SqliteLocationRepository
@@ -30,6 +31,8 @@ import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassCommonKnowledge
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDescriber
 import io.github.ertyio.suiterol.features.information.application.AboutLinks
 import io.github.ertyio.suiterol.features.information.application.CreateInfoItem
 import io.github.ertyio.suiterol.features.information.application.DeleteInfoItem
@@ -298,6 +301,13 @@ private fun frequentedLocationNames(
         emptyList()
     }
 
+/** No class has a block until spec 008 T03 wires `knowledge`. */
+private object NoClassKnowledge : CharacterClassCommonKnowledge {
+    override fun text(id: Uuid): String? = null
+
+    override fun emphasis(id: Uuid): String? = null
+}
+
 /** One describer per entity type, each with the repository and ports it needs. */
 @Suppress("LongParameterList")
 private fun describersOf(
@@ -306,6 +316,7 @@ private fun describersOf(
     pcRepository: SqlitePcRepository,
     organizationRepository: SqliteOrganizationRepository,
     infoItemRepository: SqliteInfoItemRepository,
+    characterClassRepository: SqliteCharacterClassRepository,
     plainText: MarkdownPlainText,
     frequentedNames: FrequentedLocationNames,
     npcOrganizationNames: MemberOrganizationNames,
@@ -317,6 +328,7 @@ private fun describersOf(
         PcDescriber(pcRepository, pcOrganizationNames),
         OrganizationDescriber(organizationRepository),
         InfoItemDescriber(infoItemRepository, plainText),
+        CharacterClassDescriber(characterClassRepository, NoClassKnowledge),
     ).associateBy { it.type }
 
 /** The organizations a member belongs to, as search text: "Name Disambiguator", each once (FR-022). */
@@ -347,6 +359,7 @@ private class CampaignWiring(
     private val pcRepository = SqlitePcRepository(connection.database)
     private val organizationRepository = SqliteOrganizationRepository(connection.database)
     private val infoItemRepository = SqliteInfoItemRepository(connection.database)
+    private val characterClassRepository = SqliteCharacterClassRepository(connection.database)
     private val linkRepository = SqliteLinkRepository(connection.database)
     private val frequentedNames = FrequentedLocationNames { npcId -> frequentedLocationNames(links, npcId) }
     private val npcOrganizationNames = MemberOrganizationNames { organizationNames(links, it) }
@@ -358,6 +371,7 @@ private class CampaignWiring(
             pcRepository,
             organizationRepository,
             infoItemRepository,
+            characterClassRepository,
             plainText,
             frequentedNames,
             npcOrganizationNames,
@@ -751,6 +765,11 @@ private class OwnedTexts(
                     ?.text
                     ?.takeIf { field == MentionField.TEXT }
             }
+
+            // A class has no text of its own; its block is read in spec 008 T03.
+            EntityType.CHARACTER_CLASS -> {
+                null
+            }
         }
 
     /** The description when [field] is that, [other] when it is [otherField], null for any other field. */
@@ -777,6 +796,7 @@ private class OwnedTexts(
             EntityType.ORGANIZATION -> services.organizations.rewriteText(source.id, field, markdown)
             EntityType.PC -> services.playerCharacters.rewriteText(source.id, field, markdown)
             EntityType.INFORMATION -> services.information.rewriteText(source.id, field, markdown)
+            EntityType.CHARACTER_CLASS -> Unit // Spec 008 T03 writes the block of a class here.
         }
     }
 }

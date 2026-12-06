@@ -53,6 +53,7 @@ private fun SearchResult.toDto() =
                 EntityType.PC -> "PC"
                 EntityType.ORGANIZATION -> "ORGANIZATION"
                 EntityType.INFORMATION -> "INFORMATION"
+                EntityType.CHARACTER_CLASS -> "CHARACTER_CLASS"
             },
         id = ref.id.toString(),
         name = name,

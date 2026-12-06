@@ -30,6 +30,8 @@ dependencies {
     implementation(project(":features:organizations"))
     implementation(project(":features:search"))
     implementation(project(":features:information"))
+    implementation(project(":features:character-classes"))
+    implementation(project(":features:knowledge"))
     api(libs.ktor.server.core)
     api(libs.ktor.server.routing.openapi)
     implementation(libs.ktor.server.status.pages)

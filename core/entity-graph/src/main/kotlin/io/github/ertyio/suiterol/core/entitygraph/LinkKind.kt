@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.core.entitygraph
 
+import io.github.ertyio.suiterol.core.entitygraph.EntityType.CHARACTER_CLASS
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.INFORMATION
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.LOCATION
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.NPC
@@ -12,8 +13,8 @@ enum class LinkKind(
     val sourceTypes: Set<EntityType>,
     val targetTypes: Set<EntityType>,
 ) {
-    /** An NPC frequents a location. */
-    FREQUENTS(setOf(NPC), setOf(LOCATION)),
+    /** An NPC or a PC frequents a location (for a PC: a known location, spec 008). */
+    FREQUENTS(setOf(NPC, PC), setOf(LOCATION)),
 
     /** An NPC or a PC is a member of an organization. */
     MEMBER_OF(setOf(NPC, PC), setOf(ORGANIZATION)),
@@ -26,6 +27,9 @@ enum class LinkKind(
 
     /** An information item is about a PC, an NPC, a location or an organization. */
     ABOUT(setOf(INFORMATION), setOf(PC, NPC, LOCATION, ORGANIZATION)),
+
+    /** An NPC or a PC has a class or a trade in its roles (spec 008). */
+    HAS_CLASS(setOf(PC, NPC), setOf(CHARACTER_CLASS)),
 
     /**
      * A long text of an entity mentions another entity with `@[Name](entity:<uuid>)` (ADR-0009). Any type may
