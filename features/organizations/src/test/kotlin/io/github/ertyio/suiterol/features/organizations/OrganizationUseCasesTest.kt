@@ -85,19 +85,21 @@ class OrganizationUseCasesTest {
     private val indexer = RecordingIndexer()
     private val mentions = RecordingMentions()
     private val mentionRenames = RecordingRenamed()
-    private val create = CreateOrganization(repository, indexer, mentions, ImmediateTransactions, FixedClock)
+    private val knowledge = FakeKnowledge()
+    private val create = CreateOrganization(repository, indexer, knowledge, mentions, ImmediateTransactions, FixedClock)
     private val renamed = mutableListOf<Uuid>()
     private val update =
         UpdateOrganization(
             repository,
             indexer,
+            knowledge,
             { renamed += it },
             mentions,
             mentionRenames,
             ImmediateTransactions,
             FixedClock,
         )
-    private val rewrite = RewriteOrganizationText(repository, indexer, ImmediateTransactions)
+    private val rewrite = RewriteOrganizationText(repository, indexer, knowledge, ImmediateTransactions)
 
     private fun fieldErrors(block: () -> Unit): List<FieldError> = assertFailsWith<InvalidFields> { block() }.errors
 
@@ -205,7 +207,7 @@ class OrganizationUseCasesTest {
     @Test
     fun `the describer exposes the fields with the secret marked`() {
         val organization = create(NewOrganization("Culto", "x", "d", listOf("culto"), "s"))
-        val document = OrganizationDescriber(repository).searchDocument(organization.id)
+        val document = OrganizationDescriber(repository, knowledge).searchDocument(organization.id)
         assertEquals(
             listOf(
                 "name" to false,
@@ -216,7 +218,29 @@ class OrganizationUseCasesTest {
             ),
             document?.fields?.map { it.key to it.secret },
         )
-        assertEquals("Culto", OrganizationDescriber(repository).summary(organization.id)?.name)
+        assertEquals("Culto", OrganizationDescriber(repository, knowledge).summary(organization.id)?.name)
+    }
+
+    @Test
+    fun `every search document of an organization carries its block and its bold spans`() {
+        val id = create(NewOrganization("Gremio")).id
+        knowledge.texts[id] = "Se saludan con **tres golpes**"
+        knowledge.emphases[id] = "tres golpes"
+
+        fun lastDocumentFields() =
+            indexer.documents
+                .last()
+                .fields
+                .associate { it.key to it.text }
+        update(id, OrganizationChanges(description = Change.Set("Comerciantes")))
+        assertEquals("Se saludan con **tres golpes**", lastDocumentFields()["commonKnowledge"])
+        assertEquals("tres golpes", lastDocumentFields()["commonKnowledgeEmphasis"])
+        rewrite(id, MentionField.DESCRIPTION, "Otros")
+        assertEquals("Se saludan con **tres golpes**", lastDocumentFields()["commonKnowledge"])
+        assertEquals("tres golpes", lastDocumentFields()["commonKnowledgeEmphasis"])
+        val described = OrganizationDescriber(repository, knowledge).searchDocument(id)
+        assertEquals("tres golpes", described?.fields?.single { it.key == "commonKnowledgeEmphasis" }?.text)
+        assertTrue(described?.fields?.single { it.key == "commonKnowledge" }?.markdown == true)
     }
 
     @Test
@@ -289,13 +313,14 @@ class OrganizationUseCasesTest {
         DeleteOrganization(
             repository,
             deletionLinks,
+            knowledge,
             OrganizationDocumentRemover {
                 removedDocuments +=
                     it
             },
             ImmediateTransactions,
         )
-    private val deletionImpact = OrganizationDeletionImpact(repository, deletionLinks)
+    private val deletionImpact = OrganizationDeletionImpact(repository, deletionLinks, knowledge)
 
     @Test
     fun `deleting removes the row, its links and its search document, and unknown ids fail`() {
@@ -306,6 +331,15 @@ class OrganizationUseCasesTest {
         assertEquals(listOf(id), removedDocuments)
         assertFailsWith<OrganizationNotFound> { delete(id) }
         assertEquals(listOf(id), deletionLinks.removed)
+    }
+
+    @Test
+    fun `deleting freezes the last name in the copies before the links go, the impact counts the copies kept`() {
+        val id = create(NewOrganization("Gremio de la Marea")).id
+        knowledge.copies[id] = 2
+        assertEquals(2, deletionImpact(id).copiesKept)
+        delete(id)
+        assertEquals(listOf(id to "Gremio de la Marea"), knowledge.removed)
     }
 
     @Test

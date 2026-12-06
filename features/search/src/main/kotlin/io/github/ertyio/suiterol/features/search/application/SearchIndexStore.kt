@@ -26,6 +26,12 @@ data class IndexHit(
      * the best field of [parts] is.
      */
     val strong: Boolean = false,
+    /**
+     * True when every field the entity matches in is weak (spec 008, the weak-field rule): the text of an information
+     * item or a common knowledge block. Weak hits go after every other (spec 007 FR-016). It defaults to the
+     * information-only rule of spec 007 for stores that only tell [strong].
+     */
+    val weak: Boolean = ref.type == EntityType.INFORMATION && !strong,
 )
 
 /** Port towards the full-text index of the open campaign (ADR-0010). */
@@ -42,7 +48,8 @@ interface SearchIndexStore {
      * the others, each group by relevance. One hit per entity: for the name group any of its [nameFields]
      * (parts may be empty), otherwise the best field outside [nameFields] with its highlighted parts (the `emphasis`
      * field only when no other field matches). [IndexHit.strong] tells that a word matches in a name field or in
-     * `emphasis`. Information items without a strong match come after every other hit (spec 007 FR-016), so the
+     * `emphasis` or in `commonKnowledgeEmphasis`. Hits whose every matched field is weak ([IndexHit.weak]: the text of
+     * an information item, a common knowledge block) come after every other hit (spec 007 FR-016, spec 008), so the
      * [limit] never keeps one in place of a later hit.
      * Only entities whose type is in [types] (every type when empty), applied before the [limit]. At most [limit] hits.
      */

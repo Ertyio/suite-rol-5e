@@ -21,6 +21,7 @@ import io.github.ertyio.suiterol.features.playercharacters.application.PcDeletio
 import io.github.ertyio.suiterol.features.playercharacters.application.PcDeletionLinks
 import io.github.ertyio.suiterol.features.playercharacters.application.PcDescriber
 import io.github.ertyio.suiterol.features.playercharacters.application.PcDocumentRemover
+import io.github.ertyio.suiterol.features.playercharacters.application.PcKnowledge
 import io.github.ertyio.suiterol.features.playercharacters.application.PcLinkTies
 import io.github.ertyio.suiterol.features.playercharacters.application.PcNotFound
 import io.github.ertyio.suiterol.features.playercharacters.application.PcOrganizationNames
@@ -279,9 +280,22 @@ class PcUseCasesTest {
     }
 
     private val deletionLinks = RecordingDeletionLinks()
+    private val knowledge = RecordingPcKnowledge()
     private val removedDocuments = mutableListOf<Uuid>()
-    private val delete = DeletePc(repository, deletionLinks, PcDocumentRemover { removedDocuments += it }, transactions)
-    private val deletionImpact = PcDeletionImpact(repository, deletionLinks)
+    private val delete =
+        DeletePc(repository, deletionLinks, knowledge, PcDocumentRemover { removedDocuments += it }, transactions)
+    private val deletionImpact = PcDeletionImpact(repository, deletionLinks, knowledge)
+
+    @Test
+    fun `deleting deletes the copies of common knowledge and the impact counts them`() {
+        val id = create(NewPc("Kael")).id
+        knowledge.copies[id] = 3
+        assertEquals(3, deletionImpact(id).copies)
+        delete(id)
+        assertEquals(listOf(id), knowledge.removed)
+        assertFailsWith<PcNotFound> { delete(id) }
+        assertEquals(listOf(id), knowledge.removed)
+    }
 
     @Test
     fun `deleting removes the row, its links and its search document, and unknown ids fail`() {
@@ -314,5 +328,16 @@ private class RecordingDeletionLinks : PcDeletionLinks {
 
     override fun removeAll(entityId: Uuid) {
         removed += entityId
+    }
+}
+
+private class RecordingPcKnowledge : PcKnowledge {
+    val copies = mutableMapOf<Uuid, Int>()
+    val removed = mutableListOf<Uuid>()
+
+    override fun copiesOf(pcId: Uuid): Int = copies[pcId] ?: 0
+
+    override fun pcRemoved(pcId: Uuid) {
+        removed += pcId
     }
 }

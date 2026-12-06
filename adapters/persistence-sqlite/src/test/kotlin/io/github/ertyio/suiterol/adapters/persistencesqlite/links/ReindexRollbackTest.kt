@@ -18,6 +18,7 @@ import io.github.ertyio.suiterol.features.links.application.RemoveMember
 import io.github.ertyio.suiterol.features.organizations.application.CreateOrganization
 import io.github.ertyio.suiterol.features.organizations.application.NewOrganization
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationChanges
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationCommonKnowledge
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationRenamed
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationSearchIndexer
 import io.github.ertyio.suiterol.features.organizations.application.UpdateOrganization
@@ -89,6 +90,7 @@ class ReindexRollbackTest {
                 CreateOrganization(
                     organizations,
                     indexer,
+                    NoBlock,
                     OrganizationTextMentions {
                         _,
                         _,
@@ -104,6 +106,7 @@ class ReindexRollbackTest {
                 UpdateOrganization(
                     organizations,
                     indexer,
+                    NoBlock,
                     OrganizationRenamed { error("reindex failed") },
                     OrganizationTextMentions { _, _, text -> text },
                     OrganizationEntityRenamed {},
@@ -117,4 +120,10 @@ class ReindexRollbackTest {
 
             assertEquals("Gremio", organizations.find(created.id)?.name)
         }
+
+    private object NoBlock : OrganizationCommonKnowledge {
+        override fun text(id: Uuid): String? = null
+
+        override fun emphasis(id: Uuid): String? = null
+    }
 }

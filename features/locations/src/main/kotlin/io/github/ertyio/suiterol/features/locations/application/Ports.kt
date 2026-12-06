@@ -74,3 +74,36 @@ fun interface TextMentions {
 fun interface EntityRenamed {
     fun renamed(entityId: Uuid)
 }
+
+/**
+ * The common knowledge block of a location, read for its search document so that no write drops it from the
+ * index; wired to `knowledge` in `apps/api` (ADR-0002, spec 008 FR-019).
+ */
+interface LocationCommonKnowledge {
+    /** The Markdown of the block of [id], or null when there is none. */
+    fun text(id: Uuid): String?
+
+    /** The plain text of the bold spans of the block of [id], or null when there is none. */
+    fun emphasis(id: Uuid): String?
+}
+
+/**
+ * What deleting a location does to the common knowledge copies; wired to `knowledge` in `apps/api` (spec 008 FR-010,
+ * FR-020).
+ */
+interface LocationKnowledge {
+    /** How many PCs keep a copy of the block of [id]. */
+    fun copiesKept(id: Uuid): Int
+
+    /** Deletes the block of [id] and keeps its copies, which store [lastName] from now on. */
+    fun sourceRemoved(
+        id: Uuid,
+        lastName: String,
+    )
+}
+
+/** The search document of [location] with its block read through [knowledge]. */
+internal fun searchDocumentOf(
+    location: Location,
+    knowledge: LocationCommonKnowledge,
+): SearchDocument = location.toSearchDocument(knowledge.text(location.id), knowledge.emphasis(location.id))

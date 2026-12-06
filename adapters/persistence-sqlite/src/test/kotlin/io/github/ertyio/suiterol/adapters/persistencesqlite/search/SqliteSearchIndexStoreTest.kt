@@ -192,4 +192,45 @@ class SqliteSearchIndexStoreTest {
             val hits = store.find(prefix("tesoro"), setOf("name", "disambiguator"), 2)
             assertEquals(setOf(bold, bran), hits.map { it.ref }.toSet())
         }
+
+    @Test
+    fun `a result matching only in a block is weak and comes last, before the limit`() =
+        withStore { store ->
+            repeat(3) {
+                index(
+                    store,
+                    EntityType.ORGANIZATION,
+                    "name" to "Gremio $it",
+                    "commonKnowledge" to "saben del faro",
+                )
+            }
+            val bold =
+                index(
+                    store,
+                    EntityType.LOCATION,
+                    "name" to "Puerto",
+                    "commonKnowledge" to "el faro viejo",
+                    "commonKnowledgeEmphasis" to "faro",
+                )
+            val described = index(store, EntityType.LOCATION, "name" to "Cabo", "description" to "un faro lejano")
+            val nameOnly = setOf("name", "disambiguator")
+            val hits = store.find(prefix("faro"), nameOnly, 2)
+            assertEquals(setOf(bold, described), hits.map { it.ref }.toSet())
+            assertEquals(listOf(false, false), hits.map { it.weak })
+            val all = store.find(prefix("faro"), nameOnly, 10)
+            assertEquals(listOf(false, false, true, true, true), all.map { it.weak })
+            assertEquals("commonKnowledge", all.last().field)
+            val boldHit = all.single { it.ref == bold }
+            assertEquals("commonKnowledge", boldHit.field)
+        }
+
+    @Test
+    fun `an information text and a class block are both weak`() =
+        withStore { store ->
+            val note = index(store, EntityType.INFORMATION, "text" to "el faro")
+            val trade = index(store, EntityType.CHARACTER_CLASS, "name" to "Farero", "commonKnowledge" to "el faro")
+            val hits = store.find(prefix("faro"), setOf("name"), 10)
+            assertEquals(setOf(note, trade), hits.map { it.ref }.toSet())
+            assertEquals(listOf(true, true), hits.map { it.weak })
+        }
 }

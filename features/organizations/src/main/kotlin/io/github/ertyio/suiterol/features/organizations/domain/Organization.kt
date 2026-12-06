@@ -22,8 +22,15 @@ data class Organization(
 ) {
     fun toRef(): OrganizationRef = OrganizationRef(id, name, disambiguator)
 
-    /** The search document: name, disambiguator, description, tags and the secret part (FR-019, FR-020). */
-    fun toSearchDocument(): SearchDocument =
+    /**
+     * The search document: name, disambiguator, description, tags and the secret part, and, when the organization has a
+     * block, its Markdown [commonKnowledge] and the plain text of its bold spans [commonKnowledgeEmphasis]
+     * (spec 008 FR-019).
+     */
+    fun toSearchDocument(
+        commonKnowledge: String? = null,
+        commonKnowledgeEmphasis: String? = null,
+    ): SearchDocument =
         SearchDocument(
             EntityRef(EntityType.ORGANIZATION, id),
             buildList {
@@ -32,6 +39,12 @@ data class Organization(
                 description?.let { add(SearchField("description", it, secret = false, markdown = true)) }
                 if (types.isNotEmpty()) add(SearchField("tags", types.joinToString(", "), secret = false))
                 secret?.let { add(SearchField("secret", it, secret = true, markdown = true)) }
+                commonKnowledge?.takeIf { it.isNotBlank() }?.let {
+                    add(SearchField("commonKnowledge", it, secret = false, markdown = true))
+                }
+                commonKnowledgeEmphasis?.takeIf { it.isNotBlank() }?.let {
+                    add(SearchField("commonKnowledgeEmphasis", it, secret = false))
+                }
             },
         )
 }

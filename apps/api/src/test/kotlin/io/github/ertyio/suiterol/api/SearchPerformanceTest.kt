@@ -14,10 +14,12 @@ import io.github.ertyio.suiterol.features.organizations.application.NewOrganizat
 import io.github.ertyio.suiterol.features.playercharacters.application.NewPc
 import io.github.ertyio.suiterol.rest.AppInfo
 import io.github.ertyio.suiterol.rest.CampaignServices
+import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
+import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
@@ -44,6 +46,10 @@ import kotlin.uuid.Uuid
  * 200 information items mention one NPC), a name-only suggestion query, the view filtered by the most mentioned
  * entity, and the rename of that entity, which rewrites the 200 texts and must answer in under 1 s. Deleting an NPC
  * mentioned in 200 texts and linked to 50 locations must also answer in under 1 s (T04).
+ *
+ * Spec 008 NFR-004 adds 500 classes, a common knowledge block on every fifth organization, location and class (with
+ * a mention each), a search over the block text, giving one block to 50 PCs, and reading a PC with 30 copies; each
+ * answers in under 300 ms.
  */
 class SearchPerformanceTest {
     private val perType = 500
@@ -172,6 +178,7 @@ class SearchPerformanceTest {
     private val pcs = mutableListOf<Uuid>()
     private val organizations = mutableListOf<Uuid>()
     private val information = mutableListOf<Uuid>()
+    private val characterClasses = mutableListOf<Uuid>()
 
     private fun seedEntities(
         services: CampaignServices,
@@ -196,6 +203,18 @@ class SearchPerformanceTest {
         val newOrganization = NewOrganization(kind, description = "Comercio", types = listOf("gremio"))
         organizations += services.organizations.create(newOrganization).id
         seedInformation(services, i, npc.id)
+        characterClasses += services.characterClasses.create("Oficio $i").id
+        if (i % BLOCK_EVERY == 0) seedBlocks(services, i, npc.id)
+    }
+
+    /** A block on the organization, the location and the class of index [i], each mentioning the NPC [npc]. */
+    private fun seedBlocks(
+        services: CampaignServices,
+        i: Int,
+        npc: Uuid,
+    ) {
+        val text = "Los marineros marcan el **faro** número $i, como ${mention(nameOf(given, i), npc)}"
+        listOf(organizations[i], locations[i], characterClasses[i]).forEach { services.knowledge.saveBlock(it, text) }
     }
 
     private fun seedInformation(
@@ -229,6 +248,9 @@ class SearchPerformanceTest {
                 Query("filtered by type", "elira", listOf("NPC", "PC")),
                 Query("secret part", "tesoro faro"),
                 Query("information text", "mapas faro"),
+                Query("block text", "marineros marcan"),
+                Query("block bold span", "faro", listOf("ORGANIZATION", "LOCATION", "CHARACTER_CLASS")),
+                Query("class by name", "oficio", listOf("CHARACTER_CLASS")),
                 Query("information filtered by type", "mapas", listOf("INFORMATION")),
                 Query("mention suggestions", "eli", extra = mapOf("match" to "names", "limit" to "8")),
                 Query(
@@ -301,6 +323,8 @@ class SearchPerformanceTest {
             }
             var round = 0
             median(RENAME) { rename(round++) }
+
+            medians += knowledgeMedians(client, composition, campaign)
         }
         // The deletion turns the 200 mentions into text and removes the 50 links; each run deletes a new NPC
         // prepared outside the measured time and outside the application block, whose coroutine test has a time limit.
@@ -314,6 +338,60 @@ class SearchPerformanceTest {
             val limit = if (name == RENAME || name == DELETION) RENAME_LIMIT else LIMIT
             assertTrue(millis.milliseconds < limit, "the query '$name' took a median of $millis ms (limit $limit)")
         }
+    }
+
+    /**
+     * Spec 008 NFR-004: giving one block to 50 PCs (the block changes before each run, outside the time, so every
+     * copy is written) and reading the common knowledge of a PC with 30 copies; the median of each, in ms.
+     */
+    private suspend fun knowledgeMedians(
+        client: HttpClient,
+        composition: Composition,
+        campaign: CampaignId,
+    ): Map<String, Long> {
+        val source = organizations[0]
+        val copied = pcs.take(PCS_OF_ONE_BLOCK)
+        var version = 0
+        val copyTimes =
+            List(WARM_UP_RUNS + RUNS) {
+                val text = "Texto ${version++} del gremio"
+                composition.inCampaign(campaign) { services -> services.knowledge.saveBlock(source, text) }
+                measureTime { copyBlock(client, campaign, source, copied) }.inWholeMilliseconds
+            }.drop(WARM_UP_RUNS).sorted()
+        val reader = pcs[PCS_OF_ONE_BLOCK]
+        val sources =
+            listOf(organizations, locations, characterClasses).flatMap { all ->
+                all.filterIndexed { i, _ -> i % BLOCK_EVERY == 0 }.take(COPIES_OF_ONE_PC / 3)
+            }
+        composition.inCampaign(campaign) { services ->
+            sources.forEach { services.knowledge.copyToPcs(it, listOf(reader)).source }
+        }
+
+        suspend fun read() {
+            val response = client.get("/api/campaigns/$campaign/player-characters/$reader/common-knowledge")
+            assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
+            assertTrue(response.bodyAsText().length > 2 * COPIES_OF_ONE_PC)
+        }
+        repeat(WARM_UP_RUNS) { read() }
+        val readTimes = List(RUNS) { measureTime { read() }.inWholeMilliseconds }.sorted()
+        return mapOf(
+            COPY to (copyTimes[RUNS / 2 - 1] + copyTimes[RUNS / 2]) / 2,
+            READ to (readTimes[RUNS / 2 - 1] + readTimes[RUNS / 2]) / 2,
+        )
+    }
+
+    private suspend fun copyBlock(
+        client: HttpClient,
+        campaign: CampaignId,
+        source: Uuid,
+        copied: List<Uuid>,
+    ) {
+        val response =
+            client.post("/api/campaigns/$campaign/common-knowledge/copies") {
+                contentType(ContentType.Application.Json)
+                setBody("""{"sourceId":"$source","pcIds":[${copied.joinToString(",") { "\"$it\"" }}]}""")
+            }
+        assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
     }
 
     /** NPCs that 200 information items mention and that frequent 50 locations, one per run of the deletion. */
@@ -366,6 +444,11 @@ class SearchPerformanceTest {
         val RENAME_LIMIT = 1000.milliseconds
         const val RENAME = "rename of an entity mentioned in 200 texts"
         const val DELETION = "deletion of an NPC mentioned in 200 texts and linked to 50 locations"
+        const val COPY = "copy of one block to 50 PCs"
+        const val READ = "read of a PC with 30 copies"
+        const val BLOCK_EVERY = 5
+        const val PCS_OF_ONE_BLOCK = 50
+        const val COPIES_OF_ONE_PC = 30
         const val LINKS_OF_ONE = 50
         const val MENTIONS_OF_ONE = 200
         const val BATCH = 10

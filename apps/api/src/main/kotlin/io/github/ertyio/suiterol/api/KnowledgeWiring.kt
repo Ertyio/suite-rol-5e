@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.api
+
+import io.github.ertyio.suiterol.adapters.markdown.MarkdownPlainText
+import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
+import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDeletionImpact
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDeletionLinks
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDocumentRemover
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassLinkTies
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassRepository
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassSearchIndexer
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassUseCases
+import io.github.ertyio.suiterol.features.characterclasses.application.CreateCharacterClass
+import io.github.ertyio.suiterol.features.characterclasses.application.DeleteCharacterClass
+import io.github.ertyio.suiterol.features.characterclasses.application.GetCharacterClass
+import io.github.ertyio.suiterol.features.characterclasses.application.ListCharacterClasses
+import io.github.ertyio.suiterol.features.characterclasses.application.RenameCharacterClass
+import io.github.ertyio.suiterol.features.knowledge.application.BlockStore
+import io.github.ertyio.suiterol.features.knowledge.application.CopiesKept
+import io.github.ertyio.suiterol.features.knowledge.application.CopiesOf
+import io.github.ertyio.suiterol.features.knowledge.application.CopyToPcs
+import io.github.ertyio.suiterol.features.knowledge.application.GetBlock
+import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeDirectory
+import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeRepository
+import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeUseCases
+import io.github.ertyio.suiterol.features.knowledge.application.PcCommonKnowledge
+import io.github.ertyio.suiterol.features.knowledge.application.PcKnowledgeSources
+import io.github.ertyio.suiterol.features.knowledge.application.PcRemoved
+import io.github.ertyio.suiterol.features.knowledge.application.PcSources
+import io.github.ertyio.suiterol.features.knowledge.application.RemoveCopy
+import io.github.ertyio.suiterol.features.knowledge.application.RewriteBlockText
+import io.github.ertyio.suiterol.features.knowledge.application.SaveBlock
+import io.github.ertyio.suiterol.features.knowledge.application.SourceReindex
+import io.github.ertyio.suiterol.features.knowledge.application.SourceRemoved
+import io.github.ertyio.suiterol.features.knowledge.application.UpdatePcClasses
+import io.github.ertyio.suiterol.features.knowledge.domain.BLOCK_SOURCE_TYPES
+import kotlin.time.Clock
+import kotlin.uuid.Uuid
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassCommonKnowledge as ClassBlockText
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassKnowledge as ClassKnowledge
+import io.github.ertyio.suiterol.features.characterclasses.application.EntityRenamed as ClassEntityRenamed
+import io.github.ertyio.suiterol.features.knowledge.application.TextMentions as KnowledgeTextMentions
+import io.github.ertyio.suiterol.features.locations.application.LocationCommonKnowledge as LocationBlockText
+import io.github.ertyio.suiterol.features.locations.application.LocationKnowledge as LocationKnowledgeCalls
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationCommonKnowledge as OrganizationBlockText
+import io.github.ertyio.suiterol.features.organizations.application.OrganizationKnowledge as OrganizationKnowledgeCalls
+import io.github.ertyio.suiterol.features.playercharacters.application.PcKnowledge as PcKnowledgeCalls
+
+/**
+ * The block of a source as its search document reads it (spec 008 FR-019): the Markdown and the plain text of its bold
+ * spans. One class serves the three sources, which each declare the same port (ADR-0002: no feature imports another).
+ */
+internal class BlockSearchText(
+    private val blocks: BlockStore,
+    private val plainText: MarkdownPlainText,
+) : OrganizationBlockText,
+    LocationBlockText,
+    ClassBlockText {
+    override fun text(id: Uuid): String? = blocks.findBlock(id)?.text
+
+    override fun emphasis(id: Uuid): String? = text(id)?.let(plainText::emphasis)?.takeIf { it.isNotBlank() }
+}
+
+/**
+ * What the deletion of a source does to its block and copies (spec 008 FR-010, FR-020), over the `knowledge` use cases,
+ * read lazily because they are built after the owners.
+ */
+internal class SourceKnowledge(
+    private val knowledgeProvider: () -> KnowledgeUseCases,
+) : OrganizationKnowledgeCalls,
+    LocationKnowledgeCalls,
+    ClassKnowledge {
+    private val knowledge get() = knowledgeProvider()
+
+    override fun copiesKept(id: Uuid): Int = knowledge.copiesKept(id)
+
+    override fun sourceRemoved(
+        id: Uuid,
+        lastName: String,
+    ) = knowledge.sourceRemoved(id, lastName)
+}
+
+/** What the deletion of a PC does to its copies (spec 008 FR-020), over the `knowledge` use cases. */
+internal class PcCopies(
+    private val knowledgeProvider: () -> KnowledgeUseCases,
+) : PcKnowledgeCalls {
+    private val knowledge get() = knowledgeProvider()
+
+    override fun copiesOf(pcId: Uuid): Int = knowledge.copiesOf(pcId)
+
+    override fun pcRemoved(pcId: Uuid) = knowledge.pcRemoved(pcId)
+}
+
+/** The use cases of the classes and trades, with the ports of `links` and `knowledge` already adapted. */
+@Suppress("LongParameterList")
+internal fun classUseCases(
+    repository: CharacterClassRepository,
+    blockText: BlockSearchText,
+    knowledge: SourceKnowledge,
+    indexer: CharacterClassSearchIndexer,
+    entityRenamed: ClassEntityRenamed,
+    links: EntityDeletion,
+    documents: CharacterClassDocumentRemover,
+    transactions: TransactionRunner,
+    clock: Clock,
+): CharacterClassUseCases {
+    val deletionLinks =
+        object : CharacterClassDeletionLinks {
+            override fun ties(entityId: Uuid) =
+                links.impact(entityId).run { CharacterClassLinkTies(roles, mentionedIn) }
+
+            override fun removeAll(entityId: Uuid) = links.removeAll(entityId)
+        }
+    return CharacterClassUseCases(
+        create = CreateCharacterClass(repository, indexer, blockText, transactions, clock),
+        get = GetCharacterClass(repository),
+        list = ListCharacterClasses(repository),
+        rename = RenameCharacterClass(repository, indexer, blockText, entityRenamed, transactions, clock),
+        delete = DeleteCharacterClass(repository, deletionLinks, knowledge, documents, transactions),
+        deletionImpact = CharacterClassDeletionImpact(repository, deletionLinks, knowledge),
+    )
+}
+
+/**
+ * The use cases of the common knowledge blocks and copies. A block is synchronised through [sync] as a text of its
+ * source, whose type is found among the types that can have one; the PC sources are empty until spec 008 T04.
+ */
+@Suppress("LongParameterList")
+internal fun knowledgeUseCases(
+    repository: KnowledgeRepository,
+    describers: Map<EntityType, EntityDescriber>,
+    reindex: SourceReindex,
+    sync: (EntityType, Uuid, MentionField, String?) -> String?,
+    transactions: TransactionRunner,
+    clock: Clock,
+): KnowledgeUseCases {
+    val directory = KnowledgeDirectory { id -> EntityType.entries.firstNotNullOfOrNull { describers[it]?.summary(id) } }
+    val mentions =
+        KnowledgeTextMentions { id, field, text ->
+            val type = BLOCK_SOURCE_TYPES.firstOrNull { describers[it]?.summary(id) != null }
+            if (type == null) text else sync(type, id, field, text)
+        }
+    val sources = PcKnowledgeSources { PcSources(emptyList(), emptyList(), emptyList()) }
+    val pcView = PcCommonKnowledge(repository, directory, sources)
+    return KnowledgeUseCases(
+        saveBlock = SaveBlock(repository, directory, mentions, reindex, transactions, clock),
+        getBlock = GetBlock(repository, directory),
+        copyToPcs = CopyToPcs(repository, directory, transactions, clock),
+        updatePcClasses = UpdatePcClasses(repository, directory, sources, pcView, transactions, clock),
+        pcCommonKnowledge = pcView,
+        removeCopy = RemoveCopy(repository, directory, transactions),
+        rewriteBlockText = RewriteBlockText(repository, reindex, transactions),
+        sourceRemoved = SourceRemoved(repository, mentions, transactions),
+        pcRemoved = PcRemoved(repository, transactions),
+        copiesKept = CopiesKept(repository),
+        copiesOf = CopiesOf(repository),
+    )
+}

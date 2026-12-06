@@ -45,31 +45,39 @@ fun interface OrganizationDocumentRemover {
 data class OrganizationImpact(
     val name: String,
     val ties: OrganizationLinkTies,
+    /** How many PCs keep a copy of the block, which survives the deletion (spec 008 FR-020). */
+    val copiesKept: Int,
 )
 
 /** FR-011: the counts the deletion dialog shows. */
 class OrganizationDeletionImpact(
     private val repository: OrganizationRepository,
     private val links: OrganizationDeletionLinks,
+    private val knowledge: OrganizationKnowledge,
 ) {
     /** Reads only. Throws [OrganizationNotFound]. */
     operator fun invoke(id: Uuid): OrganizationImpact {
         val organization = repository.find(id) ?: throw OrganizationNotFound(id)
-        return OrganizationImpact(organization.name, links.ties(id))
+        return OrganizationImpact(organization.name, links.ties(id), knowledge.copiesKept(id))
     }
 }
 
-/** FR-012: deletes the organization, its links, its mentions (turned into text) and its search document, atomically. */
+/**
+ * FR-012: deletes the organization, its block (the copies stay), its links, its mentions (turned into text) and its
+ * search document, atomically.
+ */
 class DeleteOrganization(
     private val repository: OrganizationRepository,
     private val links: OrganizationDeletionLinks,
+    private val knowledge: OrganizationKnowledge,
     private val documents: OrganizationDocumentRemover,
     private val transactions: TransactionRunner,
 ) {
     /** Throws [OrganizationNotFound]; nothing changes then. */
     operator fun invoke(id: Uuid) {
         transactions.inTransaction {
-            repository.find(id) ?: throw OrganizationNotFound(id)
+            val organization = repository.find(id) ?: throw OrganizationNotFound(id)
+            knowledge.sourceRemoved(id, organization.name)
             links.removeAll(id)
             repository.delete(id)
             documents.remove(id)

@@ -10,6 +10,7 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorag
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRunner
 import io.github.ertyio.suiterol.adapters.persistencesqlite.characterclasses.SqliteCharacterClassRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.information.SqliteInfoItemRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.knowledge.SqliteKnowledgeRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.links.SqliteLinkRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.locations.SqliteLocationRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.npcs.SqliteNpcRepository
@@ -31,8 +32,10 @@ import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
-import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassCommonKnowledge
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDescriber
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDocumentRemover
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassSearchIndexer
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassUseCases
 import io.github.ertyio.suiterol.features.information.application.AboutLinks
 import io.github.ertyio.suiterol.features.information.application.CreateInfoItem
 import io.github.ertyio.suiterol.features.information.application.DeleteInfoItem
@@ -48,6 +51,9 @@ import io.github.ertyio.suiterol.features.information.application.ListInfoItems
 import io.github.ertyio.suiterol.features.information.application.RewriteInfoText
 import io.github.ertyio.suiterol.features.information.application.UnlinkAbout
 import io.github.ertyio.suiterol.features.information.application.UpdateInfoItem
+import io.github.ertyio.suiterol.features.knowledge.application.BlockStore
+import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeUseCases
+import io.github.ertyio.suiterol.features.knowledge.application.SourceReindex
 import io.github.ertyio.suiterol.features.links.application.AboutSources
 import io.github.ertyio.suiterol.features.links.application.AboutTargets
 import io.github.ertyio.suiterol.features.links.application.AddAbout
@@ -162,6 +168,7 @@ import io.github.ertyio.suiterol.rest.CampaignUseCases
 import java.nio.file.Path
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
+import io.github.ertyio.suiterol.features.characterclasses.application.EntityRenamed as ClassEntityRenamed
 import io.github.ertyio.suiterol.features.information.application.EntityRenamed as InfoEntityRenamed
 import io.github.ertyio.suiterol.features.information.application.TextMentions as InfoTextMentions
 import io.github.ertyio.suiterol.features.locations.application.EntityRenamed as LocationEntityRenamed
@@ -199,6 +206,7 @@ class Composition(
                         EntityType.PC to SqlitePcRepository(connection.database).count(),
                         EntityType.ORGANIZATION to SqliteOrganizationRepository(connection.database).count(),
                         EntityType.INFORMATION to SqliteInfoItemRepository(connection.database).count(),
+                        EntityType.CHARACTER_CLASS to SqliteCharacterClassRepository(connection.database).count(),
                     )
                 }
         }
@@ -301,13 +309,6 @@ private fun frequentedLocationNames(
         emptyList()
     }
 
-/** No class has a block until spec 008 T03 wires `knowledge`. */
-private object NoClassKnowledge : CharacterClassCommonKnowledge {
-    override fun text(id: Uuid): String? = null
-
-    override fun emphasis(id: Uuid): String? = null
-}
-
 /** One describer per entity type, each with the repository and ports it needs. */
 @Suppress("LongParameterList")
 private fun describersOf(
@@ -318,17 +319,18 @@ private fun describersOf(
     infoItemRepository: SqliteInfoItemRepository,
     characterClassRepository: SqliteCharacterClassRepository,
     plainText: MarkdownPlainText,
+    blockText: BlockSearchText,
     frequentedNames: FrequentedLocationNames,
     npcOrganizationNames: MemberOrganizationNames,
     pcOrganizationNames: PcOrganizationNames,
 ): Map<EntityType, EntityDescriber> =
     listOf<EntityDescriber>(
         NpcDescriber(npcRepository, frequentedNames, npcOrganizationNames),
-        LocationDescriber(locationRepository),
+        LocationDescriber(locationRepository, blockText),
         PcDescriber(pcRepository, pcOrganizationNames),
-        OrganizationDescriber(organizationRepository),
+        OrganizationDescriber(organizationRepository, blockText),
         InfoItemDescriber(infoItemRepository, plainText),
-        CharacterClassDescriber(characterClassRepository, NoClassKnowledge),
+        CharacterClassDescriber(characterClassRepository, blockText),
     ).associateBy { it.type }
 
 /** The organizations a member belongs to, as search text: "Name Disambiguator", each once (FR-022). */
@@ -361,6 +363,10 @@ private class CampaignWiring(
     private val infoItemRepository = SqliteInfoItemRepository(connection.database)
     private val characterClassRepository = SqliteCharacterClassRepository(connection.database)
     private val linkRepository = SqliteLinkRepository(connection.database)
+    private val knowledgeRepository = SqliteKnowledgeRepository(connection.database)
+    private val blockText = BlockSearchText(knowledgeRepository, plainText)
+    private val sourceKnowledge = SourceKnowledge { knowledge }
+    private val pcCopies = PcCopies { knowledge }
     private val frequentedNames = FrequentedLocationNames { npcId -> frequentedLocationNames(links, npcId) }
     private val npcOrganizationNames = MemberOrganizationNames { organizationNames(links, it) }
     private val pcOrganizationNames = PcOrganizationNames { organizationNames(links, it) }
@@ -373,6 +379,7 @@ private class CampaignWiring(
             infoItemRepository,
             characterClassRepository,
             plainText,
+            blockText,
             frequentedNames,
             npcOrganizationNames,
             pcOrganizationNames,
@@ -422,6 +429,7 @@ private class CampaignWiring(
             pcRepository,
             organizationRepository,
             infoItemRepository,
+            knowledgeRepository,
         )
 
     override val search = SearchEntities(searchStore, resultSummaries())
@@ -431,6 +439,27 @@ private class CampaignWiring(
     override val playerCharacters: PcUseCases = pcUseCases(clock)
     override val organizations: OrganizationUseCases = organizationUseCases(clock)
     override val information: InformationUseCases = informationUseCases(clock)
+    override val characterClasses: CharacterClassUseCases =
+        classUseCases(
+            characterClassRepository,
+            blockText,
+            sourceKnowledge,
+            CharacterClassSearchIndexer(indexEntity),
+            ClassEntityRenamed { renamed(EntityType.CHARACTER_CLASS, it) },
+            deletion(EntityType.CHARACTER_CLASS),
+            CharacterClassDocumentRemover(remover(EntityType.CHARACTER_CLASS)),
+            transactions,
+            clock,
+        )
+    override val knowledge: KnowledgeUseCases =
+        knowledgeUseCases(
+            knowledgeRepository,
+            describers,
+            SourceReindex { reindexer.reindex(it) },
+            { type, id, field, text -> sync(type, id, field, text) },
+            transactions,
+            clock,
+        )
     override val mentionedIn = MentionedIn(linkRepository, directory)
     override val findEntity = FindEntity(directory)
 
@@ -455,13 +484,14 @@ private class CampaignWiring(
         val mentions = LocationTextMentions { id, field, text -> sync(EntityType.LOCATION, id, field, text) }
         val entityRenamed = LocationEntityRenamed { renamed(EntityType.LOCATION, it) }
         return LocationUseCases(
-            create = CreateLocation(locationRepository, indexer, mentions, transactions, clock),
+            create = CreateLocation(locationRepository, indexer, blockText, mentions, transactions, clock),
             get = GetLocation(locationRepository),
             tree = LocationTreeUseCase(locationRepository),
             update =
                 UpdateLocation(
                     locationRepository,
                     indexer,
+                    blockText,
                     mentions,
                     entityRenamed,
                     transactions,
@@ -470,16 +500,17 @@ private class CampaignWiring(
                 ),
             typeSuggestions = SuggestLocationTypes(locationRepository),
             descendantsOf = DescendantsOf(locationRepository),
-            rewriteText = RewriteLocationText(locationRepository, indexer, transactions),
+            rewriteText = RewriteLocationText(locationRepository, indexer, blockText, transactions),
             delete =
                 DeleteLocation(
                     locationRepository,
                     locationLinks,
+                    sourceKnowledge,
                     LocationDocumentRemover(remover(EntityType.LOCATION)),
                     reindexNpcs,
                     transactions,
                 ),
-            deletionImpact = LocationDeletionImpact(locationRepository, locationLinks),
+            deletionImpact = LocationDeletionImpact(locationRepository, locationLinks, sourceKnowledge),
         )
     }
 
@@ -572,8 +603,15 @@ private class CampaignWiring(
             list = ListPcs(pcRepository),
             update = UpdatePc(pcRepository, indexer, pcOrganizationNames, mentions, entityRenamed, transactions, clock),
             rewriteText = RewritePcText(pcRepository, indexer, pcOrganizationNames, transactions),
-            delete = DeletePc(pcRepository, deletionLinks, PcDocumentRemover(remover(EntityType.PC)), transactions),
-            deletionImpact = PcDeletionImpact(pcRepository, deletionLinks),
+            delete =
+                DeletePc(
+                    pcRepository,
+                    deletionLinks,
+                    pcCopies,
+                    PcDocumentRemover(remover(EntityType.PC)),
+                    transactions,
+                ),
+            deletionImpact = PcDeletionImpact(pcRepository, deletionLinks, pcCopies),
         )
     }
 
@@ -603,13 +641,14 @@ private class CampaignWiring(
                 override fun removeAll(entityId: Uuid) = deletion(EntityType.ORGANIZATION).removeAll(entityId)
             }
         return OrganizationUseCases(
-            create = CreateOrganization(organizationRepository, indexer, mentions, transactions, clock),
+            create = CreateOrganization(organizationRepository, indexer, blockText, mentions, transactions, clock),
             get = GetOrganization(organizationRepository),
             list = ListOrganizations(organizationRepository),
             update =
                 UpdateOrganization(
                     organizationRepository,
                     indexer,
+                    blockText,
                     reindexMembers,
                     mentions,
                     entityRenamed,
@@ -617,15 +656,16 @@ private class CampaignWiring(
                     clock,
                 ),
             typeSuggestions = SuggestOrganizationTypes(organizationRepository),
-            rewriteText = RewriteOrganizationText(organizationRepository, indexer, transactions),
+            rewriteText = RewriteOrganizationText(organizationRepository, indexer, blockText, transactions),
             delete =
                 DeleteOrganization(
                     organizationRepository,
                     deletionLinks,
+                    sourceKnowledge,
                     OrganizationDocumentRemover(remover(EntityType.ORGANIZATION)),
                     transactions,
                 ),
-            deletionImpact = OrganizationDeletionImpact(organizationRepository, deletionLinks),
+            deletionImpact = OrganizationDeletionImpact(organizationRepository, deletionLinks, sourceKnowledge),
         )
     }
 
@@ -676,7 +716,7 @@ private class CampaignWiring(
 }
 
 /** The link counts and the link removal of `links` for one entity type; every owner adapts them to its own types. */
-private class EntityDeletion(
+internal class EntityDeletion(
     private val type: EntityType,
     private val counts: LinkCounts,
     private val removal: RemoveEntityLinks,
@@ -717,13 +757,14 @@ private class LinkedAbout(
     override fun itemsAbout(entityId: Uuid) = links.aboutSources(entityId)
 }
 
-/** The repositories of the five owners of long texts, for reading them. */
+/** The repositories of the owners of long texts (five entities and the common knowledge blocks), for reading them. */
 private class TextRepositories(
     val npcs: SqliteNpcRepository,
     val locations: SqliteLocationRepository,
     val pcs: SqlitePcRepository,
     val organizations: SqliteOrganizationRepository,
     val information: SqliteInfoItemRepository,
+    val blocks: BlockStore,
 )
 
 /**
@@ -735,6 +776,16 @@ private class OwnedTexts(
     private val repositories: TextRepositories,
 ) : MentionedTexts {
     override fun read(
+        source: EntityRef,
+        field: MentionField,
+    ): String? =
+        if (field == MentionField.COMMON_KNOWLEDGE) {
+            repositories.blocks.findBlock(source.id)?.text
+        } else {
+            readOwned(source, field)
+        }
+
+    private fun readOwned(
         source: EntityRef,
         field: MentionField,
     ): String? =
@@ -766,7 +817,7 @@ private class OwnedTexts(
                     ?.takeIf { field == MentionField.TEXT }
             }
 
-            // A class has no text of its own; its block is read in spec 008 T03.
+            // A class has no text of its own: its block is read above.
             EntityType.CHARACTER_CLASS -> {
                 null
             }
@@ -790,13 +841,17 @@ private class OwnedTexts(
         field: MentionField,
         markdown: String,
     ) {
+        if (field == MentionField.COMMON_KNOWLEDGE) {
+            services.knowledge.rewriteBlockText(source.id, markdown)
+            return
+        }
         when (source.type) {
             EntityType.NPC -> services.npcs.rewriteText(source.id, field, markdown)
             EntityType.LOCATION -> services.locations.rewriteText(source.id, field, markdown)
             EntityType.ORGANIZATION -> services.organizations.rewriteText(source.id, field, markdown)
             EntityType.PC -> services.playerCharacters.rewriteText(source.id, field, markdown)
             EntityType.INFORMATION -> services.information.rewriteText(source.id, field, markdown)
-            EntityType.CHARACTER_CLASS -> Unit // Spec 008 T03 writes the block of a class here.
+            EntityType.CHARACTER_CLASS -> Unit // A class has no text of its own: its block is written above.
         }
     }
 }

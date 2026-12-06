@@ -11,6 +11,7 @@ import kotlin.uuid.Uuid
 /** Describes locations to the rest of the system (ADR-0009): summary for lists and the search document. */
 class LocationDescriber(
     private val repository: LocationRepository,
+    private val knowledge: LocationCommonKnowledge,
 ) : EntityDescriber {
     override val type: EntityType = EntityType.LOCATION
 
@@ -24,5 +25,6 @@ class LocationDescriber(
             )
         }
 
-    override fun searchDocument(id: Uuid): SearchDocument? = repository.find(id)?.toSearchDocument()
+    override fun searchDocument(id: Uuid): SearchDocument? =
+        repository.find(id)?.let { searchDocumentOf(it, knowledge) }
 }

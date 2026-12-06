@@ -90,6 +90,8 @@ fun Application.installProblemDetails() {
         pcProblems()
         organizationProblems()
         informationProblems()
+        characterClassProblems()
+        knowledgeProblems()
         exception<Throwable> { call, cause ->
             call.application.environment.log
                 .error("Unhandled exception", cause)
@@ -107,6 +109,7 @@ object ProblemSlug {
     const val LOCATION_CYCLE = "location-cycle"
     const val DELETION_NOT_CONFIRMED = "deletion-not-confirmed"
     const val NOT_FOUND = "not-found"
+    const val NO_COMMON_KNOWLEDGE = "no-common-knowledge"
 }
 
 private suspend fun ApplicationCall.respondValidationFailed(errors: JsonElement) =

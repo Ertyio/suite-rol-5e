@@ -33,11 +33,12 @@ class LocationDeletionTest {
         DeleteLocation(
             world.repository,
             links,
+            world.knowledge,
             LocationDocumentRemover { documents += it },
             world.renamedOrMoved,
             world.transactions,
         )
-    private val impact = LocationDeletionImpact(world.repository, links)
+    private val impact = LocationDeletionImpact(world.repository, links, world.knowledge)
 
     // Costa Rota > Puerto Gris > (Muelle > Almacen, Faro)
     private val coast = world.add("Costa Rota")
@@ -109,6 +110,20 @@ class LocationDeletionTest {
         assertEquals(setOf(port, pier, lighthouse, warehouse), links.removed.toSet())
         assertEquals(links.removed, documents)
         assertEquals(emptyList(), world.renamedOrMoved.ids)
+    }
+
+    @Test
+    fun `every deleted location freezes its last name in its copies and the impact counts the copies kept`() {
+        world.knowledge.copies[port] = 2
+        world.knowledge.copies[warehouse] = 1
+        assertEquals(2, impact(port, ContainedMode.MOVE_UP).copiesKept)
+        assertEquals(3, impact(port, ContainedMode.DELETE).copiesKept)
+        delete(port, ContainedMode.DELETE)
+        assertEquals(
+            listOf(warehouse to "Almacen", pier to "Muelle", lighthouse to "Faro", port to "Puerto Gris").toSet(),
+            world.knowledge.removed.toSet(),
+        )
+        assertEquals(port to "Puerto Gris", world.knowledge.removed.last())
     }
 
     @Test

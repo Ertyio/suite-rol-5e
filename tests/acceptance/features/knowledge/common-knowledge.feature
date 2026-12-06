@@ -18,7 +18,7 @@ Característica: Conocimiento común
 
   # --- Los bloques (FR-008) ---
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Esquema del escenario: Escribir el conocimiento común de una fuente
     Dado que existe el elemento de tipo "<tipo>" "<nombre>"
     Cuando escribo en el conocimiento común del elemento de tipo "<tipo>" "<nombre>" el texto "<texto>"
@@ -35,7 +35,7 @@ Característica: Conocimiento común
       | ubicación      | Puerto Gris        | Todos saben que el faro lleva años apagado    |
       | clase u oficio | Pícaro             | Los ladrones marcan las puertas con un trébol |
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Solo las organizaciones, las ubicaciones y las clases tienen bloque
     Dado que existe el PNJ "Elira"
     Cuando escribo en el conocimiento común del elemento de tipo "PNJ" "Elira" el texto "Sabe demasiado"
@@ -43,7 +43,7 @@ Característica: Conocimiento común
     Cuando consulto el conocimiento común de un elemento desconocido
     Entonces la respuesta tiene el estado 404
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Una mención en un bloque aparece en Mencionada en
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio de la Marea"
@@ -54,7 +54,7 @@ Característica: Conocimiento común
     Entonces la lista de menciones tiene 1 filas
     Y la lista de menciones incluye a "Gremio de la Marea" de tipo "organización" en el conocimiento común
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Vaciar un bloque lo quita
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio de la Marea"
@@ -67,7 +67,7 @@ Característica: Conocimiento común
     Cuando consulto dónde se menciona al elemento de tipo "PNJ" "Elira"
     Entonces la lista de menciones tiene 0 filas
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Un texto en blanco también vacía el bloque
     Dado que existe la organización "Gremio de la Marea"
     Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Algo"
@@ -76,7 +76,7 @@ Característica: Conocimiento común
 
   # --- Los PJs asignados (FR-009) ---
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Escenario: Un bloque sin copias está sin asignar
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -85,7 +85,7 @@ Característica: Conocimiento común
     Cuando consulto el conocimiento común del elemento de tipo "organización" "Gremio de la Marea"
     Entonces la lista "assignees" de la respuesta está vacía
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Escenario: El bloque cuenta los PJs asignados
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -102,7 +102,7 @@ Característica: Conocimiento común
 
   # --- Cambiar o quitar lo que se copió no toca la copia (FR-010, FR-016) ---
 
-  @api @FR-010 @T03 @pending
+  @api @FR-010 @T03
   Escenario: Cambiar el bloque no cambia la copia
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -113,7 +113,7 @@ Característica: Conocimiento común
     Entonces la copia del elemento de tipo "organización" "Gremio de la Marea" tiene el texto con menciones "Los miembros se saludan con tres golpes"
     Y la copia del elemento de tipo "organización" "Gremio de la Marea" está desactualizada
 
-  @api @FR-010 @T03 @pending
+  @api @FR-010 @T03
   Escenario: Vaciar el bloque no cambia la copia ni quita a los asignados
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -125,7 +125,7 @@ Característica: Conocimiento común
     Cuando consulto el conocimiento común del PJ "Kael"
     Entonces la copia del elemento de tipo "organización" "Gremio de la Marea" tiene el texto con menciones "Los miembros se saludan con tres golpes"
 
-  @api @FR-010 @T03 @pending
+  @api @FR-010 @T03
   Escenario: Cambiar la descripción no cambia la copia
     Dado que existe la organización "Gremio de la Marea" con la descripción "Gremio de marineros"
     Y que existe el PJ "Kael"
@@ -136,7 +136,7 @@ Característica: Conocimiento común
     Entonces la copia del elemento de tipo "organización" "Gremio de la Marea" tiene el texto con menciones "Los miembros se saludan con tres golpes"
     Y la copia del elemento de tipo "organización" "Gremio de la Marea" está al día
 
-  @api @FR-016 @T03 @pending
+  @api @FR-016 @T03
   Escenario: Dejar la organización conserva la copia
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -170,7 +170,7 @@ Característica: Conocimiento común
     Y consulto el conocimiento común del PJ "Borin"
     Entonces la copia del elemento de tipo "clase u oficio" "Pícaro" tiene el texto con menciones "Los ladrones marcan las puertas con un trébol"
 
-  @api @FR-010 @FR-016 @T03 @pending
+  @api @FR-010 @FR-016 @T03
   Escenario: Borrar la fuente conserva la copia
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -184,7 +184,7 @@ Característica: Conocimiento común
     Y la copia del elemento de tipo "organización" "Gremio de la Marea" conserva el nombre "Gremio de la Marea" y su fuente ya no existe
     Y la copia del elemento de tipo "organización" "Gremio de la Marea" está al día
 
-  @api @FR-016 @T03 @pending
+  @api @FR-016 @T03
   Escenario: Una copia muestra el nombre actual de su fuente
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -192,11 +192,11 @@ Característica: Conocimiento común
     Y que el PJ "Kael" tiene la copia del conocimiento común del elemento de tipo "organización" "Gremio de la Marea"
     Cuando renombro la organización "Gremio de la Marea" como "Hermandad de la Marea"
     Y consulto el conocimiento común del PJ "Kael"
-    Entonces la copia del elemento de tipo "organización" "Gremio de la Marea" muestra el nombre "Hermandad de la Marea" de su fuente
+    Entonces la copia del elemento de tipo "organización" "Hermandad de la Marea" muestra el nombre "Hermandad de la Marea" de su fuente
 
   # --- Añadir o actualizar copias (FR-011, FR-012) ---
 
-  @api @FR-011 @T03 @pending
+  @api @FR-011 @T03
   Escenario: Añadir el conocimiento común desde la organización del PJ
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -210,7 +210,7 @@ Característica: Conocimiento común
     Y la copia del elemento de tipo "organización" "Gremio de la Marea" tiene el texto con menciones "Los miembros se saludan con tres golpes"
     Y la copia del elemento de tipo "organización" "Gremio de la Marea" está al día
 
-  @api @FR-011 @T03 @pending
+  @api @FR-011 @T03
   Escenario: Actualizar una copia desactualizada
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -224,7 +224,7 @@ Característica: Conocimiento común
     Y la copia del elemento de tipo "organización" "Gremio de la Marea" tiene el texto con menciones "Los miembros se saludan con un silbido"
     Y la copia del elemento de tipo "organización" "Gremio de la Marea" está al día
 
-  @api @FR-011 @T03 @pending
+  @api @FR-011 @T03
   Escenario: Actualizar una copia que ya está al día no cambia nada
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -238,7 +238,7 @@ Característica: Conocimiento común
     Entonces la lista "copies" de la respuesta tiene 1 elementos
     Y la hora de la copia del elemento de tipo "organización" "Gremio de la Marea" no ha cambiado
 
-  @api @FR-011 @T03 @pending
+  @api @FR-011 @T03
   Escenario: No se copia desde una fuente sin conocimiento común
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -248,7 +248,7 @@ Característica: Conocimiento común
     Cuando consulto el conocimiento común del PJ "Kael"
     Entonces la lista "copies" de la respuesta está vacía
 
-  @api @FR-011 @T03 @pending
+  @api @FR-011 @T03
   Escenario: Un PJ desconocido no cambia nada
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -258,7 +258,7 @@ Característica: Conocimiento común
     Cuando consulto el conocimiento común del PJ "Kael"
     Entonces la lista "copies" de la respuesta está vacía
 
-  @api @FR-011 @T03 @pending
+  @api @FR-011 @T03
   Escenario: Una fuente desconocida no crea copias
     Dado que existe el PJ "Kael"
     Cuando actualizo el conocimiento común de un elemento desconocido para el PJ "Kael"
@@ -351,7 +351,7 @@ Característica: Conocimiento común
 
   # --- Dar el conocimiento a varios PJs (FR-014) ---
 
-  @api @FR-014 @T03 @pending
+  @api @FR-014 @T03
   Escenario: Actualizar el conocimiento común de los PJs activos
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -366,7 +366,7 @@ Característica: Conocimiento común
     Cuando consulto el conocimiento común del PJ "Lyra"
     Entonces la lista "copies" de la respuesta está vacía
 
-  @api @FR-014 @T03 @pending
+  @api @FR-014 @T03
   Escenario: Un PJ inactivo puede recibirlo a mano
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Lyra" inactivo
@@ -375,7 +375,7 @@ Característica: Conocimiento común
     Entonces la respuesta tiene el estado 200
     Y el PJ "Lyra" figura en el bloque como "Al día"
 
-  @api @FR-014 @T03 @pending
+  @api @FR-014 @T03
   Escenario: Un PJ activado después no lo recibe
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -388,7 +388,7 @@ Característica: Conocimiento común
     Cuando consulto el conocimiento común del elemento de tipo "organización" "Gremio de la Marea"
     Entonces la lista "assignees" de la respuesta tiene 1 elementos
 
-  @api @FR-014 @T03 @pending
+  @api @FR-014 @T03
   Escenario: Dejar un PJ sin marcar no quita su copia
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -417,7 +417,7 @@ Característica: Conocimiento común
 
   # --- Desactualizado (FR-015) ---
 
-  @api @FR-015 @T03 @pending
+  @api @FR-015 @T03
   Escenario: Una copia distinta del bloque está desactualizada
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -432,7 +432,7 @@ Característica: Conocimiento común
     Y consulto el conocimiento común del PJ "Kael"
     Entonces la copia del elemento de tipo "organización" "Gremio de la Marea" está al día
 
-  @api @FR-015 @T03 @pending
+  @api @FR-015 @T03
   Escenario: Una copia sin bloque no está desactualizada
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -442,7 +442,7 @@ Característica: Conocimiento común
     Y consulto el conocimiento común del PJ "Kael"
     Entonces la copia del elemento de tipo "organización" "Gremio de la Marea" está al día
 
-  @api @FR-015 @T03 @pending
+  @api @FR-015 @T03
   Escenario: Renombrar una entidad mencionada no desactualiza la copia
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio de la Marea"
@@ -458,7 +458,7 @@ Característica: Conocimiento común
 
   # --- Quitar una copia (FR-016, FR-017) ---
 
-  @api @FR-016 @FR-017 @T03 @pending
+  @api @FR-016 @FR-017 @T03
   Escenario: Quitar una copia
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PJ "Kael"
@@ -488,7 +488,7 @@ Característica: Conocimiento común
 
   # --- Las menciones de una copia no cuentan (FR-018) ---
 
-  @api @FR-018 @T03 @pending
+  @api @FR-018 @T03
   Escenario: Una copia no aparece en Mencionada en ni en la búsqueda
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio de la Marea"
