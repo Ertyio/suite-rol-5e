@@ -114,7 +114,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh apps/api`, `scripts/test.sh features/locations`, `scripts/test.sh features/links`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
   - [ ] The report lists the deletion median
-- **Status:** todo
+- **Status:** done
 
 ## T05 — Web mentions: the `@` extension and "Mencionada en"
 
@@ -136,7 +136,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T05` scenario is `@pending`
   - [ ] The report names every added package and its licence
-- **Status:** todo
+- **Status:** done
 
 ## T06 — Web deletion: the "Eliminar" menu item and the impact dialog
 
