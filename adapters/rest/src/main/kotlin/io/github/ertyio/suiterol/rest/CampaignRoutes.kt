@@ -42,6 +42,7 @@ data class CampaignContentsDto(
     val locations: Int,
     val organizations: Int,
     val information: Int,
+    val characterClasses: Int,
 )
 
 /** A campaign with the number of entities it contains. */
@@ -99,6 +100,7 @@ private fun CampaignDetails.toDto() =
             contents[EntityType.LOCATION] ?: 0,
             contents[EntityType.ORGANIZATION] ?: 0,
             contents[EntityType.INFORMATION] ?: 0,
+            contents[EntityType.CHARACTER_CLASS] ?: 0,
         ),
     )
 

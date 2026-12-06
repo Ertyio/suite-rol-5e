@@ -84,28 +84,26 @@ class SearchEntities(
 
         fun List<IndexHit>.kept() = filter { (!namesOnly || it.field in NAME_GROUP) && it.ref.id != exclude }
 
-        // The store already puts weak information items last (FR-016); approximate hits are still looked for while
-        // the strong exact hits do not fill the limit, and they go before the weak items.
+        // The store already puts weak results last (FR-016); approximate hits are still looked for while
+        // the strong exact hits do not fill the limit, and they go before the weak results.
         val prefixes = words.map { listOf(TermAlternative(it, prefix = true)) }
         val exact = store.find(prefixes, NAME_GROUP, wanted, types).kept()
-        val strongExact = if (namesOnly) exact.size else exact.count { !it.isWeakInformation() }
+        val strongExact = if (namesOnly) exact.size else exact.count { !it.weak }
         val approximate =
             if (strongExact >= limit) emptyList() else approximateOnly(words, exact, types, wanted).kept()
         val ranked = exact.map { it to false } + approximate.map { it to true }
-        val ordered = if (namesOnly) ranked else weakInformationLast(ranked)
+        val ordered = if (namesOnly) ranked else weakLast(ranked)
         return withSummaries(ordered.take(limit).toResults())
     }
 
     private fun List<Pair<IndexHit, Boolean>>.toResults() = map { (hit, approximate) -> hit.toResult(approximate) }
 
-    private fun IndexHit.isWeakInformation() = ref.type == EntityType.INFORMATION && !strong
-
     /**
-     * Spec 007 FR-016: a stable partition that moves the information items with no strong match (a name field or a
-     * word in bold) after every other result, approximate ones included; each group keeps its order.
+     * Spec 007 FR-016, spec 008: a stable partition that moves the weak results (every matched field is the text of an
+     * information item or a block) after every other result, approximate ones included; each group keeps its order.
      */
-    private fun weakInformationLast(ranked: List<Pair<IndexHit, Boolean>>): List<Pair<IndexHit, Boolean>> {
-        val (weak, rest) = ranked.partition { (hit, _) -> hit.isWeakInformation() }
+    private fun weakLast(ranked: List<Pair<IndexHit, Boolean>>): List<Pair<IndexHit, Boolean>> {
+        val (weak, rest) = ranked.partition { (hit, _) -> hit.weak }
         return rest + weak
     }
 

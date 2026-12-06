@@ -12,6 +12,7 @@ import kotlin.uuid.Uuid
 class PcDescriber(
     private val repository: PcRepository,
     private val organizationNames: PcOrganizationNames,
+    private val locationNames: PcLocationNames,
 ) : EntityDescriber {
     override val type: EntityType = EntityType.PC
 
@@ -28,6 +29,6 @@ class PcDescriber(
 
     override fun searchDocument(id: Uuid): SearchDocument? {
         val pc = repository.find(id) ?: return null
-        return pc.toSearchDocument(organizationNames.of(id))
+        return pc.toSearchDocument(organizationNames.of(id), locationNames.of(id))
     }
 }

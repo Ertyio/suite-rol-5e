@@ -46,6 +46,32 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `the production scope covers the character-classes and knowledge modules`() {
+        val packages = productionScope().files.mapNotNull { it.packagee?.name }.toSet()
+        for (feature in listOf("characterclasses", "knowledge")) {
+            assertTrue(
+                packages.any { it.startsWith("$ROOT_PACKAGE.features.$feature.") },
+                "No file of feature '$feature' in the production scope",
+            )
+        }
+    }
+
+    @Test
+    fun `knowledge imports no other feature`() {
+        val scope = productionScope()
+        assertTrue(
+            scope.files.any {
+                it.packagee
+                    ?.name
+                    .orEmpty()
+                    .startsWith("$ROOT_PACKAGE.features.knowledge.")
+            },
+        )
+        val violations = featureDoesNotImportAnotherFeature(scope).filter { it.contains("feature 'knowledge' imports") }
+        assertTrue(violations.isEmpty(), violations.joinToString("\n"))
+    }
+
+    @Test
     fun `each rule fails on its violating fixture`() {
         ALL_RULES.forEach { (name, rule) ->
             val violations = rule(fixtureScope(name))

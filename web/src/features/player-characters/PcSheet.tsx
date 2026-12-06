@@ -11,7 +11,8 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { useDebouncedValue } from "@mantine/hooks";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem } from "../../api/problems";
@@ -28,6 +29,9 @@ import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { useMentionedIn } from "../../components/useMentionedIn";
 import { useEntityInformation } from "../../components/useEntityInformation";
+import { RolesInput } from "../../components/RolesInput";
+import { FrequentedLocations } from "../npcs/FrequentedLocations";
+import { PcClassesKnowledgeButton, PcCommonKnowledge } from "./PcCommonKnowledge";
 import { HighlightsTab, NpcsTab, OrganizationsTab, usePcRelations } from "./PcRelations";
 
 type Pc = components["schemas"]["PlayerCharacterDto"];
@@ -95,6 +99,20 @@ function PcForm({
   const [active, setActive] = useState(pc.active);
   const [tab, setTab] = useState<string | null>(openOnSheet ? "sheet" : "highlights");
   const relations = usePcRelations(campaignId, pc.id);
+  const [roles, setRoles] = useState(pc.roles ?? []);
+  const rolesRef = useRef(pc.roles ?? []);
+  const [roleSearch, setRoleSearch] = useState("");
+  const [prefix] = useDebouncedValue(roleSearch.trim(), 150);
+  const roleSuggestions = $api.useQuery(
+    "get",
+    "/api/campaigns/{campaignId}/player-characters/roles",
+    { params: { path: { campaignId }, query: { prefix } } },
+  );
+  const knownLocations = $api.useQuery(
+    "get",
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/frequented-locations",
+    { params: { path: { campaignId, pcId: pc.id } } },
+  );
 
   // The "Guardado" mark fades after a moment.
   useEffect(() => {
@@ -104,7 +122,9 @@ function PcForm({
   }, [justSaved]);
 
   /** PATCHes only the given fields; returns the PC or `null` on failure. */
-  async function send(body: Record<string, string | boolean | null>): Promise<Pc | null> {
+  async function send(
+    body: Record<string, string | boolean | string[] | null>,
+  ): Promise<Pc | null> {
     reset();
     try {
       const updated = await patch.mutateAsync({
@@ -151,6 +171,15 @@ function PcForm({
   const description = useAutosaveField(text("description", true));
   const bonds = useAutosaveField(text("bonds", true));
 
+  function changeRoles(next: string[]) {
+    rolesRef.current = next;
+    setRoles(next);
+    // Send the latest list when the queued save runs, so quick changes are never lost.
+    void queue(async () => {
+      await send({ roles: rolesRef.current });
+    });
+  }
+
   async function confirmDuplicate(value: string) {
     const typedName = name.value;
     const updated = await queue(() =>
@@ -163,6 +192,7 @@ function PcForm({
   const npcCount = relations.attitudes.data?.length ?? 0;
   const organizationCount = relations.organizations.data?.length ?? 0;
   const mentionedCount = useMentionedIn(campaignId, pc.id).data?.length ?? 0;
+  const locationCount = knownLocations.data?.length ?? 0;
   const informationCount = useEntityInformation(campaignId, pc.id).data?.length ?? 0;
 
   return (
@@ -222,6 +252,9 @@ function PcForm({
               <Tabs.Tab value="organizations">
                 {t("pcs.tabs.organizations", { count: organizationCount })}
               </Tabs.Tab>
+              <Tabs.Tab value="locations">
+                {t("pcs.tabs.locations", { count: locationCount })}
+              </Tabs.Tab>
               <Tabs.Tab value="information">
                 {t("pcs.tabs.information", { count: informationCount })}
               </Tabs.Tab>
@@ -253,6 +286,19 @@ function PcForm({
                   {...bonds.editorProps}
                   error={state.fieldErrors.bonds}
                 />
+                <RolesInput
+                  campaignId={campaignId}
+                  owner="player-characters"
+                  ownerId={pc.id}
+                  roles={roles}
+                  onChange={changeRoles}
+                  search={roleSearch}
+                  onSearchChange={setRoleSearch}
+                  suggestions={roleSuggestions.data ?? []}
+                  error={state.fieldErrors.roles}
+                />
+                <PcClassesKnowledgeButton campaignId={campaignId} pcId={pc.id} />
+                <PcCommonKnowledge campaignId={campaignId} pcId={pc.id} pcName={pc.name} />
               </Stack>
             </Tabs.Panel>
             <Tabs.Panel value="npcs" pt="md">
@@ -260,6 +306,13 @@ function PcForm({
             </Tabs.Panel>
             <Tabs.Panel value="organizations" pt="md">
               <OrganizationsTab campaignId={campaignId} pcId={pc.id} relations={relations} />
+            </Tabs.Panel>
+            <Tabs.Panel value="locations" pt="md">
+              <FrequentedLocations
+                campaignId={campaignId}
+                ownerId={pc.id}
+                owner="player-characters"
+              />
             </Tabs.Panel>
             <Tabs.Panel value="information" pt="md">
               <InformationBlock campaignId={campaignId} entityId={pc.id} titled={false} />

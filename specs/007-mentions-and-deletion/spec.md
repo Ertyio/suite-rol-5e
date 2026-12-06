@@ -1,7 +1,7 @@
 ---
 id: "007"
 slug: mentions-and-deletion
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented         # draft | approved | in-progress | implemented | superseded
 stories: [US-013, US-017, US-021, US-026]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/007-mentions-and-deletion
@@ -265,3 +265,4 @@ From doc 28 and doc 30 (accepted):
 - 2026-12-05 — approved by the owner, with the **New** assumptions of §8
 - 2026-12-06 — amended by the owner after the manual test: FR-008 (only linked items, "Vinculadas" set) and new FR-016
   (search order of information items); T04-T06 assumptions confirmed
+- 2026-12-06 — merged into `main` (PR #14); status `implemented`

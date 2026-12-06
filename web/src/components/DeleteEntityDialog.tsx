@@ -23,7 +23,12 @@ import { useInvalidateWorld } from "./useInvalidateWorld";
 type Impact = components["schemas"]["DeletionImpactDto"];
 
 export type DeletableKind =
-  "npcs" | "player-characters" | "organizations" | "locations" | "information";
+  | "npcs"
+  | "player-characters"
+  | "organizations"
+  | "locations"
+  | "information"
+  | "character-classes";
 type Mode = "delete" | "moveUp";
 
 const LINK_KINDS = [
@@ -33,6 +38,7 @@ const LINK_KINDS = [
   "operatesIn",
   "about",
   "highlights",
+  "roles",
 ] as const;
 
 const PERSONAL: DeletableKind[] = ["npcs", "player-characters"];
@@ -130,13 +136,24 @@ export function DeleteEntityDialog({ campaignId, kind, id, onClose, onDeleted }:
                 })}
               </Text>
             )}
-            {counts.length > 0 || data.mentionedIn > 0 ? (
+            {counts.length > 0 || data.mentionedIn > 0 || data.commonKnowledgeCopies > 0 ? (
               <List aria-label={t("deletion.summary")} data-testid="deletion-summary">
                 {counts.map((item) => (
                   <List.Item key={item.key}>{item.text}</List.Item>
                 ))}
                 {data.mentionedIn > 0 && (
                   <List.Item>{t("deletion.mentionedIn", { count: data.mentionedIn })}</List.Item>
+                )}
+                {data.commonKnowledgeCopies > 0 && (
+                  <List.Item>
+                    {t(
+                      // A PC's own copies go with it; a source's copies stay with their PCs (FR-020).
+                      kind === "player-characters"
+                        ? "deletion.copiesDeleted"
+                        : "deletion.copiesKept",
+                      { count: data.commonKnowledgeCopies },
+                    )}
+                  </List.Item>
                 )}
               </List>
             ) : (
@@ -208,6 +225,11 @@ export function DeleteEntityMenu({ campaignId, kind, id, onDeleted }: MenuProps)
         return void navigate({
           to: "/campaigns/$campaignId/organizations/{-$organizationId}",
           params: { campaignId, organizationId: undefined },
+        });
+      case "character-classes":
+        return void navigate({
+          to: "/campaigns/$campaignId/character-classes/{-$classId}",
+          params: { campaignId, classId: undefined },
         });
       case "locations":
         return void navigate({

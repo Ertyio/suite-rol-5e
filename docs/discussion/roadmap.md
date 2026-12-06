@@ -41,13 +41,13 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 1 | `campaigns-npcs-locations` (**hecha**: validó ADR-0009 y ADR-0010) | US-001, US-005, US-008, US-009, US-019 (búsqueda por nombre y texto) | L |
 | 2 | `world-entities` (**hecha**) | US-004, US-006, US-007, US-010, US-011 | L |
 | 3 | `information` (**hecha**) | US-013 (salvo `@`), US-025, US-026 | M |
-| 4 | `mentions-and-deletion` | US-017, US-021, US-013-5 | M |
-| 5 | `common-knowledge` (ADR-0015) | US-027 | M |
+| 4 | `mentions-and-deletion` (**hecha**) | US-017, US-021, US-013-5 | M |
+| 5 | `common-knowledge` (ADR-0015, ADR-0016) | US-027 | L |
 | 6 | `relations-navigation` | US-018, US-020 | M |
 | 7 | `campaign-images` | US-016 | S |
 | 8 | `portability` | US-022, US-023 | L |
 | 9 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
-| 10 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002 | L |
+| 10 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
 
 - **Orden:** la información y las menciones van antes que el conocimiento común (decisión del propietario,
   2026-12-05): traen más cambios y más incertidumbre, y el conocimiento común, ya definido por ADR-0015, es
@@ -60,6 +60,25 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 - La búsqueda (US-019) se completa por partes: nombre y texto, mayúsculas, tildes, búsqueda aproximada y
   atajo de teclado en la spec 1; filtro por tipo, partes secretas y objetivo de rendimiento en la spec 2;
   información en la spec 3. El recorrido "sin mapas" se cierra en la spec 8.
+- US-033 (varias notas en una actitud) va en la spec 10: es pequeña y de prioridad *should*, y surgió de
+  probar la spec 005. Si M1a se alarga, se recorta con el resto y pasa a `continuity` (M1b), que trae el
+  historial narrativo del PNJ (F26).
+
+### Revisión al final de M1a
+
+Antes de dar M1a por cerrada y de concretar M1b (decisión del propietario, 2026-12-06). El foco es la
+**interfaz visual**: reorganizar fichas y secciones cuando ya existan todos los componentes de M1a, no antes.
+
+- **Pasada del agente con Playwright MCP:** un agente recorre en un navegador visible las funcionalidades de
+  M1a siguiendo los guiones de prueba manual de las specs, anota lo que funciona, lo que falla y lo que resulta
+  confuso, y prueba el uso solo con teclado.
+- **Revisión del propietario:** su propia pasada, más la lista de arreglos y mejoras que va anotando durante las
+  specs de M1a sin que correspondan a ninguna de ellas.
+- **Discusión conjunta** de los dos resultados, para decidir qué se cambia: organización de las fichas (p. ej.
+  las secciones de la ficha del PNJ), densidad de componentes e información en un primer vistazo (impresión de la
+  prueba manual de la spec 008) y los arreglos anotados.
+- **Salida:** lo decidido entra como specs nuevas o cambios de spec, con el flujo SDD habitual; la revisión no
+  cambia código por sí misma.
 
 ### M1b (provisional)
 

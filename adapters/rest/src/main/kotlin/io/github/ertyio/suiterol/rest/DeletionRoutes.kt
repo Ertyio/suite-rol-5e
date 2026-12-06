@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.rest
 
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassImpact
 import io.github.ertyio.suiterol.features.information.application.InfoImpact
 import io.github.ertyio.suiterol.features.locations.application.ContainedChoiceRequired
 import io.github.ertyio.suiterol.features.locations.application.ContainedMode
@@ -29,6 +30,8 @@ data class LinkCountsDto(
     val operatesIn: Int,
     val about: Int,
     val highlights: Int,
+    /** Classes only: the characters that have it as a role (spec 008 FR-004); 0 for other types. */
+    val roles: Int,
 )
 
 /** What deleting an entity takes with it. */
@@ -39,6 +42,11 @@ data class DeletionImpactDto(
     val links: LinkCountsDto,
     /** The long texts of other entities that mention it; they keep its last name as plain text. */
     val mentionedIn: Int,
+    /**
+     * Sources (organizations, locations, classes): how many PCs keep a copy of their common knowledge, which survives
+     * the deletion. PCs: how many copies are deleted with them. 0 for other types (spec 008 FR-020).
+     */
+    val commonKnowledgeCopies: Int,
     /** Locations only: how many locations are inside it, at every level; absent for other types. */
     val contained: Int? = null,
 )
@@ -54,10 +62,13 @@ private fun impact(
     highlights: Int,
     mentionedIn: Int,
     contained: Int? = null,
+    roles: Int = 0,
+    copies: Int = 0,
 ) = DeletionImpactDto(
     name,
-    LinkCountsDto(memberships, attitudes, frequents, operatesIn, about, highlights),
+    LinkCountsDto(memberships, attitudes, frequents, operatesIn, about, highlights, roles),
     mentionedIn,
+    copies,
     contained,
 )
 
@@ -65,17 +76,35 @@ private fun NpcImpact.toDto() =
     with(ties) { impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn) }
 
 private fun PcImpact.toDto() =
-    with(ties) { impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn) }
+    with(ties) {
+        impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn, copies = copies)
+    }
 
 private fun OrganizationImpact.toDto() =
-    with(ties) { impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn) }
+    with(ties) {
+        impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn, copies = copiesKept)
+    }
+
+private fun CharacterClassImpact.toDto() =
+    with(ties) { impact(name, 0, 0, 0, 0, 0, 0, mentionedIn, roles = roles, copies = copiesKept) }
 
 private fun InfoImpact.toDto() =
     with(ties) { impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn) }
 
 private fun LocationImpact.toDto() =
     with(ties) {
-        impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn, contained)
+        impact(
+            name,
+            memberships,
+            attitudes,
+            frequents,
+            operatesIn,
+            about,
+            highlights,
+            mentionedIn,
+            contained,
+            copies = copiesKept,
+        )
     }
 
 /** The `contained` query parameter: `delete` or `moveUp`; absent is null, anything else is `validation-failed`. */
@@ -205,6 +234,39 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
         val id = call.campaignIdOrNotFound()
         val organizationId = call.organizationIdOrNotFound()
         gateway.inCampaign(id) { it.organizations.delete(organizationId) }
+        call.respond(HttpStatusCode.NoContent)
+    }
+
+    /*
+     * What deleting a class or trade takes with it: the characters that have it (`links.roles`), the texts that
+     * mention it and the copies of its block that PCs keep. Changes nothing.
+     *
+     * Tag: Deletion
+     *
+     * Responses:
+     *  - 200 application/json [DeletionImpactDto] The counts.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or class.
+     */
+    get("/api/campaigns/{campaignId}/character-classes/{classId}/deletion-impact") {
+        val id = call.campaignIdOrNotFound()
+        val classId = call.classIdOrNotFound()
+        call.respond(gateway.inCampaign(id) { it.characterClasses.deletionImpact(classId) }.toDto())
+    }
+
+    /*
+     * Delete a class or trade, its block, its role links and its search document; the texts that mention it keep its
+     * last name as plain text and the PCs keep their copies of its block.
+     *
+     * Tag: Deletion
+     *
+     * Responses:
+     *  - 204 The class is deleted.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or class.
+     */
+    delete("/api/campaigns/{campaignId}/character-classes/{classId}") {
+        val id = call.campaignIdOrNotFound()
+        val classId = call.classIdOrNotFound()
+        gateway.inCampaign(id) { it.characterClasses.delete(classId) }
         call.respond(HttpStatusCode.NoContent)
     }
 

@@ -56,6 +56,8 @@ data class LocationImpact(
     val name: String,
     val ties: LocationLinkTies,
     val contained: Int,
+    /** How many PCs keep a copy of the block of the location (and of those deleted with it), spec 008 FR-020. */
+    val copiesKept: Int,
 )
 
 /** The locations below [id], at every level, in breadth-first order (parents before children). */
@@ -79,6 +81,7 @@ private fun LocationRepository.below(id: Uuid): List<Location> {
 class LocationDeletionImpact(
     private val repository: LocationRepository,
     private val links: LocationDeletionLinks,
+    private val knowledge: LocationKnowledge,
 ) {
     /**
      * Reads only. [contained] decides what the link counts cover: [ContainedMode.DELETE] adds those of every
@@ -93,7 +96,7 @@ class LocationDeletionImpact(
         val below = repository.below(id)
         val subjects = if (contained == ContainedMode.DELETE) listOf(location) + below else listOf(location)
         val ties = subjects.map { links.ties(it.id) }.reduce(LocationLinkTies::plus)
-        return LocationImpact(location.name, ties, below.size)
+        return LocationImpact(location.name, ties, below.size, subjects.sumOf { knowledge.copiesKept(it.id) })
     }
 }
 
@@ -101,6 +104,7 @@ class LocationDeletionImpact(
 class DeleteLocation(
     private val repository: LocationRepository,
     private val links: LocationDeletionLinks,
+    private val knowledge: LocationKnowledge,
     private val documents: LocationDocumentRemover,
     private val renamedOrMoved: LocationRenamedOrMoved,
     private val transactions: TransactionRunner,
@@ -129,6 +133,7 @@ class DeleteLocation(
     }
 
     private fun remove(location: Location) {
+        knowledge.sourceRemoved(location.id, location.name)
         links.removeAll(location.id)
         repository.delete(location.id)
         documents.remove(location.id)

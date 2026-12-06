@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.rest
+
+import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassNotFound
+import io.github.ertyio.suiterol.features.characterclasses.application.DuplicateCharacterClassName
+import io.github.ertyio.suiterol.features.characterclasses.domain.CharacterClass
+import io.github.ertyio.suiterol.features.characterclasses.domain.CharacterClassRef
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.plugins.statuspages.StatusPagesConfig
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlin.uuid.Uuid
+
+/** A class or trade as it appears in lists. */
+@Serializable
+data class CharacterClassRefDto(
+    val id: String,
+    val name: String,
+)
+
+/** A class or trade: only a name, unique in the campaign. */
+@Serializable
+data class CharacterClassDto(
+    val id: String,
+    val name: String,
+    /** ISO-8601 instant. */
+    val createdAt: String,
+    /** ISO-8601 instant. */
+    val updatedAt: String,
+)
+
+/** A PC or an NPC that has a class or trade. */
+@Serializable
+data class ClassHolderDto(
+    val id: String,
+    /** `PC` or `NPC`. */
+    val type: String,
+    val name: String,
+    val disambiguator: String? = null,
+)
+
+/** Body of `POST /api/campaigns/{campaignId}/character-classes`. */
+@Serializable
+data class CreateCharacterClassRequest(
+    /** Required, at most 120 characters, unique ignoring case and accents. */
+    val name: String = "",
+)
+
+internal fun EntitySummary.toHolderDto() = ClassHolderDto(ref.id.toString(), ref.type.name, name, disambiguator)
+
+internal fun EntitySummary.toClassRefDto() = CharacterClassRefDto(ref.id.toString(), name)
+
+internal fun CharacterClassRef.toDto() = CharacterClassRefDto(id.toString(), name)
+
+internal fun CharacterClass.toDto() = CharacterClassDto(id.toString(), name, createdAt.toString(), updatedAt.toString())
+
+/** The `{classId}` path parameter as an id; a malformed one throws [MalformedPathId] (404 `not-found`). */
+internal fun ApplicationCall.classIdOrNotFound(): Uuid =
+    parameters["classId"]?.let { runCatching { Uuid.parse(it) }.getOrNull() }
+        ?: throw MalformedPathId("classId")
+
+/** The new name of a PATCH body: null when `name` is absent, [MalformedBody] when it is not text. */
+internal fun JsonObject.newClassName(): String? =
+    when (val value = this["name"]) {
+        null -> null
+        JsonNull -> ""
+        is JsonPrimitive -> if (value.isString) value.content else throw MalformedBody()
+        else -> throw MalformedBody()
+    }
+
+/** Maps the errors of the classes to problems; called by [installProblemDetails]. */
+internal fun StatusPagesConfig.characterClassProblems() {
+    exception<CharacterClassNotFound> { call, _ ->
+        call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
+    }
+    exception<DuplicateCharacterClassName> { call, cause ->
+        val matches: JsonElement =
+            buildJsonArray {
+                cause.matches.forEach {
+                    add(
+                        buildJsonObject {
+                            put("id", JsonPrimitive(it.id.toString()))
+                            put("name", JsonPrimitive(it.name))
+                        },
+                    )
+                }
+            }
+        call.respondProblem(ProblemSlug.DUPLICATE_NAME, HttpStatusCode.Conflict, extra = mapOf("matches" to matches))
+    }
+}

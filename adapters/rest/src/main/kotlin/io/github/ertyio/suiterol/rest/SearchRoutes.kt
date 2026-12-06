@@ -21,7 +21,7 @@ data class FragmentPartDto(
 /** One search result. */
 @Serializable
 data class SearchResultDto(
-    /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION` or `INFORMATION`. */
+    /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION` or `CHARACTER_CLASS`. */
     val type: String,
     val id: String,
     val name: String,
@@ -53,6 +53,7 @@ private fun SearchResult.toDto() =
                 EntityType.PC -> "PC"
                 EntityType.ORGANIZATION -> "ORGANIZATION"
                 EntityType.INFORMATION -> "INFORMATION"
+                EntityType.CHARACTER_CLASS -> "CHARACTER_CLASS"
             },
         id = ref.id.toString(),
         name = name,
@@ -99,8 +100,8 @@ fun Route.searchRoutes(gateway: CampaignGateway) {
      *
      * Parameters:
      *  - q [query] The text to search.
-     *  - type [query] Entity type to keep (`NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`); repeat it for
-     *    several, absent keeps every type. The filter applies before the limit.
+     *  - type [query] Entity type to keep (`NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`,
+     *    `CHARACTER_CLASS`); repeat it for several, absent keeps every type. The filter applies before the limit.
      *  - match [query] `all` (the default) or `names`: with `names` only the entities whose name or disambiguator
      *    match are returned, which is what the mention suggestions use. An information item without a title has no
      *    name, so it is never returned then.

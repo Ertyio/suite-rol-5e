@@ -412,3 +412,72 @@ Característica: Eliminar entidades
     Entonces veo el diálogo "Eliminar Puerto Gris" con el botón principal "Subirlas un nivel" y el botón rojo "Eliminar también las 1 contenidas"
     Cuando pulso "Eliminar también las 1 contenidas" en el diálogo
     Entonces veo que el resumen se recalcula para la elección
+
+  # --- Conocimiento común (spec 008 FR-020) ---
+
+  @spec-008 @api @FR-020 @T03
+  Escenario: El resumen cuenta las copias que se conservan
+    Dado que existe la organización "Gremio de la Marea"
+    Y que existe la ubicación "Puerto Gris"
+    Y que existe el PJ "Kael"
+    Y que existe el PJ "Mira"
+    Y que existe el PNJ "Elira"
+    Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Los miembros se saludan con tres golpes"
+    Y que el conocimiento común del elemento de tipo "ubicación" "Puerto Gris" es "Todos saben que el faro lleva años apagado"
+    Y que los PJs "Kael;Mira" tienen la copia del conocimiento común del elemento de tipo "organización" "Gremio de la Marea"
+    Y que el PJ "Kael" tiene la copia del conocimiento común del elemento de tipo "ubicación" "Puerto Gris"
+    Cuando consulto el impacto de eliminar el elemento de tipo "organización" "Gremio de la Marea"
+    Entonces la respuesta tiene el estado 200
+    Y el campo "commonKnowledgeCopies" de la respuesta es el número 2
+    Cuando consulto el impacto de eliminar el elemento de tipo "ubicación" "Puerto Gris"
+    Entonces el campo "commonKnowledgeCopies" de la respuesta es el número 1
+    Cuando consulto el impacto de eliminar el elemento de tipo "PNJ" "Elira"
+    Entonces el campo "commonKnowledgeCopies" de la respuesta es el número 0
+
+  @spec-008 @api @FR-020 @T03
+  Escenario: Eliminar una fuente no cambia el recuento de copias
+    Dado que existe la organización "Gremio de la Marea"
+    Y que existe el PJ "Kael"
+    Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Los miembros se saludan con tres golpes"
+    Y que el PJ "Kael" tiene la copia del conocimiento común del elemento de tipo "organización" "Gremio de la Marea"
+    Cuando consulto el impacto de eliminar el elemento de tipo "PJ" "Kael"
+    Entonces el campo "commonKnowledgeCopies" de la respuesta es el número 1
+    Cuando elimino el elemento de tipo "organización" "Gremio de la Marea"
+    Y consulto el impacto de eliminar el elemento de tipo "PJ" "Kael"
+    Entonces el campo "commonKnowledgeCopies" de la respuesta es el número 1
+
+  @spec-008 @api @FR-020 @T03
+  Escenario: Eliminar un PJ borra sus copias
+    Dado que existe la organización "Gremio de la Marea"
+    Y que existe la ubicación "Puerto Gris"
+    Y que existe el PJ "Kael"
+    Y que existe el PJ "Mira"
+    Y que el conocimiento común del elemento de tipo "organización" "Gremio de la Marea" es "Los miembros se saludan con tres golpes"
+    Y que el conocimiento común del elemento de tipo "ubicación" "Puerto Gris" es "Todos saben que el faro lleva años apagado"
+    Y que los PJs "Kael;Mira" tienen la copia del conocimiento común del elemento de tipo "organización" "Gremio de la Marea"
+    Y que el PJ "Kael" tiene la copia del conocimiento común del elemento de tipo "ubicación" "Puerto Gris"
+    Cuando consulto el impacto de eliminar el elemento de tipo "PJ" "Kael"
+    Entonces el campo "commonKnowledgeCopies" de la respuesta es el número 2
+    Cuando elimino el elemento de tipo "PJ" "Kael"
+    Entonces la respuesta tiene el estado 204
+    Cuando consulto el conocimiento común del elemento de tipo "organización" "Gremio de la Marea"
+    Entonces la lista "assignees" de la respuesta tiene 1 elementos
+    Y el PJ "Mira" figura en el bloque como "Al día"
+    Cuando consulto el conocimiento común del elemento de tipo "ubicación" "Puerto Gris"
+    Entonces la lista "assignees" de la respuesta está vacía
+    Cuando consulto el impacto de eliminar el elemento de tipo "organización" "Gremio de la Marea"
+    Entonces el campo "commonKnowledgeCopies" de la respuesta es el número 1
+
+  @spec-008 @api @FR-020 @T04
+  Escenario: Eliminar un PJ borra sus clases u oficios
+    Dado que existe la clase u oficio "Pícaro"
+    Y que existe el PJ "Borin"
+    Y que el PJ "Borin" tiene la clase u oficio "Pícaro"
+    Cuando consulto el impacto de eliminar el elemento de tipo "clase u oficio" "Pícaro"
+    Entonces el campo "links.roles" de la respuesta es el número 1
+    Cuando elimino el elemento de tipo "PJ" "Borin"
+    Entonces la respuesta tiene el estado 204
+    Cuando consulto quién tiene la clase u oficio "Pícaro"
+    Entonces la respuesta es una lista vacía
+    Cuando consulto el impacto de eliminar el elemento de tipo "clase u oficio" "Pícaro"
+    Entonces el campo "links.roles" de la respuesta es el número 0

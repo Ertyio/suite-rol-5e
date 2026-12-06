@@ -25,8 +25,15 @@ data class Location(
     /** The reference shown in paths, children and the tree (FR-014). */
     fun toRef(): LocationRef = LocationRef(id, name, disambiguator)
 
-    /** The search document: name, disambiguator, description, tags and secret part (FR-020, FR-026). */
-    fun toSearchDocument(): SearchDocument =
+    /**
+     * The search document: name, disambiguator, description, tags and the secret part, and, when the location has a
+     * block, its Markdown [commonKnowledge] and the plain text of its bold spans [commonKnowledgeEmphasis]
+     * (spec 008 FR-019).
+     */
+    fun toSearchDocument(
+        commonKnowledge: String?,
+        commonKnowledgeEmphasis: String?,
+    ): SearchDocument =
         SearchDocument(
             EntityRef(EntityType.LOCATION, id),
             buildList {
@@ -35,6 +42,12 @@ data class Location(
                 description?.let { add(SearchField("description", it, secret = false, markdown = true)) }
                 if (types.isNotEmpty()) add(SearchField("tags", types.joinToString(", "), secret = false))
                 secret?.let { add(SearchField("secret", it, secret = true, markdown = true)) }
+                commonKnowledge?.takeIf { it.isNotBlank() }?.let {
+                    add(SearchField("commonKnowledge", it, secret = false, markdown = true))
+                }
+                commonKnowledgeEmphasis?.takeIf { it.isNotBlank() }?.let {
+                    add(SearchField("commonKnowledgeEmphasis", it, secret = false))
+                }
             },
         )
 }

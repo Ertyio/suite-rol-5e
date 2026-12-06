@@ -22,7 +22,10 @@ interface PcRepository {
     /** Every PC, in no particular order. */
     fun all(): List<PlayerCharacter>
 
-    /** Removes the PC; its links and search document are removed by the caller. */
+    /** The distinct roles in use (case variants may repeat). */
+    fun allRoles(): List<String>
+
+    /** Removes the PC and its roles; its links and search document are removed by the caller. */
     fun delete(id: Uuid)
 
     fun count(): Int
@@ -35,6 +38,21 @@ interface PcRepository {
 fun interface PcOrganizationNames {
     /** Empty when the PC belongs to no organization or does not exist. */
     fun of(pcId: Uuid): List<String>
+}
+
+/**
+ * The names of the locations a PC knows and of every location containing them, each once (spec 008 FR-007); wired to
+ * `links` and `locations` in `apps/api`. A location with a disambiguator is written "Name Disambiguator".
+ */
+fun interface PcLocationNames {
+    /** Empty when the PC knows no location or does not exist. */
+    fun of(pcId: Uuid): List<String>
+}
+
+/** Every role of the PCs and the NPCs of the campaign, for suggestions (spec 008 FR-005); wired in `apps/api`. */
+fun interface CampaignRoles {
+    /** Case variants may repeat. */
+    fun all(): List<String>
 }
 
 /** Keeps the search document of a PC in sync; wired to the search feature in `apps/api` (FR-023). */

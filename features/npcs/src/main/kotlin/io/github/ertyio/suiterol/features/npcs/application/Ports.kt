@@ -32,6 +32,12 @@ interface NpcRepository {
     fun count(): Int
 }
 
+/** Every role of the NPCs and the PCs of the campaign, for suggestions (spec 008 FR-005); wired in `apps/api`. */
+fun interface CampaignRoles {
+    /** Case variants may repeat. */
+    fun all(): List<String>
+}
+
 /** Keeps the search document of an NPC in sync; wired to the search feature in `apps/api` (FR-026). */
 fun interface NpcSearchIndexer {
     fun index(document: SearchDocument)

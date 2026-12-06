@@ -17,4 +17,7 @@ enum class EntityType {
 
     /** A piece of information about the world (a clue, a rumour, a fact). */
     INFORMATION,
+
+    /** A class or a trade (a rogue, a blacksmith) that PCs and NPCs can have in their roles (spec 008). */
+    CHARACTER_CLASS,
 }

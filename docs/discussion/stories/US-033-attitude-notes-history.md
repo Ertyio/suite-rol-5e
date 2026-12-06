@@ -7,7 +7,7 @@ persona: game-master    # ver introduction.md > Personas
 moment: [durante, despues] # [antes, durante, despues] — introduction.md > Los tres momentos del DM
 value_level: 1           # 1 memoria narrativa | 2 perspectivas del mundo | 3 asistencia — introduction.md > Niveles de valor
 product_features: [F03, F26] # ids de modules.md, p. ej. [F03, F11]
-milestone: null          # p. ej. M1a (roadmap.md)
+milestone: M1a           # p. ej. M1a (roadmap.md)
 spec: null               # p. ej. 003-dice-roller cuando exista
 features: []             # p. ej. [tests/acceptance/features/dice/roll.feature]
 created: 2026-12-05

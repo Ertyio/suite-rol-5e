@@ -21,7 +21,7 @@ class OrganizationSearchDocumentTest {
                 Instant.fromEpochMilliseconds(0),
                 Instant.fromEpochMilliseconds(0),
             )
-        val markdown = organization.toSearchDocument().fields.associate { it.key to it.markdown }
+        val markdown = organization.toSearchDocument(null, null).fields.associate { it.key to it.markdown }
         assertEquals(
             mapOf(
                 "name" to false,

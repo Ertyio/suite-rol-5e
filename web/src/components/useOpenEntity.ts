@@ -29,6 +29,11 @@ export function entityRoute(
         to: "/campaigns/$campaignId/information/{-$infoId}",
         params: { campaignId, infoId: id },
       };
+    case "CHARACTER_CLASS":
+      return {
+        to: "/campaigns/$campaignId/character-classes/{-$classId}",
+        params: { campaignId, classId: id },
+      };
     default:
       return {
         to: "/campaigns/$campaignId/locations/{-$locationId}",

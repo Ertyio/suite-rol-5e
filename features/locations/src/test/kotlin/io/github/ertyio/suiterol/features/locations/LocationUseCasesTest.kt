@@ -6,6 +6,7 @@ import io.github.ertyio.suiterol.core.campaign.domain.FieldError
 import io.github.ertyio.suiterol.core.campaign.domain.FieldErrorCode
 import io.github.ertyio.suiterol.core.campaign.domain.InvalidFields
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.features.locations.application.DuplicateLocationName
 import io.github.ertyio.suiterol.features.locations.application.LocationChanges
 import io.github.ertyio.suiterol.features.locations.application.LocationCycle
@@ -267,7 +268,7 @@ class LocationUseCasesTest {
     @Test
     fun `the describer summarises and describes a location`() {
         val id = world.add("Puerto Gris", disambiguator = "norte")
-        val describer = LocationDescriber(world.repository)
+        val describer = LocationDescriber(world.repository, world.knowledge)
         assertEquals(EntityType.LOCATION, describer.type)
         val summary = describer.summary(id)
         assertEquals("Puerto Gris", summary?.name)
@@ -275,6 +276,26 @@ class LocationUseCasesTest {
         assertEquals(id, describer.searchDocument(id)?.ref?.id)
         assertNull(describer.summary(Uuid.random()))
         assertNull(describer.searchDocument(Uuid.random()))
+    }
+
+    @Test
+    fun `every search document of a location carries its block and its bold spans`() {
+        val id = world.add("Puerto Gris")
+        world.knowledge.texts[id] = "El faro lleva **años apagado**"
+        world.knowledge.emphases[id] = "años apagado"
+
+        fun lastDocument() =
+            world.indexer.documents
+                .last()
+                .fields
+                .associate { it.key to it.text }
+        world.update(id, LocationChanges(description = Change.Set("Pescadores")))
+        assertEquals("El faro lleva **años apagado**", lastDocument()["commonKnowledge"])
+        assertEquals("años apagado", lastDocument()["commonKnowledgeEmphasis"])
+        world.rewrite(id, MentionField.DESCRIPTION, "Otros")
+        assertEquals("años apagado", lastDocument()["commonKnowledgeEmphasis"])
+        val described = LocationDescriber(world.repository, world.knowledge).searchDocument(id)
+        assertEquals("años apagado", described?.fields?.single { it.key == "commonKnowledgeEmphasis" }?.text)
     }
 
     @Test

@@ -97,6 +97,27 @@ describe("MentionedInBlock", () => {
     await waitFor(() => expect(within(block).queryByText("Aviso")).not.toBeInTheDocument());
   });
 
+  it("opens a class or trade row on its own sheet with its type badge", async () => {
+    stubApi([{ source: source("CHARACTER_CLASS", "k1", "Pícaro"), field: "commonKnowledge" }]);
+    open(`/campaigns/${campaignId}/npcs/${elira.id}`);
+    const block = await screen.findByRole("region", { name: "Mencionada en" });
+    const row = within(block).getByRole("listitem");
+    expect(row).toHaveTextContent("Clase u oficio");
+    expect(within(row).getByRole("link", { name: "Pícaro" })).toHaveAttribute(
+      "href",
+      `/campaigns/${campaignId}/character-classes/k1`,
+    );
+  });
+
+  it("names the field of a mention in a common knowledge block", async () => {
+    stubApi([
+      { source: source("ORGANIZATION", "o1", "Gremio de la Marea"), field: "commonKnowledge" },
+    ]);
+    open(`/campaigns/${campaignId}/npcs/${elira.id}`);
+    const block = await screen.findByRole("region", { name: "Mencionada en" });
+    expect(within(block).getByRole("listitem")).toHaveTextContent("conocimiento común");
+  });
+
   it("is not shown when nothing mentions the entity", async () => {
     stubApi([]);
     open(`/campaigns/${campaignId}/npcs/${elira.id}`);

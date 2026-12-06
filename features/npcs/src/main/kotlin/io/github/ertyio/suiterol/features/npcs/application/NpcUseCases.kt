@@ -274,14 +274,17 @@ class RewriteNpcText(
     }
 }
 
-/** FR-012: the roles already used in the campaign that start with the typed text, at most 20, sorted. */
+/**
+ * FR-012: the roles already used in the campaign, by NPCs and PCs, that start with the typed text, at most 20, sorted
+ * (spec 008 FR-005).
+ */
 class SuggestNpcRoles(
-    private val repository: NpcRepository,
+    private val roles: CampaignRoles,
 ) {
     operator fun invoke(prefix: String): List<String> {
         val key = NameKey.of(prefix).value
-        return repository
-            .allRoles()
+        return roles
+            .all()
             .filter { NameKey.of(it).value.startsWith(key) }
             .groupBy { NameKey.of(it) }
             .map { (roleKey, variants) -> roleKey.value to variants.min() }

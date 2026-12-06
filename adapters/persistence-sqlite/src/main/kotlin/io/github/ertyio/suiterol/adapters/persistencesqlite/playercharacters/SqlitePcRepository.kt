@@ -31,6 +31,7 @@ class SqlitePcRepository(
             pc.createdAt.toEpochMilliseconds(),
             pc.updatedAt.toEpochMilliseconds(),
         )
+        storeRoles(pc)
     }
 
     override fun update(pc: PlayerCharacter) {
@@ -46,22 +47,44 @@ class SqlitePcRepository(
             pc.updatedAt.toEpochMilliseconds(),
             pc.id.toString(),
         )
+        queries.deleteRoles(pc.id.toString())
+        storeRoles(pc)
     }
 
-    override fun find(id: Uuid): PlayerCharacter? = queries.selectById(id.toString(), ::row).executeAsOneOrNull()
+    override fun find(id: Uuid): PlayerCharacter? =
+        queries
+            .selectById(id.toString(), ::row)
+            .executeAsOneOrNull()
+            ?.let { withRoles(listOf(it)).single() }
 
-    override fun findByNameKey(key: NameKey): List<PlayerCharacter> {
-        val rows = queries.selectByNameKey(key.value, ::row)
-        return rows.executeAsList()
-    }
+    override fun findByNameKey(key: NameKey): List<PlayerCharacter> =
+        withRoles(queries.selectByNameKey(key.value, ::row).executeAsList())
 
-    override fun all(): List<PlayerCharacter> = queries.selectAll(::row).executeAsList()
+    override fun all(): List<PlayerCharacter> = withRoles(queries.selectAll(::row).executeAsList())
 
+    override fun allRoles(): List<String> = queries.distinctRoles().executeAsList()
+
+    // Foreign keys are not enforced in this app, so the roles are removed here, as the NPC repository does.
     override fun delete(id: Uuid) {
+        queries.deleteRoles(id.toString())
         queries.deletePc(id.toString())
     }
 
     override fun count(): Int = queries.countAll().executeAsOne().toInt()
+
+    private fun storeRoles(pc: PlayerCharacter) {
+        pc.roles.forEach { queries.insertRole(pc.id.toString(), it, NameKey.of(it).value) }
+    }
+
+    private fun withRoles(rows: List<PlayerCharacter>): List<PlayerCharacter> {
+        if (rows.isEmpty()) return emptyList()
+        val rolesByPc =
+            queries
+                .allRoleRows()
+                .executeAsList()
+                .groupBy({ it.pc_id }, { it.role })
+        return rows.map { it.copy(roles = rolesByPc[it.id.toString()].orEmpty()) }
+    }
 }
 
 // Maps the columns of the generated queries; the key columns are derived from name and disambiguator.

@@ -5,6 +5,8 @@ import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
+import io.github.ertyio.suiterol.features.knowledge.domain.CopyState
+import io.github.ertyio.suiterol.features.links.domain.MentionTokens
 import io.github.ertyio.suiterol.features.locations.application.LocationChanges
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
@@ -162,6 +164,38 @@ class CompositionTest {
             val changes = NpcChanges(description = Change.Set("Una marinera"))
             composition.inCampaign(id) { it.npcs.update(elira.id, changes) }
             assertEquals(listOf(elira.id), composition.found(id, "elira puerto").map { it.ref.id })
+        }
+    }
+
+    @Test
+    fun `a block is indexed with its source, weak in search, and follows a rename without outdating its copies`() {
+        Composition(Files.createTempDirectory("suite-composition-block-test")).use { composition ->
+            val id = composition.campaigns.create("La Costa Rota", null).id
+            val gremio = composition.inCampaign(id) { it.organizations.create(NewOrganization("Gremio")) }
+            val elira = composition.inCampaign(id) { it.npcs.create(NewNpc("Elira")) }
+            val kael = composition.inCampaign(id) { it.playerCharacters.create(NewPc("Kael")) }
+            val text = "Se saludan con tres golpes, como ${MentionTokens.render("Elira", elira.id)}"
+            composition.inCampaign(id) { it.knowledge.saveBlock(gremio.id, text) }
+            composition.inCampaign(id) { it.knowledge.copyToPcs(gremio.id, listOf(kael.id)) }
+
+            val found = composition.found(id, "golpes").single()
+            assertEquals(gremio.id, found.ref.id)
+            assertEquals("commonKnowledge", found.matchedField)
+
+            composition.inCampaign(id) { it.npcs.update(elira.id, NpcChanges(name = Change.Set("Elira Mar"))) }
+            val block = composition.inCampaign(id) { it.knowledge.getBlock(gremio.id) }
+            assertEquals("Se saludan con tres golpes, como ${MentionTokens.render("Elira Mar", elira.id)}", block.text)
+            assertEquals(listOf(CopyState.UP_TO_DATE), block.assignees.map { it.state })
+
+            val describe = OrganizationChanges(description = Change.Set("Mercaderes"))
+            composition.inCampaign(id) { it.organizations.update(gremio.id, describe) }
+            assertEquals(listOf(gremio.id), composition.found(id, "golpes").map { it.ref.id })
+
+            composition.inCampaign(id) { it.organizations.delete(gremio.id) }
+            assertEquals(emptyList(), composition.found(id, "golpes"))
+            val copy = composition.inCampaign(id) { it.knowledge.pcCommonKnowledge(kael.id) }.copies.single()
+            assertEquals("Gremio", copy.source.name)
+            assertEquals(false, copy.source.exists)
         }
     }
 }

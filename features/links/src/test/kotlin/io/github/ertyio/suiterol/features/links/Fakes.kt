@@ -13,12 +13,16 @@ import io.github.ertyio.suiterol.features.links.application.AddAbout
 import io.github.ertyio.suiterol.features.links.application.AddFrequents
 import io.github.ertyio.suiterol.features.links.application.AddMember
 import io.github.ertyio.suiterol.features.links.application.AddOperatesIn
+import io.github.ertyio.suiterol.features.links.application.AddPcFrequents
 import io.github.ertyio.suiterol.features.links.application.AttitudesOfNpc
 import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
+import io.github.ertyio.suiterol.features.links.application.ClassHolders
+import io.github.ertyio.suiterol.features.links.application.ClassesOf
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
 import io.github.ertyio.suiterol.features.links.application.HighlightRelation
+import io.github.ertyio.suiterol.features.links.application.KnowledgeSourcesOf
 import io.github.ertyio.suiterol.features.links.application.LinkCounts
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
 import io.github.ertyio.suiterol.features.links.application.LocationTree
@@ -34,15 +38,20 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationDetails
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfLocation
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
+import io.github.ertyio.suiterol.features.links.application.PcFrequents
+import io.github.ertyio.suiterol.features.links.application.PcsOfLocation
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
 import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
 import io.github.ertyio.suiterol.features.links.application.RemoveMember
 import io.github.ertyio.suiterol.features.links.application.RemoveOperatesIn
+import io.github.ertyio.suiterol.features.links.application.RemovePcFrequents
 import io.github.ertyio.suiterol.features.links.application.SetAttitude
+import io.github.ertyio.suiterol.features.links.application.SetClass
 import io.github.ertyio.suiterol.features.links.application.SyncMentions
 import io.github.ertyio.suiterol.features.links.application.UnhighlightRelation
+import io.github.ertyio.suiterol.features.links.application.UnsetClass
 import io.github.ertyio.suiterol.features.links.domain.Link
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
 import kotlin.time.Clock
@@ -207,6 +216,8 @@ class FakeWorld :
 
     fun information(name: String): Uuid = add(EntityType.INFORMATION, name, null)
 
+    fun characterClass(name: String): Uuid = add(EntityType.CHARACTER_CLASS, name, null)
+
     private fun add(
         type: EntityType,
         name: String,
@@ -257,8 +268,8 @@ class FakeWorld :
 class RecordingFrequentsChanged : FrequentsChanged {
     val npcs = mutableListOf<Uuid>()
 
-    override fun changed(npcId: Uuid) {
-        npcs += npcId
+    override fun changed(character: EntityRef) {
+        npcs += character.id
     }
 }
 
@@ -322,4 +333,13 @@ class World {
     val removeEntityLinks = RemoveEntityLinks(links, texts, transactions, changed, membership)
     val mentionedIn = MentionedIn(links, entities)
     val linkCounts = LinkCounts(links, entities)
+    val addPcFrequents = AddPcFrequents(links, entities, transactions, FixedClock, changed)
+    val removePcFrequents = RemovePcFrequents(links, transactions, changed)
+    val pcFrequents = PcFrequents(links, entities, entities)
+    val pcsOfLocation = PcsOfLocation(links, entities, entities)
+    val setClass = SetClass(links, entities, transactions, FixedClock)
+    val unsetClass = UnsetClass(links, transactions)
+    val classesOf = ClassesOf(links, entities)
+    val classHolders = ClassHolders(links, entities)
+    val knowledgeSources = KnowledgeSourcesOf(links)
 }

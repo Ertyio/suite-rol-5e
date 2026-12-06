@@ -17,6 +17,8 @@ interface Props {
   onToggleStar?: () => void;
   /** Present when the relation can be removed ("×"). */
   onRemove?: () => void;
+  /** Extra controls beside the header, outside the toggle (for instance a row button). */
+  actions?: ReactNode;
   testId?: string;
 }
 
@@ -29,6 +31,7 @@ export function RelationItem({
   starred,
   onToggleStar,
   onRemove,
+  actions,
   testId = "relation-item",
 }: Props) {
   const { t } = useTranslation();
@@ -53,6 +56,7 @@ export function RelationItem({
             {header}
           </Group>
         </UnstyledButton>
+        {actions}
         {onToggleStar && (
           <ActionIcon
             variant={starred ? "filled" : "subtle"}

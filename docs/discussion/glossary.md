@@ -24,7 +24,7 @@
 | Entidad | `Entity` | Cualquier elemento con identidad propia en la campaña (PJ, PNJ, ubicación, organización, información, escena, arco, mapa…). Se crea solo con su nombre. |
 | Distintivo | `Disambiguator` | Texto breve obligatorio cuando ya existe otra entidad del mismo tipo con el mismo nombre (apodo, dónde o cómo la conocieron). |
 | PNJ | `Npc` | Personaje no jugador, controlado por el DM. |
-| Rol (de PNJ) | `NpcRole` | Etiqueta libre que describe al PNJ (mercader, noble, villano…). |
+| Rol | `NpcRole`, `PlayerCharacter.roles` | Etiqueta libre que describe a un PNJ o a un PJ (mercader, noble, villano…). En el campo "Roles", una clase u oficio elegida no es un rol libre sino un vínculo "tiene la clase u oficio" (spec 008). |
 | Relación con la party | `PartyStance` | Desconocido, aliado, acompañante, ex-acompañante o enemigo, respecto al grupo protagonista en general. |
 | Actitud hacia un PJ | `CharacterAttitude` | Confía, neutral, desconfía u hostil, más una nota. Se registra en el PNJ y se muestra en el PJ. |
 | Relación destacada | `HighlightedRelation` | Relación de un PJ (una actitud, una organización…) que el DM marca para verla de un vistazo en la pestaña "Destacadas" de su ficha durante la sesión. |
@@ -33,7 +33,8 @@
 | Ubicación | `Location` | Lugar del mundo; jerárquico (taberna › barrio › ciudad › reino). Un PNJ *frecuenta* una o varias. |
 | Ruta de ubicación | `LocationPath` | Cadena de ubicaciones desde la raíz hasta una ubicación ("Puerto Gris › La Sirena Varada"). |
 | Organización | `Organization` | Facción, gremio o grupo con miembros (PNJs y PJs) y ubicaciones donde opera. Ser miembro no transmite conocimiento; puede tener un bloque de conocimiento común. |
-| Clase u oficio | `CharacterClass` | Entidad ligera con nombre y un bloque de conocimiento común (pícaro, clérigo, herrero…). Sin reglas de juego. |
+| Clase u oficio | `CharacterClass` | Entidad ligera con nombre y un bloque de conocimiento común (pícaro, clérigo, herrero…), con sección propia. PJs y PNJs la tienen en sus roles (`LinkKind.HAS_CLASS`); solo los PJs reciben su conocimiento común. Sin reglas de juego. |
+| Ubicaciones conocidas | `LinkKind.FREQUENTS` | Pestaña del PJ con las ubicaciones que frecuenta, con el mismo vínculo que los PNJs. Conocer una ubicación no transmite conocimiento. |
 | Parte secreta | `Secret` | Bloque de una ficha que el DM no quiere leer en voz alta ni mostrar: plegado y diferenciado. Indica "Solo el DM" o a quién se ha revelado. |
 | Información | `InfoItem` | Texto del DM sobre el mundo, breve o extenso, con o sin entidades vinculadas y con menciones `@`. Canon salvo que se marque como borrador; marca opcional "creencia o rumor". Convertible en entidad. Sustituye a la "nota". |
 | Plantilla de información | `InfoTemplate` | Estructura inicial de una información; en el MVP: En blanco, Rumor/creencia, Lore y Gancho. |
@@ -58,11 +59,13 @@
 | Registro de conocimiento | `KnowledgeRecord` | Constancia de que una información o una parte secreta se reveló a un personaje: copia del texto, momento y sesión en que ocurrió. No se reescribe al cambiar el mundo; se retira o se rectifica con otra revelación (ADR-0015). |
 | Revelación | `Revelation` | Acción de comunicar una información o una parte secreta a uno o varios personajes concretos; crea un registro por destinatario, que va a su diario. "Los PJs activos" o "los participantes" son atajos que se convierten en personajes concretos. |
 | Revelación parcial | `PartialRevelation` | Información nueva, relacionada con la original, que comunica solo una parte; la original no cambia. |
-| Conocimiento común | `CommonKnowledge` | Saber de fondo de un PJ, recibido en bloques de organizaciones, ubicaciones o clases u oficios. El DM lo edita libremente y cambiar el mundo no lo toca. Pestaña propia del PJ (M1a). |
-| Bloque de conocimiento común | `CommonKnowledgeBlock` | Texto de conocimiento común de una organización, ubicación o clase u oficio, que el DM asigna a PJs concretos. |
-| Pendiente / conocido | `KnowledgeStatus` | Estado de lo que se comunica a un PJ (revelaciones, asignaciones, cambios de bloques): pendiente hasta la entrega, conocido después. |
-| Entrega | `KnowledgeDelivery` | Paso de lo pendiente de un PJ a conocido: al empezar una sesión o al pulsar "Actualizar". |
-| Versión del DM | `GameMasterView` | Lo que ve el DM en una pestaña de conocimiento de un PJ (diario o conocimiento común): lo conocido y, aparte, lo pendiente. |
+| Conocimiento común | `CommonKnowledge` | Saber de fondo de un PJ: sus copias de los bloques de organizaciones, ubicaciones o clases u oficios. El DM añade o actualiza cada copia a mano; cambiar o borrar la fuente no la toca. Sin pendiente ni entrega (ADR-0016). Sección plegable al final de la ficha del PJ, con una pestaña por fuente. |
+| Bloque de conocimiento común | `CommonKnowledgeBlock` | Texto de conocimiento común de una organización, ubicación o clase u oficio, que el DM copia a PJs concretos. Muestra "Asignado a N PJs" o "Sin asignar". Un bloque vacío no existe. |
+| Copia de conocimiento común | `CommonKnowledgeCopy` | El texto de un bloque tal como lo sabe un PJ, con el momento de la copia. Una por PJ y fuente; solo cambia cuando el DM la actualiza y se borra con "Quitar" o al eliminar el PJ (ADR-0016). |
+| Desactualizado | `CommonKnowledgeCopy.outdated` | Marca de una copia cuyo texto difiere del bloque actual de su fuente. Se calcula al leer; renombrar una entidad mencionada no la activa. |
+| Pendiente / conocido | `KnowledgeStatus` | Estado de las revelaciones a un PJ: pendiente hasta la entrega, conocido después. El conocimiento común no lo tiene (ADR-0016). |
+| Entrega | `KnowledgeDelivery` | Paso de lo pendiente de un PJ a conocido: al empezar una sesión o al pulsar "Actualizar". Solo para revelaciones (M1b); el conocimiento común no tiene entrega (ADR-0016). |
+| Versión del DM | `GameMasterView` | Lo que ve el DM en una vista de conocimiento de un PJ: en el diario, lo conocido y, aparte, lo pendiente; en el conocimiento común, sus copias, marcando las desactualizadas. |
 | Versión del jugador | `PlayerView` | Lo que ve el jugador en esa pestaña (M2): solo lo conocido; nunca lo pendiente ni las fichas actuales del DM. |
 | Diario del PJ | `CharacterJournal` | Vista cronológica de las revelaciones de un PJ, por la sesión en que ocurrieron (M1b). Tiene versión del DM y versión del jugador. |
 | Recuerdos recientes | `RecentMemories` | Vista del diario por cuándo le llegó algo al PJ, no por cuándo ocurrió: lo entregado al empezar la sesión y lo que el DM destaca (M1b). |

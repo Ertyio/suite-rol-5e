@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
+import { CommonKnowledgeBlock } from "../../components/CommonKnowledgeBlock";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { DuplicateNameDialog } from "../../components/DuplicateNameDialog";
 import { refLabel } from "../../components/EntitySelect";
@@ -209,6 +210,7 @@ function OrgForm({
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
+          <CommonKnowledgeBlock campaignId={campaignId} sourceId={organization.id} />
           <OrganizationTypesInput
             types={types}
             onChange={changeTypes}

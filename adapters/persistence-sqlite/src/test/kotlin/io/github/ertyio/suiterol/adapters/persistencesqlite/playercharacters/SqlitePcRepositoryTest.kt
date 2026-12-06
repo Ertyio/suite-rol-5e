@@ -69,4 +69,30 @@ class SqlitePcRepositoryTest {
             assertEquals(mira, repository.find(mira.id))
             assertEquals(1, repository.count())
         }
+
+    @Test
+    fun `stores, replaces and lists the roles in order`() =
+        withRepository { repository ->
+            val borin = pc("Borin").copy(roles = listOf("mercenario", "líder del grupo")).also(repository::insert)
+            assertEquals(borin, repository.find(borin.id))
+            val changed = borin.copy(roles = listOf("explorador"))
+            repository.update(changed)
+            assertEquals(listOf("explorador"), repository.find(borin.id)?.roles)
+            assertEquals(listOf("explorador"), repository.findByNameKey(NameKey.of("Borin")).single().roles)
+            assertEquals(listOf("explorador"), repository.allRoles())
+        }
+
+    @Test
+    fun `delete removes the roles of the PC because foreign keys are not enforced`() =
+        databases.withCampaign(campaign) { connection ->
+            val repository = SqlitePcRepository(connection.database)
+            val borin = pc("Borin").copy(roles = listOf("mercenario")).also(repository::insert)
+            val mira = pc("Mira").copy(roles = listOf("guía")).also(repository::insert)
+            repository.delete(borin.id)
+            val rows =
+                connection.database.playerCharacterQueries
+                    .allRoleRows()
+                    .executeAsList()
+            assertEquals(listOf(mira.id.toString()), rows.map { it.pc_id })
+        }
 }
