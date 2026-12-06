@@ -1,6 +1,6 @@
 ---
 spec: "008"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 008 Common knowledge
