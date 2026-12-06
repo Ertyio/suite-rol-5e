@@ -113,6 +113,15 @@ const valther: Row = {
   about: [],
 };
 
+/**
+ * jsdom has no layout, so Mantine's floating-ui `hide` middleware sometimes decides the menu's button is "detached"
+ * and sets `display: none` on the open menu, depending on timing (a busy machine makes it frequent). The role query
+ * then ignores the item as inaccessible. `hidden: true` is the convention of `DeleteEntityDialog.test.tsx`.
+ */
+function findMenuItem(name: string) {
+  return screen.findByRole("menuitem", { name, hidden: true });
+}
+
 describe("Information section", () => {
   beforeAll(stubEditorLayout);
   afterEach(() => vi.restoreAllMocks());
@@ -213,7 +222,7 @@ describe("Information section", () => {
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Menú de la ficha" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }));
+    await user.click(await findMenuItem("Eliminar"));
     const dialog = await screen.findByRole("dialog");
     expect(await within(dialog).findByText("vinculada a 2 entidades")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
@@ -230,7 +239,7 @@ describe("Information section", () => {
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Menú de la ficha" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }));
+    await user.click(await findMenuItem("Eliminar"));
     const dialog = await screen.findByRole("dialog");
     expect(await within(dialog).findByText("No tiene vínculos ni menciones.")).toBeInTheDocument();
   });
@@ -241,7 +250,7 @@ describe("Information section", () => {
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Menú de la ficha" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }));
+    await user.click(await findMenuItem("Eliminar"));
     const dialog = await screen.findByRole("dialog");
     await user.click(await within(dialog).findByRole("button", { name: "Eliminar" }));
     await waitFor(() =>
