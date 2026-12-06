@@ -175,4 +175,4 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh web` and `scripts/test.sh` exit 0
   - [ ] The report gives the runs, the failures, the cause and the fix or the recommendation (NFR-007)
-- **Status:** todo
+- **Status:** done
