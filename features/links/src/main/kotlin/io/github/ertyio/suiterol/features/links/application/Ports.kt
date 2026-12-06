@@ -118,11 +118,12 @@ interface LocationTree {
 }
 
 /**
- * Called inside the write transaction after a frequents link of [npcId] was added or removed, so the search
- * document of the NPC is rebuilt (FR-026); wired in `apps/api`. The write is already visible to the callee.
+ * Called inside the write transaction after a frequents link of [character] (an NPC or a PC) was added or removed,
+ * so its search document is rebuilt (FR-026; spec 008 FR-007); wired in `apps/api`. The write is already visible to
+ * the callee.
  */
 fun interface FrequentsChanged {
-    fun changed(npcId: Uuid)
+    fun changed(character: EntityRef)
 }
 
 /** The types and the description of an organization; implemented in `apps/api` over the organizations use cases. */

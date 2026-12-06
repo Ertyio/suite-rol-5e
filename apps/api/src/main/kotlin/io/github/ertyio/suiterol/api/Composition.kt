@@ -53,6 +53,7 @@ import io.github.ertyio.suiterol.features.information.application.UnlinkAbout
 import io.github.ertyio.suiterol.features.information.application.UpdateInfoItem
 import io.github.ertyio.suiterol.features.knowledge.application.BlockStore
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeUseCases
+import io.github.ertyio.suiterol.features.knowledge.application.PcKnowledgeSources
 import io.github.ertyio.suiterol.features.knowledge.application.SourceReindex
 import io.github.ertyio.suiterol.features.links.application.AboutSources
 import io.github.ertyio.suiterol.features.links.application.AboutTargets
@@ -60,14 +61,18 @@ import io.github.ertyio.suiterol.features.links.application.AddAbout
 import io.github.ertyio.suiterol.features.links.application.AddFrequents
 import io.github.ertyio.suiterol.features.links.application.AddMember
 import io.github.ertyio.suiterol.features.links.application.AddOperatesIn
+import io.github.ertyio.suiterol.features.links.application.AddPcFrequents
 import io.github.ertyio.suiterol.features.links.application.AttitudesOfNpc
 import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
+import io.github.ertyio.suiterol.features.links.application.ClassHolders
+import io.github.ertyio.suiterol.features.links.application.ClassesOf
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
 import io.github.ertyio.suiterol.features.links.application.FindEntity
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
 import io.github.ertyio.suiterol.features.links.application.HighlightRelation
+import io.github.ertyio.suiterol.features.links.application.KnowledgeSourcesOf
 import io.github.ertyio.suiterol.features.links.application.LinkCounts
 import io.github.ertyio.suiterol.features.links.application.LinkImpact
 import io.github.ertyio.suiterol.features.links.application.LinkUseCases
@@ -84,15 +89,20 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationDetails
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfLocation
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
+import io.github.ertyio.suiterol.features.links.application.PcFrequents
+import io.github.ertyio.suiterol.features.links.application.PcsOfLocation
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
 import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
 import io.github.ertyio.suiterol.features.links.application.RemoveMember
 import io.github.ertyio.suiterol.features.links.application.RemoveOperatesIn
+import io.github.ertyio.suiterol.features.links.application.RemovePcFrequents
 import io.github.ertyio.suiterol.features.links.application.SetAttitude
+import io.github.ertyio.suiterol.features.links.application.SetClass
 import io.github.ertyio.suiterol.features.links.application.SyncMentions
 import io.github.ertyio.suiterol.features.links.application.UnhighlightRelation
+import io.github.ertyio.suiterol.features.links.application.UnsetClass
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
 import io.github.ertyio.suiterol.features.locations.application.CreateLocation
 import io.github.ertyio.suiterol.features.locations.application.DeleteLocation
@@ -153,10 +163,12 @@ import io.github.ertyio.suiterol.features.playercharacters.application.PcDeletio
 import io.github.ertyio.suiterol.features.playercharacters.application.PcDescriber
 import io.github.ertyio.suiterol.features.playercharacters.application.PcDocumentRemover
 import io.github.ertyio.suiterol.features.playercharacters.application.PcLinkTies
+import io.github.ertyio.suiterol.features.playercharacters.application.PcLocationNames
 import io.github.ertyio.suiterol.features.playercharacters.application.PcOrganizationNames
 import io.github.ertyio.suiterol.features.playercharacters.application.PcSearchIndexer
 import io.github.ertyio.suiterol.features.playercharacters.application.PcUseCases
 import io.github.ertyio.suiterol.features.playercharacters.application.RewritePcText
+import io.github.ertyio.suiterol.features.playercharacters.application.SuggestPcRoles
 import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
 import io.github.ertyio.suiterol.features.search.application.IndexDocument
 import io.github.ertyio.suiterol.features.search.application.RemoveDocument
@@ -174,10 +186,12 @@ import io.github.ertyio.suiterol.features.information.application.TextMentions a
 import io.github.ertyio.suiterol.features.locations.application.EntityRenamed as LocationEntityRenamed
 import io.github.ertyio.suiterol.features.locations.application.LocationTree as LocationTreeUseCase
 import io.github.ertyio.suiterol.features.locations.application.TextMentions as LocationTextMentions
+import io.github.ertyio.suiterol.features.npcs.application.CampaignRoles as NpcCampaignRoles
 import io.github.ertyio.suiterol.features.npcs.application.EntityRenamed as NpcEntityRenamed
 import io.github.ertyio.suiterol.features.npcs.application.TextMentions as NpcTextMentions
 import io.github.ertyio.suiterol.features.organizations.application.EntityRenamed as OrganizationEntityRenamed
 import io.github.ertyio.suiterol.features.organizations.application.TextMentions as OrganizationTextMentions
+import io.github.ertyio.suiterol.features.playercharacters.application.CampaignRoles as PcCampaignRoles
 import io.github.ertyio.suiterol.features.playercharacters.application.EntityRenamed as PcEntityRenamed
 import io.github.ertyio.suiterol.features.playercharacters.application.TextMentions as PcTextMentions
 
@@ -309,6 +323,21 @@ private fun frequentedLocationNames(
         emptyList()
     }
 
+/** The known locations of a PC and every location containing them, each once, as search text (spec 008 FR-007). */
+private fun knownLocationNames(
+    links: LinkUseCases,
+    pcId: Uuid,
+): List<String> =
+    try {
+        links
+            .pcFrequents(pcId)
+            .flatMap { it.path }
+            .distinctBy { it.ref.id }
+            .map { listOfNotNull(it.name, it.disambiguator).joinToString(" ") }
+    } catch (_: EntityNotFound) {
+        emptyList()
+    }
+
 /** One describer per entity type, each with the repository and ports it needs. */
 @Suppress("LongParameterList")
 private fun describersOf(
@@ -323,11 +352,12 @@ private fun describersOf(
     frequentedNames: FrequentedLocationNames,
     npcOrganizationNames: MemberOrganizationNames,
     pcOrganizationNames: PcOrganizationNames,
+    pcLocationNames: PcLocationNames,
 ): Map<EntityType, EntityDescriber> =
     listOf<EntityDescriber>(
         NpcDescriber(npcRepository, frequentedNames, npcOrganizationNames),
         LocationDescriber(locationRepository, blockText),
-        PcDescriber(pcRepository, pcOrganizationNames),
+        PcDescriber(pcRepository, pcOrganizationNames, pcLocationNames),
         OrganizationDescriber(organizationRepository, blockText),
         InfoItemDescriber(infoItemRepository, plainText),
         CharacterClassDescriber(characterClassRepository, blockText),
@@ -370,6 +400,10 @@ private class CampaignWiring(
     private val frequentedNames = FrequentedLocationNames { npcId -> frequentedLocationNames(links, npcId) }
     private val npcOrganizationNames = MemberOrganizationNames { organizationNames(links, it) }
     private val pcOrganizationNames = PcOrganizationNames { organizationNames(links, it) }
+    private val pcLocationNames = PcLocationNames { knownLocationNames(links, it) }
+    private val allRoles = { npcRepository.allRoles() + pcRepository.allRoles() }
+    private val npcRoles = NpcCampaignRoles { allRoles() }
+    private val pcRoles = PcCampaignRoles { allRoles() }
     val describers =
         describersOf(
             npcRepository,
@@ -383,6 +417,7 @@ private class CampaignWiring(
             frequentedNames,
             npcOrganizationNames,
             pcOrganizationNames,
+            pcLocationNames,
         )
 
     private fun resultSummaries() =
@@ -392,7 +427,7 @@ private class CampaignWiring(
     private val reindexer = SearchReindexer(describers, indexEntity)
     private val tree = LocationHierarchy { locations }
     private val npcsOfLocation = NpcsOfLocation(linkRepository, directory, tree)
-    private val reindexNpc = FrequentsChanged { npcId -> reindexer.reindex(EntityRef(EntityType.NPC, npcId)) }
+    private val reindexCharacter = FrequentsChanged { character -> reindexer.reindex(character) }
     private val reindexMember = MembershipChanged { member -> reindexer.reindex(member) }
     private val organizationDetails =
         OrganizationDetails { id ->
@@ -403,7 +438,13 @@ private class CampaignWiring(
     private val mentionsRenamed =
         MentionsRenamed(linkRepository, directory, OwnedTexts(this, repositories()), transactions)
     private val removeEntityLinks =
-        RemoveEntityLinks(linkRepository, OwnedTexts(this, repositories()), transactions, reindexNpc, reindexMember)
+        RemoveEntityLinks(
+            linkRepository,
+            OwnedTexts(this, repositories()),
+            transactions,
+            reindexCharacter,
+            reindexMember,
+        )
     private val linkCounts = LinkCounts(linkRepository, directory)
 
     private val deletion = { type: EntityType -> EntityDeletion(type, linkCounts, removeEntityLinks) }
@@ -455,6 +496,7 @@ private class CampaignWiring(
         knowledgeUseCases(
             knowledgeRepository,
             describers,
+            PcKnowledgeSources { pcId -> links.knowledgeSourcesOf(pcId).toPcSources() },
             SourceReindex { reindexer.reindex(it) },
             { type, id, field, text -> sync(type, id, field, text) },
             transactions,
@@ -471,6 +513,7 @@ private class CampaignWiring(
                     .map { it.npc.ref }
                     .distinct()
                     .forEach(reindexer::reindex)
+                links.pcsOfLocation(locationId).map { it.ref }.forEach(reindexer::reindex)
             }
         val locationLinks =
             object : LocationDeletionLinks {
@@ -516,8 +559,8 @@ private class CampaignWiring(
 
     private fun linkUseCases(clock: Clock) =
         LinkUseCases(
-            addFrequents = AddFrequents(linkRepository, directory, transactions, clock, reindexNpc),
-            removeFrequents = RemoveFrequents(linkRepository, transactions, reindexNpc),
+            addFrequents = AddFrequents(linkRepository, directory, transactions, clock, reindexCharacter),
+            removeFrequents = RemoveFrequents(linkRepository, transactions, reindexCharacter),
             frequentedLocations = FrequentedLocations(linkRepository, directory, tree),
             npcsOfLocation = npcsOfLocation,
             setAttitude = SetAttitude(linkRepository, directory, transactions, clock),
@@ -540,6 +583,15 @@ private class CampaignWiring(
             removeAbout = RemoveAbout(linkRepository, transactions),
             aboutTargets = AboutTargets(linkRepository, directory),
             aboutSources = AboutSources(linkRepository),
+            addPcFrequents = AddPcFrequents(linkRepository, directory, transactions, clock, reindexCharacter),
+            removePcFrequents = RemovePcFrequents(linkRepository, transactions, reindexCharacter),
+            pcFrequents = PcFrequents(linkRepository, directory, tree),
+            pcsOfLocation = PcsOfLocation(linkRepository, directory, tree),
+            setClass = SetClass(linkRepository, directory, transactions, clock),
+            unsetClass = UnsetClass(linkRepository, transactions),
+            classesOf = ClassesOf(linkRepository, directory),
+            classHolders = ClassHolders(linkRepository, directory),
+            knowledgeSourcesOf = KnowledgeSourcesOf(linkRepository),
         )
 
     private fun npcUseCases(clock: Clock): NpcUseCases {
@@ -571,7 +623,7 @@ private class CampaignWiring(
                     transactions,
                     clock,
                 ),
-            roleSuggestions = SuggestNpcRoles(npcRepository),
+            roleSuggestions = SuggestNpcRoles(npcRoles),
             createAtLocation =
                 CreateNpcAtLocation(
                     create,
@@ -601,8 +653,19 @@ private class CampaignWiring(
             create = CreatePc(pcRepository, indexer, mentions, transactions, clock),
             get = GetPc(pcRepository),
             list = ListPcs(pcRepository),
-            update = UpdatePc(pcRepository, indexer, pcOrganizationNames, mentions, entityRenamed, transactions, clock),
-            rewriteText = RewritePcText(pcRepository, indexer, pcOrganizationNames, transactions),
+            update =
+                UpdatePc(
+                    pcRepository,
+                    indexer,
+                    pcOrganizationNames,
+                    pcLocationNames,
+                    mentions,
+                    entityRenamed,
+                    transactions,
+                    clock,
+                ),
+            rewriteText = RewritePcText(pcRepository, indexer, pcOrganizationNames, pcLocationNames, transactions),
+            roleSuggestions = SuggestPcRoles(pcRoles),
             delete =
                 DeletePc(
                     pcRepository,

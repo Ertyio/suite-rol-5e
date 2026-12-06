@@ -111,7 +111,8 @@ class World {
     val createAtLocation = CreateNpcAtLocation(create, linker, transactions)
     val get = GetNpc(repository)
     val list = ListNpcs(repository)
-    val suggestions = SuggestNpcRoles(repository)
+    val pcRoles = mutableListOf<String>()
+    val suggestions = SuggestNpcRoles { repository.allRoles() + pcRoles }
 
     fun add(
         name: String,

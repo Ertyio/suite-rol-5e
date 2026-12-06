@@ -40,6 +40,13 @@ data class NpcAtLocation(
     val relativePath: List<EntitySummary>,
 )
 
+/** The organizations, known locations and classes of a PC, as ids (spec 008 FR-012, FR-013). */
+data class KnowledgeSources(
+    val organizations: List<Uuid>,
+    val locations: List<Uuid>,
+    val classes: List<Uuid>,
+)
+
 /** The longest note of an attitude (FR-010). */
 const val NOTE_MAX = 500
 

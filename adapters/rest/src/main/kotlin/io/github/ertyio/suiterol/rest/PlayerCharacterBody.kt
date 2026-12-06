@@ -12,6 +12,7 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.plugins.statuspages.StatusPagesConfig
 import io.ktor.server.request.receive
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -41,6 +42,8 @@ data class PlayerCharacterDto(
     val player: String? = null,
     val description: String? = null,
     val bonds: String? = null,
+    /** Free role tags, trimmed and without repeats; the classes and trades are links, not roles. */
+    val roles: List<String>,
     val active: Boolean,
 )
 
@@ -57,12 +60,14 @@ data class CreatePlayerCharacterRequest(
     val description: String? = null,
     /** Optional free text of bonds, at most 10,000 characters. */
     val bonds: String? = null,
+    /** Optional role tags of at most 40 characters each. */
+    val roles: List<String>? = null,
 )
 
 internal fun PcRef.toDto() = PlayerCharacterRefDto(id.toString(), name, disambiguator, player, active)
 
 internal fun PlayerCharacter.toDto(): PlayerCharacterDto {
-    val sheet = PlayerCharacterDto(id.toString(), name, disambiguator, player, description, bonds, active)
+    val sheet = PlayerCharacterDto(id.toString(), name, disambiguator, player, description, bonds, roles, active)
     return sheet
 }
 
@@ -86,6 +91,23 @@ private fun JsonObject.optionalText(key: String): String? =
         else -> throw MalformedBody()
     }
 
+private fun JsonObject.optionalTexts(key: String): List<String> =
+    when (val value = this[key]) {
+        null, JsonNull -> {
+            emptyList()
+        }
+
+        is JsonArray -> {
+            value.map {
+                if (it is JsonPrimitive && it.isString) it.content else throw MalformedBody()
+            }
+        }
+
+        else -> {
+            throw MalformedBody()
+        }
+    }
+
 /** Reads the PATCH body of a PC: an absent member is unchanged, `null` clears it (`active` cannot be cleared). */
 internal fun JsonObject.toPcChanges(): PcChanges =
     PcChanges(
@@ -94,6 +116,7 @@ internal fun JsonObject.toPcChanges(): PcChanges =
         player = if ("player" in this) Change.Set(optionalText("player")) else Change.Keep,
         description = if ("description" in this) Change.Set(optionalText("description")) else Change.Keep,
         bonds = if ("bonds" in this) Change.Set(optionalText("bonds")) else Change.Keep,
+        roles = if ("roles" in this) Change.Set(optionalTexts("roles")) else Change.Keep,
         active =
             if ("active" in this) {
                 (this["active"] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull ?: throw MalformedBody()

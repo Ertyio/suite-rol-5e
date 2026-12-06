@@ -18,7 +18,7 @@ Característica: Roles y ubicaciones conocidas de los PJs
 
   # --- Roles (FR-005, FR-006) ---
 
-  @api @FR-005 @T04 @pending
+  @api @FR-005 @T04
   Escenario: Un PJ tiene roles
     Cuando creo el PJ "Borin" con los roles "mercenario; líder del grupo"
     Entonces la respuesta tiene el estado 201
@@ -30,7 +30,7 @@ Característica: Roles y ubicaciones conocidas de los PJs
     Cuando consulto el PJ "Borin"
     Entonces la lista "roles" de la respuesta contiene exactamente "mercenario; explorador"
 
-  @api @FR-005 @T04 @pending
+  @api @FR-005 @T04
   Escenario: Los roles libres se sugieren juntos para PJs y PNJs
     Dado que existe el PJ "Borin" con los roles "mercenario"
     Y que existe el PNJ "Elira" con los roles "mercader"
@@ -39,7 +39,7 @@ Característica: Roles y ubicaciones conocidas de los PJs
     Cuando consulto los roles que empiezan por "mer"
     Entonces los elementos de la respuesta, sin importar el orden, son "mercenario; mercader"
 
-  @api @FR-005 @T04 @pending
+  @api @FR-005 @T04
   Escenario: Los roles de un PJ no pasan de 40 caracteres
     Dado que existe el PJ "Borin"
     Cuando cambio los roles del PJ "Borin" a un rol de 41 caracteres
@@ -47,7 +47,7 @@ Característica: Roles y ubicaciones conocidas de los PJs
     Y el problema es "validation-failed"
     Y el problema indica el campo "roles" como "too-long"
 
-  @api @FR-006 @T04 @pending
+  @api @FR-006 @T04
   Escenario: Añadir una clase u oficio a los roles de un PJ
     Dado que existe el PJ "Borin" con los roles "mercenario"
     Y que existe la clase u oficio "Pícaro"
@@ -62,7 +62,7 @@ Característica: Roles y ubicaciones conocidas de los PJs
     Cuando consulto las clases u oficios del PJ "Borin"
     Entonces la respuesta tiene 1 elementos
 
-  @api @FR-006 @T04 @pending
+  @api @FR-006 @T04
   Escenario: Quitar la clase u oficio de un PJ o de un PNJ solo quita el vínculo
     Dado que existe la clase u oficio "Pícaro"
     Y que existe el PJ "Borin"
@@ -80,7 +80,7 @@ Característica: Roles y ubicaciones conocidas de los PJs
     Cuando consulto la lista de clases y oficios
     Entonces la lista contiene a "Pícaro"
 
-  @api @FR-006 @T04 @pending
+  @api @FR-006 @T04
   Escenario: Un PNJ con una clase u oficio no tiene conocimiento común
     Dado que existe la clase u oficio "Pícaro"
     Y que existe el PNJ "Elira"
@@ -106,7 +106,7 @@ Característica: Roles y ubicaciones conocidas de los PJs
 
   # --- Ubicaciones conocidas (FR-007) ---
 
-  @api @FR-007 @T04 @pending
+  @api @FR-007 @T04
   Escenario: Un PJ conoce una ubicación
     Dado que existe el PJ "Mira"
     Y que existe la ubicación "Puerto Gris"
@@ -128,13 +128,13 @@ Característica: Roles y ubicaciones conocidas de los PJs
     Entonces la lista de ubicaciones del PJ no incluye "Puerto Gris"
     Y la lista de ubicaciones del PJ incluye "Bahía del Faro"
 
-  @api @FR-007 @T04 @pending
+  @api @FR-007 @T04
   Escenario: Una ubicación desconocida no se puede añadir a un PJ
     Dado que existe el PJ "Mira"
     Cuando indico que el PJ "Mira" conoce una ubicación desconocida
     Entonces la respuesta tiene el estado 404
 
-  @api @FR-007 @T04 @pending
+  @api @FR-007 @T04
   Escenario: Buscar un PJ por una ubicación que conoce
     Dado que existe el PJ "Mira"
     Y que existe la ubicación "Puerto Gris"
@@ -148,7 +148,7 @@ Característica: Roles y ubicaciones conocidas de los PJs
     Cuando busco "azul"
     Entonces los resultados incluyen a "Mira"
 
-  @api @FR-005 @T04 @pending
+  @api @FR-005 @T04
   Escenario: Buscar un PJ por sus roles
     Dado que existe el PJ "Borin" con los roles "mercenario"
     Cuando busco "mercenario"

@@ -74,7 +74,7 @@ private fun EntitySummary.toNpcRefDto() = NpcRefDto(ref.id.toString(), name, dis
 
 private fun List<EntitySummary>.toLocationRefs() = map { it.toEntityRefDto() }
 
-private fun FrequentedLocation.toDto() = FrequentedLocationDto(location.toEntityRefDto(), path.toLocationRefs())
+internal fun FrequentedLocation.toDto() = FrequentedLocationDto(location.toEntityRefDto(), path.toLocationRefs())
 
 private fun NpcAtLocation.toDto(): NpcAtLocationDto {
     val relative = relativePath.toLocationRefs()

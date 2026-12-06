@@ -37,6 +37,7 @@ import io.github.ertyio.suiterol.features.knowledge.application.SourceReindex
 import io.github.ertyio.suiterol.features.knowledge.application.SourceRemoved
 import io.github.ertyio.suiterol.features.knowledge.application.UpdatePcClasses
 import io.github.ertyio.suiterol.features.knowledge.domain.BLOCK_SOURCE_TYPES
+import io.github.ertyio.suiterol.features.links.domain.KnowledgeSources
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassCommonKnowledge as ClassBlockText
@@ -126,12 +127,13 @@ internal fun classUseCases(
 
 /**
  * The use cases of the common knowledge blocks and copies. A block is synchronised through [sync] as a text of its
- * source, whose type is found among the types that can have one; the PC sources are empty until spec 008 T04.
+ * source, whose type is found among the types that can have one; the sources of a PC come from [sources].
  */
 @Suppress("LongParameterList")
 internal fun knowledgeUseCases(
     repository: KnowledgeRepository,
     describers: Map<EntityType, EntityDescriber>,
+    sources: PcKnowledgeSources,
     reindex: SourceReindex,
     sync: (EntityType, Uuid, MentionField, String?) -> String?,
     transactions: TransactionRunner,
@@ -143,7 +145,6 @@ internal fun knowledgeUseCases(
             val type = BLOCK_SOURCE_TYPES.firstOrNull { describers[it]?.summary(id) != null }
             if (type == null) text else sync(type, id, field, text)
         }
-    val sources = PcKnowledgeSources { PcSources(emptyList(), emptyList(), emptyList()) }
     val pcView = PcCommonKnowledge(repository, directory, sources)
     return KnowledgeUseCases(
         saveBlock = SaveBlock(repository, directory, mentions, reindex, transactions, clock),
@@ -159,3 +160,6 @@ internal fun knowledgeUseCases(
         copiesOf = CopiesOf(repository),
     )
 }
+
+/** The `links` answer as `knowledge` reads it (ADR-0002: no feature imports another). */
+internal fun KnowledgeSources.toPcSources() = PcSources(organizations, locations, classes)

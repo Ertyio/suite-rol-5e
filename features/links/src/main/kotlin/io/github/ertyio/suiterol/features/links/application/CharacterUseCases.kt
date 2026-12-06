@@ -1,0 +1,176 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.features.links.application
+
+import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.LinkKind
+import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
+import io.github.ertyio.suiterol.features.links.domain.FrequentedLocation
+import io.github.ertyio.suiterol.features.links.domain.KnowledgeSources
+import io.github.ertyio.suiterol.features.links.domain.Link
+import io.github.ertyio.suiterol.features.links.domain.summaryOrder
+import kotlin.time.Clock
+import kotlin.uuid.Uuid
+
+/** Spec 008 FR-007: a PC knows a location; adding it again changes nothing. */
+class AddPcFrequents(
+    private val repository: LinkRepository,
+    private val directory: EntityDirectory,
+    private val transactions: TransactionRunner,
+    private val clock: Clock,
+    private val frequentsChanged: FrequentsChanged,
+) {
+    /** Throws [EntityNotFound] when the PC or the location does not exist; nothing is stored then. */
+    operator fun invoke(
+        pcId: Uuid,
+        locationId: Uuid,
+    ) {
+        transactions.inTransaction {
+            directory.require(pcRef(pcId))
+            directory.require(locationRef(locationId))
+            val link = Link(Uuid.generateV7(), LinkKind.FREQUENTS, pcRef(pcId), locationRef(locationId), clock.now())
+            if (repository.insertIfAbsent(link)) frequentsChanged.changed(pcRef(pcId))
+        }
+    }
+}
+
+/** Spec 008 FR-007: a PC no longer knows a location; removing a link that does not exist changes nothing. */
+class RemovePcFrequents(
+    private val repository: LinkRepository,
+    private val transactions: TransactionRunner,
+    private val frequentsChanged: FrequentsChanged,
+) {
+    operator fun invoke(
+        pcId: Uuid,
+        locationId: Uuid,
+    ) {
+        transactions.inTransaction {
+            if (repository.delete(LinkKind.FREQUENTS, pcId, locationId)) frequentsChanged.changed(pcRef(pcId))
+        }
+    }
+}
+
+/** Spec 008 FR-007: the locations a PC knows, each with its path, ordered alphabetically by location. */
+class PcFrequents(
+    private val repository: LinkRepository,
+    private val directory: EntityDirectory,
+    private val tree: LocationTree,
+) {
+    /** Throws [EntityNotFound] when the PC does not exist. */
+    operator fun invoke(pcId: Uuid): List<FrequentedLocation> {
+        directory.require(pcRef(pcId))
+        return repository
+            .fromSource(LinkKind.FREQUENTS, pcId)
+            .mapNotNull { directory.summary(it.target) }
+            .map { FrequentedLocation(it, tree.path(it.ref.id)) }
+            .sortedWith(compareBy(summaryOrder) { it.location })
+    }
+}
+
+/** Spec 008 FR-007: the PCs that know a location or one below it, each once, to rebuild their search documents. */
+class PcsOfLocation(
+    private val repository: LinkRepository,
+    private val directory: EntityDirectory,
+    private val tree: LocationTree,
+) {
+    /** Throws [EntityNotFound] when the location does not exist. */
+    operator fun invoke(locationId: Uuid): List<EntitySummary> {
+        val opened = directory.require(locationRef(locationId))
+        return repository
+            .toTargets(LinkKind.FREQUENTS, tree.relativePaths(opened, includeContained = true).keys)
+            .filter { it.source.type == EntityType.PC }
+            .mapNotNull { directory.summary(it.source) }
+            .distinctBy { it.ref.id }
+    }
+}
+
+private fun EntityRef.requireCharacter() =
+    require(type == EntityType.PC || type == EntityType.NPC) { "Only a PC or an NPC has a class: $type" }
+
+/** Spec 008 FR-006: a PC or an NPC has a class or trade; adding it again changes nothing. */
+class SetClass(
+    private val repository: LinkRepository,
+    private val directory: EntityDirectory,
+    private val transactions: TransactionRunner,
+    private val clock: Clock,
+) {
+    /** Throws [EntityNotFound] when the character or the class does not exist; nothing is stored then. */
+    operator fun invoke(
+        character: EntityRef,
+        classId: Uuid,
+    ) {
+        character.requireCharacter()
+        transactions.inTransaction {
+            directory.require(character)
+            val target = directory.require(characterClassRef(classId)).ref
+            repository.insertIfAbsent(Link(Uuid.generateV7(), LinkKind.HAS_CLASS, character, target, clock.now()))
+        }
+    }
+}
+
+/** Spec 008 FR-006: a PC or an NPC loses a class or trade; only the link goes, never the class. */
+class UnsetClass(
+    private val repository: LinkRepository,
+    private val transactions: TransactionRunner,
+) {
+    operator fun invoke(
+        character: EntityRef,
+        classId: Uuid,
+    ) {
+        character.requireCharacter()
+        transactions.inTransaction { repository.delete(LinkKind.HAS_CLASS, character.id, classId) }
+    }
+}
+
+/** Spec 008 FR-006: the classes and trades of a PC or an NPC, alphabetically. */
+class ClassesOf(
+    private val repository: LinkRepository,
+    private val directory: EntityDirectory,
+) {
+    /** Throws [EntityNotFound] when the character does not exist. */
+    operator fun invoke(character: EntityRef): List<EntitySummary> {
+        character.requireCharacter()
+        directory.require(character)
+        return repository
+            .fromSource(LinkKind.HAS_CLASS, character.id)
+            .mapNotNull { directory.summary(it.target) }
+            .sortedWith(summaryOrder)
+    }
+}
+
+/** Spec 008 FR-002: the PCs and NPCs that have a class or trade ("La tienen"), alphabetically. */
+class ClassHolders(
+    private val repository: LinkRepository,
+    private val directory: EntityDirectory,
+) {
+    /** The type of each holder is in `ref.type`. Throws [EntityNotFound] when the class does not exist. */
+    operator fun invoke(classId: Uuid): List<EntitySummary> {
+        directory.require(characterClassRef(classId))
+        return repository
+            .toTargets(LinkKind.HAS_CLASS, listOf(classId))
+            .mapNotNull { directory.summary(it.source) }
+            .sortedWith(summaryOrder)
+    }
+}
+
+/**
+ * Spec 008 FR-012, FR-013: what a PC is related to that can carry common knowledge, as ids in the order the links
+ * were made: its organizations, the locations it knows and its classes.
+ */
+class KnowledgeSourcesOf(
+    private val repository: LinkRepository,
+) {
+    operator fun invoke(pcId: Uuid): KnowledgeSources {
+        fun targets(kind: LinkKind) =
+            repository
+                .fromSource(kind, pcId)
+                .sortedBy { it.createdAt }
+                .map { it.target.id }
+        return KnowledgeSources(
+            targets(LinkKind.MEMBER_OF),
+            targets(LinkKind.FREQUENTS),
+            targets(LinkKind.HAS_CLASS),
+        )
+    }
+}
