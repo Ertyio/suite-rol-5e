@@ -612,6 +612,8 @@
       "operatesIn_other": "{{count}} ubicaciones donde opera",
       "about_one": "{{count}} información vinculada",
       "about_other": "{{count}} informaciones vinculadas",
+      "aboutEntities_one": "vinculada a {{count}} entidad",
+      "aboutEntities_other": "vinculada a {{count}} entidades",
       "highlights_one": "{{count}} destacado",
       "highlights_other": "{{count}} destacados"
     },

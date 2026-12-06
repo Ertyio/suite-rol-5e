@@ -72,7 +72,7 @@ test("deleting an item asks for confirmation, then closes the sheet and keeps th
   await expect(page.getByTestId("information-heading")).toHaveText(text);
   await openMenuItem(page, "Eliminar");
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("2 informaciones vinculadas");
+  await expect(dialog).toContainText("vinculada a 2 entidades");
   await dialog.getByRole("button", { name: "Eliminar", exact: true }).click();
 
   await expect(page.getByTestId("information-heading")).toHaveCount(0);

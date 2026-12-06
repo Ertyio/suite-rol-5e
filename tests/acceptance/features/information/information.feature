@@ -232,7 +232,7 @@ Característica: Información
     Y que existe la información "Elira vigila el faro de Puerto Gris" vinculada a "Puerto Gris" y a "Elira"
     Cuando abro la información "Elira vigila el faro de Puerto Gris"
     Y elijo "Eliminar" en el menú de la ficha
-    Entonces veo la confirmación "Se eliminará la información y sus 2 vínculos"
+    Entonces veo la confirmación "vinculada a 2 entidades"
     Cuando confirmo la eliminación
     Entonces se cierra la ficha
     Y la lista de información no contiene "Elira vigila el faro de Puerto Gris"

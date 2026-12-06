@@ -215,7 +215,7 @@ describe("Information section", () => {
     await user.click(await screen.findByRole("button", { name: "Menú de la ficha" }));
     await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }));
     const dialog = await screen.findByRole("dialog");
-    expect(await within(dialog).findByText("2 informaciones vinculadas")).toBeInTheDocument();
+    expect(await within(dialog).findByText("vinculada a 2 entidades")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(calls.some((call) => call.method === "DELETE")).toBe(false);

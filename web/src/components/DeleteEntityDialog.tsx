@@ -97,7 +97,13 @@ export function DeleteEntityDialog({ campaignId, kind, id, onClose, onDeleted }:
   const counts = data
     ? LINK_KINDS.filter((key) => data.links[key] > 0).map((key) => ({
         key,
-        text: t(`deletion.links.${key}`, { count: data.links[key] }),
+        // For an information item, its `about` links point to entities, not to other items.
+        text: t(
+          `deletion.links.${kind === "information" && key === "about" ? "aboutEntities" : key}`,
+          {
+            count: data.links[key],
+          },
+        ),
       }))
     : [];
   const title = data
