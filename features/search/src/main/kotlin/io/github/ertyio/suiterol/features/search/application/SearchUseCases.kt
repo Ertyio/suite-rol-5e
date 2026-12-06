@@ -11,6 +11,7 @@ import io.github.ertyio.suiterol.features.search.domain.minimumTermLength
 import io.github.ertyio.suiterol.features.search.domain.searchedWords
 import io.github.ertyio.suiterol.features.search.domain.trimFragment
 import io.github.ertyio.suiterol.features.search.domain.withoutStopWords
+import kotlin.uuid.Uuid
 
 /** Maximum number of results of a search (FR-024). */
 const val MAX_RESULTS = 50
@@ -64,17 +65,30 @@ class SearchEntities(
     private val store: SearchIndexStore,
     private val summaries: ResultSummaries = ResultSummaries { emptyMap() },
 ) {
+    /**
+     * [namesOnly] keeps only the entities whose words all match the name group (name and disambiguator), as the
+     * mention suggestions need (spec 007 FR-001); an information item without a title has no name, so it is never
+     * found. [exclude] leaves out the entity with that id; it is dropped before the [limit] is applied.
+     */
     operator fun invoke(
         query: String,
         types: Set<EntityType> = emptySet(),
         limit: Int = MAX_RESULTS,
+        namesOnly: Boolean = false,
+        exclude: Uuid? = null,
     ): List<SearchResult> {
         val words = withoutStopWords(searchedWords(query))
         if (words.isEmpty()) return emptyList()
-        val exact = store.find(words.map { listOf(TermAlternative(it, prefix = true)) }, NAME_GROUP, limit, types)
-        val results = exact.map { it.toResult(approximate = false) }
-        val approximate = if (results.size >= limit) emptyList() else approximateOnly(words, exact, types, limit)
-        return withSummaries((results + approximate).take(limit))
+        val wanted = limit + if (exclude == null) 0 else 1
+
+        fun List<IndexHit>.kept() = filter { (!namesOnly || it.field in NAME_GROUP) && it.ref.id != exclude }
+
+        val prefixes = words.map { listOf(TermAlternative(it, prefix = true)) }
+        val exact = store.find(prefixes, NAME_GROUP, wanted, types).kept()
+        val results = exact.take(limit).map { it.toResult(approximate = false) }
+        val approximate =
+            if (results.size >= limit) emptyList() else approximateOnly(words, exact, types, wanted).kept().take(limit)
+        return withSummaries((results + approximate.map { it.toResult(approximate = true) }).take(limit))
     }
 
     /**
@@ -100,14 +114,11 @@ class SearchEntities(
         exact: List<IndexHit>,
         types: Set<EntityType>,
         limit: Int,
-    ): List<SearchResult> {
+    ): List<IndexHit> {
         val alternatives = words.map { word -> listOf(TermAlternative(word, prefix = true)) + candidatesOf(word) }
         if (alternatives.all { it.size == 1 }) return emptyList()
         val known = exact.map { it.ref }.toSet()
-        return store
-            .find(alternatives, NAME_GROUP, limit, types)
-            .filter { it.ref !in known }
-            .map { it.toResult(approximate = true) }
+        return store.find(alternatives, NAME_GROUP, limit, types).filter { it.ref !in known }
     }
 
     private fun candidatesOf(word: String): List<TermAlternative> =

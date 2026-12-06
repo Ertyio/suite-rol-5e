@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.npcs.application
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.campaign.domain.TextRules
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.npcs.domain.DimensionFilter
 import io.github.ertyio.suiterol.features.npcs.domain.MAX_SUGGESTIONS
@@ -16,6 +17,7 @@ import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 /** The bundle of use cases the REST layer receives (plan 004 section 2.5). */
+@Suppress("LongParameterList")
 class NpcUseCases(
     val create: CreateNpc,
     val get: GetNpc,
@@ -23,6 +25,7 @@ class NpcUseCases(
     val update: UpdateNpc,
     val roleSuggestions: SuggestNpcRoles,
     val createAtLocation: CreateNpcAtLocation,
+    val rewriteText: RewriteNpcText,
 )
 
 /** Values of a new NPC; text values are validated and trimmed by [CreateNpc]. */
@@ -88,22 +91,24 @@ private fun validate(raw: Validated): Validated =
 class CreateNpc(
     private val repository: NpcRepository,
     private val indexer: NpcSearchIndexer,
+    private val mentions: TextMentions,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
-    /** Throws `InvalidFields` or [DuplicateNpcName]; nothing is saved then. */
+    /** Throws `InvalidFields` or [DuplicateNpcName]; nothing is saved then. The description is stored canonical. */
     operator fun invoke(new: NewNpc): Npc {
         val valid = validate(Validated(new.name, new.disambiguator, new.description, new.motivations, new.roles, null))
         return transactions.inTransaction {
             val matches = repository.sameNameAs(valid.name, valid.disambiguator, except = null)
             if (matches.isNotEmpty()) throw DuplicateNpcName(matches)
             val now = clock.now()
+            val id = Uuid.generateV7()
             val npc =
                 Npc(
-                    Uuid.generateV7(),
+                    id,
                     valid.name,
                     valid.disambiguator,
-                    valid.description,
+                    mentions.sync(id, MentionField.DESCRIPTION, valid.description),
                     valid.motivations,
                     valid.roles,
                     now,
@@ -159,15 +164,21 @@ class ListNpcs(
 }
 
 /** FR-010, FR-011, FR-013, FR-026: changes values or roles of an NPC. */
+@Suppress("LongParameterList")
 class UpdateNpc(
     private val repository: NpcRepository,
     private val indexer: NpcSearchIndexer,
     private val locationNames: FrequentedLocationNames,
     private val organizationNames: MemberOrganizationNames,
+    private val mentions: TextMentions,
+    private val entityRenamed: EntityRenamed,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
-    /** Throws `InvalidFields`, [NpcNotFound] or [DuplicateNpcName]; nothing changes then. */
+    /**
+     * Throws `InvalidFields`, [NpcNotFound] or [DuplicateNpcName]; nothing changes then. A description or secret
+     * that is set is stored canonical and its mentions are synchronised; a rename reaches the texts that mention it.
+     */
     operator fun invoke(
         id: Uuid,
         changes: NpcChanges,
@@ -193,10 +204,10 @@ class UpdateNpc(
                 current.copy(
                     name = valid.name,
                     disambiguator = valid.disambiguator,
-                    description = valid.description,
+                    description = canonical(id, MentionField.DESCRIPTION, changes.description, valid.description),
                     motivations = valid.motivations,
                     roles = valid.roles,
-                    secret = valid.secret,
+                    secret = canonical(id, MentionField.SECRET, changes.secret, valid.secret),
                     partyStance =
                         if (changes.partyStance is Change.Set) changes.partyStance.value else current.partyStance,
                     narrativeStatus =
@@ -209,8 +220,18 @@ class UpdateNpc(
                 )
             repository.update(updated)
             indexer.index(updated.toSearchDocument(locationNames.of(id), organizationNames.of(id)))
+            if (current.name != updated.name || current.disambiguator != updated.disambiguator) {
+                entityRenamed.renamed(id)
+            }
             updated
         }
+
+    private fun canonical(
+        id: Uuid,
+        field: MentionField,
+        change: Change<String?>,
+        value: String?,
+    ): String? = if (change is Change.Set) mentions.sync(id, field, value) else value
 
     private fun renamed(
         current: Npc,
@@ -218,6 +239,37 @@ class UpdateNpc(
     ): Boolean =
         NameKey.of(current.name) != NameKey.of(valid.name) ||
             current.disambiguator?.let(NameKey::of) != valid.disambiguator?.let(NameKey::of)
+}
+
+/**
+ * FR-013 of spec 007: stores a text rewritten because a mention changed (a rename or a deletion), without touching
+ * `updatedAt`, and reindexes the NPC. The links do not change.
+ */
+class RewriteNpcText(
+    private val repository: NpcRepository,
+    private val indexer: NpcSearchIndexer,
+    private val locationNames: FrequentedLocationNames,
+    private val organizationNames: MemberOrganizationNames,
+    private val transactions: TransactionRunner,
+) {
+    /** Throws [NpcNotFound], or [IllegalArgumentException] for a [field] an NPC has no text for. */
+    operator fun invoke(
+        id: Uuid,
+        field: MentionField,
+        markdown: String,
+    ) {
+        transactions.inTransaction {
+            val current = repository.requireNpc(id)
+            val rewritten =
+                when (field) {
+                    MentionField.DESCRIPTION -> current.copy(description = markdown)
+                    MentionField.SECRET -> current.copy(secret = markdown)
+                    else -> throw IllegalArgumentException("An NPC has no text '${field.stored}'")
+                }
+            repository.update(rewritten)
+            indexer.index(rewritten.toSearchDocument(locationNames.of(id), organizationNames.of(id)))
+        }
+    }
 }
 
 /** FR-012: the roles already used in the campaign that start with the typed text, at most 20, sorted. */

@@ -17,7 +17,13 @@ class PcDescriber(
 
     override fun summary(id: Uuid): EntitySummary? =
         repository.find(id)?.let {
-            EntitySummary(EntityRef(EntityType.PC, it.id), it.name, it.disambiguator, inactive = !it.active)
+            EntitySummary(
+                EntityRef(EntityType.PC, it.id),
+                it.name,
+                it.disambiguator,
+                inactive = !it.active,
+                updatedAt = it.updatedAt,
+            )
         }
 
     override fun searchDocument(id: Uuid): SearchDocument? {

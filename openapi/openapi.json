@@ -2916,6 +2916,57 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/entities/{entityId}/mentioned-in": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "The long texts that mention an entity, the most recently changed first, one row per text.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The texts; empty when nothing mentions the entity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MentionedInDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or entity.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/search": {
       "get": {
         "tags": [
@@ -2944,11 +2995,32 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "match",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "The results.",
+            "description": "`limit` is not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2958,7 +3030,7 @@
             }
           },
           "400": {
-            "description": "`validation-failed`: a `type` is not valid.",
+            "description": "`validation-failed`: a `type`, `match`, `exclude` or",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4102,6 +4174,62 @@
             "items": {
               "$ref": "#/components/schemas/AboutEntityDto"
             }
+          }
+        }
+      },
+      "MentionSourceDto": {
+        "type": "object",
+        "title": "MentionSourceDto",
+        "required": [
+          "type",
+          "id",
+          "name",
+          "draft",
+          "rumor"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "rumor": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MentionedInDto": {
+        "type": "object",
+        "title": "MentionedInDto",
+        "required": [
+          "source",
+          "field"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/MentionSourceDto"
+          },
+          "field": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

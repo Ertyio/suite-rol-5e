@@ -18,7 +18,7 @@ Característica: Menciones con @
 
   # --- Sugerencias (FR-001) ---
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Esquema del escenario: Sugerir por el comienzo de una palabra
     Dado que existe el PNJ "Elira Vance"
     Y que existe la ubicación "Puerto Gris"
@@ -35,27 +35,27 @@ Característica: Menciones con @
       | gri   | Puerto Gris |
       | PUE   | Puerto Gris |
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Sugerir sin distinguir tildes
     Dado que existe la ubicación "Bahía del Faro"
     Cuando sugiero menciones para "bahia"
     Entonces los resultados incluyen a "Bahía del Faro"
     Y el resultado "Bahía del Faro" es de tipo "LOCATION"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Sugerir también por el distintivo
     Dado que existe el PNJ "Corvus" con el distintivo "el herrero"
     Cuando sugiero menciones para "herr"
     Entonces los resultados incluyen a "Corvus (el herrero)"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Sugerir con una errata
     Dado que existe la ubicación "Puerto Gris"
     Cuando sugiero menciones para "Pueto"
     Entonces los resultados incluyen a "Puerto Gris"
     Y el resultado "Puerto Gris" es aproximado
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Los nombres van antes que los distintivos
     Dado que existe el PNJ "Corvus" con el distintivo "amigo de Elira"
     Y que existe el PNJ "Elira"
@@ -63,14 +63,14 @@ Característica: Menciones con @
     Entonces el primer resultado es "Elira"
     Y el resultado "Elira" aparece antes que "Corvus (amigo de Elira)"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Se sugiere por el nombre y no por el contenido del texto
     Dado que existe el PNJ "Elira" con la descripción "Guarda un tesoro bajo el faro"
     Cuando sugiero menciones para "tesoro"
     Entonces la respuesta tiene el estado 200
     Y hay 0 resultados
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Se sugieren las cuatro clases de entidad y las informaciones con título
     Dado que existe el PJ "Mirel"
     Y que existe el PNJ "Mirta"
@@ -85,14 +85,14 @@ Característica: Menciones con @
     Y el resultado "Mirmidones" es de tipo "ORGANIZATION"
     Y el resultado "Miradas del faro" es de tipo "INFORMATION"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Una información sin título no se sugiere
     Dado que existe la información "Valther vende mapas falsos"
     Cuando sugiero menciones para "valther"
     Entonces la respuesta tiene el estado 200
     Y hay 0 resultados
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Una información con título se sugiere con sus marcas
     Dado que existe la información "Nadie sabe si es cierto" con el título "Plan del faro"
     Y que la información "Plan del faro" es un borrador
@@ -102,7 +102,7 @@ Característica: Menciones con @
     Y el resultado "Plan del faro" tiene "draft" igual a "true"
     Y el resultado "Plan del faro" tiene "rumor" igual a "true"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: La propia ficha no se sugiere
     Dado que existe el PNJ "Elira Vance"
     Y que existe el PNJ "Elira Gris"
@@ -110,14 +110,14 @@ Característica: Menciones con @
     Entonces los resultados incluyen a "Elira Gris"
     Y los resultados no incluyen a "Elira Vance"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Se sugieren como máximo 8 entidades
     Dado que existen 10 PNJs con el nombre base "Mara"
     Cuando sugiero menciones para "mara"
     Entonces la respuesta tiene el estado 200
     Y hay 8 resultados
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Sin coincidencias no se sugiere nada
     Dado que existe el PNJ "Elira"
     Cuando sugiero menciones para "zzz"
@@ -156,7 +156,7 @@ Característica: Menciones con @
     Entonces no veo las sugerencias
     Y la descripción muestra el texto "Aquí manda @eli" sin menciones
 
-  @api @FR-002 @T03 @pending
+  @api @FR-002 @T03
   Escenario: @Nadie no crea nada
     Dado que existe el PNJ "Nadie"
     Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con @Nadie en el muelle"
@@ -168,14 +168,14 @@ Característica: Menciones con @
 
   # --- Mostrar la mención (FR-003) ---
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: La mención se guarda como token con el nombre actual
     Dado que existe el PNJ "Elira"
     Cuando creo la información con el título "Aviso" y el texto con menciones "Elira vigila el faro, dice @[Elira]"
     Entonces la respuesta tiene el estado 201
     Y el campo "text" de la respuesta es el texto con menciones "Elira vigila el faro, dice @[Elira]"
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: La mención muestra el nombre actual
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Valther"
@@ -184,13 +184,13 @@ Característica: Menciones con @
     Y consulto el elemento de tipo "PNJ" "Valther"
     Entonces el campo "description" de la respuesta es el texto con menciones "Rival de @[Elira Vance]"
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Un token a una entidad inexistente se muestra como texto
     Cuando creo la información con el título "Aviso" y el texto con menciones "Habló con @[Fantasma](desconocida) en el muelle"
     Entonces la respuesta tiene el estado 201
     Y el campo "text" de la respuesta es "Habló con Fantasma en el muelle"
 
-  @api @FR-003 @NFR-007 @T03 @pending
+  @api @FR-003 @NFR-007 @T03
   Escenario: Un token a una entidad de otra campaña se trata como inexistente
     Dado que existe la campaña "Otra Costa"
     Y que existe el PNJ "Intruso"
@@ -199,7 +199,7 @@ Característica: Menciones con @
     Entonces la respuesta tiene el estado 201
     Y el campo "text" de la respuesta es "Vio a Intruso"
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Una ficha que se menciona a sí misma no crea referencia
     Dado que existe el PNJ "Elira"
     Cuando escribo en el campo "descripción" del elemento de tipo "PNJ" "Elira" el texto "Dicen que @[Elira] no teme a nada"
@@ -218,7 +218,7 @@ Característica: Menciones con @
 
   # --- Sincronizar las referencias (FR-004) ---
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Esquema del escenario: Mencionar crea la referencia desde cada texto largo
     Dado que existe el PNJ "Elira"
     Y que existe <articulo> <tipo> "<origen>"
@@ -240,7 +240,7 @@ Característica: Menciones con @
       | el       | PJ           | Kael        | descripción   |
       | el       | PJ           | Kael        | vínculos      |
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Mencionar desde una información crea la referencia
     Dado que existe el PNJ "Elira"
     Cuando creo la información con el título "Aviso" y el texto con menciones "Elira ha vuelto: @[Elira]"
@@ -248,7 +248,7 @@ Característica: Menciones con @
     Entonces la lista de menciones tiene 1 filas
     Y la lista de menciones incluye a "Aviso" de tipo "información" en "texto"
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Borrar la mención quita la referencia
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con @[Elira]"
@@ -256,7 +256,7 @@ Característica: Menciones con @
     Y consulto dónde se menciona al elemento de tipo "PNJ" "Elira"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Cambiar la mención a otra entidad mueve la referencia
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Valther"
@@ -267,14 +267,14 @@ Característica: Menciones con @
     Cuando consulto dónde se menciona al elemento de tipo "PNJ" "Valther"
     Entonces la lista de menciones tiene 1 filas
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Varias menciones de la misma entidad en un texto cuentan una vez
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "@[Elira] y @[Elira] y otra vez @[Elira]"
     Cuando consulto dónde se menciona al elemento de tipo "PNJ" "Elira"
     Entonces la lista de menciones tiene 1 filas
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: La misma entidad mencionada en dos campos de una ficha cuenta una vez por campo
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Valther"
@@ -284,7 +284,7 @@ Característica: Menciones con @
     Entonces la lista de menciones tiene 2 filas
     Y la lista de menciones incluye a "Valther" de tipo "PNJ" en "parte secreta"
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Mencionar a dos no los relaciona entre sí
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -298,7 +298,7 @@ Característica: Menciones con @
     Entonces la lista de menciones tiene 1 filas
     Y la lista de menciones no incluye a "Elira"
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Una mención no crea una vinculación de información
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Ojo con @[Elira]"
@@ -306,7 +306,7 @@ Característica: Menciones con @
 
   # --- Informaciones mencionadas (FR-005) ---
 
-  @api @FR-005 @T03 @pending
+  @api @FR-005 @T03
   Escenario: Una información mencionada que pierde el título conserva sus menciones
     Dado que existe la información "Valther vende mapas falsos" con el título "Plan del muelle"
     Y que existe el PNJ "Elira"
@@ -320,7 +320,7 @@ Característica: Menciones con @
     Cuando sugiero menciones para "valther"
     Entonces hay 0 resultados
 
-  @api @FR-005 @T03 @pending
+  @api @FR-005 @T03
   Escenario: Una información sin título vuelve a sugerirse al recuperar el título
     Dado que existe la información "Valther vende mapas falsos" con el título "Plan del muelle"
     Y que existe el PNJ "Elira"

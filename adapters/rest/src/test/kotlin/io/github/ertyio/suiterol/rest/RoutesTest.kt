@@ -120,4 +120,26 @@ class RoutesTest {
         assertFalse(isApiPath("/"))
         assertFalse(isApiPath("/x/api"))
     }
+
+    /** A gateway that must not be reached: the parameters are validated before the campaign is opened. */
+    private val unreachableGateway =
+        object : CampaignGateway {
+            override val campaigns: CampaignUseCases get() = error("not reached")
+
+            override fun <T> inCampaign(
+                campaignId: io.github.ertyio.suiterol.core.campaign.domain.CampaignId,
+                block: (CampaignServices) -> T,
+            ): T = error("not reached")
+        }
+
+    @Test
+    fun searchRefusesInvalidSuggestionParameters() =
+        testApplication {
+            application { testModule { searchRoutes(unreachableGateway) } }
+            val campaign = "0190a4a0-0000-7000-8000-000000000001"
+            listOf("match=fuzzy", "limit=0", "limit=51", "limit=many", "exclude=nope").forEach { query ->
+                val response = client.get("/api/campaigns/$campaign/search?q=eli&$query")
+                assertEquals(HttpStatusCode.BadRequest, response.status, query)
+            }
+        }
 }

@@ -656,7 +656,7 @@ Característica: Búsqueda directa
     Y busco "brújulas"
     Entonces hay 0 resultados
 
-  @spec-007 @api @FR-009 @T03 @pending
+  @spec-007 @api @FR-009 @T03
   Escenario: El fragmento muestra el nombre, no el token
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Dicen que @[Elira] vigila el faro"
@@ -668,7 +668,7 @@ Característica: Búsqueda directa
     Y el fragmento del resultado "Aviso" no contiene "]("
     Y el fragmento del resultado "Aviso" no contiene "entity:"
 
-  @spec-007 @api @FR-009 @T03 @pending
+  @spec-007 @api @FR-009 @T03
   Escenario: Los textos de las fichas también se indexan con el nombre de lo que mencionan
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Valther"
@@ -680,7 +680,7 @@ Característica: Búsqueda directa
     Cuando busco "entity"
     Entonces hay 0 resultados
 
-  @spec-007 @api @FR-009 @T03 @pending
+  @spec-007 @api @FR-009 @T03
   Escenario: Buscar el nombre de lo mencionado encuentra también el texto
     Dado que existe el PNJ "Elira"
     Y que existe la información con el título "Aviso" y el texto con menciones "Dicen que @[Elira] vigila el faro"
@@ -688,7 +688,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Elira"
     Y los resultados incluyen a "Aviso"
 
-  @spec-007 @api @FR-010 @T03 @pending
+  @spec-007 @api @FR-010 @T03
   Esquema del escenario: Tras renombrar, se encuentra el texto por el nombre nuevo
     Dado que existe <articulo> <tipo> "<nombre>"
     Y que existe la información con el título "Aviso" y el texto con menciones "Dicen que @[<nombre>] sabe algo"
@@ -707,7 +707,7 @@ Característica: Búsqueda directa
       | la       | ubicación    | Puerto Gris | Bahía Roja |
       | la       | organización | Gremio      | Cofradía   |
 
-  @spec-007 @api @FR-010 @T03 @pending
+  @spec-007 @api @FR-010 @T03
   Escenario: Al cambiar el título de una información se reindexan los textos que la mencionan
     Dado que existe la información "Valther vende mapas falsos" con el título "Plan del muelle"
     Y que existe el PNJ "Elira"
@@ -720,7 +720,7 @@ Característica: Búsqueda directa
     Cuando consulto el elemento de tipo "PNJ" "Elira"
     Entonces el campo "description" de la respuesta es el texto con menciones "Sabe del @[Engaño del puerto](información: Engaño del puerto)"
 
-  @spec-007 @api @FR-010 @T03 @pending
+  @spec-007 @api @FR-010 @T03
   Escenario: Renombrar una entidad que menciona una información sin título renombra a quienes mencionan esa información
     Dado que existe el PNJ "Elira"
     Y que existe la información con el texto con menciones "@[Elira] prometió ayudar"

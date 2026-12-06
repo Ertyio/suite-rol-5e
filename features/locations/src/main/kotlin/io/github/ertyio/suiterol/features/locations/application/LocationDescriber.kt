@@ -15,7 +15,14 @@ class LocationDescriber(
     override val type: EntityType = EntityType.LOCATION
 
     override fun summary(id: Uuid): EntitySummary? =
-        repository.find(id)?.let { EntitySummary(EntityRef(EntityType.LOCATION, it.id), it.name, it.disambiguator) }
+        repository.find(id)?.let {
+            EntitySummary(
+                EntityRef(EntityType.LOCATION, it.id),
+                it.name,
+                it.disambiguator,
+                updatedAt = it.updatedAt,
+            )
+        }
 
     override fun searchDocument(id: Uuid): SearchDocument? = repository.find(id)?.toSearchDocument()
 }

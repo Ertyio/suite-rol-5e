@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.features.locations.application
 
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.locations.domain.Location
 import kotlin.uuid.Uuid
@@ -42,4 +43,25 @@ fun interface LocationSearchIndexer {
  */
 fun interface LocationRenamedOrMoved {
     fun changed(locationId: Uuid)
+}
+
+/**
+ * Synchronises the mentions of a long text of an entity of this feature and returns the canonical text to store
+ * (spec 007 FR-003, FR-004); wired to `links` in `apps/api`. Called inside the write transaction, before indexing.
+ */
+fun interface TextMentions {
+    /** [markdown] null means no text. */
+    fun sync(
+        entityId: Uuid,
+        field: MentionField,
+        markdown: String?,
+    ): String?
+}
+
+/**
+ * Called inside the write transaction after the name or disambiguator of an entity of this feature changed, so the
+ * texts that mention it carry the new name and are reindexed (FR-010); wired to `links` in `apps/api`.
+ */
+fun interface EntityRenamed {
+    fun renamed(entityId: Uuid)
 }

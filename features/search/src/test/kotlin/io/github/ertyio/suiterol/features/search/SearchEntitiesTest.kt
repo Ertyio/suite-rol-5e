@@ -235,4 +235,38 @@ class SearchEntitiesTest {
         search("De LA")
         assertEquals(listOf("de", "la"), store.findCalls.last().map { it.first().term })
     }
+
+    @Test
+    fun `names only keeps the entities whose words all match the name group`() {
+        val byName = add("Elira")
+        val byDisambiguator = add("Corvus", disambiguator = "amigo de Elira")
+        add("Valther", description = "Rival de Elira")
+        assertEquals(listOf(byName, byDisambiguator), search("elira", namesOnly = true).map { it.ref })
+        assertEquals(3, search("elira").size)
+        assertEquals(emptyList(), search("rival", namesOnly = true))
+    }
+
+    @Test
+    fun `names only does not fill the limit with text matches and applies the limit after dropping text hits`() {
+        repeat(3) { add("Mara $it", description = "mara mara") }
+        add("Valther", description = "mara")
+        assertEquals(2, search("mara", limit = 2, namesOnly = true).size)
+        assertEquals(3, search("mara", namesOnly = true).size)
+    }
+
+    @Test
+    fun `an excluded entity is left out before the limit is applied`() {
+        val self = add("Elira Vance")
+        val other = add("Elira Gris")
+        assertEquals(listOf(other), search("eli", limit = 1, exclude = self.id).map { it.ref })
+        assertEquals(listOf(other), search("eli", namesOnly = true, exclude = self.id).map { it.ref })
+    }
+
+    @Test
+    fun `names only still finds a name with a typo, as an approximate match`() {
+        val ref = add("Puerto Gris")
+        val result = search("Pueto", namesOnly = true).single()
+        assertEquals(ref, result.ref)
+        assertEquals(true, result.approximate)
+    }
 }
