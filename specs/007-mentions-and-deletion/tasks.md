@@ -155,3 +155,25 @@ status: in-progress      # draft | approved | in-progress | done
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T06` scenario is `@pending`
   - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-007` scenario
 - **Status:** done
+
+## T07 — Amendment: entity filter only linked, information last in search
+
+- **Branch / worktree:** `task/007-mentions-and-deletion/07-amendment` (create with `scripts/branch.sh task 007-mentions-and-deletion 07-amendment`)
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** T01-T06
+- **Read first:** spec 007 FR-008, FR-016, §8 (owner decisions of 2026-12-06), changelog; plan 007 §2.8; spec 006 FR-013, FR-016, FR-018; `features/search/`; `features/information/` (domain, application, the `entityId` filter); `adapters/markdown/`; `apps/api/src/main/kotlin/io/github/ertyio/suiterol/api/Composition.kt`; `web/src/features/information/InformationPage.tsx`; `tests/acceptance/features/information/information-view.feature`, `tests/acceptance/features/search/search.feature`
+- **Scope:**
+  - FR-008: the `entityId` filter returns only `ABOUT`-linked items; remove the mention lookup it used if nothing else uses it; unit tests
+  - FR-016: the `emphasis` field and the stable partition of plan §2.8, with unit tests (search ranking, bold extraction including a token inside bold, the displayed field and fragment)
+  - Web: the "Vínculos" behaviour of plan §2.8 with Vitest tests, and the Playwright spec of the `@T07` `@ui` scenario
+  - Step definitions for any new step of the `@T07` scenarios; remove `@pending` from the `@T07` scenarios once they pass
+  - `SearchPerformanceTest` must keep passing; regenerate the contract files if routes change
+- **Out of scope:** mentions, deletion; any other ranking change.
+- **Allowed files:**
+  - `features/search/src/`, `features/information/src/`, `features/links/src/`, `adapters/markdown/src/`
+  - `adapters/persistence-sqlite/src/`, `adapters/rest/src/`, `apps/api/src/`, `openapi/openapi.json`, `web/src/api/schema.d.ts`
+  - `web/src/features/information/`, `web/src/components/`, `web/src/i18n/es.json`, `web/e2e/`
+  - `tests/acceptance/features/information/information-view.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/src/test/kotlin/`
+- **Done when:**
+  - [ ] `scripts/test.sh features/search`, `scripts/test.sh features/information`, `scripts/test.sh adapters/markdown`, `scripts/test.sh apps/api`, `scripts/test.sh web`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T07` scenario is `@pending`
+- **Status:** todo

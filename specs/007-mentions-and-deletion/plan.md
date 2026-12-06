@@ -111,7 +111,7 @@ Errors use the existing problem types. Every task that changes routes regenerate
 | Suggestions (T03) | `GET /search?q=&match=names&exclude=<id>&limit=8`. `match` is `all` by default, and `limit` is 1-50 (default 50). The results are the existing search results. |
 | Mentioned in (T03) | `GET /entities/{entityId}/mentioned-in` → `[{source: {id, type, name, disambiguator?, draft, rumor}, field, updatedAt}]`, newest first; an unknown entity → 404 |
 | Entity by id (orchestrator, after T05) | `GET /entities/{entityId}` → `{type, id, name, disambiguator?, draft, rumor}`; unknown → 404. The web opens a mention's sheet with it (FR-003) |
-| View filter (T03) | `GET /information?entityId=` now also returns the items that mention the entity |
+| View filter (T03, changed by T07) | `GET /information?entityId=` returns only the items linked to the entity, as in spec 006 (FR-008 as amended on 2026-12-06) |
 | Impact (T04) | `GET /npcs/{id}/deletion-impact`, and the same for `player-characters`, `organizations` and `information`. Also `GET /locations/{id}/deletion-impact?contained=delete\|moveUp`. Each answers `{name, links: {memberships, attitudes, frequents, operatesIn, about, highlights}, mentionedIn, contained}`; `contained` is set only for locations. |
 | Delete (T04) | `DELETE /npcs/{id}`, `/player-characters/{id}`, `/organizations/{id}` → 204. `DELETE /locations/{id}?contained=delete\|moveUp` → 204; `contained` is required when it has children (400 otherwise). Unknown → 404. `DELETE /information/{id}` is unchanged. |
 
@@ -170,6 +170,16 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
 | Deleting a location with `DELETE` deep trees | Deepest first, each one through the same removal, inside one transaction. A unit test covers three levels. |
 | T05 and T06 both edit sheets and `es.json` | T06 starts after T05 is merged |
 
+### 2.8 Amendment of 2026-12-06 (T07)
+
+| Area | Change |
+|------|--------|
+| `features/information` | The `entityId` filter goes back to `ABOUT` links only; the mention lookup it used (`MentionSources` port and its wiring) is removed if nothing else uses it. `InfoItem.toSearchDocument` adds a field `emphasis` with the plain text of the strong-emphasis spans of the text (`**…**`, `__…__`), through a new method of the plain-text port. |
+| `adapters/markdown` | `MarkdownPlainText` (or a sibling) extracts the strong-emphasis spans of a Markdown text as plain text, tokens rendered as names. |
+| `features/search` | `emphasis` is a text field, never in the name group. A hit in `emphasis` is shown as a hit in `text` (field and fragment of the text). After ranking, `SearchEntities` moves every `INFORMATION` result with no hit in the name group and none in `emphasis` after the others, keeping both groups' order (a stable partition). `namesOnly` is not affected. |
+| Web | `InformationPage` filters: choosing an entity sets "Vínculos" to "Vinculadas" and disables it while an entity is chosen; removing the entity re-enables it, keeping "Vinculadas". |
+| Index of existing items | No reindex job: an item saved before T07 has no `emphasis` field until it is saved again (the app has no release yet). |
+
 ## 6. Out of scope (technical)
 
 - No bulk canonicalisation of existing texts: no tokens exist before this spec.
@@ -206,7 +216,7 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
   - `build-done` after T06, the manual test and the `@pending` check;
   - `review-passed` after the reviewer's verdict;
   - `merged` after the owner merges.
-- **Size:** 6 tasks for an M spec.
+- **Size:** 6 tasks for an M spec, plus T07 for the amendment of 2026-12-06.
 
 ## 8. Agent-introduced assumptions
 
@@ -226,3 +236,4 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
 - "Mencionada en" uses one cross-type route, `GET /entities/{entityId}/mentioned-in`, instead of five.
 - The impact uses one shape for all types, with zero counts for kinds a type cannot have.
 - The deletion dialog is a shared component, and the information sheet switches to it.
+- **New** (T07): bold matches are found through a separate `emphasis` field of the information search document; items indexed before T07 lack it until saved again.

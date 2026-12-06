@@ -733,3 +733,35 @@ Característica: Búsqueda directa
     Entonces el campo "description" de la respuesta es el texto con menciones "Cuenta con la @[Selene prometió ayudar](información: Elira prometió ayudar)"
     Cuando busco "elira"
     Entonces los resultados no incluyen a "Valther"
+
+  # --- Orden de la información en la búsqueda (spec 007 FR-016, decisión del propietario 2026-12-06) ---
+
+  @spec-007 @api @FR-016 @T07 @pending
+  Escenario: Una información que solo coincide en su texto va al final
+    Dado que existe la información "Hay un tesoro bajo el faro" con el título "Aviso"
+    Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
+    Y que existe la ubicación "Cueva del Tesoro"
+    Cuando busco "tesoro"
+    Entonces el primer resultado es "Cueva del Tesoro"
+    Y el resultado "Bran" aparece antes que "Aviso"
+    Y el último resultado es "Aviso"
+
+  @spec-007 @api @FR-016 @T07 @pending
+  Escenario: Una información que coincide en negrita se ordena con las demás
+    Dado que existe la información "Hay un **tesoro** bajo el faro" con el título "Aviso"
+    Y que existe la información "Se habla de un tesoro" con el título "Rumor"
+    Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
+    Cuando busco "tesoro"
+    Entonces el último resultado es "Rumor"
+    Y el resultado "Aviso" aparece antes que "Rumor"
+    Y el resultado "Aviso" indica la coincidencia en "text"
+    Y el fragmento del resultado "Aviso" resalta "tesoro"
+
+  @spec-007 @api @FR-016 @T07 @pending
+  Escenario: Una información que coincide en su título se ordena con las demás
+    Dado que existe la información "Nadie lo sabe" con el título "El tesoro del faro"
+    Y que existe la información "Se habla de un tesoro" con el título "Rumor"
+    Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
+    Cuando busco "tesoro"
+    Entonces el último resultado es "Rumor"
+    Y el resultado "El tesoro del faro" aparece antes que "Bran"

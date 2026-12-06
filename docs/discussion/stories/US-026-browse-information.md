@@ -32,7 +32,7 @@ el gremio?" o "¿qué sabe ya Kael?". Los filtros representan dimensiones distin
 
 1. Dado información suelta y vinculada, cuando abro la sección de información, entonces la veo toda, con su título (o el principio del texto), sus marcas y sus entidades vinculadas.
 2. Dado la vista, cuando filtro por "borrador", entonces veo solo la información en borrador; igual con "canon" y con "creencia o rumor".
-3. Dado la vista, cuando filtro por la entidad Valther, entonces veo la información vinculada a Valther o que lo menciona.
+3. Dado la vista, cuando filtro por la entidad Valther, entonces veo la información vinculada a Valther y el filtro "Vínculos" queda en "Vinculadas" (decisión del propietario, 2026-12-06; la que solo lo menciona aparece en su bloque "Mencionada en").
 4. Dado la vista, cuando filtro por "sin vincular", entonces veo solo la información sin entidades.
 5. Dado varios filtros, cuando los combino (borrador y Valther), entonces veo solo lo que cumple todos.
 7. Dado un elemento de la vista, cuando lo pulso, entonces se abre la información.
@@ -55,5 +55,5 @@ el gremio?" o "¿qué sabe ya Kael?". Los filtros representan dimensiones distin
 ## Supuestos introducidos por el agente
 
 - La vista se ordena por la última modificación, la más reciente primero.
-- El filtro por entidad incluye las menciones `@`, no solo los vínculos manuales.
+- ~~El filtro por entidad incluye las menciones `@`, no solo los vínculos manuales.~~ Sustituido el 2026-12-06 por decisión del propietario: solo los vínculos (spec 007 FR-008).
 - Los filtros no se recuerdan al salir.

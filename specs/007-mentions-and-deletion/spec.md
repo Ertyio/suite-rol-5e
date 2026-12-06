@@ -34,7 +34,10 @@ Decisions taken by the owner for this spec:
     it.
 - **References** (US-017-4, -5; US-026-3):
   - a sheet shows a block "Mencionada en" with the texts that mention it;
-  - the entity filter of the information view also finds the items that mention the entity.
+  - the entity filter of the information view keeps only the items linked to the entity, and choosing an entity
+    sets the "Vínculos" filter to "Vinculadas" (owner, 2026-12-06).
+- **Search order** (owner, 2026-12-06): in general search, an information item that matches only in the ordinary
+  text of its text field goes after every other result.
 - **Search** (doc 30 Q02-A): a text is indexed with the current names of what it mentions; renaming an entity
   reindexes the texts that mention it.
 - **Deletion** (US-021):
@@ -73,7 +76,8 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | `GET /search?q=…` with a name-only mode (parameter fixed in the plan) | Mention suggestions | FR-001 |
 | The existing `PATCH` of each long text's owner | Saving a text synchronises its mentions | FR-004 |
 | `GET …/<resource>/{id}/mentioned-in` (or a field of the sheet; fixed in the plan) | The "Mencionada en" block | FR-006 |
-| `GET /information?entityId=` | The view's entity filter, now with mentions | FR-008 |
+| `GET /information?entityId=` | The view's entity filter: only linked items, as in spec 006 | FR-008 |
+| `GET /search?q=…` | General search, information items with only ordinary-text matches last | FR-016 |
 | `GET …/<resource>/{id}/deletion-impact` (`?contained=delete\|moveUp` for locations) | The impact summary | FR-011, FR-014 |
 | `DELETE …/npcs/{id}` · `…/player-characters/{id}` · `…/organizations/{id}` · `…/locations/{id}?contained=delete\|moveUp` | Delete an entity | FR-012-FR-014 |
 | `DELETE …/information/{infoId}` | Delete an item (spec 006 FR-021), now rewriting its mentions | FR-015 |
@@ -118,7 +122,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 |----|--------------------|-------|
 | FR-006 | The sheets of NPCs, locations and organizations shall have a block "Mencionada en", after the "Información" block, and the PC sheet a tab "Mencionada en" with its count. It lists one row per text that mentions the entity, newest change first: the item's name, or the sheet's name with the field ("descripción", "parte secreta", "vínculos"), with its type badge. Choosing a row opens it. An item already linked to the entity by `ABOUT` is not listed here: it stays in "Información" (spec 006 §8). With no rows the block is not shown (the PC tab stays, with count 0). | US-017-4 (doc 28 assumption 6) |
 | FR-007 | A row of "Mencionada en" for an information item shall offer "Vincular", which adds an `ABOUT` link to the entity; the item then moves to the "Información" block. No row offers removing the mention: that is done by editing the text. | Doc 30 Q03-A |
-| FR-008 | The entity filter of the information view (spec 006 FR-013), and the `entityId` query, shall return the items linked to the entity or mentioning it. | US-026-3 |
+| FR-008 | The entity filter of the information view (spec 006 FR-013), and the `entityId` query, shall return only the items linked to the entity by `ABOUT`; an item that only mentions the entity is not returned (it is listed in the entity's "Mencionada en", FR-006). When the game master chooses an entity, the web shall set the "Vínculos" filter to "Vinculadas" and keep it so while an entity is chosen; removing the entity leaves "Vinculadas" chosen and lets it be changed again. | US-026-3 (owner, 2026-12-06) |
 
 ### Search (doc 30 Q02-A)
 
@@ -126,6 +130,12 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 |----|--------------------|-------|
 | FR-009 | The search document of a long text shall contain each mention as the mentioned entity's current name, without the token syntax, so a fragment shows "Elira" and never `@[` or `entity:`. | ADR-0010, spec 006 FR-018 |
 | FR-010 | When an entity (or an information item's title) is renamed, the system shall, in the same transaction, update the search documents of every text that mentions it, so a search right after the rename finds those texts by the new name and no longer by the old one. | Doc 30 Q02-A |
+
+### Search order (owner, 2026-12-06)
+
+| ID | Requirement (EARS) | Story |
+|----|--------------------|-------|
+| FR-016 | In general search (spec 004 FR-024-FR-030, spec 006 FR-016), an information item whose matches are all in the ordinary text of its text field shall be listed after every other result, approximate ones included. An item that matches by its title, or by a word in bold (`**…**` or `__…__`) in its text, is a **strong** match and keeps the order of the other results. Within the trailing items the usual order is kept. The mention suggestions (FR-001) and the type filter are not changed: with the filter "Información" alone, strong items come first. | Owner, 2026-12-06 |
 
 ### Deletion (US-021)
 
@@ -174,7 +184,8 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 | FR-005 | "Una información mencionada que pierde el título conserva sus menciones" |
 | FR-006 | "La ficha muestra dónde se la menciona"; "Una información vinculada y mencionada aparece una sola vez"; "Se indica el campo de la ficha que menciona" |
 | FR-007 | "Vincular desde Mencionada en" |
-| FR-008 | "Filtrar la vista por una entidad incluye las menciones" |
+| FR-008 | "Filtrar la vista por una entidad muestra solo las vinculadas"; "La vista combina la entidad con los demás filtros"; `@ui` "Elegir una entidad marca Vinculadas" |
+| FR-016 | "Una información que solo coincide en su texto va al final"; "Una información que coincide en negrita se ordena con las demás"; "Una información que coincide en su título se ordena con las demás" |
 | FR-009, FR-010 | "El fragmento muestra el nombre, no el token"; "Tras renombrar, se encuentra el texto por el nombre nuevo" |
 | FR-011 | "El resumen cuenta vínculos y menciones"; `@ui` "Eliminar pide confirmación"; `@ui` "Cancelar no elimina nada" |
 | FR-012, FR-013 | "Eliminar un PNJ borra sus vínculos"; "Eliminar un PJ, una ubicación y una organización"; "Las menciones quedan como texto con el último nombre"; "Las informaciones vinculadas no se borran"; "Reescribir menciones no cambia el orden" |
@@ -226,6 +237,23 @@ From doc 28 and doc 30 (accepted):
 - Performance targets for rename and deletion with 200 mentions: 1 s (NFR-004).
 - NFR-007: a token's name is shown as text, and a token pointing to another campaign is treated as missing.
 
+**Owner decisions after the manual test (2026-12-06):**
+
+- The entity filter of the view keeps only linked items, and choosing an entity sets "Vínculos" to "Vinculadas"
+  (FR-008, replacing the mention part of US-026-3).
+- Information items that match only in ordinary text go last in general search; a title or bold match keeps them
+  in place (FR-016).
+- Confirmed: the agent assumptions of T04-T06 batched at the manual test (two-step delete for a location with
+  children; dialog titles and wording; a mention drops the bold or italic around it; "Eliminar también" sums the
+  subtree, counting a text once per mentioned location; moving children up keeps their `updatedAt`; invalid search
+  parameters answer 400).
+
+**New** (agent, 2026-12-06, with the owner's decisions above):
+
+- "Bold" means strong emphasis (`**…**`, `__…__`); italic does not count.
+- With an entity chosen, "Vínculos" is shown as "Vinculadas" and cannot be changed; removing the entity keeps
+  "Vinculadas" chosen and editable again.
+
 ## 9. Open questions
 
 - None.
@@ -235,3 +263,5 @@ From doc 28 and doc 30 (accepted):
 - 2026-12-05 — created (draft) from the owner's answers to doc 28 (Q06-Q08, assumptions 6-10) and doc 30
   (Q01-Q03 and its assumptions)
 - 2026-12-05 — approved by the owner, with the **New** assumptions of §8
+- 2026-12-06 — amended by the owner after the manual test: FR-008 (only linked items, "Vinculadas" set) and new FR-016
+  (search order of information items); T04-T06 assumptions confirmed
