@@ -186,7 +186,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | NFR-007 | The investigation of the Vitest timeouts (F3 of the spec 007 review) ends in a report: either a fix with a run of the web suite under CPU load that passes 5 times in a row, or the measurements that show it is load on the machine and a recommendation. |
 | NFR-008 | Works offline (ADR-0004). Every new dependency, its licence and whether it ships with the app are named in the plan and the task reports, and pass the licence check (ADR-0008). |
 | NFR-009 | `scripts/test.sh all` and `scripts/test.sh e2e` pass locally and in CI. |
-| NFR-010 | Before the review, the owner runs a manual test that covers every FR of this spec in the web app, from a script of steps per FR written by the orchestrator; its result is recorded in this spec (owner, 2026-12-06: the feature is visual). |
+| NFR-010 | Before the review, the owner runs a manual test that covers every FR of this spec in the web app, from a script of steps per FR written by the orchestrator; its result is recorded in this spec (owner, 2026-12-06: the feature is visual). **Result (owner, 2026-12-06): passed** — every FR as expected; the only doubt is that the sheets start to hold more components than are clear at a glance, left to the end-of-M1a review (`roadmap.md`). |
 
 ## 6. Acceptance
 
@@ -291,3 +291,4 @@ Doc 31 assumptions 5 and 6 (pending removals, pending changes) no longer apply: 
 - 2026-12-06 — created (draft) from the owner's answers to doc 31 (both rounds) and ADR-0016 (proposed)
 - 2026-12-06 — approved by the owner, with ADR-0016 accepted, the **New** assumptions of §8 confirmed, the full
   scope kept although larger than size M, and a manual test of every FR before the review (NFR-010)
+- 2026-12-06 — manual test of every FR passed (NFR-010), recorded by the orchestrator from the owner's answer

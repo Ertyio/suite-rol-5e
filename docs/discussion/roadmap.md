@@ -64,6 +64,22 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
   probar la spec 005. Si M1a se alarga, se recorta con el resto y pasa a `continuity` (M1b), que trae el
   historial narrativo del PNJ (F26).
 
+### Revisión al final de M1a
+
+Antes de dar M1a por cerrada y de concretar M1b (decisión del propietario, 2026-12-06). El foco es la
+**interfaz visual**: reorganizar fichas y secciones cuando ya existan todos los componentes de M1a, no antes.
+
+- **Pasada del agente con Playwright MCP:** un agente recorre en un navegador visible las funcionalidades de
+  M1a siguiendo los guiones de prueba manual de las specs, anota lo que funciona, lo que falla y lo que resulta
+  confuso, y prueba el uso solo con teclado.
+- **Revisión del propietario:** su propia pasada, más la lista de arreglos y mejoras que va anotando durante las
+  specs de M1a sin que correspondan a ninguna de ellas.
+- **Discusión conjunta** de los dos resultados, para decidir qué se cambia: organización de las fichas (p. ej.
+  las secciones de la ficha del PNJ), densidad de componentes e información en un primer vistazo (impresión de la
+  prueba manual de la spec 008) y los arreglos anotados.
+- **Salida:** lo decidido entra como specs nuevas o cambios de spec, con el flujo SDD habitual; la revisión no
+  cambia código por sí misma.
+
 ### M1b (provisional)
 
 Se concreta al terminar M1a, a la vista de cómo funciona el conocimiento común y con las preguntas
