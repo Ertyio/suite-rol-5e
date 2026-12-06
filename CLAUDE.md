@@ -16,6 +16,7 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - Behaviour changes start by changing the spec and the `.feature`, then the code.
 - `Out of scope` sections are binding. Note anything outside scope in your report; do not act on it.
 - Never delete, skip or weaken a test to make a suite pass. Report it instead.
+- Performance tests: the spec's limits apply locally; on CI (`CI=true`) the test allows 3× those limits (owner).
 - Every story, ADR, spec, report and question document you write lists the details you
   introduced without the owner deciding them, under "Supuestos introducidos por el agente" /
   "Agent-introduced assumptions". Never present an invented value as decided.

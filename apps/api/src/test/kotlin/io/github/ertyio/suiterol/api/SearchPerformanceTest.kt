@@ -440,8 +440,16 @@ class SearchPerformanceTest {
     private companion object {
         const val WARM_UP_RUNS = 3
         const val RUNS = 10
-        val LIMIT = 300.milliseconds
-        val RENAME_LIMIT = 1000.milliseconds
+
+        /**
+         * The limits of the specs (spec 007 and 008 NFR-004) apply on the developer's machine. Shared CI runners
+         * (`CI=true`, set by GitHub Actions) are slower and noisier, so CI allows [CI_FACTOR] times more (owner,
+         * 2026-12-06: a general rule for performance tests).
+         */
+        const val CI_FACTOR = 3
+        val FACTOR = if (System.getenv("CI") == "true") CI_FACTOR else 1
+        val LIMIT = 300.milliseconds * FACTOR
+        val RENAME_LIMIT = 1000.milliseconds * FACTOR
         const val RENAME = "rename of an entity mentioned in 200 texts"
         const val DELETION = "deletion of an NPC mentioned in 200 texts and linked to 50 locations"
         const val COPY = "copy of one block to 50 PCs"
