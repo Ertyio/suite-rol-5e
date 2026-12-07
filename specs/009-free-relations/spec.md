@@ -108,7 +108,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 - the entity selector with type badges (spec 007);
 - deletion with an impact summary (spec 007 FR-011-FR-013).
 
-**Text of a relation as read from an end** (used by FR-008 and FR-018):
+**Text of a relation as read from an end** (used by FR-008; FR-018 uses only its label part):
 
 - read from its source, a relation shows its label: "hermana de: Varo";
 - read from its target, it shows the inverse label if there is one: "hermano de: Elira";
@@ -155,7 +155,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 
 | ID | Requirement (EARS) | Story |
 |----|--------------------|-------|
-| FR-018 | General search shall find an entity by the text of its free relations as read from that entity (see "Text of a relation as read from an end"). Creating, editing, inverting or deleting a relation updates the search documents of both ends in the same transaction. A free relation is not a search result by itself. | (assumption 7) |
+| FR-018 | General search shall find an entity by the labels of its free relations as read from that entity: its source by the label; its target by the inverse label, or by the label when there is none. The other end's name is not indexed with them. Creating, editing, inverting or deleting a relation updates the search documents of both ends in the same transaction. A free relation is not a search result by itself. | (assumption 7) |
 
 ### Deletion (spec 007; doc 34 assumption 5)
 
@@ -263,3 +263,5 @@ From docs 34 and 37 (accepted):
 - 2026-12-07 — the owner confirms four **New** assumptions of §8 (typed-relation hint names, categories, performance
   limits, campaign contents)
 - 2026-12-07 — approved by the owner, with the other **New** assumptions of §8 as written
+- 2026-12-07 — FR-018 clarified while planning (owner): only the label as read from each end is indexed, not the
+  other end's name, as accepted assumption 7 says
