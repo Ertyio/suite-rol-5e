@@ -53,7 +53,8 @@
 | Relación libre | `FreeRelation` | Vínculo con etiqueta de texto entre dos entidades cualesquiera ("hermana de"), con etiqueta inversa, categorías, vigencia, borrador, descripción y destacada opcionales. Se crea y edita en la sección "Relaciones". |
 | Categoría de relación | `RelationCategory` | Etiqueta plana y opcional de una relación libre (parentesco, comercial, rivalidad…), sugerida o escrita por el DM. Sirve para filtrar; no implica nada. |
 | Vigencia | `RelationValidity` | Si una relación libre es vigente, pasada, futura o sin indicar. Independiente del canon: una relación pasada puede ser canon. |
-| Sección Relaciones | `RelationsSection` | Lista global de la campaña donde se crean, editan, filtran y destacan las relaciones libres. Las fichas solo las muestran. |
+| Relación de ficha | `TypedRelationKind` | Nombre en la interfaz de una relación del mundo cuando aparece en la sección "Relaciones" y en la búsqueda: las cinco relaciones del mundo más "conoce" (lugar conocido de un PJ) y "rol" (clase u oficio). Se muestra como un chip aparte; sigue guardándose en su ficha. |
+| Sección Relaciones | `RelationsSection` | Lista global de la campaña con las relaciones libres y las relaciones de ficha, una fila por par y sentido. Ahí se crean, editan, filtran y destacan las relaciones libres, y se crean y quitan las de ficha. Las fichas solo las muestran. |
 | Relación destacada | `FreeRelation.highlighted` | Marca de una relación libre importante, puesta en la sección "Relaciones"; aparece antes que las demás. Distinta del destacado de la ficha del PJ, que es de ese PJ. |
 | Participación | `Participation` | Presencia de una entidad en un acontecimiento o previsión en una escena. |
 | Mención / referencia | `Mention` | Vínculo creado al escribir `@Nombre` en un texto. No implica relación. |
