@@ -6,6 +6,7 @@ import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
 import io.github.ertyio.suiterol.features.knowledge.domain.CopyState
+import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
 import io.github.ertyio.suiterol.features.links.domain.MentionTokens
 import io.github.ertyio.suiterol.features.locations.application.LocationChanges
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
@@ -196,6 +197,42 @@ class CompositionTest {
             val copy = composition.inCampaign(id) { it.knowledge.pcCommonKnowledge(kael.id) }.copies.single()
             assertEquals("Gremio", copy.source.name)
             assertEquals(false, copy.source.exists)
+        }
+    }
+
+    @Test
+    fun `a document of each type carries the labels of its free relations, as read from it, on both ends`() {
+        Composition(Files.createTempDirectory("suite-composition-relations-test")).use { composition ->
+            val id = composition.campaigns.create("La Costa Rota", null).id
+            val npc = composition.inCampaign(id) { it.npcs.create(NewNpc("Elira")) }.id
+            val pc = composition.inCampaign(id) { it.playerCharacters.create(NewPc("Kael")) }.id
+            val location = composition.inCampaign(id) { it.locations.create(NewLocation("Puerto Gris")) }.location.id
+            val organization = composition.inCampaign(id) { it.organizations.create(NewOrganization("Gremio")) }.id
+            val info = composition.inCampaign(id) { it.information.create(NewInfoItem("Valther vende mapas")) }.item.id
+            val role = composition.inCampaign(id) { it.characterClasses.create("Pícaro") }.id
+            // Each relation goes from one type to the next, so every type is an end of one at least.
+            val chain = listOf(npc, pc, location, organization, info, role)
+            val words = listOf("alfa", "beta", "gamma", "delta", "epsilon")
+            chain.zipWithNext().zip(words).forEach { (ends, word) ->
+                val data = NewFreeRelation(ends.first, ends.second, "$word de", inverseLabel = "${word}ado por")
+                composition.inCampaign(id) { it.freeRelations.create(data) }
+            }
+
+            val found = words.map { composition.found(id, it).map { hit -> hit.ref.id }.toSet() }
+            assertEquals(setOf(npc, pc), found[0])
+            assertEquals(setOf(pc, location), found[1])
+            assertEquals(setOf(location, organization), found[2])
+            assertEquals(setOf(organization, info), found[3])
+            assertEquals(setOf(info, role), found[4])
+            assertEquals("relations", composition.found(id, "alfa").first { it.ref.id == npc }.matchedField)
+
+            // Updating an entity keeps what its relations contribute to its document.
+            composition.inCampaign(id) { it.npcs.update(npc, NpcChanges(description = Change.Set("Una marinera"))) }
+            assertEquals(setOf(npc, pc), composition.found(id, "alfa").map { it.ref.id }.toSet())
+
+            val first = composition.inCampaign(id) { it.freeRelations.list() }.single { it.relation.label == "alfa de" }
+            composition.inCampaign(id) { it.freeRelations.delete(first.relation.id) }
+            assertEquals(emptyList(), composition.found(id, "alfa"))
         }
     }
 }

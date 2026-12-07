@@ -484,7 +484,7 @@ Característica: Eliminar entidades
 
   # --- Relaciones libres (spec 009, FR-019) ---
 
-  @spec-009 @api @FR-019 @T03 @pending
+  @spec-009 @api @FR-019 @T03
   Escenario: El resumen cuenta las relaciones libres
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -500,13 +500,13 @@ Característica: Eliminar entidades
     Cuando consulto el impacto de eliminar el elemento de tipo "organización" "Gremio de la Marea"
     Entonces el campo "links.freeRelations" de la respuesta es el número 1
 
-  @spec-009 @api @FR-019 @T03 @pending
+  @spec-009 @api @FR-019 @T03
   Escenario: Una entidad sin relaciones libres tiene el recuento a cero
     Dado que existe el PNJ "Elira"
     Cuando consulto el impacto de eliminar el elemento de tipo "PNJ" "Elira"
     Entonces el campo "links.freeRelations" de la respuesta es el número 0
 
-  @spec-009 @api @FR-019 @T03 @pending
+  @spec-009 @api @FR-019 @T03
   Escenario: Eliminar una entidad elimina sus relaciones libres
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -528,7 +528,7 @@ Característica: Eliminar entidades
     Cuando consulto el PNJ "Varo"
     Entonces la respuesta tiene el estado 200
 
-  @spec-009 @api @FR-019 @T03 @pending
+  @spec-009 @api @FR-019 @T03
   Escenario: Eliminar una entidad actualiza la búsqueda del otro extremo
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"

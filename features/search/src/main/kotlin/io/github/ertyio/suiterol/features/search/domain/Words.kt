@@ -20,6 +20,12 @@ const val COMMON_KNOWLEDGE_FIELD = "commonKnowledge"
 const val COMMON_KNOWLEDGE_EMPHASIS_FIELD = "commonKnowledgeEmphasis"
 
 /**
+ * The field of the labels of an entity's free relations (spec 009 FR-018). A match in it is shown as such, is not weak
+ * and is only exact or by prefix: a label that merely looks like the query ("hermano" for "hermana") finds nothing.
+ */
+const val RELATIONS_FIELD = "relations"
+
+/**
  * The emphasis fields and the field each one is shown as: a match in the spans of bold text is shown as a match in
  * the text it repeats (spec 007 FR-016, spec 008 FR-019).
  */

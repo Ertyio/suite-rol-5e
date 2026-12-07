@@ -32,6 +32,8 @@ data class LinkCountsDto(
     val highlights: Int,
     /** Classes only: the characters that have it as a role (spec 008 FR-004); 0 for other types. */
     val roles: Int,
+    /** The free relations of the entity, in either direction (spec 009 FR-019); every type has them. */
+    val freeRelations: Int,
 )
 
 /** What deleting an entity takes with it. */
@@ -66,7 +68,7 @@ private fun impact(
     copies: Int = 0,
 ) = DeletionImpactDto(
     name,
-    LinkCountsDto(memberships, attitudes, frequents, operatesIn, about, highlights, roles),
+    LinkCountsDto(memberships, attitudes, frequents, operatesIn, about, highlights, roles, freeRelations = 0),
     mentionedIn,
     copies,
     contained,
@@ -151,7 +153,9 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
     get("/api/campaigns/{campaignId}/npcs/{npcId}/deletion-impact") {
         val id = call.campaignIdOrNotFound()
         val npcId = call.npcIdOrNotFound()
-        call.respond(gateway.inCampaign(id) { it.npcs.deletionImpact(npcId) }.toDto())
+        call.respond(
+            gateway.inCampaign(id) { it.withFreeRelations(it.npcs.deletionImpact(npcId).toDto(), listOf(npcId)) },
+        )
     }
 
     /*
@@ -184,7 +188,11 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
     get("/api/campaigns/{campaignId}/player-characters/{pcId}/deletion-impact") {
         val id = call.campaignIdOrNotFound()
         val pcId = call.pcIdOrNotFound()
-        call.respond(gateway.inCampaign(id) { it.playerCharacters.deletionImpact(pcId) }.toDto())
+        call.respond(
+            gateway.inCampaign(
+                id,
+            ) { it.withFreeRelations(it.playerCharacters.deletionImpact(pcId).toDto(), listOf(pcId)) },
+        )
     }
 
     /*
@@ -217,7 +225,11 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
     get("/api/campaigns/{campaignId}/organizations/{organizationId}/deletion-impact") {
         val id = call.campaignIdOrNotFound()
         val organizationId = call.organizationIdOrNotFound()
-        call.respond(gateway.inCampaign(id) { it.organizations.deletionImpact(organizationId) }.toDto())
+        call.respond(
+            gateway.inCampaign(id) {
+                it.withFreeRelations(it.organizations.deletionImpact(organizationId).toDto(), listOf(organizationId))
+            },
+        )
     }
 
     /*
@@ -250,7 +262,11 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
     get("/api/campaigns/{campaignId}/character-classes/{classId}/deletion-impact") {
         val id = call.campaignIdOrNotFound()
         val classId = call.classIdOrNotFound()
-        call.respond(gateway.inCampaign(id) { it.characterClasses.deletionImpact(classId) }.toDto())
+        call.respond(
+            gateway.inCampaign(id) {
+                it.withFreeRelations(it.characterClasses.deletionImpact(classId).toDto(), listOf(classId))
+            },
+        )
     }
 
     /*
@@ -283,7 +299,11 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
     get("/api/campaigns/{campaignId}/information/{infoId}/deletion-impact") {
         val id = call.campaignIdOrNotFound()
         val infoId = call.infoIdOrNotFound()
-        call.respond(gateway.inCampaign(id) { it.information.deletionImpact(infoId) }.toDto())
+        call.respond(
+            gateway.inCampaign(
+                id,
+            ) { it.withFreeRelations(it.information.deletionImpact(infoId).toDto(), listOf(infoId)) },
+        )
     }
 
     /*
@@ -305,7 +325,20 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
         val id = call.campaignIdOrNotFound()
         val locationId = call.locationIdOrNotFound()
         val contained = call.containedParameter()
-        call.respond(gateway.inCampaign(id) { it.locations.deletionImpact(locationId, contained) }.toDto())
+        call.respond(
+            gateway.inCampaign(id) {
+                val impact = it.locations.deletionImpact(locationId, contained).toDto()
+                val inside =
+                    if (contained ==
+                        ContainedMode.DELETE
+                    ) {
+                        it.locations.descendantsOf(locationId).map { ref -> ref.id }
+                    } else {
+                        emptyList()
+                    }
+                it.withFreeRelations(impact, listOf(locationId) + inside)
+            },
+        )
     }
 
     /*

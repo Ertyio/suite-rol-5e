@@ -339,4 +339,27 @@ class SearchEntitiesTest {
         val npc = add("Tesoro del gremio")
         assertEquals(setOf(weak, npc), search("tesoro", namesOnly = true).map { it.ref }.toSet())
     }
+
+    @Test
+    fun `the labels of relations are found exactly or by prefix, never approximately`() {
+        val sister = EntityRef(EntityType.NPC, Uuid.random())
+        val brother = EntityRef(EntityType.NPC, Uuid.random())
+        index(
+            SearchDocument(
+                sister,
+                listOf(SearchField("name", "Elira", false), SearchField("relations", "hermana de", false)),
+            ),
+        )
+        index(
+            SearchDocument(
+                brother,
+                listOf(SearchField("name", "Varo", false), SearchField("relations", "hermano de", false)),
+            ),
+        )
+
+        val found = search("hermana")
+        assertEquals(listOf(sister), found.map { it.ref })
+        assertEquals("relations", found.single().matchedField)
+        assertEquals(listOf(sister), search("herma").filter { it.ref == sister }.map { it.ref })
+    }
 }

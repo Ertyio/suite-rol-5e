@@ -845,7 +845,7 @@ Característica: Búsqueda directa
 
   # --- Etiquetas de relaciones libres (spec 009, FR-018) ---
 
-  @spec-009 @api @FR-018 @T03 @pending
+  @spec-009 @api @FR-018 @T03
   Escenario: Buscar una entidad por la etiqueta de su relación
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -860,7 +860,7 @@ Característica: Búsqueda directa
     Y los resultados no incluyen a "Elira"
     Y el resultado "Varo" indica la coincidencia en "relations"
 
-  @spec-009 @api @FR-018 @T03 @pending
+  @spec-009 @api @FR-018 @T03
   Escenario: Sin etiqueta inversa el destino se encuentra por la etiqueta
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -869,7 +869,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Elira"
     Y los resultados incluyen a "Varo"
 
-  @spec-009 @api @FR-018 @T03 @pending
+  @spec-009 @api @FR-018 @T03
   Escenario: El nombre del otro extremo no encuentra a la entidad
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -881,7 +881,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Elira"
     Y los resultados no incluyen a "Varo"
 
-  @spec-009 @api @FR-018 @T03 @pending
+  @spec-009 @api @FR-018 @T03
   Escenario: Se encuentran entidades de cualquier tipo por sus etiquetas
     Dado que existe la organización "Gremio de la Marea"
     Y que existe la ubicación "Puerto Gris"
@@ -895,7 +895,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "El faro lleva años apagado"
     Y los resultados incluyen a "Puerto Gris"
 
-  @spec-009 @api @FR-018 @T03 @pending
+  @spec-009 @api @FR-018 @T03
   Escenario: Invertir una relación actualiza la búsqueda
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -908,7 +908,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Elira"
     Y los resultados no incluyen a "Varo"
 
-  @spec-009 @api @FR-018 @T03 @pending
+  @spec-009 @api @FR-018 @T03
   Escenario: Editar o eliminar una relación actualiza la búsqueda de ambos extremos
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -928,7 +928,7 @@ Característica: Búsqueda directa
     Entonces los resultados no incluyen a "Elira"
     Y los resultados no incluyen a "Varo"
 
-  @spec-009 @api @FR-018 @T03 @pending
+  @spec-009 @api @FR-018 @T03
   Escenario: La descripción de la relación no se busca
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
