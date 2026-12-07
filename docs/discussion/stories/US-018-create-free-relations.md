@@ -60,3 +60,5 @@ no en cada ficha (decisión del propietario, 2026-12-07). Las fichas las muestra
 
 - Decisiones del propietario: `docs/initial-drafts` doc 34 (ambas rondas) y doc 37 (2026-12-07). Categorías
   "narrativa" y "causal" fuera: son planificación, no mundo.
+- Ampliada por US-034 (doc 39, 2026-12-07): la sección muestra también las relaciones de ficha, y la búsqueda
+  encuentra la relación en lugar de la entidad por su etiqueta.
