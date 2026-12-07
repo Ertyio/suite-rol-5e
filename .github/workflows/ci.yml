@@ -150,3 +150,17 @@ jobs:
             web/playwright-report/
           if-no-files-found: ignore
           retention-days: 7
+
+      # Gradle test reports of a failed run (a failing test, its message and its stdout, such as the medians of
+      # a performance test); the console log only says which step failed.
+      - name: Upload test reports
+        if: ${{ failure() && steps.changes.outputs.mode == 'full' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: |
+            **/build/test-results/
+            **/build/reports/tests/
+            !**/node_modules/**
+          if-no-files-found: ignore
+          retention-days: 7
