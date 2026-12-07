@@ -37,9 +37,9 @@ Característica: Un viaje por las relaciones de ficha
     Entonces el resultado "Elira — miembro de → Gremio" muestra la insignia "Relación"
     Cuando abro el resultado "Elira — miembro de → Gremio"
     Entonces la sección está filtrada por las entidades "Elira" y "Gremio"
-    Y veo la fila "Elira — miembro de → Gremio"
-    Y no veo la fila "Elira — actitud hacia → Kael"
-    Cuando despliego la fila "Elira — miembro de → Gremio" y pulso "Quitar"
+    Y veo la fila "miembro de: Gremio"
+    Y no veo la fila "actitud hacia: Kael"
+    Cuando despliego la fila "miembro de: Gremio" y pulso "Quitar"
     Entonces el diálogo de confirmación muestra "Elira — miembro de → Gremio"
     Cuando confirmo la eliminación
     Entonces veo el texto "Ninguna relación cumple el filtro"
