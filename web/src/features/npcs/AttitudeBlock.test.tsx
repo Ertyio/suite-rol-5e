@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { createMemoryHistory } from "@tanstack/react-router";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppProviders } from "../../app/AppProviders";
@@ -91,7 +91,7 @@ describe("AttitudeBlock", () => {
     expect(calls.filter((call) => call.method === "PUT")).toEqual([]);
 
     await user.selectOptions(screen.getByLabelText("Actitud hacia Lyra"), "HOSTILE");
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(calls.find((call) => call.method === "PUT")).toMatchObject({
         path: `${base}/npcs/${npcId}/attitudes/p2`,
         body: { value: "HOSTILE", note: "Lo ha traicionado" },
@@ -114,8 +114,8 @@ describe("AttitudeBlock", () => {
     await user.type(await screen.findByLabelText("Nota sobre Kael"), "Le debe dinero");
     await user.tab();
 
-    await vi.waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
-    await vi.waitFor(() => expect(reads()).toBeGreaterThan(before));
+    await waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
+    await waitFor(() => expect(reads()).toBeGreaterThan(before));
   });
 
   it("shows the saved note when the sheet is reopened after closing it before the save ended", async () => {
@@ -159,14 +159,14 @@ describe("AttitudeBlock", () => {
       to: "/campaigns/$campaignId/locations/{-$locationId}",
       params: { campaignId },
     });
-    await vi.waitFor(() => expect(screen.queryByTestId("attitude-block")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByTestId("attitude-block")).not.toBeInTheDocument());
     releasePut();
 
     await router.navigate({
       to: "/campaigns/$campaignId/npcs/{-$npcId}",
       params: { campaignId, npcId },
     });
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(screen.getByLabelText("Nota sobre Kael")).toHaveValue("Le debe dinero"),
     );
   });
@@ -182,7 +182,7 @@ describe("AttitudeBlock", () => {
     await user.click(
       within(await screen.findByRole("dialog")).getByRole("button", { name: "Borrar" }),
     );
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(calls.find((call) => call.method === "DELETE")?.path).toBe(
         `${base}/npcs/${npcId}/attitudes/p1`,
       ),
@@ -202,7 +202,7 @@ describe("AttitudeBlock", () => {
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent("se borrarán la actitud y su nota");
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
-    await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(select).toHaveValue("DISTRUSTS");
     expect(screen.getByLabelText("Nota sobre Kael")).toHaveValue("Mintió");
     expect(calls.some((call) => call.method === "DELETE")).toBe(false);
@@ -211,7 +211,7 @@ describe("AttitudeBlock", () => {
     await user.click(
       within(await screen.findByRole("dialog")).getByRole("button", { name: "Borrar" }),
     );
-    await vi.waitFor(() => expect(calls.some((call) => call.method === "DELETE")).toBe(true));
+    await waitFor(() => expect(calls.some((call) => call.method === "DELETE")).toBe(true));
     expect(select).toHaveValue("");
     expect(screen.getByLabelText("Nota sobre Kael")).toHaveValue("");
   });
@@ -224,6 +224,6 @@ describe("AttitudeBlock", () => {
     await openSheet();
     await user.selectOptions(await screen.findByLabelText("Actitud hacia Kael"), "");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    await vi.waitFor(() => expect(calls.some((call) => call.method === "DELETE")).toBe(true));
+    await waitFor(() => expect(calls.some((call) => call.method === "DELETE")).toBe(true));
   });
 });

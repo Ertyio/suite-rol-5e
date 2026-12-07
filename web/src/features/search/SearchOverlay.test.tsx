@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { createMemoryHistory } from "@tanstack/react-router";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppProviders } from "../../app/AppProviders";
@@ -86,7 +86,7 @@ describe("SearchOverlay", () => {
     expect(screen.getByRole("combobox", { name: es.search.input })).toHaveFocus();
 
     await user.keyboard("{Escape}");
-    await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 
     await user.click(screen.getByTestId("search-box"));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
@@ -122,10 +122,10 @@ describe("SearchOverlay", () => {
 
     await user.keyboard("{ArrowDown}{Enter}");
 
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/npcs/${elira}`),
     );
-    await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("opens a location result by clicking it", async () => {
@@ -137,7 +137,7 @@ describe("SearchOverlay", () => {
     await user.type(await screen.findByRole("combobox", { name: es.search.input }), "puerto");
     await user.click((await findResults())[0]!);
 
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/locations/${puerto}`),
     );
   });
@@ -155,7 +155,7 @@ describe("SearchOverlay", () => {
     await findResults();
 
     await user.keyboard("{Enter}");
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/player-characters/pc2`),
     );
 
@@ -163,7 +163,7 @@ describe("SearchOverlay", () => {
     await user.type(await screen.findByRole("combobox", { name: es.search.input }), "a");
     await findResults();
     await user.keyboard("{ArrowDown}{Enter}");
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/organizations/org1`),
     );
   });
@@ -193,7 +193,7 @@ describe("SearchOverlay", () => {
       "true",
     );
     await user.type(screen.getByRole("combobox", { name: es.search.input }), "gris");
-    await vi.waitFor(() => expect(typesSeen).toContain("LOCATION"));
+    await waitFor(() => expect(typesSeen).toContain("LOCATION"));
 
     await user.clear(screen.getByRole("combobox", { name: es.search.input }));
     await user.type(screen.getByRole("combobox", { name: es.search.input }), "gremio");
@@ -203,7 +203,7 @@ describe("SearchOverlay", () => {
     );
 
     await user.click(within(dialog).getByRole("button", { name: "Todos" }));
-    await vi.waitFor(() => expect(typesSeen.at(-1)).toBeNull());
+    await waitFor(() => expect(typesSeen.at(-1)).toBeNull());
   });
 
   it("shows the PC and organization badges, marks inactive PCs and styles secret fragments", async () => {
@@ -241,13 +241,13 @@ describe("SearchOverlay", () => {
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Clase u oficio" }));
     await user.type(screen.getByRole("combobox", { name: es.search.input }), "pica");
-    await vi.waitFor(() => expect(typesSeen).toContain("CHARACTER_CLASS"));
+    await waitFor(() => expect(typesSeen).toContain("CHARACTER_CLASS"));
     const options = await findResults();
     expect(options[0]!).toHaveTextContent("Clase u oficio");
     expect(options[0]!).toHaveTextContent("Pícaro");
 
     await user.keyboard("{Enter}");
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/character-classes/k1`),
     );
   });
