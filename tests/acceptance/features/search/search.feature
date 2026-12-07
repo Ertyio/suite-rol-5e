@@ -922,7 +922,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen la relación "Varo — hermano de → Elira"
     Y los resultados no incluyen a "Varo"
 
-  @spec-009 @spec-010 @ui @FR-018 @FR-011 @T04 @pending
+  @spec-009 @spec-010 @ui @FR-018 @FR-011 @T04
   Escenario: El resultado de una relación muestra su insignia y sus marcas
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -1188,7 +1188,7 @@ Característica: Búsqueda directa
     Cuando busco "miembro de Gremio"
     Entonces ninguna relación está entre los resultados
 
-  @spec-010 @ui @FR-011 @T04 @pending
+  @spec-010 @ui @FR-011 @T04
   Escenario: Abrir una relación desde la búsqueda filtra la sección
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

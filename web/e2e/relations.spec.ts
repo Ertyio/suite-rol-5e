@@ -100,7 +100,7 @@ test("the section lists each relation with its ends, chips and marks (FR-006, FR
   expect(links.indexOf("Relaciones")).toBe(links.indexOf("Información") + 1);
 
   await page.getByRole("link", { name: "Relaciones" }).click();
-  await expect(page.getByText("Aún no hay relaciones libres")).toBeVisible();
+  await expect(page.getByText("Aún no hay relaciones")).toBeVisible();
   await expect(page.getByRole("button", { name: "Nueva relación" })).toBeVisible();
 
   await relate(request, campaignId, elira, varo, "hermana de", {
@@ -362,7 +362,7 @@ test("the cross asks for confirmation before deleting (FR-014)", async ({ page, 
 
   await row(page, "Elira — hermana de → Varo").getByRole("button", { name: "×" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Eliminar" }).click();
-  await expect(page.getByText("Aún no hay relaciones libres")).toBeVisible();
+  await expect(page.getByText("Aún no hay relaciones")).toBeVisible();
 });
 
 test("choosing a label suggestion fills only its field (FR-015)", async ({ page, request }) => {
@@ -431,7 +431,8 @@ test("typing 'miembro de' between an NPC and an organization offers the sheet li
   await dialog.getByRole("button", { name: "Añadir en la ficha" }).click();
 
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByText("Aún no hay relaciones libres")).toBeVisible();
+  // The typed link is not a free relation, but the section lists it in a row of its own (spec 010 FR-001).
+  await expect(row(page, "Elira — miembro de → Gremio")).toBeVisible();
   const members = await request.get(`/api/campaigns/${campaignId}/organizations/${gremio}/members`);
   expect(JSON.stringify(await members.json())).toContain("Elira");
 });
@@ -495,7 +496,7 @@ test("the deletion dialog of an entity counts its free relations (FR-019)", asyn
   await expect(page.getByTestId("npc-heading")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Relaciones" }).click();
-  await expect(page.getByText("Aún no hay relaciones libres")).toBeVisible();
+  await expect(page.getByText("Aún no hay relaciones")).toBeVisible();
 });
 
 test("the section works with the keyboard alone (NFR-006)", async ({ page, request }) => {

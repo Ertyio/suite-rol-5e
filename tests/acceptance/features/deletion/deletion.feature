@@ -586,4 +586,4 @@ Característica: Eliminar entidades
     Entonces el diálogo de eliminar muestra "2 relaciones libres"
     Cuando confirmo la eliminación
     Y voy a la sección "Relaciones"
-    Entonces veo el texto "Aún no hay relaciones libres"
+    Entonces veo el texto "Aún no hay relaciones"

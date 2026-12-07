@@ -482,7 +482,7 @@ Característica: Relaciones libres
     Y abro la campaña "La Costa Rota"
     Entonces la navegación muestra la sección "Relaciones" justo después de "Información"
     Cuando voy a la sección "Relaciones"
-    Entonces veo el texto "Aún no hay relaciones libres"
+    Entonces veo el texto "Aún no hay relaciones"
     Y veo el botón "Nueva relación"
     Cuando existen los PNJs "Elira" y "Varo" y la relación "hermana de" de "Elira" hacia "Varo" con la inversa "hermano de", la categoría "parentesco", la vigencia "Pasada" y la marca de borrador
     Y recargo la página
@@ -644,7 +644,7 @@ Característica: Relaciones libres
     Entonces veo la fila "Elira — hermana de → Varo"
     Cuando despliego la fila "Elira — hermana de → Varo" y pulso "×"
     Y confirmo la eliminación
-    Entonces veo el texto "Aún no hay relaciones libres"
+    Entonces veo el texto "Aún no hay relaciones"
 
   @ui @FR-015 @T04
   Escenario: Elegir una sugerencia rellena solo su campo

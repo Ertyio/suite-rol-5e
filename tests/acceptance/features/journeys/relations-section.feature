@@ -13,7 +13,7 @@ Característica: Un viaje por las relaciones de ficha
   Como DM
   Quiero crear una relación de ficha desde la sección, editar una actitud, encontrarla en la búsqueda y quitarla
 
-  @ui @FR-003 @FR-007 @FR-008 @FR-010 @FR-011 @T04 @pending
+  @ui @FR-003 @FR-007 @FR-008 @FR-010 @FR-011 @T04
   Escenario: Crear una relación de ficha, editar una actitud, encontrarla en la búsqueda y quitarla
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

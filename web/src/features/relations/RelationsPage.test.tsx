@@ -182,7 +182,7 @@ describe("Relations section", () => {
   it("says there are no free relations yet", async () => {
     stubApi([]);
     open();
-    expect(await screen.findByText("Aún no hay relaciones libres")).toBeInTheDocument();
+    expect(await screen.findByText("Aún no hay relaciones")).toBeInTheDocument();
   });
 
   it("says that no relation meets the filter when there are filters", async () => {
@@ -350,7 +350,7 @@ describe("Relations section", () => {
     await user.click(
       within(await screen.findByRole("dialog")).getByRole("button", { name: "Eliminar" }),
     );
-    expect(await screen.findByText("Aún no hay relaciones libres")).toBeInTheDocument();
+    expect(await screen.findByText("Aún no hay relaciones")).toBeInTheDocument();
     expect(stub.writes).toEqual([{ method: "DELETE", path: `${base}/relations/r1`, body: null }]);
   });
 });
