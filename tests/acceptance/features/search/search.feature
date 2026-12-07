@@ -849,7 +849,7 @@ Característica: Búsqueda directa
   # Spec 010 FR-011: una entidad ya no se encuentra por las etiquetas de sus relaciones; se encuentra la relación.
   # Los ocho escenarios siguientes de spec 009 FR-018 se reescriben para ese comportamiento.
 
-  @spec-009 @spec-010 @api @FR-018 @FR-011 @T03 @pending
+  @spec-009 @spec-010 @api @FR-018 @FR-011 @T03
   Escenario: Buscar por la etiqueta encuentra la relación y no a sus extremos
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -865,7 +865,7 @@ Característica: Búsqueda directa
     Y los resultados no incluyen a "Varo"
     Y hay 1 resultados
 
-  @spec-009 @spec-010 @api @FR-018 @FR-011 @T03 @pending
+  @spec-009 @spec-010 @api @FR-018 @FR-011 @T03
   Escenario: Sin etiqueta inversa la relación se encuentra por su etiqueta y por cualquiera de sus extremos
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -879,7 +879,7 @@ Característica: Búsqueda directa
     Cuando busco "dinero Elira"
     Entonces los resultados incluyen la relación "Elira — debe dinero a → Varo"
 
-  @spec-009 @spec-010 @api @FR-018 @FR-011 @T03 @pending
+  @spec-009 @spec-010 @api @FR-018 @FR-011 @T03
   Escenario: El nombre de un extremo encuentra a la entidad y no a su relación
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -893,7 +893,7 @@ Característica: Búsqueda directa
     Y los resultados no incluyen a "Varo"
     Y ninguna relación está entre los resultados
 
-  @spec-009 @spec-010 @api @FR-018 @FR-011 @T03 @pending
+  @spec-009 @spec-010 @api @FR-018 @FR-011 @T03
   Escenario: Se encuentran relaciones entre entidades de cualquier tipo por sus etiquetas
     Dado que existe la organización "Gremio de la Marea"
     Y que existe la ubicación "Puerto Gris"
@@ -909,7 +909,7 @@ Característica: Búsqueda directa
     Y los resultados no incluyen a "El faro lleva años apagado"
     Y los resultados no incluyen a "Puerto Gris"
 
-  @spec-009 @spec-010 @api @FR-018 @FR-012 @FR-011 @T03 @pending
+  @spec-009 @spec-010 @api @FR-018 @FR-012 @FR-011 @T03
   Escenario: Leer una relación desde el otro extremo no cambia lo que se encuentra
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -936,7 +936,7 @@ Característica: Búsqueda directa
     Y el resultado "Elira — maestra en → Gremio" muestra la marca "Borrador"
     Y no hay ningún resultado de entidad con el campo "relaciones"
 
-  @spec-009 @spec-010 @api @FR-018 @FR-011 @FR-012 @T03 @pending
+  @spec-009 @spec-010 @api @FR-018 @FR-011 @FR-012 @T03
   Escenario: Editar o eliminar una relación actualiza la búsqueda de la relación
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -955,7 +955,7 @@ Característica: Búsqueda directa
     Y busco "prima"
     Entonces ninguna relación está entre los resultados
 
-  @spec-009 @spec-010 @api @FR-018 @FR-010 @T03 @pending
+  @spec-009 @spec-010 @api @FR-018 @FR-010 @T03
   Escenario: La descripción de la relación no se busca
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -969,7 +969,7 @@ Característica: Búsqueda directa
 
   # --- Buscar relaciones (FR-010) ---
 
-  @spec-010 @api @FR-010 @FR-011 @T03 @pending
+  @spec-010 @api @FR-010 @FR-011 @T03
   Escenario: Buscar una relación por su etiqueta y un extremo
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -984,7 +984,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen la relación "Elira — hermana de → Varo"
     Y los resultados no incluyen la relación "Varo — hermano de → Elira"
 
-  @spec-010 @api @FR-010 @FR-011 @T03 @pending
+  @spec-010 @api @FR-010 @FR-011 @T03
   Escenario: Buscar una relación de ficha
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"
@@ -998,7 +998,7 @@ Característica: Búsqueda directa
     Y los resultados no incluyen a "Elira"
     Y los resultados no incluyen a "Gremio"
 
-  @spec-010 @api @FR-010 @FR-011 @T03 @pending
+  @spec-010 @api @FR-010 @FR-011 @T03
   Esquema del escenario: Cada relación de ficha se encuentra por su lectura desde el origen y desde el destino
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -1031,7 +1031,7 @@ Característica: Búsqueda directa
       | tiene el rol Herrero | Elira — tiene el rol → Herrero    |
       | es rol de Herrero    | Herrero — es rol de → Elira       |
 
-  @spec-010 @api @FR-010 @T03 @pending
+  @spec-010 @api @FR-010 @T03
   Escenario: El nombre solo no encuentra relaciones
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -1048,7 +1048,7 @@ Característica: Búsqueda directa
 
   # --- El resultado (FR-011) ---
 
-  @spec-010 @api @FR-011 @T03 @pending
+  @spec-010 @api @FR-011 @T03
   Escenario: Filtrar la búsqueda por relaciones
     Dado que existe el PNJ "Hermana Luz"
     Y que existe el PNJ "Elira"
@@ -1071,7 +1071,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Hermana Luz"
     Y ninguna relación está entre los resultados
 
-  @spec-010 @api @FR-011 @T03 @pending
+  @spec-010 @api @FR-011 @T03
   Escenario: La entidad ya no se encuentra por la etiqueta
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -1085,7 +1085,7 @@ Característica: Búsqueda directa
     Y los resultados no incluyen a "Varo"
     Y ningún resultado indica la coincidencia en "relations"
 
-  @spec-010 @api @FR-011 @T03 @pending
+  @spec-010 @api @FR-011 @T03
   Escenario: El resultado lleva el borrador, las relaciones de ficha y el fragmento
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"
@@ -1104,7 +1104,7 @@ Característica: Búsqueda directa
 
   # --- Mantener los documentos (FR-012) ---
 
-  @spec-010 @api @FR-012 @T03 @pending
+  @spec-010 @api @FR-012 @T03
   Escenario: Leer una relación desde el otro extremo cambia el resultado
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"
@@ -1119,7 +1119,7 @@ Característica: Búsqueda directa
     Y la relación "Gremio — tiene como maestra → Elira" de los resultados lleva las relaciones de ficha "ninguna"
     Y los resultados no incluyen la relación "Elira — maestra en → Gremio"
 
-  @spec-010 @api @FR-012 @T03 @pending
+  @spec-010 @api @FR-012 @T03
   Escenario: Quitar una relación de ficha la quita de la búsqueda
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"
@@ -1132,7 +1132,7 @@ Característica: Búsqueda directa
     Y busco "miembro de Gremio"
     Entonces ninguna relación está entre los resultados
 
-  @spec-010 @api @FR-012 @T03 @pending
+  @spec-010 @api @FR-012 @T03
   Escenario: Renombrar un extremo actualiza la búsqueda de sus relaciones
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -1155,7 +1155,7 @@ Característica: Búsqueda directa
     Cuando busco "miembro de Gremio"
     Entonces los resultados incluyen la relación "Marla (del puerto) — miembro de → Gremio de la Marea"
 
-  @spec-010 @api @FR-012 @T03 @pending
+  @spec-010 @api @FR-012 @T03
   Escenario: Mover una ubicación actualiza la búsqueda de dentro de
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Ventormenta"
@@ -1171,7 +1171,7 @@ Característica: Búsqueda directa
     Y busco "dentro de Ventormenta"
     Entonces ninguna relación está entre los resultados
 
-  @spec-010 @api @FR-012 @T03 @pending
+  @spec-010 @api @FR-012 @T03
   Escenario: Eliminar una entidad quita sus relaciones de la búsqueda
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"

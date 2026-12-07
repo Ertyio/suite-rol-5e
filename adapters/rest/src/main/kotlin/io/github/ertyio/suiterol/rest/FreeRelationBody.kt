@@ -72,7 +72,7 @@ data class CreateFreeRelationRequest(
     val highlighted: Boolean? = null,
 )
 
-private fun EntitySummary.toEndDto() = RelationEndDto(ref.id.toString(), ref.type.name, name, disambiguator)
+internal fun EntitySummary.toEndDto() = RelationEndDto(ref.id.toString(), ref.type.name, name, disambiguator)
 
 internal fun FreeRelationView.toDto() =
     FreeRelationDto(

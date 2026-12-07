@@ -111,6 +111,7 @@ private fun validate(
     }
 
 /** FR-015, FR-013, FR-026: creates a location, at the root or inside [NewLocation.parentId]. */
+@Suppress("LongParameterList")
 class CreateLocation(
     private val repository: LocationRepository,
     private val indexer: LocationSearchIndexer,
@@ -118,10 +119,11 @@ class CreateLocation(
     private val mentions: TextMentions,
     private val transactions: TransactionRunner,
     private val clock: Clock,
+    private val placed: LocationRenamedOrMoved = LocationRenamedOrMoved { },
 ) {
     /**
      * Throws `InvalidFields`, [LocationNotFound] (unknown parent) or [DuplicateLocationName]. The description and the
-     * secret are stored canonical.
+     * secret are stored canonical. A location created inside a parent is reported to [placed], as a move into it is.
      */
     operator fun invoke(new: NewLocation): LocationDetails {
         val valid = validate(new.name, new.disambiguator, new.description, new.types, new.secret)
@@ -145,6 +147,7 @@ class CreateLocation(
                 )
             repository.insert(location)
             indexer.index(searchDocumentOf(location, knowledge))
+            if (new.parentId != null) placed.changed(id)
             repository.detailsOf(location)
         }
     }

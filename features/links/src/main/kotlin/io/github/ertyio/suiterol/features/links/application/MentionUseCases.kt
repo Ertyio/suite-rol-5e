@@ -121,13 +121,13 @@ class RemoveEntityLinks(
     private val transactions: TransactionRunner,
     private val frequentsChanged: FrequentsChanged,
     private val membershipChanged: MembershipChanged,
-    private val relationEndsChanged: RelationEndsChanged,
+    private val relationsRemoved: RelationsRemoved,
 ) {
     /**
      * Turns every mention of [target] in other texts into its stored name as plain text (the texts are written
      * without touching their `updatedAt`), then deletes every link from or to it, with their highlights, which
-     * includes the `MENTION` links of its own texts and its free relations. NPCs that frequented it, members of it
-     * and the other ends of its free relations are reported to the callbacks once the links are gone.
+     * includes the `MENTION` links of its own texts and its free relations. NPCs that frequented it and members of it
+     * are reported to the callbacks once the links are gone, and the search documents of its relations are removed.
      */
     operator fun invoke(target: EntityRef) {
         transactions.inTransaction {
@@ -139,12 +139,6 @@ class RemoveEntityLinks(
             }
             val involving = repository.involving(target.id)
             val ties = involving.filter { it.target.id == target.id }
-            val relatedEnds =
-                involving
-                    .filter { it.kind == LinkKind.FREE_RELATION }
-                    .map { if (it.source.id == target.id) it.target else it.source }
-                    .filter { it.id != target.id }
-                    .distinct()
             repository.deleteAllOf(target.id)
             ties
                 .filter { it.kind == LinkKind.FREQUENTS }
@@ -156,7 +150,7 @@ class RemoveEntityLinks(
                 .map { it.source }
                 .distinct()
                 .forEach(membershipChanged::changed)
-            relatedEnds.forEach(relationEndsChanged::changed)
+            relationsRemoved.removed(target.id)
         }
     }
 }

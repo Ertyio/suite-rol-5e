@@ -38,6 +38,8 @@ export function RelationsPage() {
       },
     },
   );
+  // The rows with a free relation: the section still shows free relations only until its typed rows arrive (spec 010).
+  const relations = (data ?? []).flatMap((row) => (row.relation ? [row.relation] : []));
   const categories = $api.useQuery("get", "/api/campaigns/{campaignId}/relation-categories", {
     params: { path: { campaignId } },
   });
@@ -122,12 +124,12 @@ export function RelationsPage() {
         </Group>
       )}
       {isError && <Alert color="red">{t("relations.list.error")}</Alert>}
-      {data && data.length === 0 && (
+      {data && relations.length === 0 && (
         <Text data-testid="relations-empty">
           {t(filtered ? "relations.list.noMatch" : "relations.list.empty")}
         </Text>
       )}
-      {data && data.length > 0 && (
+      {data && relations.length > 0 && (
         <Stack
           component="ul"
           gap="xs"
@@ -135,7 +137,7 @@ export function RelationsPage() {
           aria-label={t("relations.list.label")}
           data-testid="relations-list"
         >
-          {data.map((relation) => (
+          {relations.map((relation) => (
             <RelationRow
               key={relation.id}
               campaignId={campaignId}

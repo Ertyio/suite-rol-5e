@@ -99,9 +99,10 @@ class ListRelationRows(
         val matching = allFree.filter { it.passes(filter) }
         val typed = if (wantTyped) typedRelations(first, second, filter.typedKind) else emptyList()
 
+        val typedByPair = typed.groupBy { it.source.id to it.target.id }
         val withChips =
             matching.map { relation ->
-                val chips = typed.filter { it.source.id == relation.source.id && it.target.id == relation.target.id }
+                val chips = typedByPair[relation.source.id to relation.target.id].orEmpty()
                 Draft(relation.source, relation.target, relation, if (wantTyped) chips else emptyList())
             }
         val freePairs = allFree.mapTo(mutableSetOf()) { it.source.id to it.target.id }
@@ -270,5 +271,90 @@ class RelationSearchDocuments(
                 )
             }
         return fromFree + fromTyped
+    }
+}
+
+/**
+ * Spec 010 FR-011: the relations behind the keys of search results, as rows. A free relation's key gives its row with
+ * the typed links of its pair in its stored direction; a typed link's key gives a row with that link alone. A key
+ * that no longer exists is absent from the answer.
+ */
+class RelationsByKey(
+    private val freeRelations: FreeRelationRepository,
+    private val links: LinkRepository,
+    private val tree: LocationTree,
+    private val summaries: EntitySummaries,
+) {
+    operator fun invoke(keys: Collection<String>): Map<String, RelationRow> {
+        val drafts = keys.distinct().mapNotNull { key -> draftOf(key)?.let { key to it } }
+        val found =
+            summaries.summaries(
+                drafts.flatMapTo(mutableSetOf()) { (_, draft) -> listOf(draft.source, draft.target) },
+            )
+        return drafts
+            .mapNotNull { (key, draft) ->
+                val source = found[draft.source] ?: return@mapNotNull null
+                val target = found[draft.target] ?: return@mapNotNull null
+                key to RelationRow(source, target, draft.relation, draft.typed)
+            }.toMap()
+    }
+
+    private class Draft(
+        val source: EntityRef,
+        val target: EntityRef,
+        val relation: FreeRelation?,
+        val typed: List<TypedRelation>,
+    )
+
+    private fun draftOf(key: String): Draft? {
+        val id = runCatching { Uuid.parse(key.removePrefix(INSIDE_PREFIX)) }.getOrNull()
+        return when {
+            id == null -> null
+            key.startsWith(INSIDE_PREFIX) -> insideDraft(id)
+            else -> freeDraft(id) ?: typedDraft(id)
+        }
+    }
+
+    private fun insideDraft(childId: Uuid): Draft? =
+        tree
+            .parentLinks()
+            .firstOrNull { it.child.ref.id == childId }
+            ?.toTypedRelation()
+            ?.let { Draft(it.source, it.target, null, listOf(it)) }
+
+    private fun freeDraft(id: Uuid): Draft? =
+        freeRelations.find(id)?.let { relation ->
+            val chips =
+                links
+                    .typedRelations(relation.source.id)
+                    .filter { it.source.id == relation.source.id && it.target.id == relation.target.id }
+            Draft(relation.source, relation.target, relation, chips + insideChip(relation))
+        }
+
+    private fun insideChip(relation: FreeRelation): List<TypedRelation> {
+        val bothLocations =
+            relation.source.type == EntityType.LOCATION && relation.target.type == EntityType.LOCATION
+        val parent =
+            if (bothLocations) {
+                tree
+                    .path(relation.source.id)
+                    .dropLast(1)
+                    .lastOrNull()
+                    ?.ref
+            } else {
+                null
+            }
+        return if (parent != null && parent == relation.target) {
+            listOf(insideRelation(relation.source, parent))
+        } else {
+            emptyList()
+        }
+    }
+
+    private fun typedDraft(id: Uuid): Draft? =
+        links.findById(id)?.toTypedRelation()?.let { Draft(it.source, it.target, null, listOf(it)) }
+
+    private companion object {
+        const val INSIDE_PREFIX = "inside:"
     }
 }

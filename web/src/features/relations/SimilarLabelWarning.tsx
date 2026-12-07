@@ -32,7 +32,12 @@ export function SimilarLabelWarning({ campaignId, source, target, label, relatio
     { enabled: label.trim() !== "", staleTime: 0 },
   );
   if (label.trim() === "" || !query.data) return null;
-  const text = similarLabel(query.data, source.id, label, relationId);
+  const text = similarLabel(
+    query.data.flatMap((row) => (row.relation ? [row.relation] : [])),
+    source.id,
+    label,
+    relationId,
+  );
   if (text === null) return null;
   return (
     <Alert color="yellow" variant="light" data-testid="similar-label-warning" role="status">

@@ -89,7 +89,7 @@ class FreeRelationUseCasesTest {
     fun `an entity cannot be related to itself`() {
         assertFailsWith<SameEntity> { create(elira, elira) }
         assertEquals(emptyList(), stored())
-        assertEquals(emptyList(), world.relationEnds.entities)
+        assertEquals(emptyList(), world.relationsChanged.pairs)
     }
 
     @Test
@@ -150,10 +150,9 @@ class FreeRelationUseCasesTest {
     }
 
     @Test
-    fun `both ends are reported when a relation is created`() {
+    fun `the pair is reported once when a relation is created`() {
         create()
-        assertEquals(setOf(npc(elira), npc(varo)), world.relationEnds.entities.toSet())
-        assertEquals(2, world.relationEnds.entities.size)
+        assertEquals(listOf(npc(elira) to npc(varo)), world.relationsChanged.pairs)
     }
 
     // Update
@@ -167,7 +166,6 @@ class FreeRelationUseCasesTest {
         entities,
         world.transactions,
         clock,
-        world.relationEnds,
         world.relationsChanged,
     )(
         id,
@@ -260,12 +258,11 @@ class FreeRelationUseCasesTest {
     }
 
     @Test
-    fun `an edit reports both ends, also when inverted`() {
+    fun `an edit reports the pair, also when inverted`() {
         val relation = create(inverse = "hermano de").relation
-        world.relationEnds.entities.clear()
+        world.relationsChanged.clear()
         world.updateFreeRelation(relation.id, FreeRelationPatch(invert = true))
-        assertEquals(setOf(npc(elira), npc(varo)), world.relationEnds.entities.toSet())
-        assertEquals(2, world.relationEnds.entities.size)
+        assertEquals(listOf(npc(varo) to npc(elira)), world.relationsChanged.pairs)
     }
 
     @Test
@@ -279,13 +276,13 @@ class FreeRelationUseCasesTest {
     // Get and delete
 
     @Test
-    fun `reads and deletes a relation, reporting both ends`() {
+    fun `reads and deletes a relation, reporting the pair`() {
         val relation = create().relation
         assertEquals(relation, world.getFreeRelation(relation.id).relation)
-        world.relationEnds.entities.clear()
+        world.relationsChanged.clear()
         world.deleteFreeRelation(relation.id)
         assertEquals(emptyList(), stored())
-        assertEquals(setOf(npc(elira), npc(varo)), world.relationEnds.entities.toSet())
+        assertEquals(listOf(npc(elira) to npc(varo)), world.relationsChanged.pairs)
         assertFailsWith<FreeRelationNotFound> { world.getFreeRelation(relation.id) }
         assertFailsWith<FreeRelationNotFound> { world.deleteFreeRelation(relation.id) }
     }
@@ -410,16 +407,17 @@ class FreeRelationUseCasesTest {
         assertEquals(SUGGESTED_CATEGORIES, world.categorySuggestions())
     }
 
-    // Labels for search
+    // Relations by key (search results)
 
     @Test
-    fun `the labels of an entity are read from it`() {
-        create(elira, varo, "hermana de", "hermano de")
-        create(thorin, elira, "protege a")
-        assertEquals(setOf("hermana de", "protege a"), world.freeRelationLabels(elira).toSet())
-        assertEquals(listOf("hermano de"), world.freeRelationLabels(varo))
-        assertEquals(listOf("protege a"), world.freeRelationLabels(thorin))
-        assertEquals(emptyList(), world.freeRelationLabels(puerto))
+    fun `the relation behind a key is found with its ends, and an unknown key is absent`() {
+        val relation = create(elira, varo, "hermana de", "hermano de").relation
+        val found = world.relationsByKey(listOf(relation.id.toString(), Uuid.random().toString(), "inside:nope"))
+        assertEquals(setOf(relation.id.toString()), found.keys)
+        val row = found.getValue(relation.id.toString())
+        assertEquals(relation, row.relation)
+        assertEquals(npc(elira), row.source.ref)
+        assertEquals(npc(varo), row.target.ref)
     }
 
     // Deletion of an entity
@@ -435,18 +433,13 @@ class FreeRelationUseCasesTest {
     }
 
     @Test
-    fun `deleting an entity deletes its free relations and reindexes the other ends`() {
+    fun `deleting an entity deletes its free relations and reports it as removed`() {
         create(elira, varo, "a")
         create(thorin, elira, "b")
         create(varo, puerto, "c")
-        world.relationEnds.entities.clear()
         world.removeEntityLinks(npc(elira))
         assertEquals(listOf("c"), stored().map { it.label })
-        assertEquals(
-            setOf(npc(varo), EntityRef(EntityType.PC, thorin)),
-            world.relationEnds.entities.toSet(),
-        )
-        assertEquals(2, world.relationEnds.entities.size)
+        assertEquals(listOf(elira), world.relationsRemoved.ids)
         assertTrue(world.links.involving(elira).none { it.kind == LinkKind.FREE_RELATION })
     }
 

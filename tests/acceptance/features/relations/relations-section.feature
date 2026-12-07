@@ -20,7 +20,7 @@ Característica: Relaciones de ficha en la sección Relaciones
 
   # --- Listar (FR-001, FR-002) ---
 
-  @api @FR-001 @FR-002 @T03 @pending
+  @api @FR-001 @FR-002 @T03
   Escenario: La sección muestra las relaciones de ficha
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -49,7 +49,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Y la relación de ficha "actitud hacia" de la fila de "PNJ: Elira" hacia "PJ: Kael" tiene la actitud "Confía"
     Y la relación de ficha "actitud hacia" de la fila de "PNJ: Elira" hacia "PJ: Kael" tiene la nota "Le debe un favor"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Las menciones no son relaciones
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -86,7 +86,7 @@ Característica: Relaciones de ficha en la sección Relaciones
 
   # --- Una fila por pareja y sentido (FR-003) ---
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Una relación libre lleva el chip de la relación de ficha del mismo par
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"
@@ -99,7 +99,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Y la fila de "PNJ: Elira" hacia "organización: Gremio" con la relación libre "maestra en" lleva las relaciones de ficha "miembro de"
     Y la fila de "PNJ: Elira" hacia "organización: Gremio" con la relación libre "espía de" lleva las relaciones de ficha "miembro de"
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Sin relación libre, la de ficha tiene su fila
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"
@@ -111,7 +111,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Y la fila de "organización: Gremio" hacia "PNJ: Elira" con la relación libre "tiene como maestra" lleva las relaciones de ficha "ninguna"
     Y hay una fila de "PNJ: Elira" hacia "organización: Gremio" solo con la relación de ficha "miembro de"
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Filtrar por el otro extremo lee la relación de ficha desde él
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -144,7 +144,7 @@ Característica: Relaciones de ficha en la sección Relaciones
 
   # --- Filtrar (FR-004) ---
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Filtrar por una relación de ficha
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"
@@ -166,7 +166,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Entonces la respuesta tiene 1 filas
     Y la fila de "PNJ: Elira" hacia "organización: Gremio" con la relación libre "maestra en" lleva las relaciones de ficha "miembro de"
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Filtrar solo libres o solo de ficha
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -196,7 +196,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Y hay una fila de "PNJ: Elira" hacia "organización: Gremio" solo con la relación de ficha "miembro de"
     Y hay una fila de "PNJ: Elira" hacia "ubicación: Puerto Gris" solo con la relación de ficha "frecuenta"
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Los filtros contradictorios dan una lista vacía
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"
@@ -223,7 +223,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Entonces la respuesta tiene el estado 200
     Y la respuesta es una lista vacía
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Un filtro mal escrito da 400 y una entidad desconocida 404
     Dado que existe el PNJ "Elira"
     Cuando consulto las relaciones de la sección con los filtros:
@@ -274,7 +274,7 @@ Característica: Relaciones de ficha en la sección Relaciones
 
   # --- Sin indicar y fechas (FR-005) ---
 
-  @api @FR-005 @T03 @pending
+  @api @FR-005 @T03
   Escenario: Las relaciones de ficha cuentan como sin indicar
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -312,7 +312,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Entonces las filas están en este orden:
       | Elira — rival de → Varo |
 
-  @api @FR-005 @T03 @pending
+  @api @FR-005 @T03
   Escenario: Las filas de ficha van por su cambio más reciente y dentro de por el de la ubicación
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"
@@ -393,7 +393,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Y la fila "Elira — actitud hacia → Kael" muestra el chip de ficha "actitud hacia · Confía"
     Y el PNJ "Elira" tiene la actitud "Confía" hacia el PJ "Kael" con la nota "Le debe un favor"
 
-  @api @FR-007 @T03 @pending
+  @api @FR-007 @T03
   Escenario: No se ofrece dentro de a una ubicación con padre
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Faro" dentro de "Puerto Gris"
@@ -411,7 +411,7 @@ Característica: Relaciones de ficha en la sección Relaciones
 
   # --- Editar y quitar (FR-008) ---
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Editar una actitud desde la sección
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -422,7 +422,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Y la relación de ficha "actitud hacia" de la fila de "PNJ: Elira" hacia "PJ: Kael" tiene la actitud "Hostil"
     Y la relación de ficha "actitud hacia" de la fila de "PNJ: Elira" hacia "PJ: Kael" tiene la nota "Descubrió su engaño"
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Quitar una relación de ficha
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -451,7 +451,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Y consulto las relaciones de la sección
     Entonces la respuesta es una lista vacía
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Al borrar la libre queda la de ficha
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"

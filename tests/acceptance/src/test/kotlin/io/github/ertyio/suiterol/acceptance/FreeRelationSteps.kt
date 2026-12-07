@@ -408,9 +408,17 @@ class FreeRelationSteps {
 
     private fun filterEntity(value: String): String = if (value == "desconocida") randomId() else endId(value)
 
+    /**
+     * The free relations of the answer: the answer itself, or, for the list (rows since spec 010), the free relation
+     * of each row; a row of typed links alone has none and is skipped.
+     */
     private fun responseRelations(): List<JsonObject> {
         val json = world().json
-        return if (json is JsonArray) json.map { it.jsonObject } else listOf(json.jsonObject)
+        return if (json is JsonArray) {
+            json.mapNotNull { (it.jsonObject["relation"] as? JsonObject) }
+        } else {
+            listOf(json.jsonObject)
+        }
     }
 
     private fun relationInResponse(label: String): JsonObject =

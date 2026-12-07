@@ -64,7 +64,9 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
     { params: { path: { campaignId }, query: { q: debounced, type: typeFilter ?? undefined } } },
     { enabled: debounced !== "", placeholderData: keepPreviousData },
   );
-  const results = debounced === "" ? [] : (data?.results ?? []);
+  // Relation results (spec 010) get their own rows in the next task; until then they are skipped.
+  const results =
+    debounced === "" ? [] : (data?.results ?? []).filter((result) => result.type !== "RELATION");
   const current = Math.min(active, Math.max(results.length - 1, 0));
 
   const choose = (result: Result) => {

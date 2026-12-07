@@ -3,6 +3,8 @@ package io.github.ertyio.suiterol.api
 
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
 import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
@@ -54,6 +56,11 @@ import kotlin.uuid.Uuid
  *
  * Spec 009 NFR-004 adds 1,000 free relations with 300 distinct labels (50 of them on the first NPC): the list,
  * unfiltered and filtered by that NPC, and the label suggestions each answer in under 300 ms (suggestions: 100 ms).
+ *
+ * Spec 010 NFR-003 adds 1,000 typed links (a class for each NPC and PC, on top of the members, frequented places,
+ * operated places, attitudes and "dentro de" of the seed, which are thousands more): the list of rows, unfiltered and
+ * filtered by one entity, the relation searches and the rename of an entity with 200 relations each answer in under
+ * 300 ms.
  */
 class SearchPerformanceTest {
     private val perType = 500
@@ -178,6 +185,30 @@ class SearchPerformanceTest {
         (0 until FREE_RELATIONS).chunked(BATCH).forEach { batch ->
             composition.inCampaignTransaction(campaign) { services -> batch.forEach { r -> seedRelation(services, r) } }
         }
+        (0 until perType).chunked(BATCH).forEach { batch ->
+            composition.inCampaignTransaction(campaign) { services ->
+                batch.forEach { i ->
+                    services.links.setClass(EntityRef(EntityType.NPC, npcs[i]), characterClasses[i])
+                    services.links.setClass(EntityRef(EntityType.PC, pcs[i]), characterClasses[(i + 1) % perType])
+                }
+            }
+        }
+        seedHub(composition, campaign)
+    }
+
+    /** An NPC with [HUB_OF_RENAME] free relations to as many PCs: the rename of an entity with 200 relations. */
+    private fun seedHub(
+        composition: Composition,
+        campaign: CampaignId,
+    ) {
+        hub = composition.inCampaign(campaign) { it.npcs.create(NewNpc("Nodo Central")) }.id
+        (0 until HUB_OF_RENAME).chunked(BATCH).forEach { batch ->
+            composition.inCampaignTransaction(campaign) { services ->
+                batch.forEach { r ->
+                    services.freeRelations.create(NewFreeRelation(hub, pcs[r % perType], "vínculo $r de"))
+                }
+            }
+        }
     }
 
     /** Relation [r]: the first [HUB_RELATIONS] start at the first NPC; the others spread over NPCs and orgs. */
@@ -196,6 +227,7 @@ class SearchPerformanceTest {
         services.freeRelations.create(data)
     }
 
+    private var hub = Uuid.NIL
     private val locations = mutableListOf<Uuid>()
     private val npcs = mutableListOf<Uuid>()
     private val pcs = mutableListOf<Uuid>()
@@ -258,46 +290,54 @@ class SearchPerformanceTest {
         if (i % 5 == 1) services.information.update(item, InfoItemChanges(rumor = Change.Set(true)))
     }
 
+    private fun searchQueries() =
+        listOf(
+            Query("exact", "Elira Valdor"),
+            Query("prefix", "eli"),
+            Query("several words", "elira gremio"),
+            Query("approximate", "Elria Valdr"),
+            Query("filtered by type", "elira", listOf("NPC", "PC")),
+            Query("secret part", "tesoro faro"),
+            Query("information text", "mapas faro"),
+            Query("block text", "marineros marcan"),
+            Query("block bold span", "faro", listOf("ORGANIZATION", "LOCATION", "CHARACTER_CLASS")),
+            Query("class by name", "oficio", listOf("CHARACTER_CLASS")),
+            Query("information filtered by type", "mapas", listOf("INFORMATION")),
+            Query("relations by label", "relación 5", listOf("RELATION")),
+            Query("relations by label and end", "relación elira", listOf("RELATION")),
+            Query("typed relations by reading and end", "miembro gremio", listOf("RELATION")),
+            Query("entities and relations", "elira"),
+            Query("mention suggestions", "eli", extra = mapOf("match" to "names", "limit" to "8")),
+            Query(
+                "mention suggestions excluding one",
+                "eli",
+                extra =
+                    mapOf(
+                        "match" to "names",
+                        "limit" to "8",
+                        "exclude" to npcs[0].toString(),
+                    ),
+            ),
+        )
+
+    private fun views() =
+        listOf(
+            View("view unfiltered", emptyMap()),
+            View("view canon=DRAFT", mapOf("canon" to "DRAFT")),
+            View("view canon=CANON", mapOf("canon" to "CANON")),
+            View("view rumor=true", mapOf("rumor" to "true")),
+            View("view linked=true", mapOf("linked" to "true")),
+            View("view linked=false", mapOf("linked" to "false")),
+            View("view entityId", mapOf("entityId" to npcs[0].toString())),
+            View("view rumor+draft+linked", mapOf("canon" to "DRAFT", "rumor" to "true", "linked" to "true")),
+        )
+
     private fun measure(
         composition: Composition,
         campaign: CampaignId,
     ) {
-        val queries =
-            listOf(
-                Query("exact", "Elira Valdor"),
-                Query("prefix", "eli"),
-                Query("several words", "elira gremio"),
-                Query("approximate", "Elria Valdr"),
-                Query("filtered by type", "elira", listOf("NPC", "PC")),
-                Query("secret part", "tesoro faro"),
-                Query("information text", "mapas faro"),
-                Query("block text", "marineros marcan"),
-                Query("block bold span", "faro", listOf("ORGANIZATION", "LOCATION", "CHARACTER_CLASS")),
-                Query("class by name", "oficio", listOf("CHARACTER_CLASS")),
-                Query("information filtered by type", "mapas", listOf("INFORMATION")),
-                Query("mention suggestions", "eli", extra = mapOf("match" to "names", "limit" to "8")),
-                Query(
-                    "mention suggestions excluding one",
-                    "eli",
-                    extra =
-                        mapOf(
-                            "match" to "names",
-                            "limit" to "8",
-                            "exclude" to npcs[0].toString(),
-                        ),
-                ),
-            )
-        val views =
-            listOf(
-                View("view unfiltered", emptyMap()),
-                View("view canon=DRAFT", mapOf("canon" to "DRAFT")),
-                View("view canon=CANON", mapOf("canon" to "CANON")),
-                View("view rumor=true", mapOf("rumor" to "true")),
-                View("view linked=true", mapOf("linked" to "true")),
-                View("view linked=false", mapOf("linked" to "false")),
-                View("view entityId", mapOf("entityId" to npcs[0].toString())),
-                View("view rumor+draft+linked", mapOf("canon" to "DRAFT", "rumor" to "true", "linked" to "true")),
-            )
+        val queries = searchQueries()
+        val views = views()
         val medians = mutableMapOf<String, Long>()
         testApplication {
             application { apiModule(AppInfo("suite-rol-5e", "0"), gateway = composition) }
@@ -347,6 +387,19 @@ class SearchPerformanceTest {
             var round = 0
             median(RENAME) { rename(round++) }
 
+            // The rename of the entity with 200 relations rebuilds their search documents.
+            suspend fun renameHub(round: Int): Int {
+                val response =
+                    client.patch("/api/campaigns/$campaign/npcs/$hub") {
+                        contentType(ContentType.Application.Json)
+                        setBody("""{"name":"Nodo Renombrado $round"}""")
+                    }
+                assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
+                return response.bodyAsText().length
+            }
+            var hubRound = 0
+            median(RENAME_RELATIONS) { renameHub(hubRound++) }
+
             medians += knowledgeMedians(client, composition, campaign)
             medians += relationMedians(client, campaign)
         }
@@ -394,6 +447,7 @@ class SearchPerformanceTest {
         return mapOf(
             RELATIONS to median("$base/relations"),
             RELATIONS_OF_ONE to median("$base/relations?entityId=${npcs[0]}"),
+            RELATIONS_OF_HUB to median("$base/relations?entityId=$hub"),
             RELATION_LABELS to median("$base/relation-labels?q=relaci%C3%B3n+1"),
         )
     }
@@ -509,8 +563,11 @@ class SearchPerformanceTest {
         val LIMIT = 300.milliseconds * FACTOR
         val RENAME_LIMIT = 1000.milliseconds * FACTOR
         val SUGGESTIONS_LIMIT = 100.milliseconds * FACTOR
-        const val RELATIONS = "list of 1000 free relations"
-        const val RELATIONS_OF_ONE = "list of the free relations of one entity"
+        const val RELATIONS = "list of the rows of 1000 free relations and 1000 typed links"
+        const val RELATIONS_OF_ONE = "list of the rows of one entity"
+        const val RELATIONS_OF_HUB = "list of the rows of an entity with 200 relations"
+        const val RENAME_RELATIONS = "rename of an entity with 200 relations"
+        const val HUB_OF_RENAME = 200
         const val RELATION_LABELS = "label suggestions with 300 distinct labels"
         const val FREE_RELATIONS = 1000
         const val HUB_RELATIONS = 50

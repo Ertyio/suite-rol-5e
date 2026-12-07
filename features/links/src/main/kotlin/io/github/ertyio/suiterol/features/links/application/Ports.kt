@@ -228,14 +228,6 @@ fun interface EntitySummaries {
 }
 
 /**
- * Called inside the write transaction after a free relation of [entity] was created, edited or deleted, so its
- * search document is rebuilt (spec 009 FR-018, FR-019); wired in `apps/api`. The write is already visible.
- */
-fun interface RelationEndsChanged {
-    fun changed(entity: EntityRef)
-}
-
-/**
  * Called inside the write transaction after a free relation or a typed link between [a] and [b] was stored, changed
  * or removed, in either direction, so the search documents between them are rebuilt (spec 010 FR-012); wired in
  * `apps/api`. The write is already visible to the callee.
@@ -245,4 +237,12 @@ fun interface RelationsChanged {
         a: EntityRef,
         b: EntityRef,
     )
+}
+
+/**
+ * Called inside the deletion of an entity, once its links are gone, so the search documents of its relations are
+ * removed (spec 010 FR-012); wired in `apps/api`.
+ */
+fun interface RelationsRemoved {
+    fun removed(entityId: Uuid)
 }
