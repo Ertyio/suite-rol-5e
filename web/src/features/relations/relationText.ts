@@ -2,7 +2,9 @@
 import type { components } from "../../api/schema";
 import { refLabel } from "../../components/EntitySelect";
 
-export type Relation = components["schemas"]["FreeRelationDto"];
+// The generated client names the non-null shape of the free relation "FreeRelationDto2": "FreeRelationDto" is the
+// nullable one of a row without a free relation.
+export type Relation = components["schemas"]["FreeRelationDto2"];
 export type RelationEnd = components["schemas"]["RelationEndDto"];
 
 /** Lower case without accents: how the API compares labels and categories. */

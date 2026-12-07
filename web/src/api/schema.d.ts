@@ -4218,9 +4218,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The free relations of the campaign. Highlighted ones come first, then current and unspecified, future and past;
-         *     inside each group the most recently changed first. With `entityId` only the relations of that entity, in either
-         *     direction; with `otherEntityId` too, only those between the two, in either direction.
+         * The rows of the relations section. Each free relation is a row with the typed links of the same pair as chips,
+         *     and a typed link without a free relation is a row of its own. Highlighted free rows come first, then current and
+         *     unspecified, future and past; inside each group the most recently changed first (a typed-only row counts as
+         *     unspecified and is dated by its link). With `entityId` only the rows of that entity, in either direction; with
+         *     `otherEntityId` too, only those between the two. A contradictory filter gives an empty list.
          */
         get: {
             parameters: {
@@ -4228,7 +4230,9 @@ export interface paths {
                     entityId?: string;
                     otherEntityId?: string;
                     category?: string;
+                    typedKind?: string;
                     validity?: string;
+                    kind?: string;
                 };
                 header?: never;
                 path: {
@@ -4238,16 +4242,16 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The relations, in the order above. */
+                /** @description The rows, in the order above. */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["FreeRelationDto"][];
+                        "application/json": components["schemas"]["RelationRowDto"][];
                     };
                 };
-                /** @description `validation-failed`: `validity` is not valid. */
+                /** @description `validation-failed`: a filter value is not valid. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4302,7 +4306,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["FreeRelationDto"];
+                        "application/json": components["schemas"]["FreeRelationDto2"];
                     };
                 };
                 /** @description `validation-failed`: a field is invalid; or */
@@ -4366,7 +4370,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["FreeRelationDto"];
+                        "application/json": components["schemas"]["FreeRelationDto2"];
                     };
                 };
                 /** @description `not-found`: unknown campaign or relation. */
@@ -4443,7 +4447,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["FreeRelationDto"];
+                        "application/json": components["schemas"]["FreeRelationDto2"];
                     };
                 };
                 /** @description `no-inverse-label`: `invert` on a relation without inverse label. */
@@ -5057,6 +5061,24 @@ export interface components {
             highlighted: boolean;
             createdAt: string;
             updatedAt: string;
+        } | null;
+        /** TypedRelationDto */
+        TypedRelationDto: {
+            key: string;
+            kind: string;
+            linkId?: string | null;
+            source: components["schemas"]["RelationEndDto"];
+            target: components["schemas"]["RelationEndDto"];
+            attitude?: string | null;
+            note?: string | null;
+            changedAt: string;
+        };
+        /** RelationRowDto */
+        RelationRowDto: {
+            source: components["schemas"]["RelationEndDto"];
+            target: components["schemas"]["RelationEndDto"];
+            relation?: components["schemas"]["FreeRelationDto"];
+            typed: components["schemas"]["TypedRelationDto"][];
         };
         /** CreateFreeRelationRequest */
         CreateFreeRelationRequest: {
@@ -5070,6 +5092,21 @@ export interface components {
             description?: string | null;
             highlighted?: boolean | null;
         };
+        /** FreeRelationDto2 */
+        FreeRelationDto2: {
+            id: string;
+            source: components["schemas"]["RelationEndDto"];
+            target: components["schemas"]["RelationEndDto"];
+            label: string;
+            inverseLabel?: string | null;
+            categories: string[];
+            validity: string;
+            draft: boolean;
+            description?: string | null;
+            highlighted: boolean;
+            createdAt: string;
+            updatedAt: string;
+        };
         /** RelationLabelSuggestionDto */
         RelationLabelSuggestionDto: {
             text: string;
@@ -5081,6 +5118,14 @@ export interface components {
             text: string;
             highlighted: boolean;
         };
+        /** RelationResultDto */
+        RelationResultDto: {
+            from: components["schemas"]["RelationEndDto"];
+            to: components["schemas"]["RelationEndDto"];
+            label: string;
+            freeRelationId?: string | null;
+            typed: components["schemas"]["TypedRelationDto"][];
+        } | null;
         /** SearchResultDto */
         SearchResultDto: {
             type: string;
@@ -5092,6 +5137,7 @@ export interface components {
             approximate: boolean;
             draft: boolean;
             rumor: boolean;
+            relation?: components["schemas"]["RelationResultDto"];
         };
         /** SearchResponse */
         SearchResponse: {

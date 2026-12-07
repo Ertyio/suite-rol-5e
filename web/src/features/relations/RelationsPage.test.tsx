@@ -65,12 +65,14 @@ function stubApi(initial: Relation[]): Stub {
       const other = url.searchParams.get("otherEntityId");
       const category = url.searchParams.get("category");
       const validity = url.searchParams.get("validity");
+      // The list answers rows (spec 010): each free relation with no typed links.
       return Response.json(
         rows
           .filter((row) => !entityId || [row.source.id, row.target.id].includes(entityId))
           .filter((row) => !other || [row.source.id, row.target.id].includes(other))
           .filter((row) => !category || row.categories.includes(category))
-          .filter((row) => !validity || row.validity === validity),
+          .filter((row) => !validity || row.validity === validity)
+          .map((row) => ({ source: row.source, target: row.target, relation: row, typed: [] })),
       );
     }
     if (path === `${base}/relations` && request.method === "POST") {
