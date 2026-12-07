@@ -3,11 +3,15 @@ package io.github.ertyio.suiterol.api
 
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
 import io.github.ertyio.suiterol.features.knowledge.domain.CopyState
+import io.github.ertyio.suiterol.features.links.application.FreeRelationPatch
 import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
+import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
 import io.github.ertyio.suiterol.features.links.domain.MentionTokens
+import io.github.ertyio.suiterol.features.locations.application.ContainedMode
 import io.github.ertyio.suiterol.features.locations.application.LocationChanges
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
@@ -17,8 +21,11 @@ import io.github.ertyio.suiterol.features.organizations.application.Organization
 import io.github.ertyio.suiterol.features.playercharacters.application.NewPc
 import io.github.ertyio.suiterol.features.playercharacters.application.PcChanges
 import io.github.ertyio.suiterol.features.search.application.EntityResult
+import io.github.ertyio.suiterol.features.search.application.RelationResult
 import io.github.ertyio.suiterol.features.search.application.SearchEntities
 import java.nio.file.Files
+import java.nio.file.Path
+import java.sql.DriverManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -209,7 +216,7 @@ class CompositionTest {
     }
 
     @Test
-    fun `a document of each type carries the labels of its free relations, as read from it, on both ends`() {
+    fun `free relations are found as relations, never as the entities at their ends, and follow their edits`() {
         Composition(Files.createTempDirectory("suite-composition-relations-test")).use { composition ->
             val id = composition.campaigns.create("La Costa Rota", null).id
             val npc = composition.inCampaign(id) { it.npcs.create(NewNpc("Elira")) }.id
@@ -221,26 +228,179 @@ class CompositionTest {
             // Each relation goes from one type to the next, so every type is an end of one at least.
             val chain = listOf(npc, pc, location, organization, info, role)
             val words = listOf("alfa", "beta", "gamma", "delta", "epsilon")
-            chain.zipWithNext().zip(words).forEach { (ends, word) ->
-                val data = NewFreeRelation(ends.first, ends.second, "$word de", inverseLabel = "${word}ado por")
-                composition.inCampaign(id) { it.freeRelations.create(data) }
+            val keys =
+                chain.zipWithNext().zip(words).map { (ends, word) ->
+                    val data = NewFreeRelation(ends.first, ends.second, "$word de", inverseLabel = "${word}ado por")
+                    composition
+                        .inCampaign(id) { it.freeRelations.create(data) }
+                        .relation.id
+                        .toString()
+                }
+
+            // The entities are not found by the labels of their relations (spec 010 FR-011); the relations are.
+            words.forEachIndexed { i, word ->
+                assertEquals(emptyList(), composition.found(id, word))
+                assertEquals(listOf(keys[i]), composition.relations(id, word).map { it.key })
             }
+            assertEquals(listOf(keys[0]), composition.relations(id, "elira alfa").map { it.key })
+            assertEquals(listOf(keys[0]), composition.relations(id, "kael alfa").map { it.key })
 
-            val found = words.map { composition.found(id, it).map { hit -> hit.ref.id }.toSet() }
-            assertEquals(setOf(npc, pc), found[0])
-            assertEquals(setOf(pc, location), found[1])
-            assertEquals(setOf(location, organization), found[2])
-            assertEquals(setOf(organization, info), found[3])
-            assertEquals(setOf(info, role), found[4])
-            assertEquals("relations", composition.found(id, "alfa").first { it.ref.id == npc }.matchedField)
-
-            // Updating an entity keeps what its relations contribute to its document.
+            // Updating an entity changes nothing about its relations.
             composition.inCampaign(id) { it.npcs.update(npc, NpcChanges(description = Change.Set("Una marinera"))) }
-            assertEquals(setOf(npc, pc), composition.found(id, "alfa").map { it.ref.id }.toSet())
+            assertEquals(listOf(keys[0]), composition.relations(id, "alfa").map { it.key })
 
-            val first = composition.inCampaign(id) { it.freeRelations.list() }.single { it.relation.label == "alfa de" }
-            composition.inCampaign(id) { it.freeRelations.delete(first.relation.id) }
-            assertEquals(emptyList(), composition.found(id, "alfa"))
+            val first =
+                composition
+                    .inCampaign(
+                        id,
+                    ) { it.freeRelations.rows() }
+                    .single { it.relation?.label == "alfa de" }
+            composition.inCampaign(id) { it.freeRelations.delete(first.relation!!.id) }
+            assertEquals(emptyList(), composition.relations(id, "alfa"))
         }
     }
+
+    @Test
+    fun `an inversion changes the reading that matches`() {
+        Composition(Files.createTempDirectory("suite-composition-inversion-test")).use { composition ->
+            val id = composition.campaigns.create("La Costa Rota", null).id
+            val elira = composition.inCampaign(id) { it.npcs.create(NewNpc("Elira")) }.id
+            val varo = composition.inCampaign(id) { it.npcs.create(NewNpc("Varo")) }.id
+            val data = NewFreeRelation(elira, varo, "hermana de", inverseLabel = "hermano de")
+            val relation = composition.inCampaign(id) { it.freeRelations.create(data) }.relation
+            assertEquals(false, composition.relations(id, "hermana").single().fromTarget)
+            assertEquals(true, composition.relations(id, "hermano").single().fromTarget)
+
+            composition.inCampaign(id) { it.freeRelations.update(relation.id, FreeRelationPatch(invert = true)) }
+            assertEquals(true, composition.relations(id, "hermana").single().fromTarget)
+            assertEquals(false, composition.relations(id, "hermano").single().fromTarget)
+        }
+    }
+
+    @Test
+    fun `the typed links of each family, renames and deletions update the relation index in the same transaction`() {
+        Composition(Files.createTempDirectory("suite-composition-typed-test")).use { composition ->
+            val id = composition.campaigns.create("La Costa Rota", null).id
+            val npc = composition.inCampaign(id) { it.npcs.create(NewNpc("Elira")) }.id
+            val pc = composition.inCampaign(id) { it.playerCharacters.create(NewPc("Kael")) }.id
+            val port = composition.inCampaign(id) { it.locations.create(NewLocation("Puerto Gris")) }.location.id
+            val guild = composition.inCampaign(id) { it.organizations.create(NewOrganization("Gremio")) }.id
+            val rogue = composition.inCampaign(id) { it.characterClasses.create("Pícaro") }.id
+
+            fun count(query: String) = composition.relations(id, query).size
+
+            composition.inCampaign(id) { it.links.addMember(guild, npc) }
+            assertEquals(1, count("miembro gremio"))
+            composition.inCampaign(id) { it.links.removeMember(guild, npc) }
+            assertEquals(0, count("miembro"))
+
+            composition.inCampaign(id) { it.links.addFrequents(npc, port) }
+            assertEquals(1, count("frecuenta puerto"))
+            composition.inCampaign(id) { it.links.removeFrequents(npc, port) }
+            assertEquals(0, count("frecuenta"))
+
+            composition.inCampaign(id) { it.links.addPcFrequents(pc, port) }
+            assertEquals(1, count("conoce puerto"))
+            composition.inCampaign(id) { it.links.removePcFrequents(pc, port) }
+            assertEquals(0, count("conoce"))
+
+            composition.inCampaign(id) { it.links.addOperatesIn(guild, port) }
+            assertEquals(1, count("opera puerto"))
+            composition.inCampaign(id) { it.links.removeOperatesIn(guild, port) }
+            assertEquals(0, count("opera"))
+
+            composition.inCampaign(id) { it.links.setAttitude(npc, pc, AttitudeValue.TRUSTS, null) }
+            assertEquals(1, count("actitud kael"))
+            composition.inCampaign(id) { it.links.removeAttitude(npc, pc) }
+            assertEquals(0, count("actitud"))
+
+            composition.inCampaign(id) { it.links.setClass(EntityRef(EntityType.NPC, npc), rogue) }
+            assertEquals(1, count("rol pícaro"))
+            composition.inCampaign(id) { it.links.unsetClass(EntityRef(EntityType.NPC, npc), rogue) }
+            assertEquals(0, count("rol"))
+
+            // A rename and a new disambiguator change the names the documents carry; a deletion removes them.
+            composition.inCampaign(id) { it.links.addMember(guild, npc) }
+            composition.inCampaign(id) { it.npcs.update(npc, NpcChanges(name = Change.Set("Elira Mar"))) }
+            assertEquals(1, count("miembro mar"))
+            assertEquals(0, count("miembro posadera"))
+            composition.inCampaign(id) { it.npcs.update(npc, NpcChanges(disambiguator = Change.Set("la Posadera"))) }
+            assertEquals(1, count("miembro posadera"))
+            composition.inCampaign(
+                id,
+            ) { it.organizations.update(guild, OrganizationChanges(name = Change.Set("Liga"))) }
+            assertEquals(1, count("miembro liga"))
+            composition.inCampaign(id) { it.npcs.delete(npc) }
+            assertEquals(0, count("miembro"))
+        }
+    }
+
+    @Test
+    fun `moving a location or deleting its parent updates the relations dentro de`() {
+        Composition(Files.createTempDirectory("suite-composition-inside-test")).use { composition ->
+            val id = composition.campaigns.create("La Costa Rota", null).id
+            val port = composition.inCampaign(id) { it.locations.create(NewLocation("Puerto Gris")) }.location.id
+            val storm = composition.inCampaign(id) { it.locations.create(NewLocation("Ventormenta")) }.location.id
+            val inn = composition.inCampaign(id) { it.locations.create(NewLocation("La Sirena", parentId = port)) }
+
+            fun count(query: String) = composition.relations(id, query).size
+            assertEquals(1, count("dentro sirena puerto"))
+
+            composition.inCampaign(
+                id,
+            ) { it.locations.update(port, LocationChanges(name = Change.Set("Puerto Ceniza"))) }
+            assertEquals(1, count("dentro sirena ceniza"))
+            assertEquals(0, count("dentro sirena gris"))
+
+            val move = LocationChanges(parentId = Change.Set(storm))
+            composition.inCampaign(id) { it.locations.update(inn.location.id, move) }
+            assertEquals(1, count("dentro sirena ventormenta"))
+            assertEquals(0, count("dentro sirena ceniza"))
+
+            composition.inCampaign(id) { it.locations.delete(storm, ContainedMode.MOVE_UP) }
+            assertEquals(0, count("dentro"))
+        }
+    }
+
+    @Test
+    fun `a campaign migrated from before the relation index finds its relations, and the rebuild runs once`() {
+        val dataDir = Files.createTempDirectory("suite-composition-migrated-test")
+        try {
+            val (campaign, file) =
+                Composition(dataDir).use { composition ->
+                    val id = composition.campaigns.create("La Costa Rota", null).id
+                    val npc = composition.inCampaign(id) { it.npcs.create(NewNpc("Elira")) }.id
+                    val pc = composition.inCampaign(id) { it.playerCharacters.create(NewPc("Kael")) }.id
+                    val guild = composition.inCampaign(id) { it.organizations.create(NewOrganization("Gremio")) }.id
+                    composition.inCampaign(id) { it.freeRelations.create(NewFreeRelation(npc, pc, "hermana de")) }
+                    composition.inCampaign(id) { it.links.addMember(guild, npc) }
+                    id to dataDir.resolve("campaigns").resolve(id.toString()).resolve("campaign.db")
+                }
+            // What a campaign of 7.sqm looks like: user_version 8 and no relation tables.
+            sql(file, "PRAGMA user_version = 8", "DROP TABLE relation_search", "DROP TABLE relation_document")
+
+            Composition(dataDir).use { composition ->
+                assertEquals(1, composition.relations(campaign, "hermana").size)
+                assertEquals(1, composition.relations(campaign, "miembro").size)
+
+                // A later use does not rebuild: what was taken out of the index stays out.
+                sql(file, "DELETE FROM relation_search", "DELETE FROM relation_document")
+                assertEquals(0, composition.relations(campaign, "hermana").size)
+            }
+        } finally {
+            dataDir.toFile().deleteRecursively()
+        }
+    }
+
+    private fun sql(
+        file: Path,
+        vararg statements: String,
+    ) = DriverManager.getConnection("jdbc:sqlite:$file").use { connection ->
+        connection.createStatement().use { statement -> statements.forEach { statement.execute(it) } }
+    }
+
+    private fun Composition.relations(
+        campaign: CampaignId,
+        query: String,
+    ) = inCampaign(campaign) { it.search(query, entities = false) }.filterIsInstance<RelationResult>()
 }

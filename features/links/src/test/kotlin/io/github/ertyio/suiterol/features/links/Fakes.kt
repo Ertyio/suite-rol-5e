@@ -24,7 +24,6 @@ import io.github.ertyio.suiterol.features.links.application.CreateFreeRelation
 import io.github.ertyio.suiterol.features.links.application.DeleteFreeRelation
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.EntitySummaries
-import io.github.ertyio.suiterol.features.links.application.FreeRelationLabels
 import io.github.ertyio.suiterol.features.links.application.FreeRelationRepository
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
@@ -51,9 +50,10 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.PcFrequents
 import io.github.ertyio.suiterol.features.links.application.PcsOfLocation
-import io.github.ertyio.suiterol.features.links.application.RelationEndsChanged
 import io.github.ertyio.suiterol.features.links.application.RelationSearchDocuments
+import io.github.ertyio.suiterol.features.links.application.RelationsByKey
 import io.github.ertyio.suiterol.features.links.application.RelationsChanged
+import io.github.ertyio.suiterol.features.links.application.RelationsRemoved
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
@@ -261,11 +261,11 @@ class RecordingRelationsChanged : RelationsChanged {
     fun clear() = pairs.clear()
 }
 
-class RecordingRelationEndsChanged : RelationEndsChanged {
-    val entities = mutableListOf<EntityRef>()
+class RecordingRelationsRemoved : RelationsRemoved {
+    val ids = mutableListOf<Uuid>()
 
-    override fun changed(entity: EntityRef) {
-        entities += entity
+    override fun removed(entityId: Uuid) {
+        ids += entityId
     }
 }
 
@@ -467,8 +467,8 @@ class World {
     val texts = FakeTexts()
     val sync = SyncMentions(links, entities, transactions, FixedClock)
     val renamed = MentionsRenamed(links, entities, texts, transactions)
-    val relationEnds = RecordingRelationEndsChanged()
-    val removeEntityLinks = RemoveEntityLinks(links, texts, transactions, changed, membership, relationEnds)
+    val relationsRemoved = RecordingRelationsRemoved()
+    val removeEntityLinks = RemoveEntityLinks(links, texts, transactions, changed, membership, relationsRemoved)
     val mentionedIn = MentionedIn(links, entities)
     val linkCounts = LinkCounts(links, entities)
     val addPcFrequents = AddPcFrequents(links, entities, transactions, FixedClock, changed, relationsChanged)
@@ -482,16 +482,16 @@ class World {
     val knowledgeSources = KnowledgeSourcesOf(links)
     val freeRelations = FakeFreeRelations(links)
     val createFreeRelation =
-        CreateFreeRelation(freeRelations, entities, transactions, FixedClock, relationEnds, relationsChanged)
+        CreateFreeRelation(freeRelations, entities, transactions, FixedClock, relationsChanged)
     val updateFreeRelation =
-        UpdateFreeRelation(freeRelations, entities, transactions, FixedClock, relationEnds, relationsChanged)
+        UpdateFreeRelation(freeRelations, entities, transactions, FixedClock, relationsChanged)
     val getFreeRelation = GetFreeRelation(freeRelations, entities)
-    val deleteFreeRelation = DeleteFreeRelation(freeRelations, transactions, relationEnds, relationsChanged)
+    val deleteFreeRelation = DeleteFreeRelation(freeRelations, transactions, relationsChanged)
     val listFreeRelations = ListFreeRelations(freeRelations, entities, entities)
     val labelSuggestions = LabelSuggestions(freeRelations)
     val categorySuggestions = CategorySuggestions(freeRelations)
-    val freeRelationLabels = FreeRelationLabels(freeRelations)
     val countFreeRelations = CountFreeRelations(freeRelations)
     val listRelationRows = ListRelationRows(freeRelations, links, entities, entities, entities)
+    val relationsByKey = RelationsByKey(freeRelations, links, entities, entities)
     val relationDocuments = RelationSearchDocuments(freeRelations, links, entities, entities)
 }

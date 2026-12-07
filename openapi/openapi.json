@@ -4681,7 +4681,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FreeRelationDto"
+                  "$ref": "#/components/schemas/FreeRelationDto2"
                 }
               }
             }
@@ -4732,7 +4732,7 @@
         "tags": [
           "Relations"
         ],
-        "summary": "The free relations of the campaign. Highlighted ones come first, then current and unspecified, future and past;\ninside each group the most recently changed first. With `entityId` only the relations of that entity, in either\ndirection; with `otherEntityId` too, only those between the two, in either direction.",
+        "summary": "The rows of the relations section. Each free relation is a row with the typed links of the same pair as chips,\nand a typed link without a free relation is a row of its own. Highlighted free rows come first, then current and\nunspecified, future and past; inside each group the most recently changed first (a typed-only row counts as\nunspecified and is dated by its link). With `entityId` only the rows of that entity, in either direction; with\n`otherEntityId` too, only those between the two. A contradictory filter gives an empty list.",
         "parameters": [
           {
             "name": "campaignId",
@@ -4764,7 +4764,21 @@
             }
           },
           {
+            "name": "typedKind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "validity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
             "in": "query",
             "schema": {
               "type": "string"
@@ -4773,20 +4787,20 @@
         ],
         "responses": {
           "200": {
-            "description": "The relations, in the order above.",
+            "description": "The rows, in the order above.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/FreeRelationDto"
+                    "$ref": "#/components/schemas/RelationRowDto"
                   }
                 }
               }
             }
           },
           "400": {
-            "description": "`validation-failed`: `validity` is not valid.",
+            "description": "`validation-failed`: a filter value is not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4877,7 +4891,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FreeRelationDto"
+                  "$ref": "#/components/schemas/FreeRelationDto2"
                 }
               }
             }
@@ -4935,7 +4949,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FreeRelationDto"
+                  "$ref": "#/components/schemas/FreeRelationDto2"
                 }
               }
             }
@@ -6712,7 +6726,10 @@
         }
       },
       "FreeRelationDto": {
-        "type": "object",
+        "type": [
+          "object",
+          "null"
+        ],
         "title": "FreeRelationDto",
         "required": [
           "id",
@@ -6774,6 +6791,78 @@
           }
         }
       },
+      "TypedRelationDto": {
+        "type": "object",
+        "title": "TypedRelationDto",
+        "required": [
+          "key",
+          "kind",
+          "source",
+          "target",
+          "changedAt"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "linkId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/RelationEndDto"
+          },
+          "target": {
+            "$ref": "#/components/schemas/RelationEndDto"
+          },
+          "attitude": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "changedAt": {
+            "type": "string"
+          }
+        }
+      },
+      "RelationRowDto": {
+        "type": "object",
+        "title": "RelationRowDto",
+        "required": [
+          "source",
+          "target",
+          "typed"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/RelationEndDto"
+          },
+          "target": {
+            "$ref": "#/components/schemas/RelationEndDto"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/FreeRelationDto"
+          },
+          "typed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TypedRelationDto"
+            }
+          }
+        }
+      },
       "CreateFreeRelationRequest": {
         "type": "object",
         "title": "CreateFreeRelationRequest",
@@ -6828,6 +6917,69 @@
           }
         }
       },
+      "FreeRelationDto2": {
+        "type": "object",
+        "title": "FreeRelationDto2",
+        "required": [
+          "id",
+          "source",
+          "target",
+          "label",
+          "categories",
+          "validity",
+          "draft",
+          "highlighted",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RelationEndDto"
+          },
+          "target": {
+            "$ref": "#/components/schemas/RelationEndDto"
+          },
+          "label": {
+            "type": "string"
+          },
+          "inverseLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "validity": {
+            "type": "string"
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "highlighted": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        }
+      },
       "RelationLabelSuggestionDto": {
         "type": "object",
         "title": "RelationLabelSuggestionDto",
@@ -6863,6 +7015,42 @@
           },
           "highlighted": {
             "type": "boolean"
+          }
+        }
+      },
+      "RelationResultDto": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "RelationResultDto",
+        "required": [
+          "from",
+          "to",
+          "label",
+          "typed"
+        ],
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/RelationEndDto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/RelationEndDto"
+          },
+          "label": {
+            "type": "string"
+          },
+          "freeRelationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "typed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TypedRelationDto"
+            }
           }
         }
       },
@@ -6916,6 +7104,9 @@
           },
           "rumor": {
             "type": "boolean"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/RelationResultDto"
           }
         }
       },

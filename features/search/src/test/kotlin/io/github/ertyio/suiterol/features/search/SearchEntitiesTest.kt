@@ -357,7 +357,7 @@ class SearchEntitiesTest {
     }
 
     @Test
-    fun `the labels of relations are found exactly or by prefix, never approximately`() {
+    fun `a stale relations field of an old document is searched as ordinary text`() {
         val sister = EntityRef(EntityType.NPC, Uuid.random())
         val brother = EntityRef(EntityType.NPC, Uuid.random())
         index(
@@ -374,8 +374,9 @@ class SearchEntitiesTest {
         )
 
         val found = search("hermana")
-        assertEquals(listOf(sister), found.map { it.ref })
-        assertEquals("relations", found.single().matchedField)
+        assertEquals(sister, found.first().ref)
+        assertEquals("relations", found.first().matchedField)
+        assertEquals(false, found.first().approximate)
         assertEquals(listOf(sister), search("herma").filter { it.ref == sister }.map { it.ref })
     }
 }

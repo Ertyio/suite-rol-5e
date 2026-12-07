@@ -90,7 +90,7 @@ class SqliteRelationIndexStore(
                 .take(limit)
         val all = words.joinToString(" OR ") { "(" + expression(it, null) + ")" }
         return best.map { (id, _) ->
-            val fromTarget = id !in found.inSource
+            val fromTarget = found.inTarget.getOrDefault(id, 0) > found.inSource.getOrDefault(id, 0)
             val column = if (fromTarget) TARGET_READING else SOURCE_READING
             RelationHit(keys.getValue(id), fromTarget, highlighted(id, all, column))
         }
@@ -98,11 +98,13 @@ class SqliteRelationIndexStore(
 
     /**
      * The rows where every word matches some text and at least one word matches a reading (FR-010), with the sum of
-     * the best rank of each word (lower is better), and the rows whose reading from the source matched a word.
+     * the best rank of each word (lower is better), and how many words matched the reading from the source and the
+     * reading from the target of each row: a result is read from the target only when more words match it there.
      */
     private class Matching(
         val ranks: Map<Long, Double>,
-        val inSource: Set<Long>,
+        val inSource: Map<Long, Int>,
+        val inTarget: Map<Long, Int>,
     )
 
     private fun matching(words: List<List<TermAlternative>>): Matching {
@@ -111,11 +113,21 @@ class SqliteRelationIndexStore(
         everyWord.drop(1).forEach { rows ->
             candidates = candidates.filterKeys { it in rows }.mapValues { (id, rank) -> rank + rows.getValue(id) }
         }
-        if (candidates.isEmpty()) return Matching(emptyMap(), emptySet())
-        val inSource = words.flatMapTo(mutableSetOf()) { rowsMatching(expression(it, "source_reading")).keys }
-        val inTarget = words.flatMapTo(mutableSetOf()) { rowsMatching(expression(it, "target_reading")).keys }
-        return Matching(candidates.filterKeys { it in inSource || it in inTarget }, inSource)
+        if (candidates.isEmpty()) return Matching(emptyMap(), emptyMap(), emptyMap())
+        val inSource = wordsMatching(words, "source_reading")
+        val inTarget = wordsMatching(words, "target_reading")
+        return Matching(candidates.filterKeys { it in inSource || it in inTarget }, inSource, inTarget)
     }
+
+    /** For each row, how many of [words] match its [column]. */
+    private fun wordsMatching(
+        words: List<List<TermAlternative>>,
+        column: String,
+    ): Map<Long, Int> =
+        words
+            .flatMap { rowsMatching(expression(it, column)).keys }
+            .groupingBy { it }
+            .eachCount()
 
     /** The FTS5 expression for one searched word through any of its alternatives, in [column] or in every text. */
     private fun expression(
