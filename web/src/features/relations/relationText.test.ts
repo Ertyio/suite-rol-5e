@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from "vitest";
-import { readRelation, readingText, textKey, type Relation } from "./relationText";
+import { readRelation, readingText, similarLabel, textKey, type Relation } from "./relationText";
 import { typedRelationFor } from "./typedRelation";
 
 const elira = { id: "e", type: "NPC", name: "Elira" };
@@ -75,5 +75,29 @@ describe("typed relation names", () => {
     ["hermana de", "NPC", "NPC"],
   ])("%s from %s to %s offers nothing", (label, source, target) => {
     expect(typedRelationFor(label, source, target)).toBeNull();
+  });
+});
+
+describe("similarLabel (FR-020)", () => {
+  const end = (id: string) => ({ id, type: "NPC", name: id }) as never;
+  const rel = (id: string, source: string, target: string, label: string, inverse: string | null) =>
+    ({ id, source: end(source), target: end(target), label, inverseLabel: inverse }) as never;
+  const hermana = rel("r1", "e", "v", "hermana de", "hermano de");
+
+  it("finds a text that contains the label or is contained in it, ignoring case and accents", () => {
+    expect(similarLabel([hermana], "e", "Hérmana")).toBe("hermana de");
+    expect(similarLabel([hermana], "e", "hermana de mi madre")).toBe("hermana de");
+  });
+
+  it("reads the existing text from 'Desde'", () => {
+    expect(similarLabel([hermana], "v", "hermano")).toBe("hermano de");
+    expect(similarLabel([rel("r2", "e", "v", "rival de", null)], "v", "rival")).toBe("rival de");
+  });
+
+  it("ignores an equal text, another text and the relation itself", () => {
+    expect(similarLabel([hermana], "e", "HERMANA DE")).toBeNull();
+    expect(similarLabel([hermana], "e", "rival de")).toBeNull();
+    expect(similarLabel([hermana], "e", "hermana", "r1")).toBeNull();
+    expect(similarLabel([hermana], "e", "  ")).toBeNull();
   });
 });

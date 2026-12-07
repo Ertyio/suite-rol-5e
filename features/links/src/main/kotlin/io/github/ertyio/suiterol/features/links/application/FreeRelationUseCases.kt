@@ -162,7 +162,7 @@ class CreateFreeRelation(
 
 /**
  * The changes of an edit (FR-012): a null field stays as it is. An empty [inverseLabel] or [description] removes it.
- * [invert] swaps source and target and keeps both labels.
+ * [invert] reads the relation from the other end: it swaps source and target and the label with the inverse label.
  */
 data class FreeRelationPatch(
     val label: String? = null,
@@ -184,8 +184,9 @@ class UpdateFreeRelation(
     private val ends: RelationEndsChanged,
 ) {
     /**
-     * Throws `InvalidFields` for an invalid text, [FreeRelationNotFound] and [DuplicateRelation] when the new label,
-     * or the swapped ends, match another relation. Stores the time of the change and reports both ends.
+     * Throws `InvalidFields` for an invalid text, [FreeRelationNotFound], [DuplicateRelation] when the new label, or
+     * the swapped ends and labels, match another relation, and [NoInverseLabel] when inverting a relation without
+     * one. Stores the time of the change and reports both ends.
      */
     operator fun invoke(
         id: Uuid,
@@ -194,17 +195,19 @@ class UpdateFreeRelation(
         val fields = validFields(patch.label, patch.inverseLabel, patch.categories, patch.description)
         return transactions.inTransaction {
             val current = repository.find(id) ?: throw FreeRelationNotFound(id)
-            val label = fields.label ?: current.label
-            val source = if (patch.invert) current.target else current.source
-            val target = if (patch.invert) current.source else current.target
+            if (patch.invert && current.inverseLabel == null) throw NoInverseLabel(id)
+            val base = if (patch.invert) current.fromOtherEnd() else current
+            val label = fields.label ?: base.label
+            val source = base.source
+            val target = base.target
             repository.requireNoDuplicate(source.id, target.id, label, id)
             val relation =
-                current.copy(
+                base.copy(
                     source = source,
                     target = target,
                     label = label,
-                    inverseLabel = if (patch.inverseLabel != null) fields.inverseLabel else current.inverseLabel,
-                    categories = fields.categories?.let(repository::resolveCategories) ?: current.categories,
+                    inverseLabel = if (patch.inverseLabel != null) fields.inverseLabel else base.inverseLabel,
+                    categories = fields.categories?.let(repository::resolveCategories) ?: base.categories,
                     validity = patch.validity ?: current.validity,
                     draft = patch.draft ?: current.draft,
                     description = if (patch.description != null) fields.description else current.description,
@@ -217,6 +220,10 @@ class UpdateFreeRelation(
         }
     }
 }
+
+/** The same relation read from the other end: ends swapped, and label swapped with the inverse label (FR-012). */
+private fun FreeRelation.fromOtherEnd(): FreeRelation =
+    copy(source = target, target = source, label = checkNotNull(inverseLabel), inverseLabel = label)
 
 private fun view(
     relation: FreeRelation,

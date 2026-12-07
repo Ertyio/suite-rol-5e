@@ -12,6 +12,7 @@ import { CategoriesInput } from "./CategoriesInput";
 import { LabelInput } from "./LabelInput";
 import type { Relation } from "./relationText";
 import { VALIDITIES } from "./search";
+import { SimilarLabelWarning } from "./SimilarLabelWarning";
 import { TypedRelationHint } from "./TypedRelationHint";
 import { useEntityIndex } from "./useEntityIndex";
 
@@ -115,7 +116,22 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
   function invert() {
     setSourceId(targetId);
     setTargetId(sourceId);
+    setLabel(inverse);
+    setInverse(label);
     setInverted((value) => !value);
+  }
+
+  /** Choosing the entity that is already the other end moves that one to the freed end, so no pair is ever equal. */
+  function chooseSource(id: string | null) {
+    if (id === null) return; // picking the chosen entity again must not clear the end
+    if (id === targetId) setTargetId(sourceId);
+    setSourceId(id);
+  }
+
+  function chooseTarget(id: string | null) {
+    if (id === null) return;
+    if (id === sourceId) setSourceId(targetId);
+    setTargetId(id);
   }
 
   async function onSubmit(event: FormEvent) {
@@ -171,8 +187,7 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
           kind="any"
           label={t("relations.dialog.from")}
           value={sourceId}
-          onChange={setSourceId}
-          excludeIds={targetId ? [targetId] : []}
+          onChange={chooseSource}
           disabled={editing}
           focusOnMount={!editing}
         />
@@ -189,16 +204,24 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
           kind="any"
           label={t("relations.dialog.to")}
           value={targetId}
-          onChange={setTargetId}
-          excludeIds={sourceId ? [sourceId] : []}
+          onChange={chooseTarget}
           disabled={editing}
         />
-        {editing && (
+        {editing && Boolean(relation?.inverseLabel) && (
           <Group>
             <Button variant="default" size="xs" onClick={invert}>
               {t("relations.dialog.invert")}
             </Button>
           </Group>
+        )}
+        {source && target && (
+          <SimilarLabelWarning
+            campaignId={campaignId}
+            source={source}
+            target={target}
+            label={label}
+            relationId={relation?.id}
+          />
         )}
         {!editing && source && target && (
           <TypedRelationHint

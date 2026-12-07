@@ -192,8 +192,8 @@ class FreeRelationSteps {
     @Cuando("marco la relación {string} como borrador")
     fun markDraft(label: String) = patch(label, jsonObject("draft" to true))
 
-    @Cuando("invierto el sentido de la relación {string}")
-    fun invert(label: String) = patch(label, jsonObject("invert" to true))
+    @Cuando("leo desde el otro extremo la relación {string}")
+    fun readFromOtherEnd(label: String) = patch(label, jsonObject("invert" to true))
 
     @Cuando("destaco la relación {string}")
     fun highlight(label: String) = patch(label, jsonObject("highlighted" to true))

@@ -74,13 +74,15 @@ fun Route.freeRelationRoutes(gateway: CampaignGateway) {
     /*
      * Edit a free relation. The body is a JSON object with any of `label`, `inverseLabel` (empty removes it),
      * `categories`, `validity`, `draft`, `description` (empty removes it), `highlighted` and `invert: true`, which
-     * swaps source and target and keeps both labels. An absent member is unchanged.
+     * reads the relation from the other end: it swaps source and target, and the label with the inverse label.
+     * An absent member is unchanged.
      *
      * Tag: Relations
      *
      * Responses:
      *  - 200 application/json [FreeRelationDto] The updated relation.
      *  - 400 application/problem+json [ValidationProblem] `validation-failed`: a field is invalid.
+     *  - 400 application/problem+json [ProblemDetail] `no-inverse-label`: `invert` on a relation without inverse label.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or relation.
      *  - 409 application/problem+json [ProblemDetail] `duplicate-relation`: the edit repeats another relation.
      */

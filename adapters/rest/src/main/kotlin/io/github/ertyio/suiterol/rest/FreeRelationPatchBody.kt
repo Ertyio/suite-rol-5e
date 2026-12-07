@@ -54,7 +54,7 @@ private fun JsonObject.texts(key: String): List<String>? =
 
 /**
  * Reads the PATCH body: an absent member is unchanged; `inverseLabel` and `description` empty or `null` remove it;
- * `invert: true` swaps source and target.
+ * `invert: true` reads the relation from the other end.
  */
 internal fun JsonObject.toFreeRelationPatch() =
     FreeRelationPatch(

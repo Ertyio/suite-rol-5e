@@ -895,7 +895,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "El faro lleva años apagado"
     Y los resultados incluyen a "Puerto Gris"
 
-  @spec-009 @api @FR-018 @FR-012 @T05 @pending
+  @spec-009 @api @FR-018 @FR-012 @T05
   Escenario: Leer una relación desde el otro extremo no cambia la búsqueda
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -908,7 +908,7 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "Varo"
     Y los resultados no incluyen a "Elira"
 
-  @spec-009 @ui @FR-018 @T05 @pending
+  @spec-009 @ui @FR-018 @T05
   Escenario: El resultado separa las etiquetas
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

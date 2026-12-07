@@ -33,6 +33,11 @@ class DuplicateRelation(
     val existingId: Uuid,
 ) : LinkError("the relation $existingId has the same ends, direction and label")
 
+/** The relation cannot be read from the other end because it has no inverse label (FR-012). */
+class NoInverseLabel(
+    val relationId: Uuid,
+) : LinkError("free relation $relationId has no inverse label")
+
 /** The free relation does not exist. */
 class FreeRelationNotFound(
     val relationId: Uuid,
