@@ -205,6 +205,18 @@ class LocationUseCasesTest {
     }
 
     @Test
+    fun `all lists every location with its parent and last change, alphabetically`() {
+        val port = world.add("Puerto Gris")
+        val inn = world.add("La Sirena Varada", port)
+        val cellar = world.add("Bodega", inn)
+        val listed = world.all()
+        assertEquals(listOf("Bodega", "La Sirena Varada", "Puerto Gris"), listed.map { it.name })
+        assertEquals(listOf(inn, port, null), listed.map { it.parentId })
+        assertEquals(setOf(port, inn, cellar), listed.map { it.id }.toSet())
+        assertEquals(FixedClock.now(), listed.first().updatedAt)
+    }
+
+    @Test
     fun `descendants include every level and not the location itself`() {
         val port = world.add("Puerto Gris")
         val inn = world.add("La Sirena Varada", port)

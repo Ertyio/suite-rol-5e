@@ -1,0 +1,41 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+nextId:
+SELECT COALESCE(MAX(id), 0) + 1 FROM relation_document;
+
+insertSearchRow:
+INSERT INTO relation_search(rowid, source_reading, target_reading, source_name, target_name) VALUES (?, ?, ?, ?, ?);
+
+insertDocument:
+INSERT INTO relation_document(id, relation_key, source_id, target_id) VALUES (?, ?, ?, ?);
+
+selectIdByKey:
+SELECT id FROM relation_document WHERE relation_key = ?;
+
+selectIdsBetween:
+SELECT id FROM relation_document WHERE source_id = :a AND target_id = :b
+UNION
+SELECT id FROM relation_document WHERE source_id = :b AND target_id = :a;
+
+selectIdsInvolving:
+SELECT id FROM relation_document WHERE source_id = :entityId
+UNION
+SELECT id FROM relation_document WHERE target_id = :entityId;
+
+selectAllIds:
+SELECT id FROM relation_document;
+
+deleteSearchRows:
+DELETE FROM relation_search WHERE rowid IN ?;
+
+deleteDocuments:
+DELETE FROM relation_document WHERE id IN ?;
+
+deleteAllSearchRows:
+DELETE FROM relation_search;
+
+deleteAllDocuments:
+DELETE FROM relation_document;
+
+selectKeysOfIds:
+SELECT id, relation_key FROM relation_document WHERE id IN ?;

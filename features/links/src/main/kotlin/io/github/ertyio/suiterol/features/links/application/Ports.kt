@@ -10,6 +10,7 @@ import io.github.ertyio.suiterol.features.links.domain.FreeRelationFilter
 import io.github.ertyio.suiterol.features.links.domain.LabelUse
 import io.github.ertyio.suiterol.features.links.domain.Link
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
+import io.github.ertyio.suiterol.features.links.domain.ParentLink
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -96,6 +97,15 @@ interface LinkRepository {
         links: List<Link>,
     )
 
+    /**
+     * The links of any of [kinds] that start or end at [entityId], or every one of them when [entityId] is null,
+     * oldest first (spec 010).
+     */
+    fun ofKinds(
+        kinds: Set<LinkKind>,
+        entityId: Uuid?,
+    ): List<Link>
+
     /** Every link, of any kind, that starts or ends at [entityId], oldest first. */
     fun involving(entityId: Uuid): List<Link>
 
@@ -119,6 +129,12 @@ interface LocationTree {
 
     /** Every location contained, directly or not, in [locationId]; empty when there are none. */
     fun descendants(locationId: Uuid): List<EntitySummary>
+
+    /** Every location that has a parent, with both ends and the child's last change (spec 010, "dentro de"). */
+    fun parentLinks(): List<ParentLink>
+
+    /** The locations directly inside [locationId]; empty when there are none or it does not exist. */
+    fun children(locationId: Uuid): List<EntitySummary>
 }
 
 /**
@@ -217,4 +233,16 @@ fun interface EntitySummaries {
  */
 fun interface RelationEndsChanged {
     fun changed(entity: EntityRef)
+}
+
+/**
+ * Called inside the write transaction after a free relation or a typed link between [a] and [b] was stored, changed
+ * or removed, in either direction, so the search documents between them are rebuilt (spec 010 FR-012); wired in
+ * `apps/api`. The write is already visible to the callee.
+ */
+fun interface RelationsChanged {
+    fun changed(
+        a: EntityRef,
+        b: EntityRef,
+    )
 }

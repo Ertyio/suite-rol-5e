@@ -42,16 +42,18 @@ data class FreeRelationView(
 )
 
 /** The entity with this id, whatever its type; throws [EntityNotFound] (typed NPC, as the other use cases do). */
-private fun EntityDirectory.requireAny(id: Uuid): EntitySummary =
+internal fun EntityDirectory.requireAny(id: Uuid): EntitySummary =
     EntityType.entries.firstNotNullOfOrNull { summary(EntityRef(it, id)) }
         ?: throw EntityNotFound(EntityRef(EntityType.NPC, id))
 
 private fun reportEnds(
     relation: FreeRelation,
     ends: RelationEndsChanged,
+    relationsChanged: RelationsChanged,
 ) {
     ends.changed(relation.source)
     ends.changed(relation.target)
+    relationsChanged.changed(relation.source, relation.target)
 }
 
 /** The fields of a relation once validated and made one line (FR-003, FR-004). */
@@ -122,12 +124,13 @@ class CreateFreeRelation(
     private val transactions: TransactionRunner,
     private val clock: Clock,
     private val ends: RelationEndsChanged,
+    private val relationsChanged: RelationsChanged,
 ) {
     /**
      * Throws `InvalidFields` for a label that is empty or too long, [SameEntity] when both ends are one entity,
      * [EntityNotFound] when an end does not exist and [DuplicateRelation] when the same ends, direction and label
      * (ignoring case and accents) already have a relation. Nothing is stored then. Both ends are reported to
-     * [RelationEndsChanged].
+     * [RelationEndsChanged] and the pair to [RelationsChanged].
      */
     operator fun invoke(data: NewFreeRelation): FreeRelationView {
         val fields = validFields(data.label, data.inverseLabel, data.categories, data.description)
@@ -154,7 +157,7 @@ class CreateFreeRelation(
                     updatedAt = now,
                 )
             repository.insert(relation)
-            reportEnds(relation, ends)
+            reportEnds(relation, ends, relationsChanged)
             FreeRelationView(relation, source, target)
         }
     }
@@ -182,6 +185,7 @@ class UpdateFreeRelation(
     private val transactions: TransactionRunner,
     private val clock: Clock,
     private val ends: RelationEndsChanged,
+    private val relationsChanged: RelationsChanged,
 ) {
     /**
      * Throws `InvalidFields` for an invalid text, [FreeRelationNotFound], [DuplicateRelation] when the new label, or
@@ -215,7 +219,7 @@ class UpdateFreeRelation(
                     updatedAt = clock.now(),
                 )
             repository.update(relation)
-            reportEnds(relation, ends)
+            reportEnds(relation, ends, relationsChanged)
             view(relation, summaries)
         }
     }
@@ -252,13 +256,14 @@ class DeleteFreeRelation(
     private val repository: FreeRelationRepository,
     private val transactions: TransactionRunner,
     private val ends: RelationEndsChanged,
+    private val relationsChanged: RelationsChanged,
 ) {
-    /** Throws [FreeRelationNotFound] when it does not exist. Reports both ends. */
+    /** Throws [FreeRelationNotFound] when it does not exist. Reports both ends and the pair. */
     operator fun invoke(id: Uuid) {
         transactions.inTransaction {
             val relation = repository.find(id) ?: throw FreeRelationNotFound(id)
             repository.delete(id)
-            reportEnds(relation, ends)
+            reportEnds(relation, ends, relationsChanged)
         }
     }
 }

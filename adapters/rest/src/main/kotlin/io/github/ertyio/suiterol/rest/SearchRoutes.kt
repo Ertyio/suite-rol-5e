@@ -2,8 +2,8 @@
 package io.github.ertyio.suiterol.rest
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.features.search.application.EntityResult
 import io.github.ertyio.suiterol.features.search.application.MAX_RESULTS
-import io.github.ertyio.suiterol.features.search.application.SearchResult
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -44,7 +44,7 @@ data class SearchResponse(
     val results: List<SearchResultDto>,
 )
 
-private fun SearchResult.toDto() =
+private fun EntityResult.toDto() =
     SearchResultDto(
         type =
             when (ref.type) {
@@ -122,6 +122,7 @@ fun Route.searchRoutes(gateway: CampaignGateway) {
         val exclude = call.excludeParameter()
         val limit = call.limitParameter()
         val results = gateway.inCampaign(id) { it.search(query, types, limit, namesOnly, exclude) }
-        call.respond(SearchResponse(results.map { it.toDto() }))
+        // Relation results reach the route in T03 of spec 010; until then they are dropped.
+        call.respond(SearchResponse(results.filterIsInstance<EntityResult>().map { it.toDto() }))
     }
 }

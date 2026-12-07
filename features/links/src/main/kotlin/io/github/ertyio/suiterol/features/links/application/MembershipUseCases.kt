@@ -27,6 +27,7 @@ class AddMember(
     private val transactions: TransactionRunner,
     private val clock: Clock,
     private val membershipChanged: MembershipChanged,
+    private val relationsChanged: RelationsChanged,
 ) {
     /** Throws [EntityNotFound] when the organization does not exist or [memberId] is not an NPC or a PC. */
     operator fun invoke(
@@ -37,7 +38,10 @@ class AddMember(
             val organization = directory.require(organizationRef(organizationId)).ref
             val member = directory.member(memberId)
             val link = Link(Uuid.generateV7(), LinkKind.MEMBER_OF, member, organization, clock.now())
-            if (repository.insertIfAbsent(link)) membershipChanged.changed(member)
+            if (repository.insertIfAbsent(link)) {
+                membershipChanged.changed(member)
+                relationsChanged.changed(member, organization)
+            }
         }
     }
 }
@@ -47,6 +51,7 @@ class RemoveMember(
     private val repository: LinkRepository,
     private val transactions: TransactionRunner,
     private val membershipChanged: MembershipChanged,
+    private val relationsChanged: RelationsChanged,
 ) {
     operator fun invoke(
         organizationId: Uuid,
@@ -56,6 +61,7 @@ class RemoveMember(
             val link = repository.find(LinkKind.MEMBER_OF, memberId, organizationId)
             if (link != null && repository.delete(LinkKind.MEMBER_OF, memberId, organizationId)) {
                 membershipChanged.changed(link.source)
+                relationsChanged.changed(link.source, link.target)
             }
         }
     }
@@ -142,6 +148,7 @@ class AddOperatesIn(
     private val directory: EntityDirectory,
     private val transactions: TransactionRunner,
     private val clock: Clock,
+    private val relationsChanged: RelationsChanged,
 ) {
     /** Throws [EntityNotFound] when the organization or the location does not exist. */
     operator fun invoke(
@@ -152,7 +159,7 @@ class AddOperatesIn(
             val organization = directory.require(organizationRef(organizationId)).ref
             val location = directory.require(locationRef(locationId)).ref
             val link = Link(Uuid.generateV7(), LinkKind.OPERATES_IN, organization, location, clock.now())
-            repository.insertIfAbsent(link)
+            if (repository.insertIfAbsent(link)) relationsChanged.changed(organization, location)
         }
     }
 }
@@ -161,12 +168,17 @@ class AddOperatesIn(
 class RemoveOperatesIn(
     private val repository: LinkRepository,
     private val transactions: TransactionRunner,
+    private val relationsChanged: RelationsChanged,
 ) {
     operator fun invoke(
         organizationId: Uuid,
         locationId: Uuid,
     ) {
-        transactions.inTransaction { repository.delete(LinkKind.OPERATES_IN, organizationId, locationId) }
+        transactions.inTransaction {
+            if (repository.delete(LinkKind.OPERATES_IN, organizationId, locationId)) {
+                relationsChanged.changed(organizationRef(organizationId), locationRef(locationId))
+            }
+        }
     }
 }
 
