@@ -249,5 +249,10 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
 - **New:** `invert` is a field of `PATCH`, not a route of its own.
 - **New:** reading a row from the filtered entity is done in the web; the API always returns source and target.
 - **New:** the deletion line has a singular form, "1 relación libre" (FR-019 gives only "N relaciones libres").
+- T03: a label, an inverse label or a category with a line break is rejected by REST with 400 (FR-003 "one
+  line"); the domain still turns line breaks into spaces. The web inputs are single-line.
+- T03: fuzzy (typo-tolerant) search ignores matches only in `relations`, so "hermana" does not find the holder of
+  "hermano de".
+- T03: `links.freeRelations` of the impact is added in `adapters/rest` from a `CountFreeRelations` use case.
 - Second reading (2026-12-07): "conoce" and "opera en" of FR-017 have no `@ui` scenario; T04's Vitest tests of
   `TypedRelationHint` cover them. T04 may edit `deletion.feature`, which holds one of its scenarios.
