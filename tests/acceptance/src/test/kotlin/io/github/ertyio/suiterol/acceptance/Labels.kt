@@ -35,6 +35,7 @@ object Labels {
             "organización" to "ORGANIZATION",
             "clase u oficio" to "CHARACTER_CLASS",
             "información" to "INFORMATION",
+            "relación" to "RELATION",
         )
 
     fun partyStance(label: String): String = lookup(partyStances, label, "party stance")
