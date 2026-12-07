@@ -130,4 +130,4 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/src/test/kotlin/`, `tests/acceptance/features/relations/free-relations.feature`, `tests/acceptance/features/search/search.feature`
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh apps/api`, `scripts/test.sh web`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T05` scenario of spec 009 is `@pending`
-- **Status:** todo
+- **Status:** done

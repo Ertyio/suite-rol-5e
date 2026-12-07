@@ -263,5 +263,10 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
   - FR-020 is web-only: the dialog reads `GET /relations?entityId=&otherEntityId=` and compares the texts as read
     from "Desde" with `NameKey`-like normalization (case and accents).
   - The `relations` search field joins the labels with " | " instead of line breaks.
+- T05:
+  - **New:** in the dialog, "Desde" and "Hacia" no longer hide the entity chosen at the other end; choosing it
+    moves the other end to the freed field;
+  - "Leer desde el otro extremo" also swaps the "Etiqueta" and inverse label fields of the dialog;
+  - **New:** FR-020 warns about the first similar relation only.
 - Second reading (2026-12-07): "conoce" and "opera en" of FR-017 have no `@ui` scenario; T04's Vitest tests of
   `TypedRelationHint` cover them. T04 may edit `deletion.feature`, which holds one of its scenarios.
