@@ -274,8 +274,86 @@
       "entity": "Entidad",
       "other": "Con la entidad",
       "category": "Categoría",
+      "typedGroup": "De ficha",
       "validity": "Vigencia",
       "clear": "Quitar filtros"
+    },
+    "kindFilter": {
+      "label": "Clase",
+      "all": "Todas",
+      "free": "Libres",
+      "typed": "De ficha"
+    },
+    "typed": {
+      "MEMBER_OF": {
+        "chip": "miembro de",
+        "source": "miembro de",
+        "target": "tiene como miembro",
+        "already": "ya es miembro de"
+      },
+      "FREQUENTS": {
+        "chip": "frecuenta",
+        "source": "frecuenta",
+        "target": "es frecuentada por",
+        "already": "ya frecuenta"
+      },
+      "KNOWS": {
+        "chip": "conoce",
+        "source": "conoce",
+        "target": "es conocida por",
+        "already": "ya conoce"
+      },
+      "OPERATES_IN": {
+        "chip": "opera en",
+        "source": "opera en",
+        "target": "tiene operando a",
+        "already": "ya opera en"
+      },
+      "INSIDE": {
+        "chip": "dentro de",
+        "source": "dentro de",
+        "target": "contiene",
+        "already": "ya está dentro de"
+      },
+      "ATTITUDE_TOWARDS": {
+        "chip": "actitud hacia",
+        "source": "actitud hacia",
+        "target": "actitud de",
+        "already": "ya tiene una actitud hacia"
+      },
+      "ROLE": {
+        "chip": "rol",
+        "source": "tiene el rol",
+        "target": "es rol de",
+        "already": "ya tiene el rol"
+      },
+      "chipWithValue": "{{name}} · {{value}}",
+      "chipLabel": "Relación de ficha: {{name}}"
+    },
+    "typedLine": "Relación de ficha:",
+    "alreadyTyped": {
+      "sentence": "{{from}} {{already}} {{to}}",
+      "and": " y ",
+      "suffix": "Añade lo que esta relación tiene de propio."
+    },
+    "editAttitude": "Editar actitud",
+    "remove": "Quitar",
+    "attitude": {
+      "createTitle": "Actitud de {{npc}} hacia {{pc}}",
+      "editTitle": "Editar la actitud de {{npc}} hacia {{pc}}",
+      "value": "Actitud",
+      "choose": "Elige una actitud",
+      "note": "Nota",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "loading": "Cargando la actitud…",
+      "loadError": "No se pudo cargar la actitud."
+    },
+    "removeTyped": {
+      "title": "Quitar la relación de ficha",
+      "text": "Se quitará de la ficha. No se puede deshacer.",
+      "cancel": "Cancelar",
+      "submit": "Quitar"
     },
     "validity": {
       "CURRENT": "Vigente",
@@ -287,7 +365,7 @@
       "label": "Lista de relaciones",
       "loading": "Cargando las relaciones…",
       "error": "No se pudieron cargar las relaciones.",
-      "empty": "Aún no hay relaciones libres",
+      "empty": "Aún no hay relaciones",
       "noMatch": "Ninguna relación cumple el filtro"
     },
     "row": {
@@ -357,7 +435,11 @@
       "location": "Ubicación",
       "organization": "Organización",
       "information": "Información",
-      "character_class": "Clase u oficio"
+      "character_class": "Clase u oficio",
+      "relation": "Relaciones"
+    },
+    "badges": {
+      "relation": "Relación"
     },
     "fields": {
       "name": "Nombre",
@@ -372,8 +454,7 @@
       "organizations": "Organizaciones",
       "title": "Título",
       "text": "Texto",
-      "commonKnowledge": "Conocimiento común",
-      "relations": "relaciones"
+      "commonKnowledge": "Conocimiento común"
     },
     "filter": {
       "label": "Tipo de resultado",

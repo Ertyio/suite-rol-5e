@@ -61,7 +61,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Entonces la respuesta tiene el estado 200
     Y la respuesta es una lista vacía
 
-  @ui @FR-002 @FR-003 @T04 @pending
+  @ui @FR-002 @FR-003 @T04
   Escenario: La relación de ficha es un chip aparte
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -248,7 +248,7 @@ Característica: Relaciones de ficha en la sección Relaciones
       | otra entidad | desconocida |
     Entonces la respuesta tiene el estado 404
 
-  @ui @FR-004 @T04 @pending
+  @ui @FR-004 @T04
   Escenario: El filtro de clase se conserva al volver atrás
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -337,7 +337,7 @@ Característica: Relaciones de ficha en la sección Relaciones
 
   # --- Sección vacía (FR-006) ---
 
-  @ui @FR-006 @T04 @pending
+  @ui @FR-006 @T04
   Escenario: La sección vacía
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -352,7 +352,7 @@ Característica: Relaciones de ficha en la sección Relaciones
 
   # --- Crear relaciones de ficha (FR-007) ---
 
-  @ui @FR-007 @T04 @pending
+  @ui @FR-007 @T04
   Escenario: Crear una relación de ficha desde Nueva relación
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -375,7 +375,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Y elijo "Elira" en "Desde" y elijo "Gremio" en "Hacia"
     Entonces el diálogo no muestra el botón de ficha "miembro de"
 
-  @ui @FR-007 @T04 @pending
+  @ui @FR-007 @T04
   Escenario: Crear una actitud pide su valor
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -464,7 +464,7 @@ Característica: Relaciones de ficha en la sección Relaciones
 
   # --- Aviso de relación de ficha existente (FR-009) ---
 
-  @ui @FR-009 @T04 @pending
+  @ui @FR-009 @T04
   Escenario: Dos extremos con relación de ficha lo avisan
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -487,7 +487,7 @@ Característica: Relaciones de ficha en la sección Relaciones
 
   # --- Teclado (NFR-005) ---
 
-  @ui @NFR-005 @T04 @pending
+  @ui @NFR-005 @T04
   Escenario: La sección con relaciones de ficha se maneja solo con el teclado
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

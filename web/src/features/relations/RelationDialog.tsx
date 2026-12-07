@@ -14,6 +14,7 @@ import type { Relation } from "./relationText";
 import { VALIDITIES } from "./search";
 import { SimilarLabelWarning } from "./SimilarLabelWarning";
 import { TypedRelationHint } from "./TypedRelationHint";
+import { TypedSection } from "./TypedSection";
 import { useEntityIndex } from "./useEntityIndex";
 
 interface Props {
@@ -207,6 +208,14 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
           onChange={chooseTarget}
           disabled={editing}
         />
+        {!editing && source && target && (
+          <TypedSection
+            campaignId={campaignId}
+            source={source}
+            target={target}
+            onCreated={onClose}
+          />
+        )}
         {editing && Boolean(relation?.inverseLabel) && (
           <Group>
             <Button variant="default" size="xs" onClick={invert}>
