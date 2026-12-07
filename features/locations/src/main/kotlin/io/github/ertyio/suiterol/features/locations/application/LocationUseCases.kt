@@ -26,6 +26,7 @@ class LocationUseCases(
     val rewriteText: RewriteLocationText,
     val delete: DeleteLocation,
     val deletionImpact: LocationDeletionImpact,
+    val all: AllLocations,
 )
 
 /** A location with its path from the root (itself included) and its directly contained locations. */
@@ -330,4 +331,14 @@ class DescendantsOf(
         }
         return found.map { it.toRef() }.sortedWith(locationOrder)
     }
+}
+
+/**
+ * Every location of the campaign with its `parentId` and `updatedAt`, ordered like the tree levels (FR-020); used by
+ * `links` through a port to read the "dentro de" relations (spec 010).
+ */
+class AllLocations(
+    private val repository: LocationRepository,
+) {
+    operator fun invoke(): List<Location> = repository.all().sortedWith(compareBy(locationOrder) { it.toRef() })
 }

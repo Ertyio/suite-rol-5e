@@ -66,7 +66,7 @@ class MarkdownAndSummariesTest {
                     titled to EntitySummary(titled, "Mapas viejos", rumor = true),
                 )
             }
-        val results = SearchEntities(store, summaries)("mapas").associateBy { it.ref }
+        val results = EntitiesOnly(SearchEntities(store, summaries))("mapas").associateBy { it.ref }
         assertEquals(1, requests.size)
         assertEquals(setOf(untitled, titled), requests.single().toSet())
         assertEquals("Valther vende mapas", results.getValue(untitled).name)

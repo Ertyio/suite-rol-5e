@@ -20,6 +20,7 @@ class AddPcFrequents(
     private val transactions: TransactionRunner,
     private val clock: Clock,
     private val frequentsChanged: FrequentsChanged,
+    private val relationsChanged: RelationsChanged,
 ) {
     /** Throws [EntityNotFound] when the PC or the location does not exist; nothing is stored then. */
     operator fun invoke(
@@ -30,7 +31,10 @@ class AddPcFrequents(
             directory.require(pcRef(pcId))
             directory.require(locationRef(locationId))
             val link = Link(Uuid.generateV7(), LinkKind.FREQUENTS, pcRef(pcId), locationRef(locationId), clock.now())
-            if (repository.insertIfAbsent(link)) frequentsChanged.changed(pcRef(pcId))
+            if (repository.insertIfAbsent(link)) {
+                frequentsChanged.changed(pcRef(pcId))
+                relationsChanged.changed(pcRef(pcId), locationRef(locationId))
+            }
         }
     }
 }
@@ -40,13 +44,17 @@ class RemovePcFrequents(
     private val repository: LinkRepository,
     private val transactions: TransactionRunner,
     private val frequentsChanged: FrequentsChanged,
+    private val relationsChanged: RelationsChanged,
 ) {
     operator fun invoke(
         pcId: Uuid,
         locationId: Uuid,
     ) {
         transactions.inTransaction {
-            if (repository.delete(LinkKind.FREQUENTS, pcId, locationId)) frequentsChanged.changed(pcRef(pcId))
+            if (repository.delete(LinkKind.FREQUENTS, pcId, locationId)) {
+                frequentsChanged.changed(pcRef(pcId))
+                relationsChanged.changed(pcRef(pcId), locationRef(locationId))
+            }
         }
     }
 }
@@ -94,6 +102,7 @@ class SetClass(
     private val directory: EntityDirectory,
     private val transactions: TransactionRunner,
     private val clock: Clock,
+    private val relationsChanged: RelationsChanged,
 ) {
     /** Throws [EntityNotFound] when the character or the class does not exist; nothing is stored then. */
     operator fun invoke(
@@ -104,7 +113,8 @@ class SetClass(
         transactions.inTransaction {
             directory.require(character)
             val target = directory.require(characterClassRef(classId)).ref
-            repository.insertIfAbsent(Link(Uuid.generateV7(), LinkKind.HAS_CLASS, character, target, clock.now()))
+            val link = Link(Uuid.generateV7(), LinkKind.HAS_CLASS, character, target, clock.now())
+            if (repository.insertIfAbsent(link)) relationsChanged.changed(character, target)
         }
     }
 }
@@ -113,13 +123,18 @@ class SetClass(
 class UnsetClass(
     private val repository: LinkRepository,
     private val transactions: TransactionRunner,
+    private val relationsChanged: RelationsChanged,
 ) {
     operator fun invoke(
         character: EntityRef,
         classId: Uuid,
     ) {
         character.requireCharacter()
-        transactions.inTransaction { repository.delete(LinkKind.HAS_CLASS, character.id, classId) }
+        transactions.inTransaction {
+            if (repository.delete(LinkKind.HAS_CLASS, character.id, classId)) {
+                relationsChanged.changed(character, characterClassRef(classId))
+            }
+        }
     }
 }
 

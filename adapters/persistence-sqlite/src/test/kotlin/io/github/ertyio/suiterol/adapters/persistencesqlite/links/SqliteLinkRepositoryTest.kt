@@ -181,4 +181,42 @@ class SqliteLinkRepositoryTest {
             assertEquals(emptySet(), repository.highlighted(pc.id))
             assertEquals(setOf(kept.id), repository.highlighted(other))
         }
+
+    @Test
+    fun `ofKinds lists the links of those kinds of one entity, either end, or of all, oldest first`() =
+        withRepository { repository ->
+            val elira = Uuid.generateV7()
+            val varo = Uuid.generateV7()
+            val port = Uuid.generateV7()
+            val guild = Uuid.generateV7()
+            val first = frequents(elira, port).copy(createdAt = Instant.fromEpochMilliseconds(200))
+            val second = frequents(varo, port).copy(createdAt = Instant.fromEpochMilliseconds(100))
+            val member =
+                Link(
+                    Uuid.generateV7(),
+                    LinkKind.MEMBER_OF,
+                    EntityRef(EntityType.NPC, elira),
+                    EntityRef(EntityType.ORGANIZATION, guild),
+                    now,
+                )
+            val about =
+                Link(
+                    Uuid.generateV7(),
+                    LinkKind.ABOUT,
+                    EntityRef(EntityType.INFORMATION, Uuid.generateV7()),
+                    EntityRef(EntityType.NPC, elira),
+                    now,
+                )
+            listOf(first, second, member, about).forEach { repository.insertIfAbsent(it) }
+            assertEquals(listOf(second, first), repository.ofKinds(setOf(LinkKind.FREQUENTS), null))
+            assertEquals(listOf(second, first), repository.ofKinds(setOf(LinkKind.FREQUENTS), port))
+            assertEquals(listOf(first), repository.ofKinds(setOf(LinkKind.FREQUENTS), elira))
+            assertEquals(
+                setOf(first, member),
+                repository.ofKinds(setOf(LinkKind.FREQUENTS, LinkKind.MEMBER_OF), elira).toSet(),
+            )
+            assertEquals(listOf(member), repository.ofKinds(setOf(LinkKind.MEMBER_OF), guild))
+            assertEquals(emptyList(), repository.ofKinds(emptySet(), elira))
+            assertEquals(emptyList(), repository.ofKinds(setOf(LinkKind.OPERATES_IN), elira))
+        }
 }

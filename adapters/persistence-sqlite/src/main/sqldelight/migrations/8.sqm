@@ -1,0 +1,21 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Schema changes of spec 010 (plan 010 section 3): the search documents of relations, free and typed. The link model
+-- does not change and 1.sqm-7.sqm stay untouched. The tables start empty: apps/api fills them once for a campaign
+-- migrated from a version below 8.
+CREATE TABLE relation_document (
+    id INTEGER PRIMARY KEY,
+    relation_key TEXT NOT NULL UNIQUE,
+    source_id TEXT NOT NULL,
+    target_id TEXT NOT NULL
+);
+CREATE INDEX relation_document_source_id ON relation_document(source_id);
+CREATE INDEX relation_document_target_id ON relation_document(target_id);
+
+-- The rowid of a row is the id of its relation_document row.
+CREATE VIRTUAL TABLE relation_search USING fts5(
+    source_reading,
+    target_reading,
+    source_name,
+    target_name,
+    tokenize = 'unicode61 remove_diacritics 2'
+);

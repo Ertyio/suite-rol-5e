@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.locations
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
+import io.github.ertyio.suiterol.features.locations.application.AllLocations
 import io.github.ertyio.suiterol.features.locations.application.CreateLocation
 import io.github.ertyio.suiterol.features.locations.application.DescendantsOf
 import io.github.ertyio.suiterol.features.locations.application.GetLocation
@@ -103,6 +104,7 @@ class World {
     val tree = LocationTree(repository)
     val suggestions = SuggestLocationTypes(repository)
     val descendants = DescendantsOf(repository)
+    val all = AllLocations(repository)
 
     fun add(
         name: String,

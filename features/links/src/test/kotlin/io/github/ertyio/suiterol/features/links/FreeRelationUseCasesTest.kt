@@ -162,7 +162,17 @@ class FreeRelationUseCasesTest {
         clock: Clock,
         patch: FreeRelationPatch,
         id: Uuid,
-    ) = UpdateFreeRelation(world.freeRelations, entities, world.transactions, clock, world.relationEnds)(id, patch)
+    ) = UpdateFreeRelation(
+        world.freeRelations,
+        entities,
+        world.transactions,
+        clock,
+        world.relationEnds,
+        world.relationsChanged,
+    )(
+        id,
+        patch,
+    )
 
     @Test
     fun `an edit changes only the given fields and stores the time of the change`() {

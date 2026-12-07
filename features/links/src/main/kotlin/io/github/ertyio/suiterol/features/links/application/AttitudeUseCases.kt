@@ -21,6 +21,7 @@ class SetAttitude(
     private val directory: EntityDirectory,
     private val transactions: TransactionRunner,
     private val clock: Clock,
+    private val relationsChanged: RelationsChanged,
 ) {
     /**
      * A [note] without a [value] (or no value at all) throws `InvalidFields` on `value`; a note over 500 characters
@@ -51,6 +52,7 @@ class SetAttitude(
                     Link(linkId, LinkKind.ATTITUDE_TOWARDS, npc, pcRef(pcId), clock.now(), attitude.name, text),
                 )
             }
+            relationsChanged.changed(npcRef(npcId), pc.ref)
             AttitudeOfNpc(linkId, pc, attitude, text)
         }
     }
@@ -60,12 +62,17 @@ class SetAttitude(
 class RemoveAttitude(
     private val repository: LinkRepository,
     private val transactions: TransactionRunner,
+    private val relationsChanged: RelationsChanged,
 ) {
     operator fun invoke(
         npcId: Uuid,
         pcId: Uuid,
     ) {
-        transactions.inTransaction { repository.delete(LinkKind.ATTITUDE_TOWARDS, npcId, pcId) }
+        transactions.inTransaction {
+            if (repository.delete(LinkKind.ATTITUDE_TOWARDS, npcId, pcId)) {
+                relationsChanged.changed(npcRef(npcId), pcRef(pcId))
+            }
+        }
     }
 }
 

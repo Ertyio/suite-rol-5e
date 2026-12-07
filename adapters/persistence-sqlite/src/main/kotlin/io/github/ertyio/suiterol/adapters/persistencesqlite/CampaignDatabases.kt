@@ -18,6 +18,11 @@ class CampaignConnection internal constructor(
     val database: SuiteDatabase,
     /** Raw access to the same connection. */
     val driver: SqlDriver,
+    /**
+     * The version the database had before this opening migrated it, or null when nothing was migrated (a new
+     * database, or one already up to date). `apps/api` reads it once to rebuild what a migration only prepared.
+     */
+    val migratedFrom: Long? = null,
 )
 
 /**
@@ -88,8 +93,8 @@ class CampaignDatabases(
         if (current != null && openId == id) return current
         check(folderOf(id).resolve(FILE_NAME).exists()) { "Campaign $id has no database" }
         closeCurrent()
-        val driver = SqliteDatabases.open(folderOf(id), FILE_NAME, schema)
-        val connection = CampaignConnection(SuiteDatabase(driver), driver)
+        val opened = SqliteDatabases.openMigrating(folderOf(id), FILE_NAME, schema)
+        val connection = CampaignConnection(SuiteDatabase(opened.driver), opened.driver, opened.migratedFrom)
         openId = id
         openConnection = connection
         return connection

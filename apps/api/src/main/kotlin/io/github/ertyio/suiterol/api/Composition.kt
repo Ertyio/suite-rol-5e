@@ -104,6 +104,7 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.PcFrequents
 import io.github.ertyio.suiterol.features.links.application.PcsOfLocation
 import io.github.ertyio.suiterol.features.links.application.RelationEndsChanged
+import io.github.ertyio.suiterol.features.links.application.RelationsChanged
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
@@ -118,6 +119,8 @@ import io.github.ertyio.suiterol.features.links.application.UnhighlightRelation
 import io.github.ertyio.suiterol.features.links.application.UnsetClass
 import io.github.ertyio.suiterol.features.links.application.UpdateFreeRelation
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
+import io.github.ertyio.suiterol.features.links.domain.ParentLink
+import io.github.ertyio.suiterol.features.locations.application.AllLocations
 import io.github.ertyio.suiterol.features.locations.application.CreateLocation
 import io.github.ertyio.suiterol.features.locations.application.DeleteLocation
 import io.github.ertyio.suiterol.features.locations.application.DescendantsOf
@@ -134,6 +137,7 @@ import io.github.ertyio.suiterol.features.locations.application.LocationUseCases
 import io.github.ertyio.suiterol.features.locations.application.RewriteLocationText
 import io.github.ertyio.suiterol.features.locations.application.SuggestLocationTypes
 import io.github.ertyio.suiterol.features.locations.application.UpdateLocation
+import io.github.ertyio.suiterol.features.locations.domain.Location
 import io.github.ertyio.suiterol.features.locations.domain.LocationRef
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpc
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpcAtLocation
@@ -305,7 +309,26 @@ private class LocationHierarchy(
         } catch (_: LocationNotFound) {
             emptyList()
         }
+
+    override fun parentLinks(): List<ParentLink> {
+        val all = locations.all()
+        val byId = all.associateBy { it.id }
+        return all.mapNotNull { child ->
+            val parent = child.parentId?.let(byId::get) ?: return@mapNotNull null
+            ParentLink(child.toSummary(), parent.toSummary(), child.updatedAt)
+        }
+    }
+
+    override fun children(locationId: Uuid): List<EntitySummary> =
+        try {
+            locations.get(locationId).children.map { it.toSummary() }
+        } catch (_: LocationNotFound) {
+            emptyList()
+        }
 }
+
+private fun Location.toSummary() =
+    EntitySummary(EntityRef(EntityType.LOCATION, id), name, disambiguator, updatedAt = updatedAt)
 
 private fun LocationRef.toSummary() = EntitySummary(EntityRef(EntityType.LOCATION, id), name, disambiguator)
 
@@ -478,6 +501,9 @@ private class CampaignWiring(
         )
     private val linkCounts = LinkCounts(linkRepository, directory)
 
+    // Placeholder until T03 wires the relation index: nothing listens to the changes of relations yet.
+    private val relationsChanged = RelationsChanged { _, _ -> }
+
     private val deletion = { type: EntityType -> EntityDeletion(type, linkCounts, removeEntityLinks) }
     private val removeDocument = RemoveDocument(searchStore)
     private val remover = { type: EntityType -> { id: Uuid -> removeDocument(EntityRef(type, id)) } }
@@ -545,10 +571,26 @@ private class CampaignWiring(
                 }
             val ends = RelationEndsChanged { entity -> reindexer.reindex(entity) }
             FreeRelationUseCases(
-                create = CreateFreeRelation(freeRelationRepository, directory, transactions, clock, ends),
-                update = UpdateFreeRelation(freeRelationRepository, summaries, transactions, clock, ends),
+                create =
+                    CreateFreeRelation(
+                        freeRelationRepository,
+                        directory,
+                        transactions,
+                        clock,
+                        ends,
+                        relationsChanged,
+                    ),
+                update =
+                    UpdateFreeRelation(
+                        freeRelationRepository,
+                        summaries,
+                        transactions,
+                        clock,
+                        ends,
+                        relationsChanged,
+                    ),
                 get = GetFreeRelation(freeRelationRepository, summaries),
-                delete = DeleteFreeRelation(freeRelationRepository, transactions, ends),
+                delete = DeleteFreeRelation(freeRelationRepository, transactions, ends, relationsChanged),
                 list = ListFreeRelations(freeRelationRepository, directory, summaries),
                 labelSuggestions = LabelSuggestions(freeRelationRepository),
                 categorySuggestions = CategorySuggestions(freeRelationRepository),
@@ -608,27 +650,36 @@ private class CampaignWiring(
                     transactions,
                 ),
             deletionImpact = LocationDeletionImpact(locationRepository, locationLinks, sourceKnowledge),
+            all = AllLocations(locationRepository),
         )
     }
 
     private fun linkUseCases(clock: Clock) =
         LinkUseCases(
-            addFrequents = AddFrequents(linkRepository, directory, transactions, clock, reindexCharacter),
-            removeFrequents = RemoveFrequents(linkRepository, transactions, reindexCharacter),
+            addFrequents =
+                AddFrequents(
+                    linkRepository,
+                    directory,
+                    transactions,
+                    clock,
+                    reindexCharacter,
+                    relationsChanged,
+                ),
+            removeFrequents = RemoveFrequents(linkRepository, transactions, reindexCharacter, relationsChanged),
             frequentedLocations = FrequentedLocations(linkRepository, directory, tree),
             npcsOfLocation = npcsOfLocation,
-            setAttitude = SetAttitude(linkRepository, directory, transactions, clock),
-            removeAttitude = RemoveAttitude(linkRepository, transactions),
+            setAttitude = SetAttitude(linkRepository, directory, transactions, clock, relationsChanged),
+            removeAttitude = RemoveAttitude(linkRepository, transactions, relationsChanged),
             attitudesOfNpc = AttitudesOfNpc(linkRepository, directory),
             attitudesTowardsPc = AttitudesTowardsPc(linkRepository, directory),
-            addMember = AddMember(linkRepository, directory, transactions, clock, reindexMember),
-            removeMember = RemoveMember(linkRepository, transactions, reindexMember),
+            addMember = AddMember(linkRepository, directory, transactions, clock, reindexMember, relationsChanged),
+            removeMember = RemoveMember(linkRepository, transactions, reindexMember, relationsChanged),
             membersOfOrganization = MembersOfOrganization(linkRepository, directory),
             organizationsOfNpc = OrganizationsOfNpc(linkRepository, directory),
             organizationsOfPc = OrganizationsOfPc(linkRepository, directory, organizationDetails),
             memberOrganizations = MemberOrganizations(linkRepository, directory),
-            addOperatesIn = AddOperatesIn(linkRepository, directory, transactions, clock),
-            removeOperatesIn = RemoveOperatesIn(linkRepository, transactions),
+            addOperatesIn = AddOperatesIn(linkRepository, directory, transactions, clock, relationsChanged),
+            removeOperatesIn = RemoveOperatesIn(linkRepository, transactions, relationsChanged),
             locationsOfOrganization = LocationsOfOrganization(linkRepository, directory, tree),
             organizationsOfLocation = OrganizationsOfLocation(linkRepository, directory, tree),
             highlightRelation = HighlightRelation(linkRepository, directory, transactions, clock),
@@ -637,12 +688,20 @@ private class CampaignWiring(
             removeAbout = RemoveAbout(linkRepository, transactions),
             aboutTargets = AboutTargets(linkRepository, directory),
             aboutSources = AboutSources(linkRepository),
-            addPcFrequents = AddPcFrequents(linkRepository, directory, transactions, clock, reindexCharacter),
-            removePcFrequents = RemovePcFrequents(linkRepository, transactions, reindexCharacter),
+            addPcFrequents =
+                AddPcFrequents(
+                    linkRepository,
+                    directory,
+                    transactions,
+                    clock,
+                    reindexCharacter,
+                    relationsChanged,
+                ),
+            removePcFrequents = RemovePcFrequents(linkRepository, transactions, reindexCharacter, relationsChanged),
             pcFrequents = PcFrequents(linkRepository, directory, tree),
             pcsOfLocation = PcsOfLocation(linkRepository, directory, tree),
-            setClass = SetClass(linkRepository, directory, transactions, clock),
-            unsetClass = UnsetClass(linkRepository, transactions),
+            setClass = SetClass(linkRepository, directory, transactions, clock, relationsChanged),
+            unsetClass = UnsetClass(linkRepository, transactions, relationsChanged),
             classesOf = ClassesOf(linkRepository, directory),
             classHolders = ClassHolders(linkRepository, directory),
             knowledgeSourcesOf = KnowledgeSourcesOf(linkRepository),

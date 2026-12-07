@@ -16,9 +16,14 @@ import io.github.ertyio.suiterol.features.organizations.application.NewOrganizat
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationChanges
 import io.github.ertyio.suiterol.features.playercharacters.application.NewPc
 import io.github.ertyio.suiterol.features.playercharacters.application.PcChanges
+import io.github.ertyio.suiterol.features.search.application.EntityResult
+import io.github.ertyio.suiterol.features.search.application.SearchEntities
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+
+/** The entities found by [query], as the searches of this test were before relations became results too. */
+private fun SearchEntities.entities(query: String): List<EntityResult> = invoke(query).filterIsInstance<EntityResult>()
 
 class CompositionTest {
     @Test
@@ -34,20 +39,23 @@ class CompositionTest {
                 assertEquals("Puerto Gris", describers.getValue(EntityType.LOCATION).summary(location.id)?.name)
                 assertEquals("Elira", describers.getValue(EntityType.NPC).summary(npc.id)?.name)
             }
-            val foundLocation = composition.inCampaign(campaign.id) { it.search("puerto") }
+            val foundLocation = composition.inCampaign(campaign.id) { it.search.entities("puerto") }
             assertEquals(listOf(location.id), foundLocation.map { it.ref.id })
-            val foundNpc = composition.inCampaign(campaign.id) { it.search("elira") }
+            val foundNpc = composition.inCampaign(campaign.id) { it.search.entities("elira") }
             assertEquals(listOf(npc.id), foundNpc.map { it.ref.id })
             val kael = composition.inCampaign(campaign.id) { it.playerCharacters.create(NewPc("Kael")) }
             val gremio = composition.inCampaign(campaign.id) { it.organizations.create(NewOrganization("Gremio")) }
-            assertEquals(listOf(kael.id), composition.inCampaign(campaign.id) { it.search("kael") }.map { it.ref.id })
-            val foundGremio = composition.inCampaign(campaign.id) { it.search("gremio") }
+            assertEquals(
+                listOf(kael.id),
+                composition.inCampaign(campaign.id) { it.search.entities("kael") }.map { it.ref.id },
+            )
+            val foundGremio = composition.inCampaign(campaign.id) { it.search.entities("gremio") }
             assertEquals(listOf(gremio.id), foundGremio.map { it.ref.id })
             val note = composition.inCampaign(campaign.id) { it.information.create(NewInfoItem("Valther vende mapas")) }
             assertEquals("Valther vende mapas", note.displayName)
             assertEquals(
                 listOf(note.item.id),
-                composition.inCampaign(campaign.id) { it.search("mapas") }.map { it.ref.id },
+                composition.inCampaign(campaign.id) { it.search.entities("mapas") }.map { it.ref.id },
             )
             val contents = composition.campaigns.get(campaign.id).contents
             assertEquals(1, contents[EntityType.LOCATION])
@@ -124,7 +132,7 @@ class CompositionTest {
     private fun Composition.found(
         campaign: CampaignId,
         query: String,
-    ) = inCampaign(campaign) { it.search(query) }
+    ) = inCampaign(campaign) { it.search.entities(query) }
 
     @Test
     fun `renaming or moving a location updates the search documents of its NPCs in the same transaction`() {

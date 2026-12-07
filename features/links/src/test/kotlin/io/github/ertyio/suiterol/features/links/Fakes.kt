@@ -35,6 +35,7 @@ import io.github.ertyio.suiterol.features.links.application.LabelSuggestions
 import io.github.ertyio.suiterol.features.links.application.LinkCounts
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
 import io.github.ertyio.suiterol.features.links.application.ListFreeRelations
+import io.github.ertyio.suiterol.features.links.application.ListRelationRows
 import io.github.ertyio.suiterol.features.links.application.LocationTree
 import io.github.ertyio.suiterol.features.links.application.LocationsOfOrganization
 import io.github.ertyio.suiterol.features.links.application.MemberOrganizations
@@ -51,6 +52,8 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.PcFrequents
 import io.github.ertyio.suiterol.features.links.application.PcsOfLocation
 import io.github.ertyio.suiterol.features.links.application.RelationEndsChanged
+import io.github.ertyio.suiterol.features.links.application.RelationSearchDocuments
+import io.github.ertyio.suiterol.features.links.application.RelationsChanged
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
@@ -69,6 +72,7 @@ import io.github.ertyio.suiterol.features.links.domain.FreeRelationFilter
 import io.github.ertyio.suiterol.features.links.domain.LabelUse
 import io.github.ertyio.suiterol.features.links.domain.Link
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
+import io.github.ertyio.suiterol.features.links.domain.ParentLink
 import io.github.ertyio.suiterol.features.links.domain.relationKey
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -167,6 +171,14 @@ class FakeLinks : LinkRepository {
         rows += links
     }
 
+    override fun ofKinds(
+        kinds: Set<LinkKind>,
+        entityId: Uuid?,
+    ): List<Link> =
+        rows
+            .filter { it.kind in kinds && (entityId == null || it.source.id == entityId || it.target.id == entityId) }
+            .sortedBy { it.createdAt }
+
     override fun involving(entityId: Uuid): List<Link> =
         rows.filter { it.source.id == entityId || it.target.id == entityId } +
             freeRelations
@@ -233,6 +245,20 @@ class FakeFreeRelations(
             .groupingBy { it.label to it.inverseLabel }
             .eachCount()
             .map { (pair, uses) -> LabelUse(pair.first, pair.second, uses) }
+}
+
+/** The pairs reported to [RelationsChanged], in order. */
+class RecordingRelationsChanged : RelationsChanged {
+    val pairs = mutableListOf<Pair<EntityRef, EntityRef>>()
+
+    override fun changed(
+        a: EntityRef,
+        b: EntityRef,
+    ) {
+        pairs += a to b
+    }
+
+    fun clear() = pairs.clear()
 }
 
 class RecordingRelationEndsChanged : RelationEndsChanged {
@@ -352,6 +378,27 @@ class FakeWorld :
         parents.keys
             .filter { it != locationId && generateSequence(it) { id -> parents[id] }.any { id -> id == locationId } }
             .mapNotNull { summaries[EntityRef(EntityType.LOCATION, it)] }
+
+    override fun parentLinks(): List<ParentLink> =
+        parents.mapNotNull { (childId, parentId) ->
+            val child = summaries[EntityRef(EntityType.LOCATION, childId)] ?: return@mapNotNull null
+            val parent = parentId?.let { summaries[EntityRef(EntityType.LOCATION, it)] } ?: return@mapNotNull null
+            ParentLink(child, parent, child.updatedAt ?: Instant.fromEpochMilliseconds(0))
+        }
+
+    override fun children(locationId: Uuid): List<EntitySummary> =
+        parents
+            .filterValues { it == locationId }
+            .keys
+            .mapNotNull { summaries[EntityRef(EntityType.LOCATION, it)] }
+
+    /** Moves the location [id] below [parent] (null: to the root). */
+    fun move(
+        id: Uuid,
+        parent: Uuid?,
+    ) {
+        parents[id] = parent
+    }
 }
 
 class RecordingFrequentsChanged : FrequentsChanged {
@@ -389,25 +436,26 @@ class World {
     val links = FakeLinks()
     val transactions = CountingTransactions()
     val changed = RecordingFrequentsChanged()
-    val add = AddFrequents(links, entities, transactions, FixedClock, changed)
-    val remove = RemoveFrequents(links, transactions, changed)
+    val relationsChanged = RecordingRelationsChanged()
+    val add = AddFrequents(links, entities, transactions, FixedClock, changed, relationsChanged)
+    val remove = RemoveFrequents(links, transactions, changed, relationsChanged)
     val frequented = FrequentedLocations(links, entities, entities)
     val npcsOf = NpcsOfLocation(links, entities, entities)
     val membership = RecordingMembershipChanged()
     val organizationInfo = mutableMapOf<Uuid, OrganizationInfo>()
     private val details = OrganizationDetails { organizationInfo[it] }
-    val setAttitude = SetAttitude(links, entities, transactions, FixedClock)
-    val removeAttitude = RemoveAttitude(links, transactions)
+    val setAttitude = SetAttitude(links, entities, transactions, FixedClock, relationsChanged)
+    val removeAttitude = RemoveAttitude(links, transactions, relationsChanged)
     val attitudesOfNpc = AttitudesOfNpc(links, entities)
     val attitudesTowardsPc = AttitudesTowardsPc(links, entities)
-    val addMember = AddMember(links, entities, transactions, FixedClock, membership)
-    val removeMember = RemoveMember(links, transactions, membership)
+    val addMember = AddMember(links, entities, transactions, FixedClock, membership, relationsChanged)
+    val removeMember = RemoveMember(links, transactions, membership, relationsChanged)
     val members = MembersOfOrganization(links, entities)
     val organizationsOfNpc = OrganizationsOfNpc(links, entities)
     val organizationsOfPc = OrganizationsOfPc(links, entities, details)
     val memberOrganizations = MemberOrganizations(links, entities)
-    val addOperatesIn = AddOperatesIn(links, entities, transactions, FixedClock)
-    val removeOperatesIn = RemoveOperatesIn(links, transactions)
+    val addOperatesIn = AddOperatesIn(links, entities, transactions, FixedClock, relationsChanged)
+    val removeOperatesIn = RemoveOperatesIn(links, transactions, relationsChanged)
     val locationsOfOrganization = LocationsOfOrganization(links, entities, entities)
     val organizationsOfLocation = OrganizationsOfLocation(links, entities, entities)
     val highlight = HighlightRelation(links, entities, transactions, FixedClock)
@@ -423,23 +471,27 @@ class World {
     val removeEntityLinks = RemoveEntityLinks(links, texts, transactions, changed, membership, relationEnds)
     val mentionedIn = MentionedIn(links, entities)
     val linkCounts = LinkCounts(links, entities)
-    val addPcFrequents = AddPcFrequents(links, entities, transactions, FixedClock, changed)
-    val removePcFrequents = RemovePcFrequents(links, transactions, changed)
+    val addPcFrequents = AddPcFrequents(links, entities, transactions, FixedClock, changed, relationsChanged)
+    val removePcFrequents = RemovePcFrequents(links, transactions, changed, relationsChanged)
     val pcFrequents = PcFrequents(links, entities, entities)
     val pcsOfLocation = PcsOfLocation(links, entities, entities)
-    val setClass = SetClass(links, entities, transactions, FixedClock)
-    val unsetClass = UnsetClass(links, transactions)
+    val setClass = SetClass(links, entities, transactions, FixedClock, relationsChanged)
+    val unsetClass = UnsetClass(links, transactions, relationsChanged)
     val classesOf = ClassesOf(links, entities)
     val classHolders = ClassHolders(links, entities)
     val knowledgeSources = KnowledgeSourcesOf(links)
     val freeRelations = FakeFreeRelations(links)
-    val createFreeRelation = CreateFreeRelation(freeRelations, entities, transactions, FixedClock, relationEnds)
-    val updateFreeRelation = UpdateFreeRelation(freeRelations, entities, transactions, FixedClock, relationEnds)
+    val createFreeRelation =
+        CreateFreeRelation(freeRelations, entities, transactions, FixedClock, relationEnds, relationsChanged)
+    val updateFreeRelation =
+        UpdateFreeRelation(freeRelations, entities, transactions, FixedClock, relationEnds, relationsChanged)
     val getFreeRelation = GetFreeRelation(freeRelations, entities)
-    val deleteFreeRelation = DeleteFreeRelation(freeRelations, transactions, relationEnds)
+    val deleteFreeRelation = DeleteFreeRelation(freeRelations, transactions, relationEnds, relationsChanged)
     val listFreeRelations = ListFreeRelations(freeRelations, entities, entities)
     val labelSuggestions = LabelSuggestions(freeRelations)
     val categorySuggestions = CategorySuggestions(freeRelations)
     val freeRelationLabels = FreeRelationLabels(freeRelations)
     val countFreeRelations = CountFreeRelations(freeRelations)
+    val listRelationRows = ListRelationRows(freeRelations, links, entities, entities, entities)
+    val relationDocuments = RelationSearchDocuments(freeRelations, links, entities, entities)
 }

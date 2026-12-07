@@ -5,8 +5,10 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.SearchField
+import io.github.ertyio.suiterol.features.search.application.EntityResult
 import io.github.ertyio.suiterol.features.search.application.IndexDocument
 import io.github.ertyio.suiterol.features.search.application.IndexHit
+import io.github.ertyio.suiterol.features.search.application.MAX_RESULTS
 import io.github.ertyio.suiterol.features.search.application.SearchEntities
 import io.github.ertyio.suiterol.features.search.application.SearchIndexStore
 import io.github.ertyio.suiterol.features.search.application.TermAlternative
@@ -15,6 +17,20 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.uuid.Uuid
+
+/** [SearchEntities] seen as it was before relations: the entity results only. */
+internal class EntitiesOnly(
+    private val search: SearchEntities,
+) {
+    @Suppress("LongParameterList")
+    operator fun invoke(
+        query: String,
+        types: Set<EntityType> = emptySet(),
+        limit: Int = MAX_RESULTS,
+        namesOnly: Boolean = false,
+        exclude: Uuid? = null,
+    ): List<EntityResult> = search(query, types, limit, namesOnly, exclude).filterIsInstance<EntityResult>()
+}
 
 /** A store over a list of documents: a word matches by prefix or exactly, per field, ignoring case. */
 internal class FakeStore : SearchIndexStore {
@@ -84,7 +100,7 @@ internal class FakeStore : SearchIndexStore {
 class SearchEntitiesTest {
     private val store = FakeStore()
     private val index = IndexDocument(store)
-    private val search = SearchEntities(store)
+    private val search = EntitiesOnly(SearchEntities(store))
 
     private fun add(
         name: String,

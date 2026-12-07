@@ -16,6 +16,7 @@ import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
+import io.github.ertyio.suiterol.features.links.application.RelationsChanged
 import io.github.ertyio.suiterol.features.links.domain.Link
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpc
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpcAtLocation
@@ -66,6 +67,7 @@ class CreateNpcAtLocationRollbackTest {
                 transactions,
                 Clock.System,
                 FrequentsChanged {},
+                RelationsChanged { _, _ -> },
             )
         val linker = NpcLocationLinker { npc, location -> addFrequents(npc, location) }
         val indexer = NpcSearchIndexer(IndexDocument(searchStore)::invoke)
