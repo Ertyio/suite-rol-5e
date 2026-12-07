@@ -123,7 +123,7 @@ status: in-progress      # draft | approved | in-progress | done
   - The `relations` search field joins the labels with " | " (FR-018)
   - Web: the dialog action "Leer desde el otro extremo", offered only with an inverse label (FR-012); the FR-020 warning in create and edit, read from "Desde", not blocking, not comparing a relation with itself
   - Steps: the step "leo desde el otro extremo la relación …" and the `@ui` steps; Vitest tests (the action, the warning: contains, contained, equal ignoring case is not warned here, other pair, itself); Playwright specs for the `@ui` `@T05` scenarios; remove `@pending` from every `@T05` scenario of spec 009
-- **Out of scope:** typed links in the section (product discussion before spec 010); other changes.
+- **Out of scope:** typed links in the section (interface only; product discussion before spec 010); other changes.
 - **Allowed files:**
   - `features/links/src/`, `features/search/src/`, `adapters/rest/src/`, `apps/api/src/`, `openapi/openapi.json`, `web/src/api/schema.d.ts`
   - `web/src/`, `web/e2e/`

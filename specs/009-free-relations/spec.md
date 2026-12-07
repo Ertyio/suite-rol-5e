@@ -94,8 +94,10 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 - Categories with meaning or inferences (for instance genealogy), and managing categories (renaming or deleting a
   category across relations).
 - Relations between more than two entities; who knows a relation (ADR-0015).
-- Showing typed links in the "Relaciones" section, typed kinds as basic categories, and enriching a typed link
-  with a label, a description or categories: product discussion before spec 010 (owner, manual test 2026-12-07).
+- Showing and managing typed links in the "Relaciones" section together with free relations, typed kinds as basic
+  categories set apart in the interface, and a pair of entities joined by both kinds of relation. Both kinds stay
+  separate in the backend: this is a change of the interface only. Product discussion before spec 010 (owner,
+  manual test 2026-12-07).
 - `@` mentions and search in the description (Q03-A).
 - Export and import of free relations (`portability`).
 - Free relations of images (spec `campaign-images` adds the type if it needs it).
@@ -272,5 +274,5 @@ From docs 34 and 37 (accepted):
 - 2026-12-07 — FR-018 clarified while planning (owner): only the label as read from each end is indexed, not the
   other end's name, as accepted assumption 7 says
 - 2026-12-07 — after the owner's manual test: FR-012 "Leer desde el otro extremo" swaps the labels too (meaning
-  kept); new FR-020 (warning for a similar label between the same two entities); FR-018 separator " | "; the
-  unification with typed links goes to a product discussion before spec 010
+  kept); new FR-020 (warning for a similar label between the same two entities); FR-018 separator " | "; showing
+  typed links in the section (interface only; both kinds stay separate) goes to a product discussion before spec 010
