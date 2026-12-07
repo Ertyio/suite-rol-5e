@@ -53,6 +53,7 @@
 | Relación libre | `FreeRelation` | Vínculo con etiqueta de texto entre dos entidades cualesquiera ("hermana de"), con etiqueta inversa, categorías, vigencia, borrador, descripción y destacada opcionales. Se crea y edita en la sección "Relaciones". |
 | Categoría de relación | `RelationCategory` | Etiqueta plana y opcional de una relación libre (parentesco, comercial, rivalidad…), sugerida o escrita por el DM. Sirve para filtrar; no implica nada. |
 | Vigencia | `RelationValidity` | Si una relación libre es vigente, pasada, futura o sin indicar. Independiente del canon: una relación pasada puede ser canon. |
+| Sección Relaciones | `RelationsSection` | Lista global de la campaña donde se crean, editan, filtran y destacan las relaciones libres. Las fichas solo las muestran. |
 | Relación destacada | `FreeRelation.highlighted` | Marca de una relación libre importante, puesta en la sección "Relaciones"; aparece antes que las demás. Distinta del destacado de la ficha del PJ, que es de ese PJ. |
 | Participación | `Participation` | Presencia de una entidad en un acontecimiento o previsión en una escena. |
 | Mención / referencia | `Mention` | Vínculo creado al escribir `@Nombre` en un texto. No implica relación. |

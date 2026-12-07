@@ -1,12 +1,12 @@
 ---
 id: "009"
 slug: free-relations
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-018]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/009-free-relations
 owner_session: m1a
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-07) # human approval is required before status: approved
 ---
 
 # Spec 009 — Free relations: a global "Relaciones" section with labels, categories and validity
@@ -215,8 +215,8 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 
 - Already in the glossary (commit e9a8984): Relación libre (`FreeRelation`), Categoría de relación
   (`RelationCategory`), Vigencia (`RelationValidity`), Relación destacada (`FreeRelation.highlighted`).
-- **New in the glossary** when this spec is approved: "Sección Relaciones" (`RelationsSection`), the global list
-  where free relations are created and edited.
+- Added to the glossary on approval: "Sección Relaciones" (`RelationsSection`), the global list where free relations
+  are created and edited.
 
 ## 8. Agent-introduced assumptions
 
@@ -241,16 +241,17 @@ From docs 34 and 37 (accepted):
 
 - The duplicate check ignores case and accents, as names do (FR-002).
 - A category is at most 40 characters; categories have no management screen: one that no relation uses disappears
-  from the suggestions (FR-004, FR-016).
+  from the suggestions (FR-004, FR-016). *Confirmed by the owner, 2026-12-07.*
 - "Sin indicar" is ordered with "Vigente" (FR-010).
 - The section goes after "Información" in the navigation (FR-006).
 - With two entity filters the order of the two does not matter (FR-008).
 - The typed-relation hint knows four names: "miembro de", "frecuenta", "conoce" (a PC's known location) and "opera
   en", only in the direction the typed link has. "Dentro de" between locations is left out because a location has
-  one parent and the hint would replace it (FR-017).
+  one parent and the hint would replace it (FR-017). *Confirmed by the owner, 2026-12-07.*
 - The text of the hint and the empty-state texts are the agent's (FR-010, FR-017).
 - Performance targets: 300 ms for listing 1,000 relations, 100 ms for suggestions with 300 labels (NFR-004).
-- Free relations do not count in the campaign contents of the campaign list.
+  *Confirmed by the owner, 2026-12-07.*
+- Free relations do not count in the campaign contents of the campaign list. *Confirmed by the owner, 2026-12-07.*
 
 ## 9. Open questions
 
@@ -259,3 +260,6 @@ From docs 34 and 37 (accepted):
 ## 10. Changelog
 
 - 2026-12-07 — created (draft) from the owner's answers to docs 34 (both rounds) and 37
+- 2026-12-07 — the owner confirms four **New** assumptions of §8 (typed-relation hint names, categories, performance
+  limits, campaign contents)
+- 2026-12-07 — approved by the owner, with the other **New** assumptions of §8 as written
