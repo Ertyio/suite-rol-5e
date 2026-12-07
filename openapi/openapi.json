@@ -4650,6 +4650,422 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/relations": {
+      "post": {
+        "tags": [
+          "Relations"
+        ],
+        "summary": "Create a free relation between two different entities of any type. The same ends, direction and label (ignoring\ncase and accents) cannot repeat; the opposite direction is another relation.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFreeRelationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created relation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreeRelationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a field is invalid; or",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "`same-entity`: both ends are one entity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or end.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-relation`: the relation already exists.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Relations"
+        ],
+        "summary": "The free relations of the campaign. Highlighted ones come first, then current and unspecified, future and past;\ninside each group the most recently changed first. With `entityId` only the relations of that entity, in either\ndirection; with `otherEntityId` too, only those between the two, in either direction.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "otherEntityId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "validity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The relations, in the order above.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FreeRelationDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: `validity` is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or filtered entity.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/relations/{relationId}": {
+      "delete": {
+        "tags": [
+          "Relations"
+        ],
+        "summary": "Delete a free relation; the two entities are not changed.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "relationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The relation is deleted."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or relation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Relations"
+        ],
+        "summary": "Get a free relation.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "relationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The relation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreeRelationDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or relation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Relations"
+        ],
+        "summary": "Edit a free relation. The body is a JSON object with any of `label`, `inverseLabel` (empty removes it),\n`categories`, `validity`, `draft`, `description` (empty removes it), `highlighted` and `invert: true`, which\nswaps source and target and keeps both labels. An absent member is unchanged.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "relationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated relation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreeRelationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a field is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or relation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-relation`: the edit repeats another relation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/relation-labels": {
+      "get": {
+        "tags": [
+          "Relations"
+        ],
+        "summary": "The labels and inverse labels in use that contain `q` (ignoring case and accents), most used first, at most 10.\nEvery label when `q` is empty.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The suggestions as text, paired inverse and uses.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RelationLabelSuggestionDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/relation-categories": {
+      "get": {
+        "tags": [
+          "Relations"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The categories, as a list of texts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/search": {
       "get": {
         "tags": [
@@ -5302,7 +5718,8 @@
           "operatesIn",
           "about",
           "highlights",
-          "roles"
+          "roles",
+          "freeRelations"
         ],
         "properties": {
           "memberships": {
@@ -5324,6 +5741,9 @@
             "type": "integer"
           },
           "roles": {
+            "type": "integer"
+          },
+          "freeRelations": {
             "type": "integer"
           }
         }
@@ -6262,6 +6682,171 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "RelationEndDto": {
+        "type": "object",
+        "title": "RelationEndDto",
+        "required": [
+          "id",
+          "type",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "FreeRelationDto": {
+        "type": "object",
+        "title": "FreeRelationDto",
+        "required": [
+          "id",
+          "source",
+          "target",
+          "label",
+          "categories",
+          "validity",
+          "draft",
+          "highlighted",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RelationEndDto"
+          },
+          "target": {
+            "$ref": "#/components/schemas/RelationEndDto"
+          },
+          "label": {
+            "type": "string"
+          },
+          "inverseLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "validity": {
+            "type": "string"
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "highlighted": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateFreeRelationRequest": {
+        "type": "object",
+        "title": "CreateFreeRelationRequest",
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "inverseLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "categories": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "validity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "draft": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "highlighted": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "RelationLabelSuggestionDto": {
+        "type": "object",
+        "title": "RelationLabelSuggestionDto",
+        "required": [
+          "text",
+          "uses"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "pairedWith": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "uses": {
+            "type": "integer"
           }
         }
       },

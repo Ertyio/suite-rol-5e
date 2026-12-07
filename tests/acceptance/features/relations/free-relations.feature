@@ -21,7 +21,7 @@ Característica: Relaciones libres
 
   # --- Crear (FR-001) ---
 
-  @api @FR-001 @FR-004 @FR-005 @T03 @pending
+  @api @FR-001 @FR-004 @FR-005 @T03
   Escenario: Crear una relación libre con solo la etiqueta
     Cuando creo la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
     Entonces la respuesta tiene el estado 201
@@ -35,7 +35,7 @@ Característica: Relaciones libres
     Y el campo "draft" de la respuesta es "false"
     Y el campo "highlighted" de la respuesta es "false"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Relacionar dos informaciones
     Dado que existe la información "El faro lleva años apagado"
     Y que existe la información "El farero desapareció hace diez años"
@@ -44,7 +44,7 @@ Característica: Relaciones libres
     Y el campo "source.type" de la respuesta es "INFORMATION"
     Y el campo "target.type" de la respuesta es "INFORMATION"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Relacionar un PJ con una clase u oficio
     Dado que existe el PJ "Kael"
     Y que existe la clase u oficio "Pícaro"
@@ -53,7 +53,7 @@ Característica: Relaciones libres
     Y el campo "source.type" de la respuesta es "PC"
     Y el campo "target.type" de la respuesta es "CHARACTER_CLASS"
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Relacionar entidades de cualquier tipo
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la organización "Gremio de la Marea"
@@ -62,12 +62,12 @@ Característica: Relaciones libres
     Cuando creo la relación libre de "ubicación: Puerto Gris" hacia "PNJ: Elira" con la etiqueta "vio nacer a"
     Entonces la respuesta tiene el estado 201
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Una relación con un extremo desconocido se rechaza
     Cuando creo una relación libre de un elemento desconocido hacia "PNJ: Varo" con la etiqueta "hermana de"
     Entonces la respuesta tiene el estado 404
 
-  @api @FR-001 @T03 @pending
+  @api @FR-001 @T03
   Escenario: Una relación no cruza campañas
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
     Y que existe la campaña "Otra Costa"
@@ -76,27 +76,27 @@ Característica: Relaciones libres
 
   # --- Rechazos (FR-002, FR-003) ---
 
-  @api @FR-002 @T03 @pending
+  @api @FR-002 @T03
   Escenario: Una entidad no se relaciona consigo misma
     Cuando creo la relación libre de "PNJ: Elira" hacia "PNJ: Elira" con la etiqueta "hermana de"
     Entonces la respuesta tiene el estado 400
     Y el problema es "same-entity"
 
-  @api @FR-002 @T03 @pending
+  @api @FR-002 @T03
   Escenario: No se repite la misma relación
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
     Cuando creo la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
     Entonces la respuesta tiene el estado 409
     Y el problema es "duplicate-relation"
 
-  @api @FR-002 @T03 @pending
+  @api @FR-002 @T03
   Escenario: Se repite aunque cambien las mayúsculas y los acentos
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "Protegé a"
     Cuando creo la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "PROTEGE A"
     Entonces la respuesta tiene el estado 409
     Y el problema es "duplicate-relation"
 
-  @api @FR-002 @T03 @pending
+  @api @FR-002 @T03
   Escenario: Dos relaciones distintas entre el mismo par
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
     Cuando creo la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "debe dinero a"
@@ -106,7 +106,7 @@ Característica: Relaciones libres
     Cuando consulto las relaciones libres
     Entonces la respuesta tiene 3 elementos
 
-  @api @FR-002 @T03 @pending
+  @api @FR-002 @T03
   Escenario: Invertir una relación que choca con otra se rechaza
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "rival de"
     Y que existe la relación libre de "PNJ: Varo" hacia "PNJ: Elira" con la etiqueta "rival de"
@@ -114,7 +114,7 @@ Característica: Relaciones libres
     Entonces la respuesta tiene el estado 409
     Y el problema es "duplicate-relation"
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Esquema del escenario: Una etiqueta demasiado larga se rechaza
     Cuando intento crear una relación libre de "PNJ: Elira" hacia "PNJ: Varo" con el campo "<campo>" de <largo> caracteres
     Entonces la respuesta tiene el estado <estado>
@@ -126,21 +126,21 @@ Característica: Relaciones libres
       | inverseLabel | 80    | 201    |
       | inverseLabel | 81    | 400    |
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Los campos de etiqueta señalan el error
     Cuando intento crear una relación libre de "PNJ: Elira" hacia "PNJ: Varo" con el campo "label" de 81 caracteres
     Entonces el problema indica el campo "label" como "too-long"
     Cuando intento crear una relación libre de "PNJ: Elira" hacia "PNJ: Varo" con el campo "inverseLabel" de 81 caracteres
     Entonces el problema indica el campo "inverseLabel" como "too-long"
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Una etiqueta en blanco o de dos líneas se rechaza
     Cuando intento crear una relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta en blanco
     Entonces la respuesta tiene el estado 400
     Cuando intento crear una relación libre de "PNJ: Elira" hacia "PNJ: Varo" con una etiqueta de dos líneas
     Entonces la respuesta tiene el estado 400
 
-  @api @FR-003 @T03 @pending
+  @api @FR-003 @T03
   Escenario: Las etiquetas se recortan y una inversa vacía es ninguna
     Cuando creo la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "  hermana de  " y la etiqueta inversa "   "
     Entonces la respuesta tiene el estado 201
@@ -149,7 +149,7 @@ Característica: Relaciones libres
 
   # --- Enriquecer y editar (FR-004, FR-005, FR-011, FR-012) ---
 
-  @api @FR-003 @FR-004 @T03 @pending
+  @api @FR-003 @FR-004 @T03
   Escenario: Enriquecer una relación con categorías, vigencia, borrador y descripción
     Cuando creo la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y estos datos:
       | campo            | valor                           |
@@ -165,7 +165,7 @@ Característica: Relaciones libres
     Y el campo "draft" de la respuesta es "true"
     Y el campo "description" de la respuesta es "Se separaron tras el naufragio."
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Las tres vigencias y ninguna
     Cuando creo la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "aliada de" y estos datos:
       | campo    | valor   |
@@ -178,7 +178,7 @@ Característica: Relaciones libres
     Cuando creo la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "conoce a"
     Entonces la vigencia de la respuesta es "Sin indicar"
 
-  @api @FR-004 @T03 @pending
+  @api @FR-004 @T03
   Escenario: Una categoría demasiado larga se rechaza
     Cuando intento crear una relación libre de "PNJ: Elira" hacia "PNJ: Varo" con una categoría de 40 caracteres
     Entonces la respuesta tiene el estado 201
@@ -186,7 +186,7 @@ Característica: Relaciones libres
     Entonces la respuesta tiene el estado 400
     Y el problema indica el campo "categories" como "too-long"
 
-  @api @FR-004 @FR-005 @FR-012 @T03 @pending
+  @api @FR-004 @FR-005 @FR-012 @T03
   Escenario: Editar una relación
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
     Cuando cambio la etiqueta de la relación "hermana de" a "media hermana de"
@@ -211,7 +211,7 @@ Característica: Relaciones libres
     Y el campo "source.name" de la respuesta es "Elira"
     Y el campo "target.name" de la respuesta es "Varo"
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Invertir el sentido de una relación
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
     Cuando invierto el sentido de la relación "hermana de"
@@ -220,7 +220,7 @@ Característica: Relaciones libres
     Y el campo "label" de la respuesta es "hermana de"
     Y el campo "inverseLabel" de la respuesta es "hermano de"
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Una relación o una entidad de filtro desconocidas dan 404
     Cuando consulto una relación desconocida
     Entonces la respuesta tiene el estado 404
@@ -231,14 +231,14 @@ Característica: Relaciones libres
 
   # --- Destacar y ordenar (FR-010, FR-013) ---
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Escenario: Destacar una relación
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
     Cuando destaco la relación "hermana de"
     Entonces la respuesta tiene el estado 200
     Y el campo "highlighted" de la respuesta es "true"
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Escenario: Quitar el destacado
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
     Y que la relación "hermana de" está destacada
@@ -246,7 +246,7 @@ Característica: Relaciones libres
     Entonces la respuesta tiene el estado 200
     Y el campo "highlighted" de la respuesta es "false"
 
-  @api @FR-005 @FR-010 @T03 @pending
+  @api @FR-005 @FR-010 @T03
   Escenario: Las destacadas van primero y las pasadas al final
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "pasada antigua" y estos datos:
       | campo    | valor  |
@@ -270,7 +270,7 @@ Característica: Relaciones libres
       | futura lejana     |
       | pasada antigua    |
 
-  @api @FR-005 @FR-010 @T03 @pending
+  @api @FR-005 @FR-010 @T03
   Escenario: Dentro de cada grupo va primero el cambio más reciente
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "primera"
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "segunda"
@@ -282,7 +282,7 @@ Característica: Relaciones libres
 
   # --- Filtrar (FR-008) ---
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Filtrar por una entidad lee las relaciones desde ella
     Dado que existe el PNJ "Mira"
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
@@ -300,7 +300,7 @@ Característica: Relaciones libres
     Y la relación "hermana de" de la respuesta tiene la etiqueta inversa "hermano de"
     Y la relación "teme a" de la respuesta no tiene etiqueta inversa
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Filtrar por dos entidades
     Dado que existe el PNJ "Mira"
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
@@ -321,7 +321,7 @@ Característica: Relaciones libres
     Y la respuesta incluye la relación "hermana de"
     Y la respuesta incluye la relación "debe dinero a"
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Filtrar por categoría y por vigencia
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y estos datos:
       | campo      | valor              |
@@ -358,7 +358,7 @@ Característica: Relaciones libres
       | vigencia | Sin indicar |
     Entonces la respuesta es una lista vacía
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Una vigencia que no existe se rechaza
     Cuando consulto las relaciones libres con los filtros:
       | campo    | valor  |
@@ -367,7 +367,7 @@ Característica: Relaciones libres
 
   # --- Eliminar (FR-014) ---
 
-  @api @FR-014 @T03 @pending
+  @api @FR-014 @T03
   Escenario: Eliminar una relación libre
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
     Cuando elimino la relación "hermana de"
@@ -381,7 +381,7 @@ Característica: Relaciones libres
 
   # --- Sugerencias (FR-015, FR-016) ---
 
-  @api @FR-015 @T03 @pending
+  @api @FR-015 @T03
   Escenario: Se sugieren las etiquetas ya usadas sin rellenar la inversa
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
     Cuando consulto las etiquetas sugeridas para "HERMANA"
@@ -395,7 +395,7 @@ Característica: Relaciones libres
     Entonces la respuesta tiene el estado 201
     Y el campo "inverseLabel" de la respuesta no existe
 
-  @api @FR-015 @T03 @pending
+  @api @FR-015 @T03
   Escenario: Las sugerencias ignoran los acentos y van de la más usada a la menos
     Dado que existe el PNJ "Mira"
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "protege a"
@@ -407,13 +407,13 @@ Característica: Relaciones libres
       | protegida de |
     Y la etiqueta sugerida "protege a" se ha usado 2 veces
 
-  @api @FR-015 @T03 @pending
+  @api @FR-015 @T03
   Escenario: Una etiqueta sin coincidencias no sugiere nada
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
     Cuando consulto las etiquetas sugeridas para "rival"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-016 @T03 @pending
+  @api @FR-016 @T03
   Escenario: Se sugieren las categorías
     Cuando consulto las categorías sugeridas
     Entonces la respuesta tiene 12 elementos
@@ -425,7 +425,7 @@ Característica: Relaciones libres
     Entonces las primeras doce categorías sugeridas son las de siempre
     Y después de las doce, las categorías sugeridas son "Atlas;Corsarios"
 
-  @api @FR-016 @T03 @pending
+  @api @FR-016 @T03
   Escenario: Una categoría sin uso desaparece de las sugerencias
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y estos datos:
       | campo      | valor     |
@@ -434,7 +434,7 @@ Característica: Relaciones libres
     Y consulto las categorías sugeridas
     Entonces la respuesta tiene 12 elementos
 
-  @api @FR-016 @T03 @pending
+  @api @FR-016 @T03
   Escenario: Una categoría escrita igual que otra usa la existente
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y estos datos:
       | campo      | valor     |
@@ -447,7 +447,7 @@ Característica: Relaciones libres
     Cuando consulto las categorías sugeridas
     Entonces después de las doce, las categorías sugeridas son "Corsarios"
 
-  @api @FR-004 @FR-016 @T03 @pending
+  @api @FR-004 @FR-016 @T03
   Escenario: Las categorías repetidas en una misma relación se juntan
     Cuando creo la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y estos datos:
       | campo      | valor                |
@@ -457,7 +457,7 @@ Característica: Relaciones libres
 
   # --- La sugerencia de la ficha (FR-017) ---
 
-  @api @FR-017 @T03 @pending
+  @api @FR-017 @T03
   Escenario: Ignorar la sugerencia guarda la relación libre
     Dado que existe la organización "Gremio de la Marea"
     Cuando creo la relación libre de "PNJ: Elira" hacia "organización: Gremio de la Marea" con la etiqueta "miembro de"

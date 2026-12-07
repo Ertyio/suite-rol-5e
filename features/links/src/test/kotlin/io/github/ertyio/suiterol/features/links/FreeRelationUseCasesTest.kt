@@ -447,4 +447,18 @@ class FreeRelationUseCasesTest {
             )
         }
     }
+
+    @Test
+    fun `counts the distinct relations that start or end at some entities`() {
+        create(source = elira, target = varo)
+        create(source = varo, target = elira, label = "debe dinero a")
+        create(source = gremio, target = elira, label = "vigila a")
+        create(source = puerto, target = thorin, label = "vio nacer a")
+        assertEquals(3, world.countFreeRelations(listOf(elira)))
+        assertEquals(2, world.countFreeRelations(listOf(varo)))
+        assertEquals(3, world.countFreeRelations(listOf(elira, varo)))
+        assertEquals(4, world.countFreeRelations(listOf(elira, puerto)))
+        assertEquals(0, world.countFreeRelations(listOf(pista)))
+        assertEquals(0, world.countFreeRelations(emptyList()))
+    }
 }

@@ -92,6 +92,7 @@ fun Application.installProblemDetails() {
         informationProblems()
         characterClassProblems()
         knowledgeProblems()
+        freeRelationProblems()
         exception<Throwable> { call, cause ->
             call.application.environment.log
                 .error("Unhandled exception", cause)
@@ -110,6 +111,8 @@ object ProblemSlug {
     const val DELETION_NOT_CONFIRMED = "deletion-not-confirmed"
     const val NOT_FOUND = "not-found"
     const val NO_COMMON_KNOWLEDGE = "no-common-knowledge"
+    const val SAME_ENTITY = "same-entity"
+    const val DUPLICATE_RELATION = "duplicate-relation"
 }
 
 private suspend fun ApplicationCall.respondValidationFailed(errors: JsonElement) =

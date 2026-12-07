@@ -19,6 +19,7 @@ import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
 import io.github.ertyio.suiterol.features.links.application.CategorySuggestions
 import io.github.ertyio.suiterol.features.links.application.ClassHolders
 import io.github.ertyio.suiterol.features.links.application.ClassesOf
+import io.github.ertyio.suiterol.features.links.application.CountFreeRelations
 import io.github.ertyio.suiterol.features.links.application.CreateFreeRelation
 import io.github.ertyio.suiterol.features.links.application.DeleteFreeRelation
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
@@ -440,4 +441,5 @@ class World {
     val labelSuggestions = LabelSuggestions(freeRelations)
     val categorySuggestions = CategorySuggestions(freeRelations)
     val freeRelationLabels = FreeRelationLabels(freeRelations)
+    val countFreeRelations = CountFreeRelations(freeRelations)
 }

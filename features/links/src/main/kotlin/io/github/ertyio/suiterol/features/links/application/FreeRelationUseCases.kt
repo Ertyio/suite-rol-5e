@@ -31,6 +31,7 @@ class FreeRelationUseCases(
     val labelSuggestions: LabelSuggestions,
     val categorySuggestions: CategorySuggestions,
     val labels: FreeRelationLabels,
+    val count: CountFreeRelations,
 )
 
 /** A free relation with the summaries of its two ends, as lists and the REST layer show it. */
@@ -378,4 +379,13 @@ class FreeRelationLabels(
             .sortedWith(freeRelationOrder)
             .mapNotNull { it.labelFrom(entityId) }
             .distinct()
+}
+
+/** FR-019: how many free relations the deletion of some entities takes with it. */
+class CountFreeRelations(
+    private val repository: FreeRelationRepository,
+) {
+    /** The distinct relations that start or end at any of [entityIds]; a relation between two of them counts once. */
+    operator fun invoke(entityIds: Collection<Uuid>): Int =
+        entityIds.flatMapTo(mutableSetOf()) { id -> repository.involving(id).map { it.id } }.size
 }
