@@ -1,7 +1,7 @@
 ---
 id: "009"
 slug: free-relations
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: [US-018]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/009-free-relations
@@ -277,3 +277,4 @@ From docs 34 and 37 (accepted):
 - 2026-12-07 — after the owner's manual test: FR-012 "Leer desde el otro extremo" swaps the labels too (meaning
   kept); new FR-020 (warning for a similar label between the same two entities); FR-018 separator " | "; showing
   typed links in the section (interface only; both kinds stay separate) goes to a product discussion before spec 010
+- 2026-12-07 — review approved with four minor findings, all fixed (F1-F4); status `implemented`

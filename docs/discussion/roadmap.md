@@ -43,8 +43,8 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 3 | `information` (**hecha**) | US-013 (salvo `@`), US-025, US-026 | M |
 | 4 | `mentions-and-deletion` (**hecha**) | US-017, US-021, US-013-5 | M |
 | 5 | `common-knowledge` (**hecha**; ADR-0015, ADR-0016) | US-027 | L |
-| 6 | `free-relations` | US-018 (sección global "Relaciones", categorías, vigencia) | M |
-| 7 | `contextual-navigation` | US-020 | M |
+| 6 | `free-relations` (**hecha**) | US-018 (sección global "Relaciones", categorías, vigencia) | M |
+| 7 | `contextual-navigation` (precedida de una discusión de producto: relaciones de ficha en la sección "Relaciones", solo en la interfaz; buscar por el nombre del otro extremo) | US-020 | M |
 | 8 | `campaign-images` | US-016 | S |
 | 9 | `portability` | US-022, US-023 | L |
 | 10 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |

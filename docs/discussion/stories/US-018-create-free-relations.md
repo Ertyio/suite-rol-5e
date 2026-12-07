@@ -1,7 +1,7 @@
 ---
 id: US-018
 title: crear relaciones libres entre dos entidades
-status: in-spec           # draft | ready | in-spec | done | discarded
+status: done              # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, despues]
