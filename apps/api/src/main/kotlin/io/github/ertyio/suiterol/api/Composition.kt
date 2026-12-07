@@ -91,6 +91,7 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.PcFrequents
 import io.github.ertyio.suiterol.features.links.application.PcsOfLocation
+import io.github.ertyio.suiterol.features.links.application.RelationEndsChanged
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
@@ -444,6 +445,7 @@ private class CampaignWiring(
             transactions,
             reindexCharacter,
             reindexMember,
+            RelationEndsChanged { entity -> reindexer.reindex(entity) },
         )
     private val linkCounts = LinkCounts(linkRepository, directory)
 

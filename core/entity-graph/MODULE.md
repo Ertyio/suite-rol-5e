@@ -13,7 +13,8 @@ Package `io.github.ertyio.suiterol.core.entitygraph`:
 - `LinkKind` with `sourceTypes`, `targetTypes` and `admits(source, target)`: `FREQUENTS` ({NPC, PC} -> LOCATION),
   `MEMBER_OF` ({NPC, PC} -> ORGANIZATION), `OPERATES_IN` ({ORGANIZATION} -> LOCATION), `ATTITUDE_TOWARDS`
   ({NPC} -> PC), `HAS_CLASS` ({PC, NPC} -> CHARACTER_CLASS), `ABOUT` ({INFORMATION} -> {PC, NPC, LOCATION, ORGANIZATION}), `MENTION` (any type -> any type: a
-  long text mentions an entity, ADR-0009). Nothing has a visibility (ADR-0015).
+  long text mentions an entity, ADR-0009), `FREE_RELATION` (any type -> any type: a relation the game master
+  writes with a label, spec 009). Nothing has a visibility (ADR-0015).
 - `MentionField` (`DESCRIPTION`, `SECRET`, `BONDS`, `TEXT`, `COMMON_KNOWLEDGE`, each with its `stored` value): the long texts that can hold
   mentions; it identifies the text of a `MENTION` link.
 - `EntitySummary` (with `inactive`, set only for inactive PCs, and `draft` and `rumor`, set only for information

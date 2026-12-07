@@ -16,15 +16,24 @@ import io.github.ertyio.suiterol.features.links.application.AddOperatesIn
 import io.github.ertyio.suiterol.features.links.application.AddPcFrequents
 import io.github.ertyio.suiterol.features.links.application.AttitudesOfNpc
 import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
+import io.github.ertyio.suiterol.features.links.application.CategorySuggestions
 import io.github.ertyio.suiterol.features.links.application.ClassHolders
 import io.github.ertyio.suiterol.features.links.application.ClassesOf
+import io.github.ertyio.suiterol.features.links.application.CreateFreeRelation
+import io.github.ertyio.suiterol.features.links.application.DeleteFreeRelation
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
+import io.github.ertyio.suiterol.features.links.application.EntitySummaries
+import io.github.ertyio.suiterol.features.links.application.FreeRelationLabels
+import io.github.ertyio.suiterol.features.links.application.FreeRelationRepository
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
+import io.github.ertyio.suiterol.features.links.application.GetFreeRelation
 import io.github.ertyio.suiterol.features.links.application.HighlightRelation
 import io.github.ertyio.suiterol.features.links.application.KnowledgeSourcesOf
+import io.github.ertyio.suiterol.features.links.application.LabelSuggestions
 import io.github.ertyio.suiterol.features.links.application.LinkCounts
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
+import io.github.ertyio.suiterol.features.links.application.ListFreeRelations
 import io.github.ertyio.suiterol.features.links.application.LocationTree
 import io.github.ertyio.suiterol.features.links.application.LocationsOfOrganization
 import io.github.ertyio.suiterol.features.links.application.MemberOrganizations
@@ -40,6 +49,7 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.PcFrequents
 import io.github.ertyio.suiterol.features.links.application.PcsOfLocation
+import io.github.ertyio.suiterol.features.links.application.RelationEndsChanged
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
@@ -52,8 +62,13 @@ import io.github.ertyio.suiterol.features.links.application.SetClass
 import io.github.ertyio.suiterol.features.links.application.SyncMentions
 import io.github.ertyio.suiterol.features.links.application.UnhighlightRelation
 import io.github.ertyio.suiterol.features.links.application.UnsetClass
+import io.github.ertyio.suiterol.features.links.application.UpdateFreeRelation
+import io.github.ertyio.suiterol.features.links.domain.FreeRelation
+import io.github.ertyio.suiterol.features.links.domain.FreeRelationFilter
+import io.github.ertyio.suiterol.features.links.domain.LabelUse
 import io.github.ertyio.suiterol.features.links.domain.Link
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
+import io.github.ertyio.suiterol.features.links.domain.relationKey
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -61,8 +76,11 @@ import kotlin.uuid.Uuid
 class FakeLinks : LinkRepository {
     val rows = mutableListOf<Link>()
 
+    /** The free relations (spec 009); they count as `FREE_RELATION` links for [involving] and [deleteAllOf]. */
+    val freeRelations = mutableListOf<FreeRelation>()
+
     override fun insertIfAbsent(link: Link): Boolean {
-        require(link.kind != LinkKind.MENTION)
+        require(link.kind != LinkKind.MENTION && link.kind != LinkKind.FREE_RELATION)
         if (rows.any { it.kind == link.kind && it.source == link.source && it.target == link.target }) return false
         rows += link
         return true
@@ -149,7 +167,10 @@ class FakeLinks : LinkRepository {
     }
 
     override fun involving(entityId: Uuid): List<Link> =
-        rows.filter { it.source.id == entityId || it.target.id == entityId }
+        rows.filter { it.source.id == entityId || it.target.id == entityId } +
+            freeRelations
+                .filter { it.source.id == entityId || it.target.id == entityId }
+                .map { Link(it.id, LinkKind.FREE_RELATION, it.source, it.target, it.createdAt) }
 
     override fun highlightCountOf(entityId: Uuid): Int {
         val ids = involving(entityId).mapTo(mutableSetOf()) { it.id }
@@ -160,6 +181,64 @@ class FakeLinks : LinkRepository {
         val gone = involving(entityId).mapTo(mutableSetOf()) { it.id }
         highlights.removeAll { (linkId, holder) -> linkId in gone || holder == entityId }
         rows.removeAll { it.id in gone }
+        freeRelations.removeAll { it.id in gone }
+    }
+}
+
+/** Free relations held in memory over the list of [FakeLinks], so that deleting an entity deletes them too. */
+class FakeFreeRelations(
+    private val links: FakeLinks,
+) : FreeRelationRepository {
+    override fun insert(relation: FreeRelation) {
+        links.freeRelations += relation
+    }
+
+    override fun update(relation: FreeRelation) {
+        links.freeRelations.replaceAll { if (it.id == relation.id) relation else it }
+    }
+
+    override fun find(id: Uuid): FreeRelation? = links.freeRelations.firstOrNull { it.id == id }
+
+    override fun findByEnds(
+        sourceId: Uuid,
+        targetId: Uuid,
+        labelKey: String,
+    ): FreeRelation? =
+        links.freeRelations.firstOrNull {
+            it.source.id == sourceId && it.target.id == targetId && it.labelKey == labelKey
+        }
+
+    override fun delete(id: Uuid): Boolean = links.freeRelations.removeAll { it.id == id }
+
+    override fun list(filter: FreeRelationFilter): List<FreeRelation> =
+        links.freeRelations.filter { relation ->
+            val ends = setOf(relation.source.id, relation.target.id)
+            (filter.entityId == null || filter.entityId in ends) &&
+                (filter.otherEntityId == null || filter.otherEntityId in ends) &&
+                (filter.validity == null || filter.validity == relation.validity) &&
+                (filter.categoryKey == null || relation.categories.any { relationKey(it) == filter.categoryKey })
+        }
+
+    override fun involving(entityId: Uuid): List<FreeRelation> =
+        links.freeRelations.filter { it.source.id == entityId || it.target.id == entityId }
+
+    override fun categories(): List<String> =
+        links.freeRelations
+            .flatMap { it.categories }
+            .distinctBy(::relationKey)
+
+    override fun labelUses(): List<LabelUse> =
+        links.freeRelations
+            .groupingBy { it.label to it.inverseLabel }
+            .eachCount()
+            .map { (pair, uses) -> LabelUse(pair.first, pair.second, uses) }
+}
+
+class RecordingRelationEndsChanged : RelationEndsChanged {
+    val entities = mutableListOf<EntityRef>()
+
+    override fun changed(entity: EntityRef) {
+        entities += entity
     }
 }
 
@@ -190,7 +269,8 @@ class FakeTexts : MentionedTexts {
 /** NPCs and locations (with parents) held in memory; plays both [EntityDirectory] and [LocationTree]. */
 class FakeWorld :
     EntityDirectory,
-    LocationTree {
+    LocationTree,
+    EntitySummaries {
     private val summaries = mutableMapOf<EntityRef, EntitySummary>()
     private val parents = mutableMapOf<Uuid, Uuid?>()
 
@@ -230,6 +310,14 @@ class FakeWorld :
     }
 
     override fun summary(ref: EntityRef): EntitySummary? = summaries[ref]
+
+    /** How many batch reads [summaries] served; a list must make one. */
+    var batchReads = 0
+
+    override fun summaries(refs: Collection<EntityRef>): Map<EntityRef, EntitySummary> {
+        batchReads++
+        return refs.mapNotNull { ref -> summaries[ref]?.let { ref to it } }.toMap()
+    }
 
     fun rename(
         ref: EntityRef,
@@ -330,7 +418,8 @@ class World {
     val texts = FakeTexts()
     val sync = SyncMentions(links, entities, transactions, FixedClock)
     val renamed = MentionsRenamed(links, entities, texts, transactions)
-    val removeEntityLinks = RemoveEntityLinks(links, texts, transactions, changed, membership)
+    val relationEnds = RecordingRelationEndsChanged()
+    val removeEntityLinks = RemoveEntityLinks(links, texts, transactions, changed, membership, relationEnds)
     val mentionedIn = MentionedIn(links, entities)
     val linkCounts = LinkCounts(links, entities)
     val addPcFrequents = AddPcFrequents(links, entities, transactions, FixedClock, changed)
@@ -342,4 +431,13 @@ class World {
     val classesOf = ClassesOf(links, entities)
     val classHolders = ClassHolders(links, entities)
     val knowledgeSources = KnowledgeSourcesOf(links)
+    val freeRelations = FakeFreeRelations(links)
+    val createFreeRelation = CreateFreeRelation(freeRelations, entities, transactions, FixedClock, relationEnds)
+    val updateFreeRelation = UpdateFreeRelation(freeRelations, entities, transactions, FixedClock, relationEnds)
+    val getFreeRelation = GetFreeRelation(freeRelations, entities)
+    val deleteFreeRelation = DeleteFreeRelation(freeRelations, transactions, relationEnds)
+    val listFreeRelations = ListFreeRelations(freeRelations, entities, entities)
+    val labelSuggestions = LabelSuggestions(freeRelations)
+    val categorySuggestions = CategorySuggestions(freeRelations)
+    val freeRelationLabels = FreeRelationLabels(freeRelations)
 }
