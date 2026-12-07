@@ -1,12 +1,12 @@
 ---
 id: "010"
 slug: relations-section
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-034]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/010-relations-section
 owner_session: m1a
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-07) # human approval is required before status: approved
 ---
 
 # Spec 010 — Relations section: typed links next to free relations, and relations in search
@@ -209,9 +209,10 @@ what exists only in the interface, plus one short journey.
 
 ## 9. Open questions
 
-- [ ] None from the agent; the owner confirms or strikes the **New** assumptions before approving.
+- [x] None. The owner accepted the **New** assumptions of §8 as written (2026-12-07).
 
 ## 10. Changelog
 
 - 2026-12-07 — created (draft) from the owner's answers to doc 39 and its follow-up in the chat (S1-A, S2-A, two
   specs)
+- 2026-12-07 — approved by the owner, with the **New** assumptions of §8 as written
