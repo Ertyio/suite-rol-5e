@@ -3,6 +3,7 @@ package io.github.ertyio.suiterol.rest
 
 import io.github.ertyio.suiterol.features.links.application.DuplicateRelation
 import io.github.ertyio.suiterol.features.links.application.FreeRelationNotFound
+import io.github.ertyio.suiterol.features.links.application.NoInverseLabel
 import io.github.ertyio.suiterol.features.links.application.SameEntity
 import io.github.ertyio.suiterol.features.links.domain.FreeRelationFilter
 import io.github.ertyio.suiterol.features.links.domain.relationKey
@@ -34,6 +35,9 @@ internal fun StatusPagesConfig.freeRelationProblems() {
     }
     exception<SameEntity> { call, _ ->
         call.respondProblem(ProblemSlug.SAME_ENTITY, HttpStatusCode.BadRequest)
+    }
+    exception<NoInverseLabel> { call, _ ->
+        call.respondProblem(ProblemSlug.NO_INVERSE_LABEL, HttpStatusCode.BadRequest)
     }
     exception<DuplicateRelation> { call, cause ->
         call.respondProblem(

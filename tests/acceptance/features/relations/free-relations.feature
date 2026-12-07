@@ -106,7 +106,7 @@ Característica: Relaciones libres
     Cuando consulto las relaciones libres
     Entonces la respuesta tiene 3 elementos
 
-  @api @FR-002 @FR-012 @T05 @pending
+  @api @FR-002 @FR-012 @T05
   Escenario: Cambiar la lectura de una relación que choca con otra se rechaza
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
     Y que existe la relación libre de "PNJ: Varo" hacia "PNJ: Elira" con la etiqueta "hermano de"
@@ -211,7 +211,7 @@ Característica: Relaciones libres
     Y el campo "source.name" de la respuesta es "Elira"
     Y el campo "target.name" de la respuesta es "Varo"
 
-  @api @FR-012 @T05 @pending
+  @api @FR-012 @T05
   Escenario: Leer una relación desde el otro extremo
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
     Cuando leo desde el otro extremo la relación "hermana de"
@@ -220,7 +220,7 @@ Característica: Relaciones libres
     Y el campo "label" de la respuesta es "hermano de"
     Y el campo "inverseLabel" de la respuesta es "hermana de"
 
-  @api @FR-012 @T05 @pending
+  @api @FR-012 @T05
   Escenario: Sin etiqueta inversa no se cambia la lectura
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "rival de"
     Cuando leo desde el otro extremo la relación "rival de"
@@ -582,7 +582,7 @@ Característica: Relaciones libres
     Y abro el selector "Desde"
     Entonces el selector ofrece entidades con la insignia de PNJ, PJ, ubicación, organización, información y clase u oficio
 
-  @ui @FR-012 @T05 @pending
+  @ui @FR-012 @T05
   Escenario: Editar abre Enriquecer y permite leer la relación desde el otro extremo
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -600,7 +600,7 @@ Característica: Relaciones libres
     Entonces el diálogo muestra la parte "Enriquecer" plegada
     Y el diálogo no ofrece "Leer desde el otro extremo"
 
-  @ui @FR-020 @T05 @pending
+  @ui @FR-020 @T05
   Escenario: Una etiqueta parecida a otra entre los mismos avisa sin impedir guardar
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

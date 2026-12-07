@@ -4418,7 +4418,6 @@ export interface paths {
         /**
          * Edit a free relation. The body is a JSON object with any of `label`, `inverseLabel` (empty removes it),
          *     `categories`, `validity`, `draft`, `description` (empty removes it), `highlighted` and `invert: true`, which
-         *     swaps source and target and keeps both labels. An absent member is unchanged.
          */
         patch: {
             parameters: {
@@ -4447,13 +4446,13 @@ export interface paths {
                         "application/json": components["schemas"]["FreeRelationDto"];
                     };
                 };
-                /** @description `validation-failed`: a field is invalid. */
+                /** @description `no-inverse-label`: `invert` on a relation without inverse label. */
                 400: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
                     };
                 };
                 /** @description `not-found`: unknown campaign or relation. */

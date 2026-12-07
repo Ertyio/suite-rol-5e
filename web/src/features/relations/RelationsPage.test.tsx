@@ -93,7 +93,10 @@ function stubApi(initial: Relation[]): Stub {
     if (row && request.method === "PATCH") {
       const body = (await request.json()) as Record<string, unknown>;
       stub.writes.push({ method: "PATCH", path, body });
-      if (body.invert) [row.source, row.target] = [row.target, row.source];
+      if (body.invert) {
+        [row.source, row.target] = [row.target, row.source];
+        [row.label, row.inverseLabel] = [row.inverseLabel as string, row.label];
+      }
       if (typeof body.highlighted === "boolean") row.highlighted = body.highlighted;
       if (typeof body.label === "string") row.label = body.label;
       return Response.json(row);
@@ -493,7 +496,7 @@ describe("Relation dialog", () => {
     );
   });
 
-  it("'Invertir sentido' swaps the ends, keeps the labels and saves with invert", async () => {
+  it("'Leer desde el otro extremo' swaps the ends and the labels and saves with invert", async () => {
     const stub = stubApi([hermana]);
     open();
     const user = userEvent.setup();
@@ -501,13 +504,83 @@ describe("Relation dialog", () => {
     await user.click(within(element).getByRole("button", { name: /Desplegar/ }));
     await user.click(within(element).getByRole("button", { name: "Editar" }));
     const dialog = await screen.findByRole("dialog");
-    await user.click(await within(dialog).findByRole("button", { name: "Invertir sentido" }));
+    await user.click(
+      await within(dialog).findByRole("button", { name: "Leer desde el otro extremo" }),
+    );
     expect(within(dialog).getByRole("combobox", { name: "Desde" })).toHaveValue("Varo");
     expect(within(dialog).getByRole("combobox", { name: "Hacia" })).toHaveValue("Elira");
-    expect(within(dialog).getByLabelText(/^Etiqueta( \*)?$/)).toHaveValue("hermana de");
+    expect(within(dialog).getByLabelText(/^Etiqueta( \*)?$/)).toHaveValue("hermano de");
+    expect(within(dialog).getByLabelText("Etiqueta inversa")).toHaveValue("hermana de");
     await user.click(within(dialog).getByRole("button", { name: "Guardar" }));
-    await waitFor(() => expect(row("Varo — hermana de → Elira")).toBeDefined());
-    expect(stub.writes[0]!.body).toMatchObject({ label: "hermana de", invert: true });
+    await waitFor(() => expect(row("Varo — hermano de → Elira")).toBeDefined());
+    expect(stub.writes[0]!.body).toMatchObject({
+      label: "hermano de",
+      inverseLabel: "hermana de",
+      invert: true,
+    });
+  });
+
+  it("does not offer 'Leer desde el otro extremo' without an inverse label", async () => {
+    stubApi([relation({ id: "r1", inverseLabel: null })]);
+    open();
+    const user = userEvent.setup();
+    const element = await waitFor(() => row("Elira — hermana de → Varo")!);
+    await user.click(within(element).getByRole("button", { name: /Desplegar/ }));
+    await user.click(within(element).getByRole("button", { name: "Editar" }));
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByRole("button", { name: /Enriquecer/ });
+    expect(
+      within(dialog).queryByRole("button", { name: "Leer desde el otro extremo" }),
+    ).not.toBeInTheDocument();
+  });
+
+  async function warningFor(typed: string, existing: Relation[] = [hermana]) {
+    stubApi(existing);
+    open();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Nueva relación" }));
+    const dialog = await screen.findByRole("dialog");
+    await choose(user, dialog, "Desde", /Elira/);
+    await choose(user, dialog, "Hacia", /Varo/);
+    await user.type(within(dialog).getByLabelText(/^Etiqueta( \*)?$/), typed);
+    return dialog;
+  }
+
+  it.each(["Hermana", "hermana de mi madre"])(
+    "warns, without blocking, that '%s' is similar to an existing label (FR-020)",
+    async (typed) => {
+      const dialog = await warningFor(typed);
+      expect(
+        await within(dialog).findByText("Ya existe «hermana de» entre Elira y Varo"),
+      ).toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "Guardar" })).toBeEnabled();
+    },
+  );
+
+  it("gives no similar-label warning for an equal label ignoring case, or another pair of words", async () => {
+    const equal = await warningFor("HERMANA DE");
+    await waitFor(() =>
+      expect(within(equal).getByLabelText(/^Etiqueta/)).toHaveValue("HERMANA DE"),
+    );
+    expect(within(equal).queryByTestId("similar-label-warning")).not.toBeInTheDocument();
+    await userEvent.setup().clear(within(equal).getByLabelText(/^Etiqueta( \*)?$/));
+    await userEvent.setup().type(within(equal).getByLabelText(/^Etiqueta( \*)?$/), "rival de");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(within(equal).queryByTestId("similar-label-warning")).not.toBeInTheDocument();
+  });
+
+  it("does not compare the relation being edited with itself", async () => {
+    stubApi([hermana]);
+    open();
+    const user = userEvent.setup();
+    const element = await waitFor(() => row("Elira — hermana de → Varo")!);
+    await user.click(within(element).getByRole("button", { name: /Desplegar/ }));
+    await user.click(within(element).getByRole("button", { name: "Editar" }));
+    const dialog = await screen.findByRole("dialog");
+    const input = await within(dialog).findByLabelText(/^Etiqueta( \*)?$/);
+    await user.type(input, " mayor");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(within(dialog).queryByTestId("similar-label-warning")).not.toBeInTheDocument();
   });
 
   it("offers the typed link, and accepting it closes the dialog without a free relation", async () => {

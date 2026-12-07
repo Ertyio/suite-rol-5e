@@ -2,11 +2,12 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
-// @T04 @ui scenarios of spec 009, run on the production build:
+// @T04 and @T05 @ui scenarios of spec 009, run on the production build:
 // - relations/free-relations.feature: every `@ui` scenario (FR-006 to FR-017, FR-019, NFR-006)
 // - deletion/deletion.feature "El diálogo de eliminar muestra las relaciones libres" (FR-019)
 // - journeys/free-relations.feature "Crear la relación entre Elira y Varo con su inversa, filtrar por Varo y
 //   leerla desde él"
+// - search/search.feature "El resultado separa las etiquetas" (FR-018, @T05)
 // Every test creates its own campaign with a unique name. The preconditions ("existen los PNJs ...") go through
 // the API; the journey creates its PNJs through the interface.
 
@@ -72,11 +73,12 @@ async function openSection(page: Page, campaignId: string, search = "") {
 /** Opens a selector (`Entidad`, `Desde`...) and picks the option that starts with `name`. */
 async function pick(page: Page, scope: Page | Locator, field: string, name: string) {
   await scope.getByRole("combobox", { name: field, exact: true }).click();
-  await page
+  const option = page
     .getByRole("option")
     .filter({ hasText: new RegExp(`^${name}`) })
-    .first()
-    .click();
+    .first();
+  await expect(option).toBeVisible();
+  await option.click();
 }
 
 async function openNewDialog(page: Page) {
@@ -258,7 +260,7 @@ test("the ends of the dialog admit the six types of entity (FR-011)", async ({ p
   }
 });
 
-test("editing opens 'Enriquecer' and lets the direction be inverted (FR-012)", async ({
+test("editing opens 'Enriquecer' and reads the relation from the other end (FR-012)", async ({
   page,
   request,
 }) => {
@@ -274,15 +276,56 @@ test("editing opens 'Enriquecer' and lets the direction be inverted (FR-012)", a
   await expect(dialog.getByRole("combobox", { name: "Desde", exact: true })).toBeDisabled();
   await expect(dialog.getByRole("combobox", { name: "Hacia", exact: true })).toBeDisabled();
 
-  await dialog.getByRole("button", { name: "Invertir sentido" }).click();
+  await dialog.getByRole("button", { name: "Leer desde el otro extremo" }).click();
   await dialog.getByRole("button", { name: "Guardar" }).click();
-  await expect(row(page, "Varo — hermana de → Elira")).toBeVisible();
+  await expect(row(page, "Varo — hermano de → Elira")).toBeVisible();
+  // The edited row stays unfolded, so its detail is already there.
+  const swapped = row(page, "Varo — hermano de → Elira");
+  await expect(swapped).toContainText("Desde Elira: hermana de");
 
   await unfold(page, "Varo — teme a → Elira");
   await row(page, "Varo — teme a → Elira").getByRole("button", { name: "Editar" }).click();
-  await expect(
-    page.getByRole("dialog").getByRole("button", { name: /Enriquecer/ }),
-  ).toHaveAttribute("aria-expanded", "false");
+  const second = page.getByRole("dialog");
+  await expect(second.getByRole("button", { name: /Enriquecer/ })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await expect(second.getByRole("button", { name: "Leer desde el otro extremo" })).toHaveCount(0);
+});
+
+test("a similar label between the same two warns without preventing saving (FR-020)", async ({
+  page,
+  request,
+}) => {
+  const { campaignId, elira, varo } = await world(request);
+  await relate(request, campaignId, elira, varo, "hermana de", { inverseLabel: "hermano de" });
+
+  await openSection(page, campaignId);
+  const dialog = await openNewDialog(page);
+  await pick(page, dialog, "Desde", "Elira");
+  await dialog.getByLabel(/^Etiqueta$|^Etiqueta \*$/).fill("Hermana");
+  await pick(page, dialog, "Hacia", "Varo");
+  const warning = dialog.getByTestId("similar-label-warning");
+  await expect(warning).toHaveText("Ya existe «hermana de» entre Elira y Varo");
+
+  await pick(page, dialog, "Desde", "Varo");
+  await dialog.getByLabel(/^Etiqueta$|^Etiqueta \*$/).fill("hermano");
+  await pick(page, dialog, "Hacia", "Elira");
+  await expect(warning).toHaveText("Ya existe «hermano de» entre Varo y Elira");
+
+  await dialog.getByLabel(/^Etiqueta$|^Etiqueta \*$/).fill("rival de");
+  await expect(warning).toHaveCount(0);
+
+  await dialog.getByLabel(/^Etiqueta$|^Etiqueta \*$/).fill("hermano");
+  await expect(warning).toBeVisible();
+  await dialog.getByRole("button", { name: "Guardar" }).click();
+  await expect(row(page, "Varo — hermano → Elira")).toBeVisible();
+
+  await unfold(page, "Varo — hermano → Elira");
+  await row(page, "Varo — hermano → Elira").getByRole("button", { name: "Editar" }).click();
+  await expect(page.getByRole("dialog").getByTestId("similar-label-warning")).toHaveText(
+    "Ya existe «hermano de» entre Varo y Elira",
+  );
 });
 
 test("the star highlights the relation at once (FR-013)", async ({ page, request }) => {

@@ -113,6 +113,7 @@ object ProblemSlug {
     const val NO_COMMON_KNOWLEDGE = "no-common-knowledge"
     const val SAME_ENTITY = "same-entity"
     const val DUPLICATE_RELATION = "duplicate-relation"
+    const val NO_INVERSE_LABEL = "no-inverse-label"
 }
 
 private suspend fun ApplicationCall.respondValidationFailed(errors: JsonElement) =

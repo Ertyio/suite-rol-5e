@@ -322,12 +322,12 @@ private class SearchReindexer(
     }
 }
 
-/** The document with the field `relations`: one line per label of a free relation, when there are any (FR-018). */
+/** The document with the field `relations`: the labels of the free relations joined with " | " (FR-018). */
 private fun SearchDocument.withRelations(labels: List<String>): SearchDocument =
     if (labels.isEmpty()) {
         this
     } else {
-        copy(fields = fields + SearchField("relations", labels.joinToString("\n"), secret = false))
+        copy(fields = fields + SearchField("relations", labels.joinToString(" | "), secret = false))
     }
 
 /** The frequented locations of an NPC and every location containing them, each once, as search text (FR-031). */

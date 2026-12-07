@@ -10,6 +10,7 @@ import io.github.ertyio.suiterol.features.links.application.EntityNotFound
 import io.github.ertyio.suiterol.features.links.application.FreeRelationNotFound
 import io.github.ertyio.suiterol.features.links.application.FreeRelationPatch
 import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
+import io.github.ertyio.suiterol.features.links.application.NoInverseLabel
 import io.github.ertyio.suiterol.features.links.application.SameEntity
 import io.github.ertyio.suiterol.features.links.application.UpdateFreeRelation
 import io.github.ertyio.suiterol.features.links.domain.FreeRelationFilter
@@ -210,20 +211,27 @@ class FreeRelationUseCasesTest {
     }
 
     @Test
-    fun `invert swaps the ends and keeps both labels`() {
+    fun `invert reads the relation from the other end`() {
         val relation = create(inverse = "hermano de").relation
         val inverted = world.updateFreeRelation(relation.id, FreeRelationPatch(invert = true)).relation
         assertEquals(npc(varo), inverted.source)
         assertEquals(npc(elira), inverted.target)
-        assertEquals("hermana de", inverted.label)
-        assertEquals("hermano de", inverted.inverseLabel)
+        assertEquals("hermano de", inverted.label)
+        assertEquals("hermana de", inverted.inverseLabel)
         assertEquals(relation.id, inverted.id)
     }
 
     @Test
-    fun `inverting into an existing relation is a duplicate`() {
+    fun `invert without an inverse label is refused and changes nothing`() {
         val relation = create().relation
-        create(source = varo, target = elira, label = "Hermana DE")
+        assertFailsWith<NoInverseLabel> { world.updateFreeRelation(relation.id, FreeRelationPatch(invert = true)) }
+        assertEquals(npc(elira), world.getFreeRelation(relation.id).relation.source)
+    }
+
+    @Test
+    fun `inverting into an existing relation is a duplicate`() {
+        val relation = create(inverse = "hermano de").relation
+        create(source = varo, target = elira, label = "Hermano DE")
         assertFailsWith<DuplicateRelation> { world.updateFreeRelation(relation.id, FreeRelationPatch(invert = true)) }
         assertEquals(npc(elira), world.getFreeRelation(relation.id).relation.source)
     }
@@ -243,7 +251,7 @@ class FreeRelationUseCasesTest {
 
     @Test
     fun `an edit reports both ends, also when inverted`() {
-        val relation = create().relation
+        val relation = create(inverse = "hermano de").relation
         world.relationEnds.entities.clear()
         world.updateFreeRelation(relation.id, FreeRelationPatch(invert = true))
         assertEquals(setOf(npc(elira), npc(varo)), world.relationEnds.entities.toSet())
