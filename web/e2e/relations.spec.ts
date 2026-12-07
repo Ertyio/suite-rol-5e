@@ -466,6 +466,7 @@ test("the section works with the keyboard alone (NFR-006)", async ({ page, reque
   const entity = page.getByRole("combobox", { name: "Entidad", exact: true });
   await entity.focus();
   await page.keyboard.type("Varo");
+  await expect(page.getByRole("option", { name: /Varo/ }).first()).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(new RegExp(`entity=${varo}`));
@@ -509,12 +510,17 @@ test("the section works with the keyboard alone (NFR-006)", async ({ page, reque
   await label.fill("miembro de");
   const from = dialog.getByRole("combobox", { name: "Desde", exact: true });
   await from.focus();
+  // FR-009: with the "Varo" filter the dialog starts with Varo in "Desde"; replace it.
+  await expect(from).toHaveValue(/Varo/);
+  await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type("Elira");
+  await expect(page.getByRole("option", { name: /Elira/ }).first()).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   const to = dialog.getByRole("combobox", { name: "Hacia", exact: true });
   await to.focus();
   await page.keyboard.type("Gremio");
+  await expect(page.getByRole("option", { name: /Gremio/ }).first()).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   const accept = dialog.getByRole("button", { name: "Añadir en la ficha" });
