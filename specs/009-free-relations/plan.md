@@ -1,6 +1,6 @@
 ---
 spec: "009"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 009 Free relations
