@@ -895,18 +895,27 @@ Característica: Búsqueda directa
     Entonces los resultados incluyen a "El faro lleva años apagado"
     Y los resultados incluyen a "Puerto Gris"
 
-  @spec-009 @api @FR-018 @T03
-  Escenario: Invertir una relación actualiza la búsqueda
+  @spec-009 @api @FR-018 @FR-012 @T05 @pending
+  Escenario: Leer una relación desde el otro extremo no cambia la búsqueda
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
-    Cuando invierto el sentido de la relación "hermana de"
+    Cuando leo desde el otro extremo la relación "hermana de"
     Y busco "hermana"
-    Entonces los resultados incluyen a "Varo"
-    Y los resultados no incluyen a "Elira"
-    Cuando busco "hermano"
     Entonces los resultados incluyen a "Elira"
     Y los resultados no incluyen a "Varo"
+    Cuando busco "hermano"
+    Entonces los resultados incluyen a "Varo"
+    Y los resultados no incluyen a "Elira"
+
+  @spec-009 @ui @FR-018 @T05 @pending
+  Escenario: El resultado separa las etiquetas
+    Dado que abro la página de inicio
+    Cuando creo la campaña "La Costa Rota" desde la lista de campañas
+    Y abro la campaña "La Costa Rota"
+    Y existen los PNJs "Elira" y "Varo" con las relaciones "rival de" y "hermana de" de "Elira" hacia "Varo"
+    Y busco "de" en la búsqueda general
+    Entonces el resultado "Elira" muestra el campo "relaciones" con "rival de | hermana de"
 
   @spec-009 @api @FR-018 @T03
   Escenario: Editar o eliminar una relación actualiza la búsqueda de ambos extremos

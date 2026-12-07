@@ -106,11 +106,11 @@ Característica: Relaciones libres
     Cuando consulto las relaciones libres
     Entonces la respuesta tiene 3 elementos
 
-  @api @FR-002 @T03
-  Escenario: Invertir una relación que choca con otra se rechaza
-    Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "rival de"
-    Y que existe la relación libre de "PNJ: Varo" hacia "PNJ: Elira" con la etiqueta "rival de"
-    Cuando invierto el sentido de la relación "rival de"
+  @api @FR-002 @FR-012 @T05 @pending
+  Escenario: Cambiar la lectura de una relación que choca con otra se rechaza
+    Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
+    Y que existe la relación libre de "PNJ: Varo" hacia "PNJ: Elira" con la etiqueta "hermano de"
+    Cuando leo desde el otro extremo la relación "hermana de"
     Entonces la respuesta tiene el estado 409
     Y el problema es "duplicate-relation"
 
@@ -211,14 +211,21 @@ Característica: Relaciones libres
     Y el campo "source.name" de la respuesta es "Elira"
     Y el campo "target.name" de la respuesta es "Varo"
 
-  @api @FR-012 @T03
-  Escenario: Invertir el sentido de una relación
+  @api @FR-012 @T05 @pending
+  Escenario: Leer una relación desde el otro extremo
     Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
-    Cuando invierto el sentido de la relación "hermana de"
+    Cuando leo desde el otro extremo la relación "hermana de"
     Entonces la respuesta tiene el estado 200
-    Y la relación "hermana de" de la respuesta va de "PNJ: Varo" hacia "PNJ: Elira"
-    Y el campo "label" de la respuesta es "hermana de"
-    Y el campo "inverseLabel" de la respuesta es "hermano de"
+    Y la relación "hermano de" de la respuesta va de "PNJ: Varo" hacia "PNJ: Elira"
+    Y el campo "label" de la respuesta es "hermano de"
+    Y el campo "inverseLabel" de la respuesta es "hermana de"
+
+  @api @FR-012 @T05 @pending
+  Escenario: Sin etiqueta inversa no se cambia la lectura
+    Dado que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "rival de"
+    Cuando leo desde el otro extremo la relación "rival de"
+    Entonces la respuesta tiene el estado 400
+    Y el problema es "no-inverse-label"
 
   @api @FR-012 @T03
   Escenario: Una relación o una entidad de filtro desconocidas dan 404
@@ -575,8 +582,8 @@ Característica: Relaciones libres
     Y abro el selector "Desde"
     Entonces el selector ofrece entidades con la insignia de PNJ, PJ, ubicación, organización, información y clase u oficio
 
-  @ui @FR-012 @T04
-  Escenario: Editar abre Enriquecer y permite invertir el sentido
+  @ui @FR-012 @T05 @pending
+  Escenario: Editar abre Enriquecer y permite leer la relación desde el otro extremo
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
     Y abro la campaña "La Costa Rota"
@@ -586,10 +593,31 @@ Característica: Relaciones libres
     Y despliego la fila "Elira — hermana de → Varo" y pulso "Editar"
     Entonces el diálogo muestra la parte "Enriquecer" abierta con la etiqueta inversa "hermano de"
     Y los extremos "Desde" y "Hacia" no se pueden cambiar
-    Cuando pulso "Invertir sentido" y guardo el diálogo
-    Entonces veo la fila "Varo — hermana de → Elira"
+    Cuando pulso "Leer desde el otro extremo" y guardo el diálogo
+    Entonces veo la fila "Varo — hermano de → Elira"
+    Y despliego la fila "Varo — hermano de → Elira" y veo "Desde Elira: hermana de"
     Cuando despliego la fila "Varo — teme a → Elira" y pulso "Editar"
     Entonces el diálogo muestra la parte "Enriquecer" plegada
+    Y el diálogo no ofrece "Leer desde el otro extremo"
+
+  @ui @FR-020 @T05 @pending
+  Escenario: Una etiqueta parecida a otra entre los mismos avisa sin impedir guardar
+    Dado que abro la página de inicio
+    Cuando creo la campaña "La Costa Rota" desde la lista de campañas
+    Y abro la campaña "La Costa Rota"
+    Y existen los PNJs "Elira" y "Varo" y la relación "hermana de" de "Elira" hacia "Varo" con la inversa "hermano de"
+    Y voy a la sección "Relaciones"
+    Y pulso "Nueva relación"
+    Y elijo "Elira" en "Desde", escribo "Hermana" en "Etiqueta" y elijo "Varo" en "Hacia"
+    Entonces veo el aviso "Ya existe «hermana de» entre Elira y Varo"
+    Cuando elijo "Varo" en "Desde", escribo "hermano" en "Etiqueta" y elijo "Elira" en "Hacia"
+    Entonces veo el aviso "Ya existe «hermano de» entre Varo y Elira"
+    Cuando escribo "rival de" en "Etiqueta"
+    Entonces no veo ningún aviso de etiqueta parecida
+    Cuando escribo "hermano" en "Etiqueta" y guardo el diálogo
+    Entonces veo la fila "Varo — hermano → Elira"
+    Cuando despliego la fila "Varo — hermano → Elira" y pulso "Editar"
+    Entonces veo el aviso "Ya existe «hermano de» entre Varo y Elira"
 
   @ui @FR-013 @T04
   Escenario: La estrella destaca la relación al momento

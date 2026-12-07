@@ -94,6 +94,8 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 - Categories with meaning or inferences (for instance genealogy), and managing categories (renaming or deleting a
   category across relations).
 - Relations between more than two entities; who knows a relation (ADR-0015).
+- Showing typed links in the "Relaciones" section, typed kinds as basic categories, and enriching a typed link
+  with a label, a description or categories: product discussion before spec 010 (owner, manual test 2026-12-07).
 - `@` mentions and search in the description (Q03-A).
 - Export and import of free relations (`portability`).
 - Free relations of images (spec `campaign-images` adds the type if it needs it).
@@ -139,7 +141,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | ID | Requirement (EARS) | Story |
 |----|--------------------|-------|
 | FR-011 | "Nueva relación" shall open a dialog with "Desde" (entity), "Etiqueta" and "Hacia" (entity), and a folded part "Enriquecer" with the inverse label, the categories, the validity, the draft mark and the description. Saving needs only the two ends and the label. | US-018-1, -5 |
-| FR-012 | "Editar" shall open the same dialog with the relation's values. The ends cannot be changed: the dialog has "Invertir sentido", which swaps source and target and keeps the labels. The folded part opens by itself when the relation has an optional value. | US-018-3 (assumption 4) |
+| FR-012 | "Editar" shall open the same dialog with the relation's values. The ends cannot be changed. When the relation has an inverse label, the dialog has "Leer desde el otro extremo", which swaps source and target and also swaps the label and the inverse label, so the relation means the same and only its main reading changes ("Elira — hermana de → Varo" becomes "Varo — hermano de → Elira", with the inverse "hermana de"). Without an inverse label the action is not offered. The duplicate rule of FR-002 applies to the result. A relation created the wrong way round is deleted and created again. The folded part opens by itself when the relation has an optional value. | US-018-3 (assumption 4; owner, manual test 2026-12-07) |
 | FR-013 | The star in a row's header shall highlight the relation or remove its highlight, at once. | US-018-8 (N4, M03-A) |
 | FR-014 | "×" shall ask for confirmation in a small dialog that shows the relation as in its header, and then delete it. | US-018-3 |
 
@@ -150,12 +152,13 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | FR-015 | While the game master types in "Etiqueta" or in the inverse label, the system shall suggest the labels and inverse labels used in the campaign that contain the typed text (ignoring case and accents), most used first. Each suggestion shows the inverse it was used with as a hint ("hermana de ↔ hermano de"). Choosing a suggestion fills only that field. | US-018-4 (Q04-B, M04-A) |
 | FR-016 | The categories field shall suggest the twelve categories "parentesco", "amistad", "íntima", "profesional", "comercial", "política", "militar", "jerárquica", "ideológica o religiosa", "deuda u obligación", "enemistad" and "rivalidad", then those the campaign uses that are not among them, alphabetically, and accept any typed text. A typed category that equals an existing one, ignoring case and accents, uses the existing one. | US-018-4 (N2-A) |
 | FR-017 | When the label equals, ignoring case and accents, the name of a typed link that the two ends admit ("miembro de": NPC or PC to organization; "frecuenta": NPC to location; "conoce": PC to location; "opera en": organization to location), the dialog shall show a hint: "Ya existe esta relación en las fichas: ¿añadir a Elira como miembro de Gremio?" with a button that creates the typed link instead and closes the dialog. The game master can ignore the hint and save the free relation. | US-018-9 (N3-A, assumption **New**) |
+| FR-020 | While the dialog has both ends and a label, when a relation between the same two entities, as read from "Desde", has a text that contains the label or is contained in it, ignoring case and accents, and is not equal to it, the dialog shall show a warning that does not prevent saving: "Ya existe «hermana de» entre Elira y Varo". The relation being edited is not compared with itself. | (owner, manual test 2026-12-07) |
 
 ### Search (doc 34 assumption 7)
 
 | ID | Requirement (EARS) | Story |
 |----|--------------------|-------|
-| FR-018 | General search shall find an entity by the labels of its free relations as read from that entity: its source by the label; its target by the inverse label, or by the label when there is none. The other end's name is not indexed with them. Creating, editing, inverting or deleting a relation updates the search documents of both ends in the same transaction. A free relation is not a search result by itself. | (assumption 7) |
+| FR-018 | General search shall find an entity by the labels of its free relations as read from that entity: its source by the label; its target by the inverse label, or by the label when there is none. The other end's name is not indexed with them. A search result shows the matching labels separated by " \| " ("rival de \| hermana de"). Creating, editing, inverting or deleting a relation updates the search documents of both ends in the same transaction. A free relation is not a search result by itself. | (assumption 7) |
 
 ### Deletion (spec 007; doc 34 assumption 5)
 
@@ -196,13 +199,14 @@ in Cucumber-JVM and `@ui` scenarios in Playwright, with the rule of spec 004: ev
 | FR-005, FR-010 | "Las destacadas van primero y las pasadas al final" |
 | FR-006, FR-007 | `@ui` "La sección Relaciones muestra cada relación con sus marcas" |
 | FR-008, FR-009 | "Filtrar por una entidad lee las relaciones desde ella"; "Filtrar por dos entidades"; "Filtrar por categoría y por vigencia"; `@ui` "El filtro se conserva al volver atrás"; `@ui` "Nueva relación empieza en la entidad filtrada" |
-| FR-011, FR-012 | "Editar una relación"; "Invertir el sentido de una relación"; `@ui` "El diálogo pide solo los extremos y la etiqueta" |
+| FR-011, FR-012 | "Editar una relación"; "Leer una relación desde el otro extremo"; "Sin etiqueta inversa no se cambia la lectura"; `@ui` "El diálogo pide solo los extremos y la etiqueta" |
+| FR-020 | `@ui` "Una etiqueta parecida a otra entre los mismos avisa sin impedir guardar" |
 | FR-013 | "Destacar una relación"; "Quitar el destacado" |
 | FR-014 | "Eliminar una relación libre" |
 | FR-015 | "Se sugieren las etiquetas ya usadas sin rellenar la inversa" |
 | FR-016 | "Se sugieren las categorías"; "Una categoría escrita igual que otra usa la existente" |
 | FR-017 | `@ui` "Escribir miembro de entre un PNJ y una organización ofrece la relación de la ficha"; "Ignorar la sugerencia guarda la relación libre" |
-| FR-018 | "Buscar una entidad por la etiqueta de su relación"; "Invertir una relación actualiza la búsqueda" |
+| FR-018 | "Buscar una entidad por la etiqueta de su relación"; "Leer una relación desde el otro extremo no cambia la búsqueda"; `@ui` "El resultado separa las etiquetas" |
 | FR-019 | "Eliminar una entidad elimina sus relaciones libres"; "El resumen cuenta las relaciones libres" |
 | Journey | `@ui` "Crear la relación entre Elira y Varo con su inversa, filtrar por Varo y leerla desde él" |
 | NFR-001-NFR-003, NFR-005 | Architecture tests, unit tests, migration test, OpenAPI drift check |
@@ -249,6 +253,8 @@ From docs 34 and 37 (accepted):
   en", only in the direction the typed link has. "Dentro de" between locations is left out because a location has
   one parent and the hint would replace it (FR-017). *Confirmed by the owner, 2026-12-07.*
 - The text of the hint and the empty-state texts are the agent's (FR-010, FR-017).
+- **New:** the action is called "Leer desde el otro extremo"; the warning text of FR-020 is the agent's; FR-020
+  compares with the texts as read from "Desde" (FR-012, FR-020).
 - Performance targets: 300 ms for listing 1,000 relations, 100 ms for suggestions with 300 labels (NFR-004).
   *Confirmed by the owner, 2026-12-07.*
 - Free relations do not count in the campaign contents of the campaign list. *Confirmed by the owner, 2026-12-07.*
@@ -265,3 +271,6 @@ From docs 34 and 37 (accepted):
 - 2026-12-07 — approved by the owner, with the other **New** assumptions of §8 as written
 - 2026-12-07 — FR-018 clarified while planning (owner): only the label as read from each end is indexed, not the
   other end's name, as accepted assumption 7 says
+- 2026-12-07 — after the owner's manual test: FR-012 "Leer desde el otro extremo" swaps the labels too (meaning
+  kept); new FR-020 (warning for a similar label between the same two entities); FR-018 separator " | "; the
+  unification with typed links goes to a product discussion before spec 010

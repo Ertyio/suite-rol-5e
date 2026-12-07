@@ -111,3 +111,23 @@ status: in-progress      # draft | approved | in-progress | done
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
   - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-009` scenario
 - **Status:** done
+
+## T05 — Changes after the manual test: reading from the other end, similar labels, search separator
+
+- **Branch / worktree:** `task/009-free-relations/05-manual-test-changes` (create with `scripts/branch.sh task 009-free-relations 05-manual-test-changes`)
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** T04
+- **Read first:** spec 009 FR-002, FR-012, FR-018, FR-020, §8, §10 (last entry); plan 009 §2.2, §8 (rows FR-012, FR-018, FR-020), §9; `features/links/` (`UpdateFreeRelation`, its tests); `adapters/rest/src/main/kotlin/io/github/ertyio/suiterol/rest/FreeRelationRoutes.kt`, `ProblemDetail.kt`; `apps/api/src/main/kotlin/io/github/ertyio/suiterol/api/Composition.kt` (the search decorator); `web/src/features/relations/`; `web/e2e/relations.spec.ts`; `tests/acceptance/src/test/kotlin/` (the free-relation steps); the `@T05` scenarios of `tests/acceptance/features/relations/free-relations.feature` and `tests/acceptance/features/search/search.feature`
+- **Scope:**
+  - `invert` (FR-012): swaps the ends and the label with the inverse label; without an inverse label 400 `no-inverse-label`; duplicate rule on the result; both ends reindexed; unit tests updated (no test deleted or weakened: tests of the old behaviour are rewritten for the new one)
+  - The `relations` search field joins the labels with " | " (FR-018)
+  - Web: the dialog action "Leer desde el otro extremo", offered only with an inverse label (FR-012); the FR-020 warning in create and edit, read from "Desde", not blocking, not comparing a relation with itself
+  - Steps: the step "leo desde el otro extremo la relación …" and the `@ui` steps; Vitest tests (the action, the warning: contains, contained, equal ignoring case is not warned here, other pair, itself); Playwright specs for the `@ui` `@T05` scenarios; remove `@pending` from every `@T05` scenario of spec 009
+- **Out of scope:** typed links in the section (product discussion before spec 010); other changes.
+- **Allowed files:**
+  - `features/links/src/`, `features/search/src/`, `adapters/rest/src/`, `apps/api/src/`, `openapi/openapi.json`, `web/src/api/schema.d.ts`
+  - `web/src/`, `web/e2e/`
+  - `tests/acceptance/src/test/kotlin/`, `tests/acceptance/features/relations/free-relations.feature`, `tests/acceptance/features/search/search.feature`
+- **Done when:**
+  - [ ] `scripts/test.sh features/links`, `scripts/test.sh apps/api`, `scripts/test.sh web`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T05` scenario of spec 009 is `@pending`
+- **Status:** todo
