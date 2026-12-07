@@ -97,7 +97,7 @@ status: in-progress            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh features/search`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh web`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T03` scenario is `@pending`
   - [ ] The report lists the local medians of the performance test and every rewritten spec 009 test
-- **Status:** in-progress
+- **Status:** done
 
 ## T04 — Web: typed chips, filters, typed links in the dialog, relations in search, journey
 
@@ -119,4 +119,4 @@ status: in-progress            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
   - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-010` scenario
-- **Status:** todo
+- **Status:** in-progress
