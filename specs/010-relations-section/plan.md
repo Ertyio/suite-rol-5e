@@ -1,6 +1,6 @@
 ---
 spec: "010"
-status: draft            # draft | approved | superseded
+status: approved            # draft | approved | superseded
 ---
 
 # Plan — Spec 010 Relations section

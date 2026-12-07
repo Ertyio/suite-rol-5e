@@ -1,6 +1,6 @@
 ---
 spec: "010"
-status: draft            # draft | approved | in-progress | done
+status: in-progress            # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 010 Relations section
@@ -49,7 +49,7 @@ status: draft            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh features/locations`, `scripts/test.sh features/search`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0 (earlier scenarios unchanged and passing)
   - [ ] The report lists every typed-link writer and the port it calls, and every placeholder wiring outside the features and the persistence adapter
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** in-progress   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Feature files and Cucumber step definitions
 
@@ -71,7 +71,7 @@ status: draft            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh acceptance` exits 0 (new and rewritten scenarios are pending; the others still run)
   - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on missing endpoints or fields (say so in the report)
-- **Status:** todo
+- **Status:** in-progress
 
 ## T03 — Backend wiring: relation index, rows and search routes, performance
 

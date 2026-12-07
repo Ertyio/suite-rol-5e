@@ -1,7 +1,7 @@
 ---
 id: "010"
 slug: relations-section
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: in-progress      # draft | approved | in-progress | implemented | superseded
 stories: [US-034]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/010-relations-section
