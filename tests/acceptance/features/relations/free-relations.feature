@@ -468,7 +468,7 @@ Característica: Relaciones libres
 
   # --- Escenarios de interfaz (FR-006 a FR-017) ---
 
-  @ui @FR-006 @FR-007 @FR-010 @T04 @pending
+  @ui @FR-006 @FR-007 @FR-010 @T04
   Escenario: La sección Relaciones muestra cada relación con sus marcas
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -485,7 +485,7 @@ Característica: Relaciones libres
     Entonces veo "Desde Varo: hermano de"
     Y veo los botones "Editar" y "×"
 
-  @ui @FR-007 @FR-010 @T04 @pending
+  @ui @FR-007 @FR-010 @T04
   Escenario: La relación futura muestra su marca y el orden respeta la vigencia
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -495,7 +495,7 @@ Característica: Relaciones libres
     Entonces las filas están en este orden: "conoce a", "aliada de", "rival de"
     Y la fila "Elira — aliada de → Varo" muestra la marca "Futura"
 
-  @ui @FR-008 @T04 @pending
+  @ui @FR-008 @T04
   Escenario: Con el filtro de entidad cada fila se lee desde ella
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -512,7 +512,7 @@ Característica: Relaciones libres
     Y veo la fila "Elira → sirve a"
     Y veo la fila "teme a: Elira"
 
-  @ui @FR-008 @T04 @pending
+  @ui @FR-008 @T04
   Escenario: Los filtros dejan los textos de lista vacía
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -522,7 +522,7 @@ Característica: Relaciones libres
     Y filtro por la vigencia "Futura"
     Entonces veo el texto "Ninguna relación cumple el filtro"
 
-  @ui @FR-008 @T04 @pending
+  @ui @FR-008 @T04
   Escenario: El filtro se conserva al volver atrás
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -538,7 +538,7 @@ Característica: Relaciones libres
     Cuando abro la dirección de la sección con la entidad "Varo" y la vigencia "Pasada"
     Entonces el filtro de entidad es "Varo" y el de vigencia es "Pasada"
 
-  @ui @FR-009 @T04 @pending
+  @ui @FR-009 @T04
   Escenario: Nueva relación empieza en la entidad filtrada
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -549,7 +549,7 @@ Característica: Relaciones libres
     Y pulso "Nueva relación"
     Entonces el campo "Desde" del diálogo muestra "Varo"
 
-  @ui @FR-011 @T04 @pending
+  @ui @FR-011 @T04
   Escenario: El diálogo pide solo los extremos y la etiqueta
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -564,7 +564,7 @@ Característica: Relaciones libres
     Cuando guardo el diálogo
     Entonces veo la fila "Elira — hermana de → Varo"
 
-  @ui @FR-011 @T04 @pending
+  @ui @FR-011 @T04
   Escenario: Los extremos del diálogo admiten los seis tipos de entidad
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -575,7 +575,7 @@ Característica: Relaciones libres
     Y abro el selector "Desde"
     Entonces el selector ofrece entidades con la insignia de PNJ, PJ, ubicación, organización, información y clase u oficio
 
-  @ui @FR-012 @T04 @pending
+  @ui @FR-012 @T04
   Escenario: Editar abre Enriquecer y permite invertir el sentido
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -591,7 +591,7 @@ Característica: Relaciones libres
     Cuando despliego la fila "Varo — teme a → Elira" y pulso "Editar"
     Entonces el diálogo muestra la parte "Enriquecer" plegada
 
-  @ui @FR-013 @T04 @pending
+  @ui @FR-013 @T04
   Escenario: La estrella destaca la relación al momento
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -603,7 +603,7 @@ Característica: Relaciones libres
     Cuando pulso la estrella de la fila "Elira — rival de → Varo"
     Entonces la fila "Elira — rival de → Varo" ya no está destacada
 
-  @ui @FR-014 @T04 @pending
+  @ui @FR-014 @T04
   Escenario: La cruz pide confirmación antes de eliminar
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -618,7 +618,7 @@ Característica: Relaciones libres
     Y confirmo la eliminación
     Entonces veo el texto "Aún no hay relaciones libres"
 
-  @ui @FR-015 @T04 @pending
+  @ui @FR-015 @T04
   Escenario: Elegir una sugerencia rellena solo su campo
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -632,7 +632,7 @@ Característica: Relaciones libres
     Entonces el campo "Etiqueta" vale "hermana de"
     Y la etiqueta inversa de "Enriquecer" sigue vacía
 
-  @ui @FR-016 @T04 @pending
+  @ui @FR-016 @T04
   Escenario: El campo de categorías sugiere las doce y acepta cualquier texto
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -645,7 +645,7 @@ Característica: Relaciones libres
     Cuando escribo la categoría "Corsarios" y pulso Intro
     Entonces la categoría "Corsarios" queda añadida como chip
 
-  @ui @FR-017 @T04 @pending
+  @ui @FR-017 @T04
   Escenario: Escribir miembro de entre un PNJ y una organización ofrece la relación de la ficha
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -659,7 +659,7 @@ Característica: Relaciones libres
     Entonces el diálogo se cierra y la lista sigue sin relaciones libres
     Y la organización "Gremio" tiene a "Elira" como miembro
 
-  @ui @FR-017 @T04 @pending
+  @ui @FR-017 @T04
   Escenario: Solo se sugiere la relación de la ficha en el sentido y entre los tipos que admite
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -674,7 +674,7 @@ Característica: Relaciones libres
     Cuando elijo "Elira" en "Desde", escribo "frecuenta" en "Etiqueta" y elijo "Puerto Gris" en "Hacia"
     Entonces veo la sugerencia de la ficha para "frecuenta"
 
-  @ui @FR-017 @T04 @pending
+  @ui @FR-017 @T04
   Escenario: Ignorar la sugerencia permite guardar la relación libre
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -686,7 +686,7 @@ Característica: Relaciones libres
     Y guardo el diálogo sin aceptar la sugerencia
     Entonces veo la fila "Elira — miembro de → Gremio"
 
-  @ui @FR-019 @T04 @pending
+  @ui @FR-019 @T04
   Escenario: El diálogo de eliminar una entidad cuenta las relaciones libres
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -695,7 +695,7 @@ Característica: Relaciones libres
     Y abro la ficha del PNJ "Elira" y pulso "Eliminar"
     Entonces el diálogo de eliminar muestra "2 relaciones libres"
 
-  @ui @NFR-006 @T04 @pending
+  @ui @NFR-006 @T04
   Escenario: La sección se maneja solo con el teclado
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

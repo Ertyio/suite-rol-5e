@@ -271,4 +271,23 @@ describe("SearchOverlay", () => {
     const options = await findResults();
     expect(options[0]!).toHaveTextContent("Conocimiento común: tres golpes");
   });
+  it("names the field of a match in the labels of the free relations (spec 009 FR-018)", async () => {
+    stub([
+      {
+        type: "NPC",
+        id: "n1",
+        name: "Varo",
+        approximate: false,
+        matchedField: "relations",
+        fragment: [{ text: "hermano de", highlighted: true }],
+      },
+    ]);
+    const user = userEvent.setup();
+    renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "hermano");
+    const options = await findResults();
+    expect(options[0]!).toHaveTextContent("relaciones: hermano de");
+  });
 });

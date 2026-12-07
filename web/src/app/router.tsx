@@ -16,6 +16,8 @@ import { LocationsPage } from "../features/locations/LocationsPage";
 import { NpcsPage } from "../features/npcs/NpcsPage";
 import { OrganizationsPage } from "../features/organizations/OrganizationsPage";
 import { PlayerCharactersPage } from "../features/player-characters/PlayerCharactersPage";
+import { RelationsPage } from "../features/relations/RelationsPage";
+import { parseRelationsSearch } from "../features/relations/search";
 
 const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFoundPage });
 
@@ -75,6 +77,13 @@ const informationRoute = createRoute({
   component: InformationPage,
 });
 
+const relationsRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: "relations",
+  validateSearch: parseRelationsSearch,
+  component: RelationsPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   campaignRoute.addChildren([
@@ -85,6 +94,7 @@ const routeTree = rootRoute.addChildren([
     organizationsRoute,
     characterClassesRoute,
     informationRoute,
+    relationsRoute,
   ]),
 ]);
 
