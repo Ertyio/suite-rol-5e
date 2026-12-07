@@ -126,6 +126,16 @@ export function CampaignShell() {
             />
           )}
         />
+        <NavLink
+          label={t("shell.relations")}
+          renderRoot={(props) => (
+            <Link
+              {...props}
+              to="/campaigns/$campaignId/relations"
+              params={{ campaignId: data.id }}
+            />
+          )}
+        />
       </AppShell.Navbar>
       <AppShell.Main component="main">
         <Outlet />

@@ -539,7 +539,7 @@ Característica: Eliminar entidades
     Y busco "hermano"
     Entonces los resultados no incluyen a "Varo"
 
-  @spec-009 @ui @FR-019 @T04 @pending
+  @spec-009 @ui @FR-019 @T04
   Escenario: El diálogo de eliminar muestra las relaciones libres
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

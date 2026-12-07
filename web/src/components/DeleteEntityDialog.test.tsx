@@ -20,6 +20,7 @@ const noLinks = {
   operatesIn: 0,
   about: 0,
   highlights: 0,
+  freeRelations: 0,
 };
 
 /** A small server: an NPC with some links and a location with one location inside it. */
@@ -43,7 +44,7 @@ function stubApi(options: { failDelete?: boolean } = {}) {
     if (path === `${base}/npcs/${npcId}/deletion-impact`)
       return Response.json({
         name: "Elira",
-        links: { ...noLinks, frequents: 1 },
+        links: { ...noLinks, frequents: 1, freeRelations: 2 },
         mentionedIn: 2,
       });
     if (path === `${base}/locations/${portId}/deletion-impact`) {
@@ -59,7 +60,7 @@ function stubApi(options: { failDelete?: boolean } = {}) {
     if (path === `${base}/player-characters/${pcId}/deletion-impact`)
       return Response.json({
         name: "Kael",
-        links: { ...noLinks, memberships: 1 },
+        links: { ...noLinks, memberships: 1, freeRelations: 1 },
         mentionedIn: 0,
         commonKnowledgeCopies: 2,
       });
@@ -134,6 +135,28 @@ describe("DeleteEntityDialog", () => {
     expect(within(dialog).getByText("Las menciones quedarán como texto.")).toBeInTheDocument();
     expect(within(dialog).getByText("No se puede deshacer.")).toBeInTheDocument();
     expect(within(dialog).queryByText(/actitud/)).not.toBeInTheDocument();
+  });
+
+  it("counts the free relations of the entity, in the plural (spec 009 FR-019)", async () => {
+    stubApi();
+    open(`npcs/${npcId}`);
+    const dialog = await chooseDelete(userEvent.setup());
+    expect(await within(dialog).findByText("2 relaciones libres")).toBeInTheDocument();
+  });
+
+  it("counts a single free relation in the singular (spec 009 FR-019)", async () => {
+    stubApi();
+    open(`player-characters/${pcId}`);
+    const dialog = await chooseDelete(userEvent.setup());
+    expect(await within(dialog).findByText("1 relación libre")).toBeInTheDocument();
+  });
+
+  it("does not mention free relations when there are none (spec 009 FR-019)", async () => {
+    stubApi();
+    open(`locations/${portId}`);
+    const dialog = await chooseDelete(userEvent.setup());
+    await within(dialog).findByText(/Contiene 1 ubicación/);
+    expect(within(dialog).queryByText(/relaci/)).not.toBeInTheDocument();
   });
 
   it("says how many PCs keep their copy of the common knowledge of a location (spec 008 FR-004)", async () => {

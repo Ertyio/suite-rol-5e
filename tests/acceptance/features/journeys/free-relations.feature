@@ -13,7 +13,7 @@ Característica: Un viaje por las relaciones libres
   Como DM
   Quiero crear la relación entre Elira y Varo con su inversa, filtrar por Varo y leerla desde él
 
-  @ui @FR-006 @FR-008 @FR-011 @FR-013 @FR-015 @T04 @pending
+  @ui @FR-006 @FR-008 @FR-011 @FR-013 @FR-015 @T04
   Escenario: Crear la relación entre Elira y Varo con su inversa, filtrar por Varo y leerla desde él
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas

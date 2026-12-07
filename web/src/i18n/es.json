@@ -80,6 +80,7 @@
     "locations": "Ubicaciones",
     "organizations": "Organizaciones",
     "information": "Información",
+    "relations": "Relaciones",
     "classes": "Clases y oficios"
   },
   "npcs": {
@@ -265,6 +266,83 @@
       "in": "en {{path}}"
     }
   },
+  "relations": {
+    "title": "Relaciones",
+    "create": { "open": "Nueva relación" },
+    "filters": {
+      "label": "Filtros de las relaciones",
+      "entity": "Entidad",
+      "other": "Con la entidad",
+      "category": "Categoría",
+      "validity": "Vigencia",
+      "clear": "Quitar filtros"
+    },
+    "validity": {
+      "CURRENT": "Vigente",
+      "PAST": "Pasada",
+      "FUTURE": "Futura",
+      "UNSPECIFIED": "Sin indicar"
+    },
+    "list": {
+      "label": "Lista de relaciones",
+      "loading": "Cargando las relaciones…",
+      "error": "No se pudieron cargar las relaciones.",
+      "empty": "Aún no hay relaciones libres",
+      "noMatch": "Ninguna relación cumple el filtro"
+    },
+    "row": {
+      "unfold": "Desplegar la relación {{title}}",
+      "fold": "Plegar la relación {{title}}",
+      "star": "Destacar la relación {{title}}",
+      "unstar": "Quitar el destacado de la relación {{title}}",
+      "edit": "Editar",
+      "remove": "×",
+      "removeTitle": "Eliminar la relación",
+      "fromInverse": "Desde {{name}}: {{label}}",
+      "categories": "Categorías",
+      "marks": { "past": "Pasada", "future": "Futura", "draft": "Borrador" },
+      "starError": "No se pudo cambiar el destacado."
+    },
+    "dialog": {
+      "createTitle": "Nueva relación",
+      "editTitle": "Editar relación",
+      "loading": "Cargando la relación…",
+      "loadError": "No se pudo cargar la relación.",
+      "from": "Desde",
+      "to": "Hacia",
+      "label": "Etiqueta",
+      "enrich": "Enriquecer",
+      "inverse": "Etiqueta inversa",
+      "categories": "Categorías",
+      "categoriesPlaceholder": "Añade una categoría",
+      "validity": "Vigencia",
+      "draft": "Borrador",
+      "description": "Descripción",
+      "invert": "Invertir sentido",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "paired": "{{text}} ↔ {{inverse}}",
+      "problems": {
+        "same-entity": "Una entidad no se relaciona consigo misma.",
+        "duplicate-relation": "Ya existe esta relación entre las dos entidades."
+      }
+    },
+    "delete": {
+      "title": "Eliminar la relación",
+      "irreversible": "No se puede deshacer.",
+      "cancel": "Cancelar",
+      "submit": "Eliminar"
+    },
+    "hint": {
+      "intro": "Ya existe esta relación en las fichas:",
+      "member": "¿añadir a {{source}} como miembro de {{target}}?",
+      "frequents": "¿añadir {{target}} a las ubicaciones que frecuenta {{source}}?",
+      "knows": "¿añadir {{target}} a las ubicaciones que conoce {{source}}?",
+      "operates": "¿añadir {{target}} a las ubicaciones donde opera {{source}}?",
+      "accept": "Añadir en la ficha",
+      "error": "No se pudo añadir en la ficha."
+    }
+  },
   "search": {
     "title": "Buscar",
     "input": "Texto a buscar",
@@ -293,7 +371,8 @@
       "organizations": "Organizaciones",
       "title": "Título",
       "text": "Texto",
-      "commonKnowledge": "Conocimiento común"
+      "commonKnowledge": "Conocimiento común",
+      "relations": "relaciones"
     },
     "filter": {
       "label": "Tipo de resultado",
@@ -318,13 +397,16 @@
       "pc": "No hay PJs que coincidan.",
       "organization": "No hay organizaciones que coincidan.",
       "member": "No hay PNJs ni PJs que coincidan.",
-      "entity": "No hay entidades que coincidan."
+      "entity": "No hay entidades que coincidan.",
+      "any": "No hay entidades que coincidan."
     },
     "types": {
       "PC": "PJ",
       "NPC": "PNJ",
       "LOCATION": "Ubicación",
-      "ORGANIZATION": "Organización"
+      "ORGANIZATION": "Organización",
+      "INFORMATION": "Información",
+      "CHARACTER_CLASS": "Clase u oficio"
     }
   },
   "common": {
@@ -635,7 +717,9 @@
       "highlights_one": "{{count}} destacado",
       "highlights_other": "{{count}} destacados",
       "roles_one": "{{count}} personaje la tiene en sus roles",
-      "roles_other": "{{count}} personajes la tienen en sus roles"
+      "roles_other": "{{count}} personajes la tienen en sus roles",
+      "freeRelations_one": "{{count}} relación libre",
+      "freeRelations_other": "{{count}} relaciones libres"
     },
     "mentionedIn_one": "mencionada en {{count}} texto",
     "mentionedIn_other": "mencionada en {{count}} textos",
