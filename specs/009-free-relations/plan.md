@@ -254,5 +254,8 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
 - T03: fuzzy (typo-tolerant) search ignores matches only in `relations`, so "hermana" does not find the holder of
   "hermano de".
 - T03: `links.freeRelations` of the impact is added in `adapters/rest` from a `CountFreeRelations` use case.
+- T04: `EntitySelect` keeps `entity` (four types, used by information items) and adds the kind `any` (six types).
+- T04: the hint texts of "frecuenta", "conoce" and "opera en", and the button "Añadir en la ficha"; the hint shows
+  only when creating a relation, not when editing it.
 - Second reading (2026-12-07): "conoce" and "opera en" of FR-017 have no `@ui` scenario; T04's Vitest tests of
   `TypedRelationHint` cover them. T04 may edit `deletion.feature`, which holds one of its scenarios.
