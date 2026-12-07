@@ -485,6 +485,41 @@ Característica: Eliminar entidades
   # --- Relaciones libres (spec 009, FR-019) ---
 
   @spec-009 @api @FR-019 @T03
+  Esquema del escenario: El resumen de cada tipo cuenta sus relaciones libres
+    Dado que existe el PNJ "Varo"
+    Y que existe el PJ "Kael"
+    Y que existe la ubicación "Puerto Gris"
+    Y que existe la organización "Gremio de la Marea"
+    Y que existe la información "El mapa robado"
+    Y que existe la clase u oficio "Herrero"
+    Y que existe la relación libre de "<tipo>: <nombre>" hacia "PNJ: Varo" con la etiqueta "conoce a"
+    Y que existe la relación libre de "PNJ: Varo" hacia "<tipo>: <nombre>" con la etiqueta "busca a"
+    Cuando consulto el impacto de eliminar el elemento de tipo "<tipo>" "<nombre>"
+    Entonces la respuesta tiene el estado 200
+    Y el campo "links.freeRelations" de la respuesta es el número 2
+
+    Ejemplos:
+      | tipo           | nombre             |
+      | PJ             | Kael               |
+      | ubicación      | Puerto Gris        |
+      | organización   | Gremio de la Marea |
+      | información    | El mapa robado     |
+      | clase u oficio | Herrero            |
+
+  @spec-009 @api @FR-019 @T03
+  Escenario: El resumen de una ubicación con sus contenidas cuenta también sus relaciones libres
+    Dado que existe la ubicación "Costa Rota"
+    Y que existe la ubicación "Puerto Gris" dentro de "Costa Rota"
+    Y que existe la ubicación "Muelle" dentro de "Puerto Gris"
+    Y que existe el PNJ "Varo"
+    Y que existe la relación libre de "ubicación: Puerto Gris" hacia "PNJ: Varo" con la etiqueta "acoge a"
+    Y que existe la relación libre de "PNJ: Varo" hacia "ubicación: Muelle" con la etiqueta "vigila"
+    Cuando consulto el impacto de eliminar la ubicación "Puerto Gris" subiendo las contenidas un nivel
+    Entonces el campo "links.freeRelations" de la respuesta es el número 1
+    Cuando consulto el impacto de eliminar la ubicación "Puerto Gris" y también las contenidas
+    Entonces el campo "links.freeRelations" de la respuesta es el número 2
+
+  @spec-009 @api @FR-019 @T03
   Escenario: El resumen cuenta las relaciones libres
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
