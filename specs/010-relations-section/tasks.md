@@ -49,7 +49,7 @@ status: in-progress            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh features/locations`, `scripts/test.sh features/search`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0 (earlier scenarios unchanged and passing)
   - [ ] The report lists every typed-link writer and the port it calls, and every placeholder wiring outside the features and the persistence adapter
-- **Status:** in-progress   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Feature files and Cucumber step definitions
 
@@ -71,7 +71,7 @@ status: in-progress            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh acceptance` exits 0 (new and rewritten scenarios are pending; the others still run)
   - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on missing endpoints or fields (say so in the report)
-- **Status:** in-progress
+- **Status:** done
 
 ## T03 — Backend wiring: relation index, rows and search routes, performance
 
@@ -97,7 +97,7 @@ status: in-progress            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh features/search`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh web`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T03` scenario is `@pending`
   - [ ] The report lists the local medians of the performance test and every rewritten spec 009 test
-- **Status:** todo
+- **Status:** in-progress
 
 ## T04 — Web: typed chips, filters, typed links in the dialog, relations in search, journey
 
