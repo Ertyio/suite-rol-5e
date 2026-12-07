@@ -1,6 +1,6 @@
 ---
 spec: "009"
-status: approved         # draft | approved | in-progress | done
+status: in-progress      # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 009 Free relations
@@ -44,7 +44,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh core`, `scripts/test.sh features/links`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0 (earlier scenarios unchanged and passing)
   - [ ] The report lists every file outside `features/links` and the persistence adapter that changed only for a compile fix or a placeholder wiring
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Feature files and Cucumber step definitions
 
@@ -65,7 +65,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; earlier scenarios still run)
   - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on missing endpoints or fields (say so in the report)
-- **Status:** todo
+- **Status:** done
 
 ## T03 — Backend wiring: routes, search, deletion impact, performance
 
@@ -106,7 +106,7 @@ status: approved         # draft | approved | in-progress | done
 - **Out of scope:** showing relations on sheets and every part of spec 010; backend changes (report any gap).
 - **Allowed files:**
   - `web/src/`, `web/e2e/`
-  - `tests/acceptance/features/relations/free-relations.feature`, `tests/acceptance/features/journeys/free-relations.feature`
+  - `tests/acceptance/features/relations/free-relations.feature`, `tests/acceptance/features/journeys/free-relations.feature`, `tests/acceptance/features/deletion/deletion.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
   - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-009` scenario
