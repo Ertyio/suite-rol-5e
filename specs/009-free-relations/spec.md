@@ -180,7 +180,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | NFR-006 | Everything is usable with the keyboard only: the filters, the rows (fold, star, links, "Editar", "×"), the dialog with its folded part and suggestions, and the typed-relation hint. |
 | NFR-007 | Works offline (ADR-0004). Every new dependency, its licence and whether it ships with the app are named in the plan and the task reports, and pass the licence check (ADR-0008). |
 | NFR-008 | `scripts/test.sh all` and `scripts/test.sh e2e` pass locally and in CI. |
-| NFR-009 | Before the review, the owner runs a manual test that covers every FR of this spec in the web app, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. |
+| NFR-009 | Before the review, the owner runs a manual test that covers every FR of this spec in the web app, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. **Result (owner, 2026-12-07): passed**, after the changes of T05 (FR-012, FR-018, FR-020). Proposed for the product discussion before spec 010: a search like "hermano de Elira" should keep finding Varo, which needs the other end's name in the index (FR-018 indexes labels only). |
 
 ## 6. Acceptance
 
@@ -273,6 +273,7 @@ From docs 34 and 37 (accepted):
 - 2026-12-07 — approved by the owner, with the other **New** assumptions of §8 as written
 - 2026-12-07 — FR-018 clarified while planning (owner): only the label as read from each end is indexed, not the
   other end's name, as accepted assumption 7 says
+- 2026-12-07 — manual test passed (NFR-009), recorded by the orchestrator from the owner's answer
 - 2026-12-07 — after the owner's manual test: FR-012 "Leer desde el otro extremo" swaps the labels too (meaning
   kept); new FR-020 (warning for a similar label between the same two entities); FR-018 separator " | "; showing
   typed links in the section (interface only; both kinds stay separate) goes to a product discussion before spec 010
