@@ -39,9 +39,8 @@ Rules for this section:
 
 - Any change to persistence (schema, migrations, transactions, adapters) also runs `scripts/test.sh e2e` in the task
   that makes it, not only at the end: slow schema work shows up as e2e timeouts.
-- Wall-clock performance targets (NFRs with a time limit) are measured locally or in the nightly workflow, not as a
-  gate of every push: shared CI runners are slower and noisy. If one must run on every push, state the margin it
-  leaves on CI.
+- Wall-clock performance targets (NFRs with a time limit): the spec's limits apply locally; on CI (`CI=true`) the
+  test allows 3× (CLAUDE.md). Shared CI runners are slower and noisy.
 
 ## 5. Risks and mitigations
 
@@ -55,3 +54,15 @@ Rules for this section:
 ## 7. Task breakdown guidance
 
 <How to split into tasks so that parallel tasks never touch the same files.>
+
+- Parallel tasks: check how each consumer reads the other's output (e.g. the web's client is generated from the
+  OpenAPI of the backend tasks, so a web task cannot run before the routes it calls exist).
+- New routes follow the paths and shapes of the existing ones for the same kind of link.
+
+## 8. Traceability (second reading, before launching any task)
+
+> Filled by the orchestrator after `tasks.md` and T02's feature files exist, checked against the code. Every sentence
+> of every FR that states a behaviour gets a row; a row with an empty cell is a gap to fix before launching.
+
+| FR (sentence) | Scenario(s) | Task (`@Tnn`) | Scenario's file in that task's Allowed files | Fixed UI texts / §8 assumptions for the brief |
+|---------------|-------------|---------------|----------------------------------------------|-----------------------------------------------|

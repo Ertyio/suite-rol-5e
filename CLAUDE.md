@@ -87,6 +87,13 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 ## Sessions and sub-agents
 
 - The orchestrator owns the result: verify sub-agent work with the scripts, not by trusting reports.
+- Before launching any task, the orchestrator fills plan §8 (traceability: every FR sentence → scenario → task →
+  Allowed files) against the code; an empty cell is a gap to fix first.
+- Verification after each merge into the session branch: backend → fast + `acceptance`; web → fast + `web` + `e2e`;
+  `acceptance` and `e2e` again before `build-done`; `mutation` only with `all`.
+- An intermittent test failure is fixed at once (a small task, before the next feature task), not deferred.
+- After every push, watch CI on that commit (e.g. a background Monitor on `gh run list --branch …`); a PR is
+  marked ready only with CI green on its last commit.
 - A sub-agent receives one task block from `tasks.md` plus the files it links, and works only in its worktree.
   The orchestrator writes the brief from `docs/templates/agent-brief.md`.
 - In a task worktree the hook blocks edits outside the task's "Allowed files" (backtick spans of `tasks.md` on

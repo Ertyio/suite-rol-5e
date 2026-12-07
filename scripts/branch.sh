@@ -14,7 +14,8 @@
 # `pr` fills .github/pull_request_template.md (spec, checkpoint tags, reports, review); if an open
 # PR for the branch already exists it only prints its URL (needs `gh`, ADR-0014).
 #
-# Worktrees live next to the repository: "<repo>-worktrees/<branch with / replaced by ->".
+# Worktrees live next to the repository: "<repo>-worktrees/<branch with / replaced by ->". A new worktree gets
+# `npm ci` in web/ (skip with BRANCH_SKIP_DEPS=1; without npm it only warns).
 # Why "spec/x" + "task/x/nn": git cannot hold both "spec/x" and "spec/x/nn"
 # (a ref cannot be file and directory at once), so sub-branches use another prefix.
 set -euo pipefail
@@ -34,9 +35,34 @@ git -C "$MAIN_ROOT" rev-parse --verify -q "refs/heads/$MAIN_BRANCH" >/dev/null \
 parent_of() { [[ "$1" =~ ^[0-9]{3}- ]] && echo "spec/$1" || echo "phase/$1"; }
 wt_path()   { echo "$WT_BASE/${1//\//-}"; }
 
+# A new worktree has no web/node_modules; agents used to find out when a test level failed. Install them here,
+# unless BRANCH_SKIP_DEPS=1. Without npm (nvm not loaded) it only warns: the branch is still usable.
+install_web_deps() { # install_web_deps <worktree path>
+  [[ "${BRANCH_SKIP_DEPS:-0}" == "1" || ! -f "$1/web/package-lock.json" ]] && return 0
+  local want; want="$(tr -d 'v \r\n' < "$1/.nvmrc" 2>/dev/null)"; want="${want%%.*}"
+  # The Node of .nvmrc, not any npm on PATH (under WSL that may be the Windows one).
+  node_matches() { local v; v="$(node --version 2>/dev/null)"; v="${v#v}"; [[ -n "$v" && "${v%%.*}" == "$want" ]]; }
+  if ! node_matches && [[ -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ]]; then
+    # nvm is not written for `set -u`; it changes PATH only in this shell, so no subshell here.
+    set +u
+    # shellcheck disable=SC1091
+    source "${NVM_DIR:-$HOME/.nvm}/nvm.sh" >/dev/null 2>&1 \
+      && nvm use --silent "$(tr -d ' \r\n' < "$1/.nvmrc" 2>/dev/null)" >/dev/null 2>&1 || true
+    set -u
+  fi
+  if ! node_matches || ! command -v npm >/dev/null 2>&1; then
+    echo "warning: no Node $want with npm found (load nvm); run 'npm ci' in $1/web before the web test levels" >&2
+    return 0
+  fi
+  echo "installing web dependencies (npm ci)…"
+  npm --prefix "$1/web" ci --no-audit --no-fund --loglevel=error >/dev/null \
+    || echo "warning: npm ci failed in $1/web; run it by hand before the web test levels" >&2
+}
+
 add_worktree() { # add_worktree <branch> <base>
   local path; path="$(wt_path "$1")"
   git -C "$MAIN_ROOT" worktree add -b "$1" "$path" "$2"
+  install_web_deps "$path"
   echo "worktree: $path"
 }
 

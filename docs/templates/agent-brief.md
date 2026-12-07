@@ -15,6 +15,7 @@
 - Change only the files in "Allowed files", by any means: no `sed -i`, redirections, `tee`, `cp` or `mv` into other
   files either. Need another file (e.g. a `.feature` file to remove `@pending`)? Stop and report it.
 - Log folder: `<scratchpad>/logs/<TNN>/`. Write each `scripts/test.sh` run to its own log there and check `$?`.
+- `scripts/branch.sh` already ran `npm ci` in `web/` (unless it printed a warning); do not run it again.
 
 ## Verification
 
@@ -38,3 +39,9 @@
 
 <Only what this task needs beyond the task block: known pitfalls in the files it touches, decisions taken after the
 task was written. Leave empty when there are none.>
+
+## Details of the spec that touch this task
+
+<From plan §8 (traceability): the spec's §8 assumptions and the UI texts the spec fixes that fall in this task's
+scope, quoted, each with its FR. A web task adds one test per fixed text (including singular and plural forms and
+each variant by entity type). Leave empty when there are none.>
