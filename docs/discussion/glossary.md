@@ -50,7 +50,11 @@
 |--------------|-----------|------------|
 | Vínculo | `Link` | Conexión entre dos entidades. Cuatro tipos: relación del mundo, relación libre, participación y referencia. Ninguno transmite conocimiento. |
 | Relación del mundo | `WorldRelation` | Vínculo tipado definido por las fichas (frecuenta, miembro de, opera en, dentro de, actitud hacia). |
-| Relación libre | `FreeRelation` | Vínculo con etiqueta de texto entre dos entidades cualesquiera ("hermana de"), con descripción opcional. |
+| Relación libre | `FreeRelation` | Vínculo con etiqueta de texto entre dos entidades cualesquiera ("hermana de"), con etiqueta inversa, categorías, vigencia, borrador, descripción y destacada opcionales. Se crea y edita en la sección "Relaciones". |
+| Categoría de relación | `RelationCategory` | Etiqueta plana y opcional de una relación libre (parentesco, comercial, rivalidad…), sugerida o escrita por el DM. Sirve para filtrar; no implica nada. |
+| Vigencia | `RelationValidity` | Si una relación libre es vigente, pasada, futura o sin indicar. Independiente del canon: una relación pasada puede ser canon. |
+| Sección Relaciones | `RelationsSection` | Lista global de la campaña donde se crean, editan, filtran y destacan las relaciones libres. Las fichas solo las muestran. |
+| Relación destacada | `FreeRelation.highlighted` | Marca de una relación libre importante, puesta en la sección "Relaciones"; aparece antes que las demás. Distinta del destacado de la ficha del PJ, que es de ese PJ. |
 | Participación | `Participation` | Presencia de una entidad en un acontecimiento o previsión en una escena. |
 | Mención / referencia | `Mention` | Vínculo creado al escribir `@Nombre` en un texto. No implica relación. |
 | Mencionada en | — | Bloque de una ficha (pestaña en la del PJ) que lista los textos que la mencionan con `@`. Una información que además está vinculada se muestra solo en "Información". |

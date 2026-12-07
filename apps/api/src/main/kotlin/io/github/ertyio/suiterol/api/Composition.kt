@@ -11,6 +11,7 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRun
 import io.github.ertyio.suiterol.adapters.persistencesqlite.characterclasses.SqliteCharacterClassRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.information.SqliteInfoItemRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.knowledge.SqliteKnowledgeRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.links.SqliteFreeRelationRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.links.SqliteLinkRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.locations.SqliteLocationRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.npcs.SqliteNpcRepository
@@ -32,6 +33,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
+import io.github.ertyio.suiterol.core.entitygraph.SearchField
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDescriber
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDocumentRemover
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassSearchIndexer
@@ -64,18 +66,28 @@ import io.github.ertyio.suiterol.features.links.application.AddOperatesIn
 import io.github.ertyio.suiterol.features.links.application.AddPcFrequents
 import io.github.ertyio.suiterol.features.links.application.AttitudesOfNpc
 import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
+import io.github.ertyio.suiterol.features.links.application.CategorySuggestions
 import io.github.ertyio.suiterol.features.links.application.ClassHolders
 import io.github.ertyio.suiterol.features.links.application.ClassesOf
+import io.github.ertyio.suiterol.features.links.application.CountFreeRelations
+import io.github.ertyio.suiterol.features.links.application.CreateFreeRelation
+import io.github.ertyio.suiterol.features.links.application.DeleteFreeRelation
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
+import io.github.ertyio.suiterol.features.links.application.EntitySummaries
 import io.github.ertyio.suiterol.features.links.application.FindEntity
+import io.github.ertyio.suiterol.features.links.application.FreeRelationLabels
+import io.github.ertyio.suiterol.features.links.application.FreeRelationUseCases
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
+import io.github.ertyio.suiterol.features.links.application.GetFreeRelation
 import io.github.ertyio.suiterol.features.links.application.HighlightRelation
 import io.github.ertyio.suiterol.features.links.application.KnowledgeSourcesOf
+import io.github.ertyio.suiterol.features.links.application.LabelSuggestions
 import io.github.ertyio.suiterol.features.links.application.LinkCounts
 import io.github.ertyio.suiterol.features.links.application.LinkImpact
 import io.github.ertyio.suiterol.features.links.application.LinkUseCases
+import io.github.ertyio.suiterol.features.links.application.ListFreeRelations
 import io.github.ertyio.suiterol.features.links.application.LocationTree
 import io.github.ertyio.suiterol.features.links.application.LocationsOfOrganization
 import io.github.ertyio.suiterol.features.links.application.MemberOrganizations
@@ -91,6 +103,7 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.PcFrequents
 import io.github.ertyio.suiterol.features.links.application.PcsOfLocation
+import io.github.ertyio.suiterol.features.links.application.RelationEndsChanged
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
@@ -103,6 +116,7 @@ import io.github.ertyio.suiterol.features.links.application.SetClass
 import io.github.ertyio.suiterol.features.links.application.SyncMentions
 import io.github.ertyio.suiterol.features.links.application.UnhighlightRelation
 import io.github.ertyio.suiterol.features.links.application.UnsetClass
+import io.github.ertyio.suiterol.features.links.application.UpdateFreeRelation
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
 import io.github.ertyio.suiterol.features.locations.application.CreateLocation
 import io.github.ertyio.suiterol.features.locations.application.DeleteLocation
@@ -308,6 +322,14 @@ private class SearchReindexer(
     }
 }
 
+/** The document with the field `relations`: the labels of the free relations joined with " | " (FR-018). */
+private fun SearchDocument.withRelations(labels: List<String>): SearchDocument =
+    if (labels.isEmpty()) {
+        this
+    } else {
+        copy(fields = fields + SearchField("relations", labels.joinToString(" | "), secret = false))
+    }
+
 /** The frequented locations of an NPC and every location containing them, each once, as search text (FR-031). */
 private fun frequentedLocationNames(
     links: LinkUseCases,
@@ -384,7 +406,15 @@ private class CampaignWiring(
     private val plainText = MarkdownPlainText()
     private val searchStore = SqliteSearchIndexStore(connection.database, connection.driver)
     private val index = IndexDocument(searchStore, plainText)
-    private val indexEntity: (SearchDocument) -> Unit = { index(it) }
+    private val freeRelationRepository = SqliteFreeRelationRepository(connection.database)
+    private val freeRelationLabels = FreeRelationLabels(freeRelationRepository)
+
+    /**
+     * The one indexing point of every entity type (spec 009 FR-018): before a document reaches the index it gains the
+     * field `relations`, the labels of the entity's free relations as read from it. It only reads, so it never
+     * triggers another reindex.
+     */
+    private val indexEntity: (SearchDocument) -> Unit = { index(it.withRelations(freeRelationLabels(it.ref.id))) }
     private val transactions = SqliteTransactionRunner(connection.database)
     private val locationRepository = SqliteLocationRepository(connection.database)
     private val npcRepository = SqliteNpcRepository(connection.database)
@@ -444,6 +474,7 @@ private class CampaignWiring(
             transactions,
             reindexCharacter,
             reindexMember,
+            RelationEndsChanged { entity -> reindexer.reindex(entity) },
         )
     private val linkCounts = LinkCounts(linkRepository, directory)
 
@@ -502,6 +533,29 @@ private class CampaignWiring(
             transactions,
             clock,
         )
+    override val freeRelations: FreeRelationUseCases =
+        run {
+            // One transaction for the whole batch: a read outside one costs about 0.3 ms each, inside about 0.02 ms
+            // (measured with 1,000 relations), which keeps the list under the NFR-004 limit.
+            val summaries =
+                EntitySummaries { refs ->
+                    transactions.inTransaction {
+                        refs.mapNotNull { describers[it.type]?.summary(it.id) }.associateBy { it.ref }
+                    }
+                }
+            val ends = RelationEndsChanged { entity -> reindexer.reindex(entity) }
+            FreeRelationUseCases(
+                create = CreateFreeRelation(freeRelationRepository, directory, transactions, clock, ends),
+                update = UpdateFreeRelation(freeRelationRepository, summaries, transactions, clock, ends),
+                get = GetFreeRelation(freeRelationRepository, summaries),
+                delete = DeleteFreeRelation(freeRelationRepository, transactions, ends),
+                list = ListFreeRelations(freeRelationRepository, directory, summaries),
+                labelSuggestions = LabelSuggestions(freeRelationRepository),
+                categorySuggestions = CategorySuggestions(freeRelationRepository),
+                labels = freeRelationLabels,
+                count = CountFreeRelations(freeRelationRepository),
+            )
+        }
     override val mentionedIn = MentionedIn(linkRepository, directory)
     override val findEntity = FindEntity(directory)
 
@@ -733,7 +787,7 @@ private class CampaignWiring(
     }
 
     private fun informationUseCases(clock: Clock): InformationUseCases {
-        val indexer = InfoItemIndexer(index, RemoveDocument(searchStore))
+        val indexer = InfoItemIndexer(indexEntity, RemoveDocument(searchStore))
         val about = LinkedAbout { links }
         val mentions = InfoTextMentions { id, field, text -> sync(EntityType.INFORMATION, id, field, text) }
         val entityRenamed = InfoEntityRenamed { renamed(EntityType.INFORMATION, it) }
@@ -791,7 +845,7 @@ internal class EntityDeletion(
 
 /** The search index as `information` sees it. */
 private class InfoItemIndexer(
-    private val index: IndexDocument,
+    private val index: (SearchDocument) -> Unit,
     private val remove: RemoveDocument,
 ) : InfoSearchIndexer {
     override fun index(document: SearchDocument) = index.invoke(document)

@@ -842,3 +842,108 @@ Característica: Búsqueda directa
     Cuando completo la organización "Gremio de la Marea" con la descripción "Gremio de marineros" y los tipos "gremio"
     Y busco "trebol"
     Entonces los resultados incluyen a "Gremio de la Marea"
+
+  # --- Etiquetas de relaciones libres (spec 009, FR-018) ---
+
+  @spec-009 @api @FR-018 @T03
+  Escenario: Buscar una entidad por la etiqueta de su relación
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Varo"
+    Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
+    Cuando busco "hermana"
+    Entonces los resultados incluyen a "Elira"
+    Y los resultados no incluyen a "Varo"
+    Y hay 1 resultados
+    Y el resultado "Elira" indica la coincidencia en "relations"
+    Cuando busco "hermano"
+    Entonces los resultados incluyen a "Varo"
+    Y los resultados no incluyen a "Elira"
+    Y el resultado "Varo" indica la coincidencia en "relations"
+
+  @spec-009 @api @FR-018 @T03
+  Escenario: Sin etiqueta inversa el destino se encuentra por la etiqueta
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Varo"
+    Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "debe dinero a"
+    Cuando busco "dinero"
+    Entonces los resultados incluyen a "Elira"
+    Y los resultados incluyen a "Varo"
+
+  @spec-009 @api @FR-018 @T03
+  Escenario: El nombre del otro extremo no encuentra a la entidad
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Varo"
+    Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
+    Cuando busco "Varo"
+    Entonces los resultados incluyen a "Varo"
+    Y los resultados no incluyen a "Elira"
+    Cuando busco "Elira"
+    Entonces los resultados incluyen a "Elira"
+    Y los resultados no incluyen a "Varo"
+
+  @spec-009 @api @FR-018 @T03
+  Escenario: Se encuentran entidades de cualquier tipo por sus etiquetas
+    Dado que existe la organización "Gremio de la Marea"
+    Y que existe la ubicación "Puerto Gris"
+    Y que existe la información "El faro lleva años apagado"
+    Y que existe la relación libre de "organización: Gremio de la Marea" hacia "ubicación: Puerto Gris" con la etiqueta "controla"
+    Y que existe la relación libre de "información: El faro lleva años apagado" hacia "ubicación: Puerto Gris" con la etiqueta "explica el abandono de"
+    Cuando busco "controla"
+    Entonces los resultados incluyen a "Gremio de la Marea"
+    Y los resultados incluyen a "Puerto Gris"
+    Cuando busco "abandono"
+    Entonces los resultados incluyen a "El faro lleva años apagado"
+    Y los resultados incluyen a "Puerto Gris"
+
+  @spec-009 @api @FR-018 @FR-012 @T05
+  Escenario: Leer una relación desde el otro extremo no cambia la búsqueda
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Varo"
+    Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
+    Cuando leo desde el otro extremo la relación "hermana de"
+    Y busco "hermana"
+    Entonces los resultados incluyen a "Elira"
+    Y los resultados no incluyen a "Varo"
+    Cuando busco "hermano"
+    Entonces los resultados incluyen a "Varo"
+    Y los resultados no incluyen a "Elira"
+
+  @spec-009 @ui @FR-018 @T05
+  Escenario: El resultado separa las etiquetas
+    Dado que abro la página de inicio
+    Cuando creo la campaña "La Costa Rota" desde la lista de campañas
+    Y abro la campaña "La Costa Rota"
+    Y existen los PNJs "Elira" y "Varo" con las relaciones "rival de" y "hermana de" de "Elira" hacia "Varo"
+    Y busco "de" en la búsqueda general
+    Entonces el resultado "Elira" muestra el campo "relaciones" con "rival de | hermana de"
+
+  @spec-009 @api @FR-018 @T03
+  Escenario: Editar o eliminar una relación actualiza la búsqueda de ambos extremos
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Varo"
+    Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
+    Cuando cambio la etiqueta de la relación "hermana de" a "prima de"
+    Y busco "hermana"
+    Entonces los resultados no incluyen a "Elira"
+    Cuando busco "prima"
+    Entonces los resultados incluyen a "Elira"
+    Cuando quito la etiqueta inversa de la relación "prima de"
+    Y busco "hermano"
+    Entonces los resultados no incluyen a "Varo"
+    Cuando busco "prima"
+    Entonces los resultados incluyen a "Varo"
+    Cuando elimino la relación "prima de"
+    Y busco "prima"
+    Entonces los resultados no incluyen a "Elira"
+    Y los resultados no incluyen a "Varo"
+
+  @spec-009 @api @FR-018 @T03
+  Escenario: La descripción de la relación no se busca
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Varo"
+    Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y estos datos:
+      | campo       | valor                          |
+      | descripción | Se separaron tras el naufragio |
+    Cuando busco "naufragio"
+    Entonces los resultados no incluyen a "Elira"
+    Y los resultados no incluyen a "Varo"

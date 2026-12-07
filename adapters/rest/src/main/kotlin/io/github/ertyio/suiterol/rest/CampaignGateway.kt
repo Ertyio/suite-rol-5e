@@ -12,6 +12,7 @@ import io.github.ertyio.suiterol.features.characterclasses.application.Character
 import io.github.ertyio.suiterol.features.information.application.InformationUseCases
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeUseCases
 import io.github.ertyio.suiterol.features.links.application.FindEntity
+import io.github.ertyio.suiterol.features.links.application.FreeRelationUseCases
 import io.github.ertyio.suiterol.features.links.application.LinkUseCases
 import io.github.ertyio.suiterol.features.links.application.MentionedIn
 import io.github.ertyio.suiterol.features.locations.application.LocationUseCases
@@ -61,6 +62,9 @@ interface CampaignServices {
 
     /** The common knowledge blocks and copies of the campaign (spec 008). */
     val knowledge: KnowledgeUseCases
+
+    /** The free relations between entities of the campaign (spec 009). */
+    val freeRelations: FreeRelationUseCases
 
     /** The texts that mention an entity (spec 007 FR-006). */
     val mentionedIn: MentionedIn

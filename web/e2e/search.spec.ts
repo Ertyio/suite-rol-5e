@@ -74,3 +74,36 @@ test("an NPC found by a frequented location shows the field 'Ubicaciones' and a 
   await expect(result).toContainText("Ubicaciones");
   await expect(result.locator("mark").first()).toBeVisible();
 });
+
+// @T05 @ui scenario "El resultado separa las etiquetas" of tests/acceptance/features/search/search.feature
+// (spec 009 FR-018).
+test("the result shows the labels of the relations separated by ' | ' (spec 009 FR-018)", async ({
+  page,
+  request,
+}) => {
+  const campaign = await request.post("/api/campaigns", {
+    data: { name: `La Costa Rota ${randomUUID()}` },
+  });
+  const campaignId = (await campaign.json()).id as string;
+  const ids: string[] = [];
+  for (const name of ["Elira", "Varo"]) {
+    const created = await request.post(`/api/campaigns/${campaignId}/npcs`, { data: { name } });
+    ids.push((await created.json()).id as string);
+  }
+  // The labels come in the order of the relations list, newest first: "rival de" is created last.
+  for (const label of ["hermana de", "rival de"]) {
+    const relation = await request.post(`/api/campaigns/${campaignId}/relations`, {
+      data: { sourceId: ids[0], targetId: ids[1], label },
+    });
+    expect(relation.status()).toBe(201);
+  }
+
+  await page.goto(`/campaigns/${campaignId}/npcs`);
+  await page.getByTestId("search-box").click();
+  const dialog = page.getByRole("dialog", { name: "Buscar" });
+  await dialog.getByRole("combobox").fill("de");
+
+  const result = dialog.getByRole("option", { name: /Elira/ });
+  await expect(result).toContainText("relaciones");
+  await expect(result).toContainText("rival de | hermana de");
+});

@@ -6,6 +6,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.search.domain.FragmentPart
 import io.github.ertyio.suiterol.features.search.domain.NAME_GROUP
+import io.github.ertyio.suiterol.features.search.domain.RELATIONS_FIELD
 import io.github.ertyio.suiterol.features.search.domain.displayedField
 import io.github.ertyio.suiterol.features.search.domain.fuzzyCandidates
 import io.github.ertyio.suiterol.features.search.domain.minimumTermLength
@@ -134,7 +135,10 @@ class SearchEntities(
         val alternatives = words.map { word -> listOf(TermAlternative(word, prefix = true)) + candidatesOf(word) }
         if (alternatives.all { it.size == 1 }) return emptyList()
         val known = exact.map { it.ref }.toSet()
-        return store.find(alternatives, NAME_GROUP, limit, types).filter { it.ref !in known }
+        return store.find(alternatives, NAME_GROUP, limit, types).filter {
+            it.ref !in known &&
+                it.field != RELATIONS_FIELD
+        }
     }
 
     private fun candidatesOf(word: String): List<TermAlternative> =

@@ -75,7 +75,7 @@ conserva esa procedencia.
 | Tipo | Ejemplos | Cómo se crea |
 |------|----------|--------------|
 | **Relación del mundo** (tipada) | PNJ *frecuenta* ubicación; PNJ o PJ *miembro de* organización; organización *opera en* ubicación; ubicación *dentro de* ubicación; PNJ *actitud hacia* PJ | Campos de la ficha |
-| **Relación libre** | "Elira — hermana de — el capitán" (texto en cada sentido y descripción opcional: "se cartean desde jóvenes") | A mano, entre dos entidades cualesquiera |
+| **Relación libre** | "Elira — hermana de — el capitán" (texto en cada sentido y descripción opcional: "se cartean desde jóvenes"); enriquecible con categorías, vigencia y borrador | A mano, entre dos entidades cualesquiera, en la sección "Relaciones" |
 | **Participación** | PNJ presente en un acontecimiento o previsto en una escena | Al registrar el acontecimiento o la escena |
 | **Referencia** | Una información menciona `@Elira` o trata de Puerto Gris | `@` en cualquier texto, o a mano desde una información (vínculo de información) |
 
@@ -85,6 +85,15 @@ conserva esa procedencia.
 - **Vínculo automático contextual:** crear algo desde una ubicación, una escena o la pantalla de
   sesión lo vincula sin preguntar.
 - El texto libre sigue siendo texto libre: solo hay vínculo si el DM lo crea (incluido con `@`).
+- **Relación libre enriquecida** (decisión del propietario, 2026-12-07): solo los extremos y la etiqueta son
+  obligatorios. Opcionales: etiqueta inversa, **categorías** (planas, combinables y sin significado para la app:
+  sugeridas parentesco, amistad, íntima, profesional, comercial, política, militar, jerárquica, ideológica o
+  religiosa, deuda u obligación, enemistad, rivalidad, más las que escriba el DM), **vigencia** (vigente, pasada,
+  futura o sin indicar), marca de **borrador**, descripción y **destacada**. Una inversa no implica reciprocidad:
+  "Elira ama a Varo" y "Varo odia a Elira" son dos relaciones. Varias relaciones entre el mismo par son
+  independientes. Las conexiones de planificación ("puede revelar", "provoca") no son relaciones del mundo.
+- Se crean y editan en la **sección global "Relaciones"**, con filtros por entidad, categoría y vigencia; las
+  fichas las muestran en solo lectura con un enlace a la sección filtrada (F09).
 
 ### Conocimiento de los personajes (F10) y diario del PJ (F19)
 - **Todo es del DM** hasta que lo comunica; ningún dato tiene visibilidad (ADR-0015). La ficha de un PJ
@@ -270,6 +279,8 @@ y su historial. Sin prioridades, fechas ni subtareas. Un asunto pendiente se pue
 Experimento de navegación social, **solo del DM**. Solo lectura, centrado en una entidad, profundidad 1
 por defecto y ampliable a 2. Muestra **relaciones del mundo y libres** (no participaciones ni
 referencias), con filtro por tipo de entidad. Pulsar un nodo abre su ficha. No se edita desde el grafo.
+Ampliación prevista (2026-12-07, sin hito): varias perspectivas y un explorador de conexiones (`roadmap.md`,
+"Visión de las relaciones"); se concreta al planificar M1d.
 
 ### F23 Escenas preparadas
 - Todo opcional salvo el nombre: **premisa**; **ubicación** y **participantes posibles** (PNJs,

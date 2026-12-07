@@ -481,3 +481,107 @@ Característica: Eliminar entidades
     Entonces la respuesta es una lista vacía
     Cuando consulto el impacto de eliminar el elemento de tipo "clase u oficio" "Pícaro"
     Entonces el campo "links.roles" de la respuesta es el número 0
+
+  # --- Relaciones libres (spec 009, FR-019) ---
+
+  @spec-009 @api @FR-019 @T03
+  Esquema del escenario: El resumen de cada tipo cuenta sus relaciones libres
+    Dado que existe el PNJ "Varo"
+    Y que existe el PJ "Kael"
+    Y que existe la ubicación "Puerto Gris"
+    Y que existe la organización "Gremio de la Marea"
+    Y que existe la información "El mapa robado"
+    Y que existe la clase u oficio "Herrero"
+    Y que existe la relación libre de "<tipo>: <nombre>" hacia "PNJ: Varo" con la etiqueta "conoce a"
+    Y que existe la relación libre de "PNJ: Varo" hacia "<tipo>: <nombre>" con la etiqueta "busca a"
+    Cuando consulto el impacto de eliminar el elemento de tipo "<tipo>" "<nombre>"
+    Entonces la respuesta tiene el estado 200
+    Y el campo "links.freeRelations" de la respuesta es el número 2
+
+    Ejemplos:
+      | tipo           | nombre             |
+      | PJ             | Kael               |
+      | ubicación      | Puerto Gris        |
+      | organización   | Gremio de la Marea |
+      | información    | El mapa robado     |
+      | clase u oficio | Herrero            |
+
+  @spec-009 @api @FR-019 @T03
+  Escenario: El resumen de una ubicación con sus contenidas cuenta también sus relaciones libres
+    Dado que existe la ubicación "Costa Rota"
+    Y que existe la ubicación "Puerto Gris" dentro de "Costa Rota"
+    Y que existe la ubicación "Muelle" dentro de "Puerto Gris"
+    Y que existe el PNJ "Varo"
+    Y que existe la relación libre de "ubicación: Puerto Gris" hacia "PNJ: Varo" con la etiqueta "acoge a"
+    Y que existe la relación libre de "PNJ: Varo" hacia "ubicación: Muelle" con la etiqueta "vigila"
+    Cuando consulto el impacto de eliminar la ubicación "Puerto Gris" subiendo las contenidas un nivel
+    Entonces el campo "links.freeRelations" de la respuesta es el número 1
+    Cuando consulto el impacto de eliminar la ubicación "Puerto Gris" y también las contenidas
+    Entonces el campo "links.freeRelations" de la respuesta es el número 2
+
+  @spec-009 @api @FR-019 @T03
+  Escenario: El resumen cuenta las relaciones libres
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Varo"
+    Y que existe la organización "Gremio de la Marea"
+    Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
+    Y que existe la relación libre de "PNJ: Varo" hacia "PNJ: Elira" con la etiqueta "debe dinero a"
+    Y que existe la relación libre de "organización: Gremio de la Marea" hacia "PNJ: Elira" con la etiqueta "vigila a"
+    Cuando consulto el impacto de eliminar el elemento de tipo "PNJ" "Elira"
+    Entonces la respuesta tiene el estado 200
+    Y el campo "links.freeRelations" de la respuesta es el número 3
+    Cuando consulto el impacto de eliminar el elemento de tipo "PNJ" "Varo"
+    Entonces el campo "links.freeRelations" de la respuesta es el número 2
+    Cuando consulto el impacto de eliminar el elemento de tipo "organización" "Gremio de la Marea"
+    Entonces el campo "links.freeRelations" de la respuesta es el número 1
+
+  @spec-009 @api @FR-019 @T03
+  Escenario: Una entidad sin relaciones libres tiene el recuento a cero
+    Dado que existe el PNJ "Elira"
+    Cuando consulto el impacto de eliminar el elemento de tipo "PNJ" "Elira"
+    Entonces el campo "links.freeRelations" de la respuesta es el número 0
+
+  @spec-009 @api @FR-019 @T03
+  Escenario: Eliminar una entidad elimina sus relaciones libres
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Varo"
+    Y que existe la ubicación "Puerto Gris"
+    Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
+    Y que existe la relación libre de "ubicación: Puerto Gris" hacia "PNJ: Elira" con la etiqueta "vio nacer a"
+    Y que existe la relación libre de "PNJ: Varo" hacia "ubicación: Puerto Gris" con la etiqueta "teme a"
+    Cuando elimino el elemento de tipo "PNJ" "Elira"
+    Entonces la respuesta tiene el estado 204
+    Cuando consulto la relación "hermana de"
+    Entonces la respuesta tiene el estado 404
+    Cuando consulto la relación "vio nacer a"
+    Entonces la respuesta tiene el estado 404
+    Cuando consulto las relaciones libres
+    Entonces la respuesta tiene 1 elementos
+    Y la respuesta incluye la relación "teme a"
+    Cuando consulto el impacto de eliminar el elemento de tipo "PNJ" "Varo"
+    Entonces el campo "links.freeRelations" de la respuesta es el número 1
+    Cuando consulto el PNJ "Varo"
+    Entonces la respuesta tiene el estado 200
+
+  @spec-009 @api @FR-019 @T03
+  Escenario: Eliminar una entidad actualiza la búsqueda del otro extremo
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Varo"
+    Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
+    Cuando busco "hermano"
+    Entonces los resultados incluyen a "Varo"
+    Cuando elimino el elemento de tipo "PNJ" "Elira"
+    Y busco "hermano"
+    Entonces los resultados no incluyen a "Varo"
+
+  @spec-009 @ui @FR-019 @T04
+  Escenario: El diálogo de eliminar muestra las relaciones libres
+    Dado que abro la página de inicio
+    Cuando creo la campaña "La Costa Rota" desde la lista de campañas
+    Y abro la campaña "La Costa Rota"
+    Y existen los PNJs "Elira" y "Varo" con las relaciones "hermana de" y "rival de" de "Elira" hacia "Varo"
+    Y abro la ficha del PNJ "Elira" y pulso "Eliminar"
+    Entonces el diálogo de eliminar muestra "2 relaciones libres"
+    Cuando confirmo la eliminación
+    Y voy a la sección "Relaciones"
+    Entonces veo el texto "Aún no hay relaciones libres"

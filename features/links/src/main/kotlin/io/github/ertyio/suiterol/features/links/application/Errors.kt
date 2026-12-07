@@ -22,3 +22,23 @@ class LinkNotFound(
 class AboutTargetNotFound(
     val entityId: Uuid,
 ) : LinkError("entity $entityId is not a PC, NPC, location or organization of the campaign")
+
+/** A free relation relates an entity to itself (spec 009 FR-002). */
+class SameEntity(
+    val entityId: Uuid,
+) : LinkError("entity $entityId cannot be related to itself")
+
+/** A free relation with the same ends, direction and label (ignoring case and accents) already exists (FR-002). */
+class DuplicateRelation(
+    val existingId: Uuid,
+) : LinkError("the relation $existingId has the same ends, direction and label")
+
+/** The relation cannot be read from the other end because it has no inverse label (FR-012). */
+class NoInverseLabel(
+    val relationId: Uuid,
+) : LinkError("free relation $relationId has no inverse label")
+
+/** The free relation does not exist. */
+class FreeRelationNotFound(
+    val relationId: Uuid,
+) : LinkError("free relation $relationId not found")

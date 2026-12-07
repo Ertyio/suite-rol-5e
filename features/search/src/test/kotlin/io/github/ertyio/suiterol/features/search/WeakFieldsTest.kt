@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.features.search
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.features.search.domain.RELATIONS_FIELD
 import io.github.ertyio.suiterol.features.search.domain.displayedField
 import io.github.ertyio.suiterol.features.search.domain.isWeakField
 import kotlin.test.Test
@@ -31,5 +32,11 @@ class WeakFieldsTest {
         assertEquals("text", displayedField("emphasis"))
         assertEquals("commonKnowledge", displayedField("commonKnowledgeEmphasis"))
         assertEquals("description", displayedField("description"))
+    }
+
+    @Test
+    fun `the labels of free relations are not weak and are shown as relations`() {
+        EntityType.entries.forEach { assertFalse(isWeakField(it, "relations")) }
+        assertEquals(RELATIONS_FIELD, displayedField(RELATIONS_FIELD))
     }
 }

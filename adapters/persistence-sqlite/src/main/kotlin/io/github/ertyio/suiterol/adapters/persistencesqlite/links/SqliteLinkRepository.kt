@@ -24,6 +24,7 @@ class SqliteLinkRepository(
 
     override fun insertIfAbsent(link: Link): Boolean {
         require(link.kind != LinkKind.MENTION) { "a MENTION link is stored with replaceMentions" }
+        require(link.kind != LinkKind.FREE_RELATION) { "a FREE_RELATION link is stored by FreeRelationRepository" }
         if (exists(link.kind, link.source.id, link.target.id)) return false
         queries.insertLink(
             link.id.toString(),
@@ -153,6 +154,7 @@ class SqliteLinkRepository(
     override fun deleteAllOf(entityId: Uuid) {
         database.transaction {
             queries.deleteHighlightsInvolving(entityId.toString())
+            queries.deleteCategoriesInvolving(entityId.toString())
             queries.deleteLinksInvolving(entityId.toString())
         }
     }
@@ -177,6 +179,16 @@ private fun row(
     attitude: String?,
     note: String?,
     field: String?,
+    // The columns of free relations (spec 009) are read by SqliteFreeRelationRepository, not here.
+    @Suppress("UNUSED_PARAMETER") label: String?,
+    @Suppress("UNUSED_PARAMETER") labelKey: String?,
+    @Suppress("UNUSED_PARAMETER") inverseLabel: String?,
+    @Suppress("UNUSED_PARAMETER") inverseLabelKey: String?,
+    @Suppress("UNUSED_PARAMETER") validity: String?,
+    @Suppress("UNUSED_PARAMETER") draft: Long?,
+    @Suppress("UNUSED_PARAMETER") description: String?,
+    @Suppress("UNUSED_PARAMETER") highlighted: Long?,
+    @Suppress("UNUSED_PARAMETER") updatedAt: Long?,
 ) = Link(
     id = Uuid.parse(id),
     kind = LinkKind.valueOf(kind),

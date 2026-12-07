@@ -36,6 +36,12 @@ enum class LinkKind(
      * mention any type; the text is identified by a [MentionField].
      */
     MENTION(EntityType.entries.toSet(), EntityType.entries.toSet()),
+
+    /**
+     * A free relation the game master writes between any two entities, with a label of their own (spec 009). Any
+     * type may relate to any type; its label, categories and the rest live in `features/links`.
+     */
+    FREE_RELATION(EntityType.entries.toSet(), EntityType.entries.toSet()),
     ;
 
     /** True when a link of this kind may go from an entity of type [source] to one of type [target]. */

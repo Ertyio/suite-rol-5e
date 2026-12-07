@@ -97,6 +97,16 @@ class Migration3Test {
                     "attitude",
                     "note",
                     "field", // added by 5.sqm (spec 007)
+                    // added by 7.sqm (spec 009)
+                    "label",
+                    "label_key",
+                    "inverse_label",
+                    "inverse_label_key",
+                    "validity",
+                    "draft",
+                    "description",
+                    "highlighted",
+                    "updated_at",
                 ),
                 linkColumns,
             )

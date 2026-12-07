@@ -1,0 +1,79 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+insertFreeRelation:
+INSERT INTO link(
+    id, kind, source_type, source_id, target_type, target_id, created_at,
+    label, label_key, inverse_label, inverse_label_key, validity, draft, description, highlighted, updated_at
+)
+VALUES (?, 'FREE_RELATION', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateFreeRelation:
+UPDATE link
+SET source_type = ?, source_id = ?, target_type = ?, target_id = ?,
+    label = ?, label_key = ?, inverse_label = ?, inverse_label_key = ?,
+    validity = ?, draft = ?, description = ?, highlighted = ?, updated_at = ?
+WHERE id = ? AND kind = 'FREE_RELATION';
+
+deleteFreeRelation:
+DELETE FROM link WHERE id = ? AND kind = 'FREE_RELATION';
+
+selectFreeRelation:
+SELECT id, source_type, source_id, target_type, target_id, label, inverse_label, validity, draft, description,
+       highlighted, created_at, updated_at
+FROM link
+WHERE id = ? AND kind = 'FREE_RELATION';
+
+selectFreeRelationByEnds:
+SELECT id, source_type, source_id, target_type, target_id, label, inverse_label, validity, draft, description,
+       highlighted, created_at, updated_at
+FROM link
+WHERE kind = 'FREE_RELATION' AND source_id = ? AND target_id = ? AND label_key = ?;
+
+selectFreeRelations:
+SELECT id, source_type, source_id, target_type, target_id, label, inverse_label, validity, draft, description,
+       highlighted, created_at, updated_at
+FROM link
+WHERE kind = 'FREE_RELATION'
+  AND (:entityId IS NULL OR source_id = :entityId OR target_id = :entityId)
+  AND (:otherEntityId IS NULL OR source_id = :otherEntityId OR target_id = :otherEntityId)
+  AND (:validity IS NULL OR validity = :validity)
+  AND (:categoryKey IS NULL OR id IN (SELECT link_id FROM link_category WHERE category_key = :categoryKey));
+
+selectFreeRelationsInvolving:
+SELECT id, source_type, source_id, target_type, target_id, label, inverse_label, validity, draft, description,
+       highlighted, created_at, updated_at
+FROM link
+WHERE kind = 'FREE_RELATION' AND (source_id = :entityId OR target_id = :entityId);
+
+insertCategory:
+INSERT INTO link_category(link_id, category, category_key) VALUES (?, ?, ?);
+
+deleteCategoriesOf:
+DELETE FROM link_category WHERE link_id = ?;
+
+selectCategoriesOf:
+SELECT link_id, category FROM link_category WHERE link_id = ? ORDER BY rowid;
+
+selectFilteredCategories:
+SELECT lc.link_id, lc.category
+FROM link_category lc
+JOIN link l ON l.id = lc.link_id
+WHERE l.kind = 'FREE_RELATION'
+  AND (:entityId IS NULL OR l.source_id = :entityId OR l.target_id = :entityId)
+  AND (:otherEntityId IS NULL OR l.source_id = :otherEntityId OR l.target_id = :otherEntityId)
+  AND (:validity IS NULL OR l.validity = :validity)
+  AND (:categoryKey IS NULL OR l.id IN (SELECT link_id FROM link_category WHERE category_key = :categoryKey))
+ORDER BY lc.rowid;
+
+selectCategoriesInvolving:
+SELECT lc.link_id, lc.category
+FROM link_category lc
+JOIN link l ON l.id = lc.link_id
+WHERE l.kind = 'FREE_RELATION' AND (l.source_id = :entityId OR l.target_id = :entityId)
+ORDER BY lc.rowid;
+
+selectAllCategories:
+SELECT MIN(category) FROM link_category GROUP BY category_key;
+
+selectLabelUses:
+SELECT label, inverse_label, count(*) FROM link WHERE kind = 'FREE_RELATION' GROUP BY label, inverse_label;

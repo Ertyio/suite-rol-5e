@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { createMemoryHistory } from "@tanstack/react-router";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { AppProviders } from "../../app/AppProviders";
@@ -56,14 +56,14 @@ describe("NpcSheet", () => {
       to: "/campaigns/$campaignId/locations/{-$locationId}",
       params: { campaignId },
     });
-    await vi.waitFor(() => expect(screen.queryByLabelText("Motivaciones")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByLabelText("Motivaciones")).not.toBeInTheDocument());
     releasePatch();
 
     await router.navigate({
       to: "/campaigns/$campaignId/npcs/{-$npcId}",
       params: { campaignId, npcId },
     });
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(screen.getByLabelText("Motivaciones")).toHaveValue("Contrabandista"),
     );
   });
@@ -104,7 +104,7 @@ describe("NpcSheet", () => {
     const user = userEvent.setup();
 
     const field = await screen.findByLabelText("Descripción");
-    await vi.waitFor(() => expect(field).toHaveTextContent("Contrabandista"));
+    await waitFor(() => expect(field).toHaveTextContent("Contrabandista"));
     selectAllText(field);
     await user.click(screen.getByRole("button", { name: "Negrita" }));
     await user.tab();
@@ -112,14 +112,14 @@ describe("NpcSheet", () => {
       to: "/campaigns/$campaignId/locations/{-$locationId}",
       params: { campaignId },
     });
-    await vi.waitFor(() => expect(screen.queryByLabelText("Descripción")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByLabelText("Descripción")).not.toBeInTheDocument());
     releasePatch();
 
     await router.navigate({
       to: "/campaigns/$campaignId/npcs/{-$npcId}",
       params: { campaignId, npcId },
     });
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(within(screen.getByLabelText("Descripción")).getByRole("strong")).toHaveTextContent(
         "Contrabandista",
       ),

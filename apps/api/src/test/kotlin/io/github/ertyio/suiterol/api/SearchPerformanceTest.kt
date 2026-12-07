@@ -5,6 +5,7 @@ import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
+import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
 import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
 import io.github.ertyio.suiterol.features.links.domain.MentionTokens
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
@@ -50,6 +51,9 @@ import kotlin.uuid.Uuid
  * Spec 008 NFR-004 adds 500 classes, a common knowledge block on every fifth organization, location and class (with
  * a mention each), a search over the block text, giving one block to 50 PCs, and reading a PC with 30 copies; each
  * answers in under 300 ms.
+ *
+ * Spec 009 NFR-004 adds 1,000 free relations with 300 distinct labels (50 of them on the first NPC): the list,
+ * unfiltered and filtered by that NPC, and the label suggestions each answer in under 300 ms (suggestions: 100 ms).
  */
 class SearchPerformanceTest {
     private val perType = 500
@@ -171,6 +175,25 @@ class SearchPerformanceTest {
                 }
             }
         }
+        (0 until FREE_RELATIONS).chunked(BATCH).forEach { batch ->
+            composition.inCampaignTransaction(campaign) { services -> batch.forEach { r -> seedRelation(services, r) } }
+        }
+    }
+
+    /** Relation [r]: the first [HUB_RELATIONS] start at the first NPC; the others spread over NPCs and orgs. */
+    private fun seedRelation(
+        services: CampaignServices,
+        r: Int,
+    ) {
+        val (source, target) =
+            if (r < HUB_RELATIONS) {
+                npcs[0] to pcs[r + 1]
+            } else {
+                npcs[r % perType] to organizations[(r * 7 + r / perType) % perType]
+            }
+        val categories = listOf("amistad", "categoría ${r % 20}")
+        val data = NewFreeRelation(source, target, "relación ${r % DISTINCT_LABELS} de", categories = categories)
+        services.freeRelations.create(data)
     }
 
     private val locations = mutableListOf<Uuid>()
@@ -325,6 +348,7 @@ class SearchPerformanceTest {
             median(RENAME) { rename(round++) }
 
             medians += knowledgeMedians(client, composition, campaign)
+            medians += relationMedians(client, campaign)
         }
         // The deletion turns the 200 mentions into text and removes the 50 links; each run deletes a new NPC
         // prepared outside the measured time and outside the application block, whose coroutine test has a time limit.
@@ -335,9 +359,43 @@ class SearchPerformanceTest {
         }
         medians.forEach { (name, millis) -> println("PERF $name median: $millis ms") }
         medians.forEach { (name, millis) ->
-            val limit = if (name == RENAME || name == DELETION) RENAME_LIMIT else LIMIT
+            val limit = limitOf(name)
             assertTrue(millis.milliseconds < limit, "the query '$name' took a median of $millis ms (limit $limit)")
         }
+    }
+
+    private fun limitOf(name: String) =
+        when (name) {
+            RENAME, DELETION -> RENAME_LIMIT
+            RELATION_LABELS -> SUGGESTIONS_LIMIT
+            else -> LIMIT
+        }
+
+    /**
+     * Spec 009 NFR-004: the list of the 1,000 free relations, the list of the 50 of the first NPC (plus its others) and
+     * the label suggestions over 300 distinct labels; the median of each, in ms.
+     */
+    private suspend fun relationMedians(
+        client: HttpClient,
+        campaign: CampaignId,
+    ): Map<String, Long> {
+        suspend fun read(path: String) {
+            val response = client.get(path)
+            assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
+            assertTrue(response.bodyAsText().length > 2, "$path should find something")
+        }
+
+        suspend fun median(path: String): Long {
+            repeat(WARM_UP_RUNS) { read(path) }
+            val times = List(RUNS) { measureTime { read(path) }.inWholeMilliseconds }.sorted()
+            return (times[RUNS / 2 - 1] + times[RUNS / 2]) / 2
+        }
+        val base = "/api/campaigns/$campaign"
+        return mapOf(
+            RELATIONS to median("$base/relations"),
+            RELATIONS_OF_ONE to median("$base/relations?entityId=${npcs[0]}"),
+            RELATION_LABELS to median("$base/relation-labels?q=relaci%C3%B3n+1"),
+        )
     }
 
     /**
@@ -450,6 +508,13 @@ class SearchPerformanceTest {
         val FACTOR = if (System.getenv("CI") == "true") CI_FACTOR else 1
         val LIMIT = 300.milliseconds * FACTOR
         val RENAME_LIMIT = 1000.milliseconds * FACTOR
+        val SUGGESTIONS_LIMIT = 100.milliseconds * FACTOR
+        const val RELATIONS = "list of 1000 free relations"
+        const val RELATIONS_OF_ONE = "list of the free relations of one entity"
+        const val RELATION_LABELS = "label suggestions with 300 distinct labels"
+        const val FREE_RELATIONS = 1000
+        const val HUB_RELATIONS = 50
+        const val DISTINCT_LABELS = 300
         const val RENAME = "rename of an entity mentioned in 200 texts"
         const val DELETION = "deletion of an NPC mentioned in 200 texts and linked to 50 locations"
         const val COPY = "copy of one block to 50 PCs"

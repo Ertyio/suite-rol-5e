@@ -90,7 +90,6 @@ class Migration6Test {
         createVersion5Database()
         SqliteDatabases.open(folder, "campaign.db").use {
             assertEquals(listOf(SqliteDatabases.campaignSchema.version), it.longs("PRAGMA user_version"))
-            assertEquals(listOf(7L), it.longs("PRAGMA user_version"))
             assertEquals(
                 listOf("Elira|Innkeeper|Spy"),
                 it.strings("SELECT name||'|'||description||'|'||secret FROM npc"),

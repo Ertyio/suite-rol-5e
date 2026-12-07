@@ -42,12 +42,13 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 2 | `world-entities` (**hecha**) | US-004, US-006, US-007, US-010, US-011 | L |
 | 3 | `information` (**hecha**) | US-013 (salvo `@`), US-025, US-026 | M |
 | 4 | `mentions-and-deletion` (**hecha**) | US-017, US-021, US-013-5 | M |
-| 5 | `common-knowledge` (ADR-0015, ADR-0016) | US-027 | L |
-| 6 | `relations-navigation` | US-018, US-020 | M |
-| 7 | `campaign-images` | US-016 | S |
-| 8 | `portability` | US-022, US-023 | L |
-| 9 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
-| 10 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
+| 5 | `common-knowledge` (**hecha**; ADR-0015, ADR-0016) | US-027 | L |
+| 6 | `free-relations` (**hecha**) | US-018 (sección global "Relaciones", categorías, vigencia) | M |
+| 7 | `contextual-navigation` (precedida de una discusión de producto: relaciones de ficha en la sección "Relaciones", solo en la interfaz; buscar por el nombre del otro extremo) | US-020 | M |
+| 8 | `campaign-images` | US-016 | S |
+| 9 | `portability` | US-022, US-023 | L |
+| 10 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
+| 11 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
 
 - **Orden:** la información y las menciones van antes que el conocimiento común (decisión del propietario,
   2026-12-05): traen más cambios y más incertidumbre, y el conocimiento común, ya definido por ADR-0015, es
@@ -57,9 +58,12 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
   necesitan, y además las sesiones para entregarse, así que van a M1b. La navegación contextual (US-020)
   va después de la información para mostrarla desde el principio. US-012 (visibilidad) se descartó: la
   sustituyen US-027 y US-030 (ADR-0015).
+- **Relaciones** (decisión del propietario, 2026-12-07): la spec `relations-navigation` se parte en dos. Las
+  relaciones libres van primero porque la navegación muestra su grupo en las fichas. Se crean y editan en una
+  sección global, no en las fichas; las fichas las muestran en solo lectura.
 - La búsqueda (US-019) se completa por partes: nombre y texto, mayúsculas, tildes, búsqueda aproximada y
   atajo de teclado en la spec 1; filtro por tipo, partes secretas y objetivo de rendimiento en la spec 2;
-  información en la spec 3. El recorrido "sin mapas" se cierra en la spec 8.
+  información en la spec 3. El recorrido "sin mapas" se cierra en la spec 9.
 - US-033 (varias notas en una actitud) va en la spec 10: es pequeña y de prioridad *should*, y surgió de
   probar la spec 005. Si M1a se alarga, se recorta con el resto y pasa a `continuity` (M1b), que trae el
   historial narrativo del PNJ (F26).
@@ -151,6 +155,29 @@ comunicación u organización → recuperación):
   owner tras las pruebas manuales de la spec 005, 2026-12-05).
 
 ### Evolución e ideas sin hito (se valoran al terminar el MVP)
+- **Visión de las relaciones** (discusión de producto del propietario, 2026-12-07). Sin hito: se repasa al concretar
+  M1b y M1d. Lo que no es candidato a esos hitos se valora al terminar el MVP.
+  - *Explorador del mundo* (amplía F22): grafos por perspectiva (general, social, facciones, lugares, información y
+    secretos, conflictos), con las referencias distinguidas de las relaciones; acceso desde cada ficha filtrado por
+    la entidad. La sección "Relaciones" se fusiona con él cuando exista.
+  - *Explorador de conexiones:* caminos entre dos entidades, vecinos comunes, **casting narrativo** (PNJs existentes
+    que podrían cumplir una función, con el motivo y sin afirmar presencia ni conocimiento; muy valorado por el
+    propietario) y consecuencias estructurales básicas (a quién podría afectar algo; decide el DM).
+  - *Mapas narrativos:* situaciones, pistas y revelaciones conectadas por el DM, reutilizando escenas, ganchos e
+    información; las conexiones son oportunidades, no un guion. Aquí viven las conexiones "puede revelar" o
+    "provoca", que no son relaciones del mundo.
+  - *En sesión:* consultas guiadas ("¿quién podría estar aquí?", "¿cómo se conecta con…?", "¿a quién podría
+    afectar?"); capturar una relación con los dos extremos y la etiqueta, y enriquecerla después.
+  - *Relaciones en el tiempo:* inicio y final por sesión o acontecimiento; "Revelar esta relación" crea la
+    información a partir de la relación (US-030), sin transmitir nada por sí sola.
+  - *Arcos como ámbito de consulta* ("arco actual", ampliable a toda la campaña); afecta a si F24 sigue siendo
+    recortable.
+  - *Depuración progresiva:* archivar (sigue siendo canon), descartar idea, papelera y eliminar definitivamente;
+    nada archivado o descartado entra en las consultas normales.
+  - *Más adelante:* reputación y notoriedad, propagación de rumores, evolución histórica de redes, análisis de
+    redes (comunidades, intermediarios, sin métricas de importancia narrativa), relojes de progreso como primer
+    módulo activable, módulos especializados (facciones, economía, dominios) y recuperación sobre el grafo para la
+    IA (M4), que excluye la papelera y lo descartado.
 - **Captura de voz y transcripción** (puede llegar antes que la IA): dictado, resúmenes narrados por el
   DM y grabaciones puntuales iniciadas a mano con indicador visible; transcripción local en segundo plano
   sin entorpecer la app; el audio se borra tras transcribir bien y se conserva si falla, hasta que el DM
@@ -191,7 +218,8 @@ No entran en M1; se valorarán después:
   esa característica por completo (spec 004, FR-030).
 - Exportación parcial (una entidad o un arco con lo vinculado) y reutilización de mundos entre campañas.
 - Biblioteca global de recursos entre campañas (retratos, mapas, música).
-- Sugerencias automáticas de vínculos; relaciones tipadas entre PNJs más allá de la relación libre.
+- Sugerencias automáticas de vínculos. Las relaciones libres llevan categorías sin significado propio; tipos con
+  inferencias (p. ej. genealogía) solo dentro de un módulo especializado con un caso de uso concreto.
 - Historial resumido o completo de ediciones.
 - Archivar campañas; papelera para recuperar lo eliminado.
 - Configurar si la parte secreta de las fichas se muestra plegada o desplegada.
