@@ -116,7 +116,8 @@ If no use case returns every location with its `parentId` and `updatedAt`, add a
   `SqliteSearchIndexStore` does.
 - `link.sq` gains the query behind `LinkRepository.ofKinds`.
 - `CampaignConnection` gains `migratedFrom: Long?`, the version the database had before this opening migrated it
-  (null when nothing was migrated). `apps/api` reads it once to decide the rebuild (§2.5).
+  (null when nothing was migrated). SQLDelight's `N.sqm` takes `user_version` N to N+1, so a campaign made with
+  `1.sqm`-`7.sqm` has `user_version` 8 (T01). `apps/api` reads it once to decide the rebuild (§2.5).
 
 ### 2.5 Composition root (T03)
 
@@ -128,8 +129,9 @@ If no use case returns every location with its `parentId` and `updatedAt`, add a
 - `LocationRenamedOrMoved` → also `IndexRelations.involving(locationId)` (moves and the children of a deleted
   location);
 - entity deletion → `IndexRelations.remove(id)`, in the same transaction as `RemoveEntityLinks`;
-- the rebuild: when a campaign database has `migratedFrom` in `1..7`, its first use after opening runs
-  `IndexRelations.rebuild` in one transaction, once;
+- the rebuild: when a campaign database has a non-null `migratedFrom` (any version before the relation tables;
+  `user_version` 8 for a campaign of `7.sqm`, T01), its first use after opening runs `IndexRelations.rebuild` in one
+  transaction, once;
 - the removal of the decorator `withRelations`, `FreeRelationLabels` and `RelationEndsChanged`;
 - `SearchEntities` with the relation store.
 
@@ -175,7 +177,8 @@ New file `adapters/persistence-sqlite/src/main/sqldelight/migrations/8.sqm` (T01
   `relation_document`, never a scan of the FTS table.
 - The migration test (T01) migrates a version-7 database with free relations and typed links to 8 and checks that the
   tables exist, that every earlier row is kept, and that the new tables start empty.
-- The `apps/api` test (T03) checks that a campaign migrated from 7 finds its relations in search (NFR-002).
+- The `apps/api` test (T03) checks that a campaign migrated from the `7.sqm` schema (`user_version` 8) finds its
+  relations in search (NFR-002).
 
 ## 4. Test strategy
 
@@ -251,8 +254,8 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
 
 ## 8. Traceability (second reading, before launching any task)
 
-> Filled by the orchestrator before launching any task, against the code and the spec §6 titles; T02 may refine the
-> titles, and the orchestrator updates this table after T02. Every sentence of every FR that states a behaviour gets
+> Filled by the orchestrator before launching any task, against the code and the spec §6 titles; checked again after
+> T02 (its final titles are below; extra scenarios at the end of the table). Every sentence of every FR that states a behaviour gets
 > a row; a row with an empty cell is a gap to fix before launching.
 
 | FR (sentence) | Scenario(s) | Task (`@Tnn`) | Scenario's file in that task's Allowed files | Fixed UI texts / §8 assumptions for the brief |
@@ -263,7 +266,7 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
 | FR-002 typed-only row: no star, validity or draft; body shows the attitude's note | `@ui` "La relación de ficha es un chip aparte"; "La sección muestra las relaciones de ficha" (note in the API) | T04, T03 | `tests/acceptance/features/relations/relations-section.feature` | — |
 | FR-003 one row per pair and direction; the typed link is a chip on each free row of its stored direction | "Una relación libre lleva el chip de la relación de ficha del mismo par" | T03 | `tests/acceptance/features/relations/relations-section.feature` | stored direction (spec §8) |
 | FR-003 with no free row in that direction the typed link has its own row ("Elira — miembro de → Gremio") | "Sin relación libre, la de ficha tiene su fila" (with a free relation stored the other way round) | T03 | `tests/acceptance/features/relations/relations-section.feature` | — |
-| FR-003 with an entity filter rows and chips read from that entity | "Filtrar por el otro extremo lee la relación de ficha desde él" (the API returns both ends; the web reads) and `@ui` "La relación de ficha es un chip aparte" (read from the organization: "Gremio — tiene como miembro → Elira") | T03, T04 | `tests/acceptance/features/relations/relations-section.feature` | readings from the target (spec §4) |
+| FR-003 with an entity filter rows and chips read from that entity | "Filtrar por el otro extremo lee la relación de ficha desde él" (the API returns both ends; the web reads) and `@ui` "La relación de ficha es un chip aparte" (read from the organization: "tiene como miembro: Kael", the spec 009 FR-008 pattern) | T03, T04 | `tests/acceptance/features/relations/relations-section.feature` | readings from the target (spec §4) |
 | FR-004 category filter: seven typed kinds first in "De ficha", then free categories | "Filtrar por una relación de ficha"; `@ui` "El filtro de clase se conserva al volver atrás" (the group is visible) | T03, T04 | `tests/acceptance/features/relations/relations-section.feature` | "De ficha"; a typed kind filter lists each link in its own row (plan §9) |
 | FR-004 "Clase": Todas / Libres / De ficha, in the URL; Libres without chips; De ficha each in its own row | "Filtrar solo libres o solo de ficha"; `@ui` "El filtro de clase se conserva al volver atrás" | T03, T04 | `tests/acceptance/features/relations/relations-section.feature` | "Clase", "Todas", "Libres", "De ficha" |
 | FR-005 typed-only rows count as "Sin indicar" for filter and order; dated by their newest typed link | "Las relaciones de ficha cuentan como sin indicar" | T03 | `tests/acceptance/features/relations/relations-section.feature` | "dentro de" dated by the location's last change (spec §8) |
@@ -286,6 +289,13 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
 | FR-012 renaming an entity or changing its disambiguator updates them | "Renombrar un extremo actualiza la búsqueda de sus relaciones" | T03 | `tests/acceptance/features/search/search.feature` | — |
 | FR-012 deleting an entity removes its relations' documents | "Eliminar una entidad quita sus relaciones de la búsqueda" | T03 | `tests/acceptance/features/search/search.feature` | — |
 | NFR-005 keyboard only | `@ui` "La sección con relaciones de ficha se maneja solo con el teclado" (added by this plan) | T04 | `tests/acceptance/features/relations/relations-section.feature` | — |
+| FR-004 contradictory filters and bad values (T02 extras) | "Los filtros contradictorios dan una lista vacía"; "Un filtro mal escrito da 400 y una entidad desconocida 404" | T03 | `tests/acceptance/features/relations/relations-section.feature` | plan §9 |
+| FR-005 typed-only rows by their latest change, "dentro de" by the location's (T02 extra) | "Las filas de ficha van por su cambio más reciente y dentro de por el de la ubicación" | T03 | `tests/acceptance/features/relations/relations-section.feature` | — |
+| FR-010 every typed kind by both readings (T02 extra) | Esquema "Cada relación de ficha se encuentra por su lectura desde el origen y desde el destino" | T03 | `tests/acceptance/features/search/search.feature` | readings of spec §4 |
+| FR-011 draft, typed chips and fragment of a result (T02 extra) | "El resultado lleva el borrador, las relaciones de ficha y el fragmento"; `@ui` "El resultado de una relación muestra su insignia y sus marcas" | T03, T04 | `tests/acceptance/features/search/search.feature` | "Relación", "Borrador" |
+| FR-012 moving a location updates "dentro de" (T02 extra) | "Mover una ubicación actualiza la búsqueda de dentro de" | T03 | `tests/acceptance/features/search/search.feature` | — |
+| FR-011 spec 009 FR-018 scenarios rewritten (T02) | "Buscar por la etiqueta encuentra la relación y no a sus extremos"; "Sin etiqueta inversa la relación se encuentra por su etiqueta y por cualquiera de sus extremos"; "El nombre de un extremo encuentra a la entidad y no a su relación"; "Se encuentran relaciones entre entidades de cualquier tipo por sus etiquetas"; "Leer una relación desde el otro extremo no cambia lo que se encuentra"; "Editar o eliminar una relación actualiza la búsqueda de la relación"; "La descripción de la relación no se busca" | T03 | `tests/acceptance/features/search/search.feature` | — |
+| Journey (FR-007, FR-008, FR-011) | `@ui` "Crear una relación de ficha, editar una actitud, encontrarla en la búsqueda y quitarla" | T04 | `tests/acceptance/features/journeys/relations-section.feature` | — |
 
 ## 9. Agent-introduced assumptions
 
@@ -318,3 +328,11 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
 - **New:** three scenarios not titled in spec §6: "Filtrar la búsqueda por relaciones", "Leer una relación desde el
   otro extremo cambia el resultado" with "Quitar una relación de ficha la quita de la búsqueda" (FR-012), and the
   keyboard scenario (NFR-005).
+- After T01 and T02 (orchestrator, 2026-12-07):
+  - `SearchEntities` also takes `entities: Boolean` (T01), so `type=RELATION` alone returns only relations.
+  - The rebuild runs for any non-null `migratedFrom` (SQLDelight versions, §2.4).
+  - With an entity filter a typed-only row reads like a free row (spec 009 FR-008): "tiene como miembro: Kael". The
+    form "Gremio — tiene como miembro → Elira" is the neutral header, used without a filter, in search results and in
+    confirmations. The `@ui` scenario of T02 was corrected to this.
+  - Stop words ("de", "hacia", "en", "por") are still ignored, so "actitud de Elira" finds the attitude read from its
+    source; the owner keeps it so (2026-12-07).

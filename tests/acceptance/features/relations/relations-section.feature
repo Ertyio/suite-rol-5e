@@ -80,7 +80,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Cuando despliego la fila "Elira — actitud hacia → Kael"
     Entonces veo "Le debe un favor"
     Cuando filtro por la entidad "Gremio"
-    Entonces veo la fila "Gremio — tiene como miembro → Kael"
+    Entonces veo la fila "tiene como miembro: Kael"
     Y veo la fila "tiene como maestra: Elira"
     Y veo el chip de ficha "tiene como miembro" en la fila "tiene como maestra: Elira"
 
