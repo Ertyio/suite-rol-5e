@@ -121,12 +121,13 @@ class RemoveEntityLinks(
     private val transactions: TransactionRunner,
     private val frequentsChanged: FrequentsChanged,
     private val membershipChanged: MembershipChanged,
+    private val relationEndsChanged: RelationEndsChanged,
 ) {
     /**
      * Turns every mention of [target] in other texts into its stored name as plain text (the texts are written
      * without touching their `updatedAt`), then deletes every link from or to it, with their highlights, which
-     * includes the `MENTION` links of its own texts. NPCs that frequented it and members of it are reported to the
-     * callbacks once the links are gone.
+     * includes the `MENTION` links of its own texts and its free relations. NPCs that frequented it, members of it
+     * and the other ends of its free relations are reported to the callbacks once the links are gone.
      */
     operator fun invoke(target: EntityRef) {
         transactions.inTransaction {
@@ -136,7 +137,14 @@ class RemoveEntityLinks(
                 val plain = MentionTokens.toPlainText(text, target.id)
                 if (plain != text) texts.write(link.source, field, plain)
             }
-            val ties = repository.involving(target.id).filter { it.target.id == target.id }
+            val involving = repository.involving(target.id)
+            val ties = involving.filter { it.target.id == target.id }
+            val relatedEnds =
+                involving
+                    .filter { it.kind == LinkKind.FREE_RELATION }
+                    .map { if (it.source.id == target.id) it.target else it.source }
+                    .filter { it.id != target.id }
+                    .distinct()
             repository.deleteAllOf(target.id)
             ties
                 .filter { it.kind == LinkKind.FREQUENTS }
@@ -148,6 +156,7 @@ class RemoveEntityLinks(
                 .map { it.source }
                 .distinct()
                 .forEach(membershipChanged::changed)
+            relatedEnds.forEach(relationEndsChanged::changed)
         }
     }
 }
@@ -206,6 +215,8 @@ data class LinkImpact(
     val mentionedIn: Int,
     /** `HAS_CLASS` links of the entity: the characters that have a class, or the classes a character has (spec 008). */
     val roles: Int,
+    /** `FREE_RELATION` links of the entity, in either direction (spec 009 FR-019). */
+    val freeRelations: Int,
 )
 
 /** FR-011: the counts the deletion impact shows. */
@@ -232,6 +243,7 @@ class LinkCounts(
             highlights = repository.highlightCountOf(target.id),
             mentionedIn = links.count { it.kind == LinkKind.MENTION && it.target.id == target.id },
             roles = count(LinkKind.HAS_CLASS),
+            freeRelations = count(LinkKind.FREE_RELATION),
         )
     }
 }

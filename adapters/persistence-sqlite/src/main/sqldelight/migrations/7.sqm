@@ -1,0 +1,23 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Schema changes of spec 009 (plan 009 section 3): free relations are rows of `link` of kind FREE_RELATION with
+-- their own columns (null on every other kind), and their categories. 1.sqm-6.sqm stay untouched.
+ALTER TABLE link ADD COLUMN label TEXT;
+ALTER TABLE link ADD COLUMN label_key TEXT;
+ALTER TABLE link ADD COLUMN inverse_label TEXT;
+ALTER TABLE link ADD COLUMN inverse_label_key TEXT;
+ALTER TABLE link ADD COLUMN validity TEXT;
+ALTER TABLE link ADD COLUMN draft INTEGER;
+ALTER TABLE link ADD COLUMN description TEXT;
+ALTER TABLE link ADD COLUMN highlighted INTEGER;
+ALTER TABLE link ADD COLUMN updated_at INTEGER;
+
+CREATE UNIQUE INDEX link_free_relation_unique ON link(source_id, target_id, label_key) WHERE kind = 'FREE_RELATION';
+
+-- No foreign key to link: the repository deletes the categories with the relation (also in deleteAllOf).
+CREATE TABLE link_category (
+    link_id TEXT NOT NULL,
+    category TEXT NOT NULL,
+    category_key TEXT NOT NULL,
+    PRIMARY KEY (link_id, category_key)
+);
+CREATE INDEX link_category_category_key ON link_category(category_key);

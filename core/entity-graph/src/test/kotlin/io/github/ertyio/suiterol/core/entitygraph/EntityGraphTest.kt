@@ -61,6 +61,17 @@ class EntityGraphTest {
     }
 
     @Test
+    fun `FREE_RELATION admits every type at both ends`() {
+        assertEquals(EntityType.entries.toSet(), LinkKind.FREE_RELATION.sourceTypes)
+        assertEquals(EntityType.entries.toSet(), LinkKind.FREE_RELATION.targetTypes)
+        for (source in EntityType.entries) {
+            for (target in EntityType.entries) {
+                assertTrue(LinkKind.FREE_RELATION.admits(source, target))
+            }
+        }
+    }
+
+    @Test
     fun `admits checks both ends`() {
         assertTrue(LinkKind.FREQUENTS.admits(EntityType.NPC, EntityType.LOCATION))
         assertTrue(LinkKind.FREQUENTS.admits(EntityType.PC, EntityType.LOCATION))

@@ -5,6 +5,9 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
+import io.github.ertyio.suiterol.features.links.domain.FreeRelation
+import io.github.ertyio.suiterol.features.links.domain.FreeRelationFilter
+import io.github.ertyio.suiterol.features.links.domain.LabelUse
 import io.github.ertyio.suiterol.features.links.domain.Link
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
 import kotlin.time.Instant
@@ -15,7 +18,8 @@ import kotlin.uuid.Uuid
 interface LinkRepository {
     /**
      * Stores [link] unless a link of the same kind between the same two entities exists; true when stored. A
-     * `MENTION` link is not stored here but through [replaceMentions], so it is rejected.
+     * `MENTION` link is not stored here but through [replaceMentions], and a `FREE_RELATION` through
+     * [FreeRelationRepository], so both are rejected.
      */
     fun insertIfAbsent(link: Link): Boolean
 
@@ -158,4 +162,59 @@ interface MentionedTexts {
         field: MentionField,
         markdown: String,
     )
+}
+
+/**
+ * Persistence of free relations (spec 009), rows of `link` of kind `FREE_RELATION` and their categories. Writes join
+ * the transaction opened by the use case. Implemented by the persistence adapter.
+ */
+@Suppress("TooManyFunctions")
+interface FreeRelationRepository {
+    /** Stores [relation] with its categories, in order. */
+    fun insert(relation: FreeRelation)
+
+    /** Replaces everything of the relation with the id of [relation]: ends, texts, marks and categories. */
+    fun update(relation: FreeRelation)
+
+    /** The relation with this [id], or null. */
+    fun find(id: Uuid): FreeRelation?
+
+    /** The relation from [sourceId] to [targetId] whose label has the key [labelKey], or null. */
+    fun findByEnds(
+        sourceId: Uuid,
+        targetId: Uuid,
+        labelKey: String,
+    ): FreeRelation?
+
+    /** Removes the relation and its categories; true when there was one. */
+    fun delete(id: Uuid): Boolean
+
+    /**
+     * The relations that pass [filter], in no particular order. With both entity filters, a relation passes when its
+     * ends are those two entities in either direction.
+     */
+    fun list(filter: FreeRelationFilter): List<FreeRelation>
+
+    /** Every relation that starts or ends at [entityId], in no particular order. */
+    fun involving(entityId: Uuid): List<FreeRelation>
+
+    /** The categories used in the campaign, one spelling for each key. */
+    fun categories(): List<String>
+
+    /** The distinct pairs of label and inverse label in use, with how many relations have each. */
+    fun labelUses(): List<LabelUse>
+}
+
+/** Reads the names and types of many entities at once; implemented in `apps/api` over the describers (spec 009). */
+fun interface EntitySummaries {
+    /** The summaries of the entities in [refs] that exist; a ref that does not exist is absent. */
+    fun summaries(refs: Collection<EntityRef>): Map<EntityRef, EntitySummary>
+}
+
+/**
+ * Called inside the write transaction after a free relation of [entity] was created, edited or deleted, so its
+ * search document is rebuilt (spec 009 FR-018, FR-019); wired in `apps/api`. The write is already visible.
+ */
+fun interface RelationEndsChanged {
+    fun changed(entity: EntityRef)
 }
