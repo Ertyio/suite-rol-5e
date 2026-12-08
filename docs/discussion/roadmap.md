@@ -44,11 +44,12 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 4 | `mentions-and-deletion` (**hecha**) | US-017, US-021, US-013-5 | M |
 | 5 | `common-knowledge` (**hecha**; ADR-0015, ADR-0016) | US-027 | L |
 | 6 | `free-relations` (**hecha**) | US-018 (sección global "Relaciones", categorías, vigencia) | M |
-| 7 | `contextual-navigation` (precedida de una discusión de producto: relaciones de ficha en la sección "Relaciones", solo en la interfaz; buscar por el nombre del otro extremo) | US-020 | M |
-| 8 | `campaign-images` | US-016 | S |
-| 9 | `portability` | US-022, US-023 | L |
-| 10 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
-| 11 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
+| 7 | `relations-section` (doc 39: relaciones de ficha en la sección "Relaciones", solo en la interfaz; las relaciones como resultado de la búsqueda) | US-034 | M |
+| 8 | `contextual-navigation` | US-020 | M |
+| 9 | `campaign-images` | US-016 | S |
+| 10 | `portability` | US-022, US-023 | L |
+| 11 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
+| 12 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
 
 - **Orden:** la información y las menciones van antes que el conocimiento común (decisión del propietario,
   2026-12-05): traen más cambios y más incertidumbre, y el conocimiento común, ya definido por ADR-0015, es
@@ -61,10 +62,14 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 - **Relaciones** (decisión del propietario, 2026-12-07): la spec `relations-navigation` se parte en dos. Las
   relaciones libres van primero porque la navegación muestra su grupo en las fichas. Se crean y editan en una
   sección global, no en las fichas; las fichas las muestran en solo lectura.
+- **Sección "Relaciones" y navegación** (doc 39, 2026-12-07): las relaciones de ficha en la sección y la búsqueda
+  de relaciones van en su propia spec, antes de la navegación contextual. Tocan la sección y el índice de búsqueda;
+  la navegación toca todas las fichas. Juntas superarían la talla L, y "Gestionar en Relaciones" de la navegación
+  enlaza a la sección ya completa.
 - La búsqueda (US-019) se completa por partes: nombre y texto, mayúsculas, tildes, búsqueda aproximada y
   atajo de teclado en la spec 1; filtro por tipo, partes secretas y objetivo de rendimiento en la spec 2;
-  información en la spec 3. El recorrido "sin mapas" se cierra en la spec 9.
-- US-033 (varias notas en una actitud) va en la spec 10: es pequeña y de prioridad *should*, y surgió de
+  información en la spec 3. El recorrido "sin mapas" se cierra en la spec 10.
+- US-033 (varias notas en una actitud) va en la spec 12: es pequeña y de prioridad *should*, y surgió de
   probar la spec 005. Si M1a se alarga, se recorta con el resto y pasa a `continuity` (M1b), que trae el
   historial narrativo del PNJ (F26).
 

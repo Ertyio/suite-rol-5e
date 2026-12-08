@@ -41,6 +41,10 @@ class SqliteSearchIndexStore(
         queries.deleteEntity(ref.type.name, ref.id.toString())
     }
 
+    override fun removeField(field: String) {
+        queries.deleteField(field)
+    }
+
     // `search_vocab` is an fts5vocab table that SQLDelight cannot model, so this query is raw SQL.
     override fun vocabulary(minLength: Int): List<String> =
         driver

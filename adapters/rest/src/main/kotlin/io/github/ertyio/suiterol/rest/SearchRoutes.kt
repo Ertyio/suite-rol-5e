@@ -2,7 +2,10 @@
 package io.github.ertyio.suiterol.rest
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.features.links.domain.RelationRow
+import io.github.ertyio.suiterol.features.search.application.EntityResult
 import io.github.ertyio.suiterol.features.search.application.MAX_RESULTS
+import io.github.ertyio.suiterol.features.search.application.RelationResult
 import io.github.ertyio.suiterol.features.search.application.SearchResult
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.respond
@@ -21,7 +24,7 @@ data class FragmentPartDto(
 /** One search result. */
 @Serializable
 data class SearchResultDto(
-    /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION` or `CHARACTER_CLASS`. */
+    /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`, `CHARACTER_CLASS` or `RELATION`. */
     val type: String,
     val id: String,
     val name: String,
@@ -32,10 +35,26 @@ data class SearchResultDto(
     val fragment: List<FragmentPartDto>? = null,
     /** True when the entity was found only through approximate matching. */
     val approximate: Boolean,
-    /** Information items only: not yet canon. False for every other type. */
+    /** Information items and relations only: not yet canon. False for every other type. */
     val draft: Boolean,
     /** Information items only: a belief that may be false. False for every other type. */
     val rumor: Boolean,
+    /** Relations only (`type` is `RELATION`): the relation behind the result. */
+    val relation: RelationResultDto? = null,
+)
+
+/**
+ * The relation of a `RELATION` result. [from] and [to] follow the reading that matched: [label] is that reading and
+ * [from] the end it is read from. [freeRelationId] is absent for a typed link, which is [typed] alone.
+ */
+@Serializable
+data class RelationResultDto(
+    val from: RelationEndDto,
+    val to: RelationEndDto,
+    val label: String,
+    val freeRelationId: String? = null,
+    /** The typed links of the pair of a free relation, or the typed link itself. */
+    val typed: List<TypedRelationDto>,
 )
 
 /** Body of `GET /api/campaigns/{campaignId}/search`. */
@@ -44,7 +63,7 @@ data class SearchResponse(
     val results: List<SearchResultDto>,
 )
 
-private fun SearchResult.toDto() =
+private fun EntityResult.toDto() =
     SearchResultDto(
         type =
             when (ref.type) {
@@ -65,12 +84,73 @@ private fun SearchResult.toDto() =
         rumor = rumor,
     )
 
-private fun ApplicationCall.typesParameter(): Set<EntityType> =
-    request.queryParameters
-        .getAll("type")
-        .orEmpty()
-        .map { name -> EntityType.entries.firstOrNull { it.name == name } ?: throw MalformedBody() }
-        .toSet()
+/** The relation of a result, read from the end that matched (spec 010 FR-011); null when it no longer exists. */
+private fun RelationResult.toDto(row: RelationRow?): SearchResultDto? {
+    row ?: return null
+    val free = row.relation
+    val label =
+        if (free != null) {
+            if (fromTarget) free.inverseLabel ?: free.label else free.label
+        } else {
+            row.typed
+                .first()
+                .kind
+                .reading(!fromTarget)
+        }
+    val from = if (fromTarget) row.target else row.source
+    val to = if (fromTarget) row.source else row.target
+    return SearchResultDto(
+        type = "RELATION",
+        id = key,
+        name = label,
+        fragment = fragment.map { FragmentPartDto(it.text, it.highlighted) },
+        approximate = false,
+        draft = free?.draft ?: false,
+        rumor = false,
+        relation =
+            RelationResultDto(
+                from = from.toEndDto(),
+                to = to.toEndDto(),
+                label = label,
+                freeRelationId = free?.id?.toString(),
+                typed = row.typed.map { it.toDto(row) },
+            ),
+    )
+}
+
+private fun List<SearchResult>.toDtos(rows: Map<String, RelationRow>): List<SearchResultDto> =
+    mapNotNull {
+        when (it) {
+            is EntityResult -> it.toDto()
+            is RelationResult -> it.toDto(rows[it.key])
+        }
+    }
+
+/** The `type` values: entity types, and `RELATION` for the relations (spec 010 FR-011). */
+private const val RELATION_TYPE = "RELATION"
+
+private class TypeFilter(
+    val entityTypes: Set<EntityType>,
+    val entities: Boolean,
+    val relations: Boolean,
+)
+
+/** No `type`: entities and relations. Types without `RELATION`: entities only. `RELATION` alone: relations only. */
+private fun ApplicationCall.typesParameter(): TypeFilter {
+    val names = request.queryParameters.getAll("type").orEmpty()
+    val entityTypes =
+        names
+            .filter { it != RELATION_TYPE }
+            .map { name -> EntityType.entries.firstOrNull { it.name == name } ?: throw MalformedBody() }
+            .toSet()
+    val relation = RELATION_TYPE in names
+    return TypeFilter(
+        entityTypes,
+        entities = names.isEmpty() || entityTypes.isNotEmpty(),
+        relations =
+            names.isEmpty() || relation,
+    )
+}
 
 /** `match=names` (true) or `all` (false, the default); anything else is a 400. */
 private fun ApplicationCall.matchParameter(): Boolean =
@@ -100,8 +180,9 @@ fun Route.searchRoutes(gateway: CampaignGateway) {
      *
      * Parameters:
      *  - q [query] The text to search.
-     *  - type [query] Entity type to keep (`NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`,
-     *    `CHARACTER_CLASS`); repeat it for several, absent keeps every type. The filter applies before the limit.
+     *  - type [query] Type to keep (`NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`, `CHARACTER_CLASS`, or
+     *    `RELATION` for the free relations and typed links, found by their readings and the names of their ends);
+     *    repeat it for several, absent keeps every type, relations included. The filter applies before the limit.
      *  - match [query] `all` (the default) or `names`: with `names` only the entities whose name or disambiguator
      *    match are returned, which is what the mention suggestions use. An information item without a title has no
      *    name, so it is never returned then.
@@ -121,7 +202,21 @@ fun Route.searchRoutes(gateway: CampaignGateway) {
         val namesOnly = call.matchParameter()
         val exclude = call.excludeParameter()
         val limit = call.limitParameter()
-        val results = gateway.inCampaign(id) { it.search(query, types, limit, namesOnly, exclude) }
-        call.respond(SearchResponse(results.map { it.toDto() }))
+        val results =
+            gateway.inCampaign(id) { services ->
+                val found =
+                    services.search(
+                        query,
+                        types.entityTypes,
+                        limit,
+                        namesOnly,
+                        exclude,
+                        relations = types.relations,
+                        entities = types.entities,
+                    )
+                val keys = found.filterIsInstance<RelationResult>().map { it.key }
+                found.toDtos(if (keys.isEmpty()) emptyMap() else services.freeRelations.relationsByKey(keys))
+            }
+        call.respond(SearchResponse(results))
     }
 }

@@ -19,26 +19,26 @@ const relation: Relation = {
   updatedAt: "x",
 };
 
-describe("how a relation reads", () => {
+describe("how a relation reads (spec 010 'Line of a row')", () => {
   it("shows both ends and the direction when nothing is filtered", () => {
     expect(readingText(readRelation(relation, undefined))).toBe("Elira — hermana de → Varo");
   });
 
-  it("reads from its source with its label", () => {
-    expect(readingText(readRelation(relation, "e"))).toBe("hermana de: Varo");
+  it("starts with its source and its label when that is the filtered entity", () => {
+    expect(readingText(readRelation(relation, "e"))).toBe("Elira — hermana de → Varo");
   });
 
-  it("reads from its target with the inverse label", () => {
-    expect(readingText(readRelation(relation, "v"))).toBe("hermano de: Elira");
+  it("starts with its target and the inverse label when that is the filtered entity", () => {
+    expect(readingText(readRelation(relation, "v"))).toBe("Varo — hermano de → Elira");
   });
 
-  it("reads from its target without an inverse label with the direction", () => {
+  it("keeps its stored direction from its target when it has no inverse label", () => {
     expect(readingText(readRelation({ ...relation, inverseLabel: null }, "v"))).toBe(
-      "Elira → hermana de",
+      "Elira — hermana de → Varo",
     );
   });
 
-  it("falls back to the neutral reading when the filtered entity is neither end", () => {
+  it("falls back to the stored direction when the filtered entity is neither end", () => {
     expect(readingText(readRelation(relation, "other"))).toBe("Elira — hermana de → Varo");
   });
 });

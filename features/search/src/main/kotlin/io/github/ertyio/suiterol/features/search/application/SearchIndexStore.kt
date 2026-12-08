@@ -42,6 +42,9 @@ interface SearchIndexStore {
     /** Removes every indexed field of [ref]. */
     fun remove(ref: EntityRef)
 
+    /** Removes the indexed rows called [field] of every entity (a field that is no longer indexed). */
+    fun removeField(field: String)
+
     /**
      * The entities in which every element of [words] (one of its alternatives) matches some field, the
      * words possibly in different fields. Entities whose words all match in [nameFields] come first, then

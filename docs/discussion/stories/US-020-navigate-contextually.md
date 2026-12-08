@@ -54,4 +54,5 @@ puerto. Es la otra mitad de la búsqueda.
 
 ## Notas y preguntas abiertas
 
-- Ninguna.
+- El grupo "Relaciones" de las fichas muestra solo las libres; "Gestionar en Relaciones" abre la sección, que con
+  US-034 muestra también las de ficha (doc 39, R09-A).

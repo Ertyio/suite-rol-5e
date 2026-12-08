@@ -3,23 +3,30 @@ import { Alert, Button, Checkbox, Group, Loader, Modal, Select, Stack, Text } fr
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
-import { parseProblem } from "../../api/problems";
+import { parseProblem, problemMessageKey } from "../../api/problems";
 import { EntitySelect } from "../../components/EntitySelect";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
+import { AttitudeFields } from "./AttitudeFields";
 import { CategoriesInput } from "./CategoriesInput";
 import { LabelInput } from "./LabelInput";
 import type { Relation } from "./relationText";
 import { VALIDITIES } from "./search";
 import { SimilarLabelWarning } from "./SimilarLabelWarning";
+import { TypedNotice } from "./TypedNotice";
 import { TypedRelationHint } from "./TypedRelationHint";
+import type { TypedKind } from "./typedKinds";
+import { createBasic, optionKey, removeBasic, useTypedPair } from "./typedPair";
+import { UnmarkDialog } from "./UnmarkDialog";
 import { useEntityIndex } from "./useEntityIndex";
 
 interface Props {
   campaignId: string;
   /** The relation to edit; without it the dialog creates one. */
   relationId?: string;
+  /** The ends of a row with only typed links: they stay fixed and the label starts empty (spec 010 FR-008). */
+  typedEnds?: { sourceId: string; targetId: string };
   /** The entity the section is filtered by: the new relation starts from it (spec 009 FR-009). */
   initialSourceId?: string;
   onClose: () => void;
@@ -29,15 +36,28 @@ interface Props {
  * Create and edit dialog of a free relation (spec 009 FR-011, FR-012). When editing, the relation is read again
  * after the dialog opened, so the form never starts from a cached read that may predate a pending save.
  */
-export function RelationDialog({ campaignId, relationId, initialSourceId, onClose }: Props) {
+export function RelationDialog({
+  campaignId,
+  relationId,
+  typedEnds,
+  initialSourceId,
+  onClose,
+}: Props) {
   const { t } = useTranslation();
-  const title = t(relationId ? "relations.dialog.editTitle" : "relations.dialog.createTitle");
+  const title = t(
+    relationId || typedEnds ? "relations.dialog.editTitle" : "relations.dialog.createTitle",
+  );
   return (
     <Modal opened onClose={onClose} title={title} size="lg">
       {relationId ? (
         <EditLoader campaignId={campaignId} relationId={relationId} onClose={onClose} />
       ) : (
-        <RelationForm campaignId={campaignId} initialSourceId={initialSourceId} onClose={onClose} />
+        <RelationForm
+          campaignId={campaignId}
+          typedEnds={typedEnds}
+          initialSourceId={initialSourceId}
+          onClose={onClose}
+        />
       )}
     </Modal>
   );
@@ -84,11 +104,12 @@ function hasOptionalValue(relation: Relation | undefined): boolean {
 interface FormProps {
   campaignId: string;
   relation?: Relation;
+  typedEnds?: { sourceId: string; targetId: string };
   initialSourceId?: string;
   onClose: () => void;
 }
 
-function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormProps) {
+function RelationForm({ campaignId, relation, typedEnds, initialSourceId, onClose }: FormProps) {
   const { t } = useTranslation();
   const invalidate = useInvalidateWorld();
   const index = useEntityIndex(campaignId);
@@ -96,9 +117,11 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
   const create = $api.useMutation("post", "/api/campaigns/{campaignId}/relations");
   const patch = $api.useMutation("patch", "/api/campaigns/{campaignId}/relations/{relationId}");
   const [sourceId, setSourceId] = useState<string | null>(
-    relation?.source.id ?? initialSourceId ?? null,
+    relation?.source.id ?? typedEnds?.sourceId ?? initialSourceId ?? null,
   );
-  const [targetId, setTargetId] = useState<string | null>(relation?.target.id ?? null);
+  const [targetId, setTargetId] = useState<string | null>(
+    relation?.target.id ?? typedEnds?.targetId ?? null,
+  );
   const [inverted, setInverted] = useState(false);
   const [label, setLabel] = useState(relation?.label ?? "");
   const [inverse, setInverse] = useState(relation?.inverseLabel ?? "");
@@ -108,10 +131,33 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
   const [description, setDescription] = useState(relation?.description ?? "");
   const [enrichOpen, setEnrichOpen] = useState(hasOptionalValue(relation));
   const [message, setMessage] = useState<string | null>(null);
+  const [createdId, setCreatedId] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [attitudeEdit, setAttitudeEdit] = useState<{ value: string; note: string } | null>(null);
   const editing = relation !== undefined;
-  const canSave = sourceId !== null && targetId !== null && label.trim() !== "";
+  const endsFixed = editing || typedEnds !== undefined;
   const source = sourceId ? index.get(sourceId) : undefined;
   const target = targetId ? index.get(targetId) : undefined;
+  const typedPair = useTypedPair(campaignId, source, target);
+  const { existing, marked } = typedPair;
+  const existingKey = (link: { kind: string; source: { id: string } }) =>
+    optionKey(link.kind, link.source.id);
+  const attitudeMarked = typedPair.options.find(
+    (option) => option.kind === "ATTITUDE_TOWARDS" && marked.includes(option.key),
+  );
+  const existingAttitude = existing.find((link) => link.kind === "ATTITUDE_TOWARDS");
+  const attitude = {
+    value: attitudeEdit?.value ?? existingAttitude?.attitude ?? "",
+    note: attitudeEdit?.note ?? existingAttitude?.note ?? "",
+  };
+  const unmarked = existing.filter((link) => !marked.includes(existingKey(link)));
+  // The label is optional while the typed links change: one marked or an existing one unmarked (spec 010 FR-007).
+  const labelRequired = editing || (marked.length === 0 && unmarked.length === 0);
+  const canSave =
+    sourceId !== null &&
+    targetId !== null &&
+    (label.trim() !== "" || !labelRequired) &&
+    (!attitudeMarked || attitude.value !== "");
 
   function invert() {
     setSourceId(targetId);
@@ -134,27 +180,39 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
     setTargetId(id);
   }
 
-  async function onSubmit(event: FormEvent) {
+  function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (!canSave) return;
+    if (unmarked.length > 0) setConfirming(true);
+    else void save();
+  }
+
+  /** One save: the free relation first, then the typed links that were unmarked, then the ones just marked. */
+  async function save() {
+    if (sourceId === null || targetId === null) return;
+    setConfirming(false);
     reset();
     setMessage(null);
+    let wrote = false;
     try {
-      if (relation) {
-        await patch.mutateAsync({
-          params: { path: { campaignId, relationId: relation.id } },
-          body: {
-            label: label.trim(),
-            inverseLabel: inverse.trim(),
-            categories,
-            validity,
-            draft,
-            description,
-            ...(inverted ? { invert: true } : {}),
-          } as never,
-        });
-      } else {
-        await create.mutateAsync({
+      const freeId = relation?.id ?? createdId;
+      if (freeId) {
+        if (label.trim() !== "")
+          await patch.mutateAsync({
+            params: { path: { campaignId, relationId: freeId } },
+            body: {
+              label: label.trim(),
+              inverseLabel: inverse.trim(),
+              categories,
+              validity,
+              draft,
+              description,
+              ...(inverted && relation ? { invert: true } : {}),
+            } as never,
+          });
+        wrote = true;
+      } else if (label.trim() !== "") {
+        const created = await create.mutateAsync({
           params: { path: { campaignId } },
           body: {
             sourceId,
@@ -167,19 +225,45 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
             ...(description.trim() ? { description } : {}),
           },
         });
+        wrote = true;
+        const id = (created as { id?: string } | undefined)?.id;
+        if (id) setCreatedId(id);
       }
-      await invalidate();
-      onClose();
     } catch (error) {
       const slug = parseProblem(error).slug;
       if (slug === "same-entity" || slug === "duplicate-relation")
         setMessage(t(`relations.dialog.problems.${slug}`));
       else fail(error);
+      if (wrote) await invalidate();
+      return;
     }
+    try {
+      for (const link of unmarked) {
+        await removeBasic(campaignId, link);
+      }
+      for (const key of marked) {
+        const option = typedPair.options.find((candidate) => candidate.key === key);
+        if (!option) continue;
+        const stored = existing.find((link) => existingKey(link) === key);
+        const changedAttitude = option.kind === "ATTITUDE_TOWARDS" && attitudeEdit !== null;
+        if (stored && !changedAttitude) continue;
+        await createBasic(campaignId, option, attitude);
+      }
+    } catch (error) {
+      setMessage(t(problemMessageKey(parseProblem(error).slug)));
+      await invalidate();
+      return;
+    }
+    await invalidate();
+    onClose();
   }
 
+  const availableHints: TypedKind[] = typedPair.options
+    .filter((option) => option.source.id === sourceId && !marked.includes(option.key))
+    .map((option) => option.kind);
+
   return (
-    <form onSubmit={(event) => void onSubmit(event)}>
+    <form onSubmit={onSubmit}>
       <Stack>
         {(message ?? state.message) && <Alert color="red">{message ?? state.message}</Alert>}
         <EntitySelect
@@ -188,8 +272,8 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
           label={t("relations.dialog.from")}
           value={sourceId}
           onChange={chooseSource}
-          disabled={editing}
-          focusOnMount={!editing}
+          disabled={endsFixed}
+          focusOnMount={!endsFixed}
         />
         <LabelInput
           campaignId={campaignId}
@@ -197,7 +281,7 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
           value={label}
           onChange={setLabel}
           error={state.fieldErrors.label}
-          required
+          required={labelRequired}
         />
         <EntitySelect
           campaignId={campaignId}
@@ -205,8 +289,32 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
           label={t("relations.dialog.to")}
           value={targetId}
           onChange={chooseTarget}
-          disabled={editing}
+          disabled={endsFixed}
         />
+        {!editing && !typedEnds && sourceId && typedPair.ready && (
+          <TypedNotice links={existing} fromId={sourceId} />
+        )}
+        <CategoriesInput
+          campaignId={campaignId}
+          value={categories}
+          onChange={setCategories}
+          basic={typedPair.options.map((option) => ({
+            key: option.key,
+            kind: option.kind,
+            text: t(
+              `relations.typed.${option.kind}.${option.source.id === sourceId ? "source" : "target"}`,
+            ),
+            marked: marked.includes(option.key),
+          }))}
+          onToggleBasic={typedPair.toggle}
+        />
+        {attitudeMarked && (
+          <AttitudeFields
+            value={attitude.value}
+            note={attitude.note}
+            onChange={(next) => setAttitudeEdit(next)}
+          />
+        )}
         {editing && Boolean(relation?.inverseLabel) && (
           <Group>
             <Button variant="default" size="xs" onClick={invert}>
@@ -225,11 +333,16 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
         )}
         {!editing && source && target && (
           <TypedRelationHint
-            campaignId={campaignId}
             source={source}
             target={target}
             label={label}
-            onAccepted={onClose}
+            available={availableHints}
+            onMark={(kind) => {
+              const option = typedPair.options.find(
+                (candidate) => candidate.kind === kind && candidate.source.id === sourceId,
+              );
+              if (option) typedPair.mark(option.key);
+            }}
           />
         )}
         <div>
@@ -252,11 +365,6 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
                   value={inverse}
                   onChange={setInverse}
                   error={state.fieldErrors.inverseLabel}
-                />
-                <CategoriesInput
-                  campaignId={campaignId}
-                  value={categories}
-                  onChange={setCategories}
                 />
                 <Select
                   label={t("relations.dialog.validity")}
@@ -291,6 +399,15 @@ function RelationForm({ campaignId, relation, initialSourceId, onClose }: FormPr
           </Button>
         </Group>
       </Stack>
+      {confirming && sourceId && (
+        <UnmarkDialog
+          campaignId={campaignId}
+          links={unmarked}
+          fromId={sourceId}
+          onConfirm={() => void save()}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
     </form>
   );
 }

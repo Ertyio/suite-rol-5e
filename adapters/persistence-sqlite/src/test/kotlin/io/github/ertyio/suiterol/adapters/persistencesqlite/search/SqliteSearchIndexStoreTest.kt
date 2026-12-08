@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.SearchField
+import io.github.ertyio.suiterol.features.search.application.EntityResult
 import io.github.ertyio.suiterol.features.search.application.IndexDocument
 import io.github.ertyio.suiterol.features.search.application.SearchEntities
 import io.github.ertyio.suiterol.features.search.application.SearchIndexStore
@@ -19,6 +20,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.uuid.Uuid
+
+/** [SearchEntities] seen as it was before relations: the entity results only. */
+private class EntitiesOnly(
+    private val search: SearchEntities,
+) {
+    operator fun invoke(query: String): List<EntityResult> = search(query).filterIsInstance<EntityResult>()
+}
 
 class SqliteSearchIndexStoreTest {
     private val databases = CampaignDatabases(Files.createTempDirectory("suite-search-test"))
@@ -83,7 +91,7 @@ class SqliteSearchIndexStoreTest {
         withStore { store ->
             index(store, EntityType.LOCATION, "name" to "Bahía del Faro")
             index(store, EntityType.LOCATION, "name" to "El Lago Negro")
-            val search = SearchEntities(store)
+            val search = EntitiesOnly(SearchEntities(store))
             assertEquals(listOf("Bahía del Faro"), search("el faro de la bahía").map { it.name })
             assertEquals(listOf("El Lago Negro"), search("el").map { it.name })
         }
@@ -148,7 +156,7 @@ class SqliteSearchIndexStoreTest {
             index(store, EntityType.NPC, "name" to "Mara")
             index(store, EntityType.NPC, "name" to "Marta")
             index(store, EntityType.LOCATION, "name" to "Puerto Gris", "description" to "Puerto de pescadores")
-            val search = SearchEntities(store)
+            val search = EntitiesOnly(SearchEntities(store))
             assertEquals(listOf("Marta" to false, "Mara" to true), search("Marta").map { it.name to it.approximate })
             val byText = search("pescaderes").single()
             assertEquals("description", byText.matchedField)
@@ -232,5 +240,16 @@ class SqliteSearchIndexStoreTest {
             val hits = store.find(prefix("faro"), setOf("name"), 10)
             assertEquals(setOf(note, trade), hits.map { it.ref }.toSet())
             assertEquals(listOf(true, true), hits.map { it.weak })
+        }
+
+    @Test
+    fun `removing a field leaves no row of it and keeps the other fields`() =
+        withStore { store ->
+            val sister = index(store, EntityType.NPC, "name" to "Elira", "relations" to "hermana de")
+            val other = index(store, EntityType.NPC, "name" to "Varo", "description" to "una hermana lejana")
+            assertEquals(setOf(sister, other), store.find(prefix("hermana"), setOf("name"), 50).map { it.ref }.toSet())
+            store.removeField("relations")
+            assertEquals(listOf(other), store.find(prefix("hermana"), setOf("name"), 50).map { it.ref })
+            assertEquals(listOf(sister), store.find(prefix("elira"), setOf("name"), 50).map { it.ref })
         }
 }

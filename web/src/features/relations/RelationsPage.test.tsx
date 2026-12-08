@@ -65,12 +65,14 @@ function stubApi(initial: Relation[]): Stub {
       const other = url.searchParams.get("otherEntityId");
       const category = url.searchParams.get("category");
       const validity = url.searchParams.get("validity");
+      // The list answers rows (spec 010): each free relation with no typed links.
       return Response.json(
         rows
           .filter((row) => !entityId || [row.source.id, row.target.id].includes(entityId))
           .filter((row) => !other || [row.source.id, row.target.id].includes(other))
           .filter((row) => !category || row.categories.includes(category))
-          .filter((row) => !validity || row.validity === validity),
+          .filter((row) => !validity || row.validity === validity)
+          .map((row) => ({ source: row.source, target: row.target, relation: row, typed: [] })),
       );
     }
     if (path === `${base}/relations` && request.method === "POST") {
@@ -180,7 +182,7 @@ describe("Relations section", () => {
   it("says there are no free relations yet", async () => {
     stubApi([]);
     open();
-    expect(await screen.findByText("Aún no hay relaciones libres")).toBeInTheDocument();
+    expect(await screen.findByText("Aún no hay relaciones")).toBeInTheDocument();
   });
 
   it("says that no relation meets the filter when there are filters", async () => {
@@ -245,28 +247,40 @@ describe("Relations section", () => {
     expect(within(element).queryByText(/Desde Varo/)).not.toBeInTheDocument();
   });
 
-  it("reads each row from the filtered entity", async () => {
+  it("shows the whole line of each row, starting with the filtered entity", async () => {
     stubApi([
       hermana,
       relation({ id: "r2", source: varo, target: elira, label: "teme a", inverseLabel: null }),
       relation({ id: "r3", label: "sirve a", inverseLabel: null }),
     ]);
     open(`?entity=${elira.id}`);
-    await waitFor(() => expect(row("hermana de: Varo")).toBeDefined());
-    expect(row("Varo → teme a")).toBeDefined();
-    expect(row("sirve a: Varo")).toBeDefined();
+    await waitFor(() => expect(row("Elira — hermana de → Varo")).toBeDefined());
+    expect(row("Varo — teme a → Elira")).toBeDefined();
+    expect(row("Elira — sirve a → Varo")).toBeDefined();
   });
 
-  it("reads from the target with its inverse label, or with the direction without one", async () => {
+  it("reads from the target with its inverse label, or keeps the stored direction without one", async () => {
     stubApi([
       hermana,
       relation({ id: "r3", label: "sirve a", inverseLabel: null }),
       relation({ id: "r2", source: varo, target: elira, label: "teme a", inverseLabel: null }),
     ]);
     open(`?entity=${varo.id}`);
-    await waitFor(() => expect(row("hermano de: Elira")).toBeDefined());
-    expect(row("Elira → sirve a")).toBeDefined();
-    expect(row("teme a: Elira")).toBeDefined();
+    await waitFor(() => expect(row("Varo — hermano de → Elira")).toBeDefined());
+    expect(row("Elira — sirve a → Varo")).toBeDefined();
+    expect(row("Varo — teme a → Elira")).toBeDefined();
+  });
+
+  it("shows both ends of every row as links", async () => {
+    stubApi([hermana]);
+    open(`?entity=${varo.id}`);
+    const element = await waitFor(() => {
+      const found = row("Varo — hermano de → Elira");
+      expect(found).toBeDefined();
+      return found!;
+    });
+    expect(within(element).getByRole("link", { name: "Varo" })).toBeInTheDocument();
+    expect(within(element).getByRole("link", { name: "Elira" })).toBeInTheDocument();
   });
 
   it("keeps the filters in the URL and sends them to the API, whatever the order of the pair", async () => {
@@ -283,7 +297,7 @@ describe("Relations section", () => {
     await waitFor(() =>
       expect(stub.lists.at(-1)).toBe(`?entityId=${varo.id}&otherEntityId=${elira.id}`),
     );
-    await waitFor(() => expect(row("hermano de: Elira")).toBeDefined());
+    await waitFor(() => expect(row("Varo — hermano de → Elira")).toBeDefined());
 
     await pick(user, screen.getByRole("combobox", { name: "Vigencia" }), "Pasada");
     await waitFor(() => expect(router.state.location.search).toMatchObject({ validity: "PAST" }));
@@ -348,7 +362,7 @@ describe("Relations section", () => {
     await user.click(
       within(await screen.findByRole("dialog")).getByRole("button", { name: "Eliminar" }),
     );
-    expect(await screen.findByText("Aún no hay relaciones libres")).toBeInTheDocument();
+    expect(await screen.findByText("Aún no hay relaciones")).toBeInTheDocument();
     expect(stub.writes).toEqual([{ method: "DELETE", path: `${base}/relations/r1`, body: null }]);
   });
 });
@@ -583,7 +597,7 @@ describe("Relation dialog", () => {
     expect(within(dialog).queryByTestId("similar-label-warning")).not.toBeInTheDocument();
   });
 
-  it("offers the typed link, and accepting it closes the dialog without a free relation", async () => {
+  it("offers the typed link, and accepting it only marks the basic category", async () => {
     const stub = stubApi([]);
     open();
     const user = userEvent.setup();
@@ -594,11 +608,18 @@ describe("Relation dialog", () => {
     await choose(user, dialog, "Hacia", /Gremio/);
     expect(
       await within(dialog).findByText(
-        "Ya existe esta relación en las fichas: ¿añadir a Elira como miembro de Gremio?",
+        "También es una relación de ficha: ¿marcar que Elira es miembro de Gremio?",
       ),
     ).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("button", { name: "Añadir en la ficha" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    const basic = await within(dialog).findByRole("button", { name: "miembro de" });
+    expect(basic).toHaveAttribute("aria-pressed", "false");
+    await user.click(within(dialog).getByRole("button", { name: "Marcar la categoría" }));
+    expect(within(dialog).getByRole("button", { name: "miembro de" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(dialog).queryByTestId("typed-relation-hint")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(stub.writes).toEqual([]);
   });
 

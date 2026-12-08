@@ -13,7 +13,7 @@ Característica: Un viaje por las relaciones libres
   Como DM
   Quiero crear la relación entre Elira y Varo con su inversa, filtrar por Varo y leerla desde él
 
-  @ui @FR-006 @FR-008 @FR-011 @FR-013 @FR-015 @T04
+  @spec-010 @ui @FR-006 @FR-008 @FR-011 @FR-013 @FR-015 @T05
   Escenario: Crear la relación entre Elira y Varo con su inversa, filtrar por Varo y leerla desde él
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -27,8 +27,8 @@ Característica: Un viaje por las relaciones libres
     Y guardo el diálogo
     Entonces veo la fila "Elira — hermana de → Varo"
     Cuando filtro por la entidad "Varo"
-    Entonces veo la fila "hermano de: Elira"
-    Cuando despliego la fila "hermano de: Elira"
+    Entonces veo la fila "Varo — hermano de → Elira"
+    Cuando despliego la fila "Varo — hermano de → Elira"
     Entonces veo "Desde Varo: hermano de"
-    Cuando pulso la estrella de la fila "hermano de: Elira"
-    Entonces la fila "hermano de: Elira" está marcada como destacada
+    Cuando pulso la estrella de la fila "Varo — hermano de → Elira"
+    Entonces la fila "Varo — hermano de → Elira" está marcada como destacada

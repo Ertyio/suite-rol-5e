@@ -14,6 +14,7 @@ import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.features.links.application.AddMember
 import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.MembershipChanged
+import io.github.ertyio.suiterol.features.links.application.RelationsChanged
 import io.github.ertyio.suiterol.features.links.application.RemoveMember
 import io.github.ertyio.suiterol.features.organizations.application.CreateOrganization
 import io.github.ertyio.suiterol.features.organizations.application.NewOrganization
@@ -60,7 +61,18 @@ class ReindexRollbackTest {
             val npc = Uuid.generateV7()
 
             assertFailsWith<IllegalStateException> {
-                AddMember(links, KnownEntities, transactions, Clock.System, failing)(organization, npc)
+                AddMember(
+                    links,
+                    KnownEntities,
+                    transactions,
+                    Clock.System,
+                    failing,
+                    RelationsChanged {
+                        _,
+                        _,
+                        ->
+                    },
+                )(organization, npc)
             }
 
             assertEquals(null, links.find(LinkKind.MEMBER_OF, npc, organization))
@@ -73,9 +85,25 @@ class ReindexRollbackTest {
             val transactions = SqliteTransactionRunner(connection.database)
             val organization = Uuid.generateV7()
             val npc = Uuid.generateV7()
-            AddMember(links, KnownEntities, transactions, Clock.System, MembershipChanged {})(organization, npc)
+            AddMember(
+                links,
+                KnownEntities,
+                transactions,
+                Clock.System,
+                MembershipChanged {},
+                RelationsChanged {
+                    _,
+                    _,
+                    ->
+                },
+            )(
+                organization,
+                npc,
+            )
 
-            assertFailsWith<IllegalStateException> { RemoveMember(links, transactions, failing)(organization, npc) }
+            assertFailsWith<IllegalStateException> {
+                RemoveMember(links, transactions, failing, RelationsChanged { _, _ -> })(organization, npc)
+            }
 
             assertEquals(npc, links.find(LinkKind.MEMBER_OF, npc, organization)?.source?.id)
         }

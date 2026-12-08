@@ -563,16 +563,18 @@ Característica: Eliminar entidades
     Cuando consulto el PNJ "Varo"
     Entonces la respuesta tiene el estado 200
 
-  @spec-009 @api @FR-019 @T03
-  Escenario: Eliminar una entidad actualiza la búsqueda del otro extremo
+  # Spec 010 FR-011 changes this spec 009 scenario: entities are no longer found by their relations' labels; the
+  # relation itself is found, and deleting one end removes it from search (spec 010 FR-012).
+  @spec-009 @spec-010 @api @FR-019 @FR-012 @T03
+  Escenario: Eliminar una entidad quita de la búsqueda su relación con el otro extremo
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
     Cuando busco "hermano"
-    Entonces los resultados incluyen a "Varo"
+    Entonces los resultados incluyen la relación "Varo — hermano de → Elira"
     Cuando elimino el elemento de tipo "PNJ" "Elira"
     Y busco "hermano"
-    Entonces los resultados no incluyen a "Varo"
+    Entonces ninguna relación está entre los resultados
 
   @spec-009 @ui @FR-019 @T04
   Escenario: El diálogo de eliminar muestra las relaciones libres
@@ -584,4 +586,4 @@ Característica: Eliminar entidades
     Entonces el diálogo de eliminar muestra "2 relaciones libres"
     Cuando confirmo la eliminación
     Y voy a la sección "Relaciones"
-    Entonces veo el texto "Aún no hay relaciones libres"
+    Entonces veo el texto "Aún no hay relaciones"

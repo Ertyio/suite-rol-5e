@@ -6,7 +6,6 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.search.domain.FragmentPart
 import io.github.ertyio.suiterol.features.search.domain.NAME_GROUP
-import io.github.ertyio.suiterol.features.search.domain.RELATIONS_FIELD
 import io.github.ertyio.suiterol.features.search.domain.displayedField
 import io.github.ertyio.suiterol.features.search.domain.fuzzyCandidates
 import io.github.ertyio.suiterol.features.search.domain.minimumTermLength
@@ -18,8 +17,11 @@ import kotlin.uuid.Uuid
 /** Maximum number of results of a search (FR-024). */
 const val MAX_RESULTS = 50
 
-/** A search result. [matchedField] and [fragment] are null when the match is in the name group. */
-data class SearchResult(
+/** A search result: an entity or a relation (spec 010 FR-011). */
+sealed interface SearchResult
+
+/** An entity found by a search. [matchedField] and [fragment] are null when the match is in the name group. */
+data class EntityResult(
     val ref: EntityRef,
     val name: String,
     val disambiguator: String?,
@@ -30,7 +32,17 @@ data class SearchResult(
     /** Marks of an information item (spec 006 FR-016); false for every other entity. */
     val draft: Boolean = false,
     val rumor: Boolean = false,
-)
+) : SearchResult
+
+/**
+ * A relation found by a search (spec 010 FR-011): [key] is its free relation's or typed link's key, [fromTarget] says
+ * the words matched the reading from the target, and [fragment] is the matched reading, highlighted.
+ */
+data class RelationResult(
+    val key: String,
+    val fromTarget: Boolean,
+    val fragment: List<FragmentPart>,
+) : SearchResult
 
 /**
  * Indexes the searchable fields of an entity, replacing the previous ones, secret fields included (FR-020):
@@ -62,32 +74,60 @@ class RemoveDocument(
  * the beginning of an indexed word of the entity, in any of its fields; name matches come first; then the
  * entities that match only approximately. [types] restricts the results to those entity types (all when empty),
  * before the limit (FR-021).
+ *
+ * With a [relationStore], relations are results too (spec 010 FR-010, FR-011): the entities whose words all match the
+ * name group come first, then the relations, then the other entities (approximate and weak ones last), and the limit
+ * counts them all.
  */
 class SearchEntities(
     private val store: SearchIndexStore,
     private val summaries: ResultSummaries = ResultSummaries { emptyMap() },
+    private val relationStore: RelationIndexStore? = null,
 ) {
     /**
      * [namesOnly] keeps only the entities whose words all match the name group (name and disambiguator), as the
      * mention suggestions need (spec 007 FR-001); an information item without a title has no name, so it is never
-     * found. [exclude] leaves out the entity with that id; it is dropped before the [limit] is applied.
+     * found. It never returns relations either. [exclude] leaves out the entity with that id; it is dropped before the
+     * [limit] is applied. With [relations] false no relation is returned, and with [entities] false no entity
+     * (a search for the type `RELATION` alone).
      */
+    @Suppress("LongParameterList")
     operator fun invoke(
         query: String,
         types: Set<EntityType> = emptySet(),
         limit: Int = MAX_RESULTS,
         namesOnly: Boolean = false,
         exclude: Uuid? = null,
+        relations: Boolean = true,
+        entities: Boolean = true,
     ): List<SearchResult> {
         val words = withoutStopWords(searchedWords(query))
         if (words.isEmpty()) return emptyList()
+        val prefixes = words.map { listOf(TermAlternative(it, prefix = true)) }
+        val found =
+            if (relations && !namesOnly && relationStore != null) relationStore.find(prefixes, limit) else emptyList()
+        val hits =
+            if (entities) entityResults(words, prefixes, types, limit, namesOnly, exclude) else emptyList()
+        val (byName, others) = hits.partition { !it.approximate && it.matchedField == null }
+        val relationResults = found.map { RelationResult(it.key, it.fromTarget, trimFragment(it.parts)) }
+        return (byName + relationResults + others).take(limit)
+    }
+
+    @Suppress("LongParameterList")
+    private fun entityResults(
+        words: List<String>,
+        prefixes: List<List<TermAlternative>>,
+        types: Set<EntityType>,
+        limit: Int,
+        namesOnly: Boolean,
+        exclude: Uuid?,
+    ): List<EntityResult> {
         val wanted = limit + if (exclude == null) 0 else 1
 
         fun List<IndexHit>.kept() = filter { (!namesOnly || it.field in NAME_GROUP) && it.ref.id != exclude }
 
         // The store already puts weak results last (FR-016); approximate hits are still looked for while
         // the strong exact hits do not fill the limit, and they go before the weak results.
-        val prefixes = words.map { listOf(TermAlternative(it, prefix = true)) }
         val exact = store.find(prefixes, NAME_GROUP, wanted, types).kept()
         val strongExact = if (namesOnly) exact.size else exact.count { !it.weak }
         val approximate =
@@ -112,7 +152,7 @@ class SearchEntities(
      * Takes the name and the marks of information items from their summaries, in one batch: an untitled item has
      * no `name` row in the index. Other entities are not looked up.
      */
-    private fun withSummaries(results: List<SearchResult>): List<SearchResult> {
+    private fun withSummaries(results: List<EntityResult>): List<EntityResult> {
         val refs = results.filter { it.ref.type == EntityType.INFORMATION }.map { it.ref }
         if (refs.isEmpty()) return results
         val found = summaries.of(refs)
@@ -135,18 +175,15 @@ class SearchEntities(
         val alternatives = words.map { word -> listOf(TermAlternative(word, prefix = true)) + candidatesOf(word) }
         if (alternatives.all { it.size == 1 }) return emptyList()
         val known = exact.map { it.ref }.toSet()
-        return store.find(alternatives, NAME_GROUP, limit, types).filter {
-            it.ref !in known &&
-                it.field != RELATIONS_FIELD
-        }
+        return store.find(alternatives, NAME_GROUP, limit, types).filter { it.ref !in known }
     }
 
     private fun candidatesOf(word: String): List<TermAlternative> =
         fuzzyCandidates(word, store.vocabulary(minimumTermLength(word))).map { TermAlternative(it, prefix = false) }
 
-    private fun IndexHit.toResult(approximate: Boolean): SearchResult {
+    private fun IndexHit.toResult(approximate: Boolean): EntityResult {
         val inName = field in NAME_GROUP
-        return SearchResult(
+        return EntityResult(
             ref = ref,
             name = name,
             disambiguator = disambiguator,
