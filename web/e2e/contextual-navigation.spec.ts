@@ -119,8 +119,8 @@ async function tabTo(page: Page, target: Locator, max = 80) {
 
 /** The tooltip of the focused control: the ones of the controls left behind have faded out by then. */
 async function expectOnlyTooltip(page: Page, text: string) {
-  await expect(page.getByRole("tooltip")).toHaveCount(1);
-  await expect(page.getByRole("tooltip")).toHaveText(text);
+  // One polled check: a tooltip left behind may still be fading in or out between two separate assertions.
+  await expect.poll(() => page.getByRole("tooltip").allInnerTexts()).toEqual([text]);
 }
 
 const group = (page: Page, title: string): Locator =>
