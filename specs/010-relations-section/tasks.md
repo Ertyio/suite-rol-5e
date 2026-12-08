@@ -144,4 +144,4 @@ status: in-progress            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh web`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T05` scenario is `@pending`
   - [ ] The report lists every spec 009 or spec 010 test rewritten for the new rules (old → new)
-- **Status:** in-progress
+- **Status:** done
