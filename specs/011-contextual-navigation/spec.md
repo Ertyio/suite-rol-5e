@@ -1,12 +1,12 @@
 ---
 id: "011"
 slug: contextual-navigation
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-020]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/011-contextual-navigation
 owner_session: m1a-011
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-08) # human approval is required before status: approved
 ---
 
 # Spec 011 — Contextual navigation: every sheet's related items, grouped, and back without losing the place
@@ -175,7 +175,7 @@ what exists only in the interface, plus the walkthrough's cases.
 
 ## 7. Domain terms
 
-- "Navegación contextual" (glossary) is refined on approval: the related items of a sheet, grouped by kind of link;
+- "Navegación contextual" (glossary) refined on approval (done): the related items of a sheet, grouped by kind of link;
   the groups are the sheet's sections, plus the read-only "Relaciones" group of free relations.
 - No new term.
 
@@ -208,7 +208,7 @@ what exists only in the interface, plus the walkthrough's cases.
 
 ## 9. Open questions
 
-- [x] The owner reviewed the DM walkthrough (`decisions.md`) and confirmed the **New** assumptions of §8 as written (2026-12-08).
+- [x] None left. The owner reviewed the DM walkthrough (`decisions.md`) and confirmed the **New** assumptions of §8 as written (2026-12-08).
   Asked about a pair with a typed "miembro de" and a free relation: kept as written (the sheet's "Relaciones" group
   shows the free part only, without typed chips; R09-A, N01-A).
 
@@ -218,3 +218,4 @@ what exists only in the interface, plus the walkthrough's cases.
 - 2026-12-08 — the owner reviewed the DM walkthrough and confirmed the **New** assumptions of §8; no change
 - 2026-12-08 — `main` merged (spec 010); the owner's decisions and the DM walkthrough moved from §1 to `decisions.md`
   (owner)
+- 2026-12-08 — approved by the owner; glossary entry "Navegación contextual" refined (§7)
