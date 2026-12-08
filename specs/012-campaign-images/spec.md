@@ -122,7 +122,7 @@ order (spec 011).
 | NFR-006 | Everything is usable with the keyboard only: the portrait slot and the portrait are buttons with accessible names ("Poner retrato de <name>", "Ver retrato de <name>"), the drop area has its button, the grid's images can be reached and picked with Tab and Enter, the enlarged view closes with Esc, and the gallery's menu, rename and delete work without a mouse. |
 | NFR-007 | Works offline (ADR-0004). Every new dependency, its licence and whether it ships with the app are named in the plan and the task reports, and pass the licence check (ADR-0008). |
 | NFR-008 | `scripts/test.sh all` and `scripts/test.sh e2e` pass locally and in CI. |
-| NFR-009 | Before the review, the owner runs a manual test that covers every FR of this spec in the web app, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. **Result (2026-12-08):** every step the owner ran passes; the owner accepts the test. The steps not run are left to the Playwright MCP agent of the end-of-M1a review (a real drag from the Windows file explorer stays with the owner). |
+| NFR-009 | Before the review, the owner runs a manual test that covers every FR of this spec in the web app, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. **Result (2026-12-08):** every step the owner ran passes; the owner accepts the test. The steps not run are left to the Playwright MCP agent of the end-of-M1a review (the owner did test a real drag from the Windows file explorer). |
 
 ## 6. Acceptance
 
