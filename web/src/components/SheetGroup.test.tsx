@@ -4,7 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement, ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { i18n } from "../app/i18n";
 import { KindIcon } from "./KindIcon";
 import { SheetGroup } from "./SheetGroup";
@@ -23,7 +23,23 @@ function items(count: number): ReactElement[] {
   ));
 }
 
+// The state of a group is kept per history entry in sessionStorage (spec 011 FR-015).
+beforeEach(() => sessionStorage.clear());
+
 describe("SheetGroup (spec 011 FR-001 to FR-004)", () => {
+  it("keeps 'Ver todos' when the group is drawn again in the same entry (back and forward)", async () => {
+    const user = userEvent.setup();
+    const view = renderUi(
+      <SheetGroup id="g" title="Contiene" kind="world" editable items={items(7)} />,
+    );
+    await user.click(screen.getByRole("button", { name: "Ver todos (7)" }));
+    view.unmount();
+
+    renderUi(<SheetGroup id="g" title="Contiene" kind="world" editable items={items(7)} />);
+    expect(screen.getAllByText(/^Item /)).toHaveLength(7);
+    expect(screen.getByRole("button", { name: "Ver menos" })).toBeInTheDocument();
+  });
+
   it("shows every item of a group of five or fewer, without 'Ver todos'", () => {
     renderUi(<SheetGroup id="g" title="Contiene" kind="world" editable items={items(5)} />);
     expect(screen.getAllByText(/^Item /)).toHaveLength(5);

@@ -7,6 +7,8 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../api/client";
 import { parseProblem } from "../api/problems";
 import { SearchOverlay } from "../features/search/SearchOverlay";
+import { HistoryButtons } from "./HistoryButtons";
+import { useScrollFollow } from "./useScrollFollow";
 import { NotFoundPage } from "./NotFoundPage";
 
 /** Frame of an open campaign: top bar (name, search box, AI slot), side bar and the content outlet. */
@@ -14,6 +16,7 @@ export function CampaignShell() {
   const { t } = useTranslation();
   const { campaignId } = useParams({ strict: false });
   const [searching, setSearching] = useState(false);
+  useScrollFollow();
   // Ctrl+K / Cmd+K opens the search from anywhere, also while typing in a field (FR-027).
   useHotkeys([["mod+K", () => setSearching(true)]], [], true);
   const { data, isPending, error } = $api.useQuery("get", "/api/campaigns/{campaignId}", {
@@ -43,6 +46,7 @@ export function CampaignShell() {
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group wrap="nowrap">
+            <HistoryButtons />
             <Link to="/">{t("shell.backToCampaigns")}</Link>
             <Title order={1} size="h4" data-testid="campaign-name">
               {data.name}

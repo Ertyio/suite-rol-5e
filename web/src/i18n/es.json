@@ -70,6 +70,8 @@
   },
   "shell": {
     "backToCampaigns": "Campañas",
+    "back": "Atrás",
+    "forward": "Adelante",
     "search": "Buscar",
     "searchPlaceholder": "Buscar en la campaña…",
     "sideBar": "Secciones de la campaña",

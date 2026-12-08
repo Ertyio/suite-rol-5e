@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Button, Group, Stack, Title } from "@mantine/core";
-import { useState, type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useEntryState } from "../app/useEntryState";
 import { KindIcon, type GroupKind } from "./KindIcon";
 
 /** A group shows its first items and "Ver todos (n)" over this many (spec 011 FR-003). */
@@ -58,7 +59,8 @@ export function SheetGroup({
   testId,
 }: Props) {
   const { t } = useTranslation();
-  const [showAll, setShowAll] = useState(false);
+  // Per history entry: back and forward find the group as it was left; a link opens it cut (FR-015).
+  const [showAll, setShowAll] = useEntryState(`group:${id}`, false);
   if (!editable && items.length === 0 && !top) return null;
   const cut = !uncut && items.length > GROUP_CUT;
   const shown = cut && !showAll ? items.slice(0, GROUP_CUT) : items;
@@ -93,7 +95,7 @@ export function SheetGroup({
       )}
       {cut && (
         <div>
-          <Button size="compact-xs" variant="subtle" onClick={() => setShowAll((value) => !value)}>
+          <Button size="compact-xs" variant="subtle" onClick={() => setShowAll(!showAll)}>
             {showAll ? t("groups.showLess") : t("groups.showAll", { count: items.length })}
           </Button>
         </div>

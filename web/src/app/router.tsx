@@ -7,6 +7,7 @@ import {
   redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
+import { trackHistory } from "./historyPosition";
 import { NotFoundPage } from "./NotFoundPage";
 import { CampaignShell } from "./CampaignShell";
 import { CampaignListPage } from "../features/campaigns/CampaignListPage";
@@ -17,6 +18,7 @@ import { NpcsPage } from "../features/npcs/NpcsPage";
 import { OrganizationsPage } from "../features/organizations/OrganizationsPage";
 import { PlayerCharactersPage } from "../features/player-characters/PlayerCharactersPage";
 import { RelationsPage } from "../features/relations/RelationsPage";
+import { parsePcSearch } from "../features/player-characters/pcSearch";
 import { parseRelationsSearch } from "../features/relations/search";
 
 const rootRoute = createRootRoute({ component: Outlet, notFoundComponent: NotFoundPage });
@@ -56,6 +58,7 @@ const locationsRoute = createRoute({
 const playerCharactersRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: "player-characters/{-$pcId}",
+  validateSearch: parsePcSearch,
   component: PlayerCharactersPage,
 });
 
@@ -99,7 +102,9 @@ const routeTree = rootRoute.addChildren([
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
-  return createRouter({ routeTree, history });
+  const router = createRouter({ routeTree, history, scrollRestoration: true });
+  trackHistory(router.history);
+  return router;
 }
 
 declare module "@tanstack/react-router" {

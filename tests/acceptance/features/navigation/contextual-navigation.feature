@@ -403,7 +403,7 @@ Característica: Navegación contextual
 
   # --- Historia y estado (FR-013 a FR-015) ---
 
-  @ui @FR-013 @FR-015 @T04 @pending
+  @ui @FR-013 @FR-015 @T04
   Escenario: Atrás conserva la pestaña del PJ
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -426,7 +426,7 @@ Característica: Navegación contextual
     Cuando pulso "Atrás" en la cabecera
     Entonces veo la lista de PJs
 
-  @ui @FR-015 @T04 @pending
+  @ui @FR-015 @T04
   Escenario: Atrás conserva Ver todos y la posición
     Dado que existe la ubicación "Puerto Gris"
     Y que existen los PNJs "Ansel", "Brunilda", "Cora", "Dora", "Edgar", "Elira" y "Tomás"
@@ -448,7 +448,7 @@ Característica: Navegación contextual
     Entonces "PNJs que la frecuentan" muestra los 7 PNJs y el botón "Ver menos"
     Y la página está en la posición anotada
 
-  @ui @FR-015 @T04 @pending
+  @ui @FR-015 @T04
   Escenario: Atrás conserva los filtros de la sección Relaciones
     Dado que existen los PNJs "Elira" y "Varo"
     Y que existe la organización "Gremio"
@@ -465,12 +465,13 @@ Característica: Navegación contextual
     Y veo la fila "Elira — hermana de → Varo"
     Y no veo la fila "Varo — socio de → Gremio"
 
-  @ui @FR-014 @T04 @pending
+  @ui @FR-014 @T04
   Escenario: Los botones de la cabecera
     Dado que existen los PNJs "Elira" y "Varo"
     Cuando abro directamente la página de la campaña "La Costa Rota"
     Entonces en la cabecera "Atrás" está desactivado y "Adelante" está desactivado
-    Cuando voy a la sección "PNJs"
+    Cuando voy a la sección "PJs"
+    Y voy a la sección "PNJs"
     Y abro la ficha de "Elira"
     Entonces en la cabecera "Atrás" está activado y "Adelante" está desactivado
     Cuando pulso "Atrás" en la cabecera
@@ -483,12 +484,14 @@ Característica: Navegación contextual
     Cuando vuelvo atrás con el botón del navegador
     Entonces veo la lista de PNJs
     Cuando pulso "Atrás" en la cabecera
+    Entonces veo la lista de PJs
+    Cuando pulso "Atrás" en la cabecera
     Entonces se abre la página de la campaña
     Y en la cabecera "Atrás" está desactivado y "Adelante" está activado
     Cuando voy a la sección "PNJs" y abro la ficha de "Varo"
     Entonces en la cabecera "Atrás" está activado y "Adelante" está desactivado
 
-  @ui @FR-015 @T04 @pending
+  @ui @FR-015 @T04
   Escenario: Una ficha abierta desde un enlace empieza arriba
     Dado que existe la ubicación "Puerto Gris"
     Y que existen los PNJs "Ansel", "Brunilda", "Cora", "Dora", "Edgar", "Elira" y "Tomás"
@@ -503,12 +506,18 @@ Característica: Navegación contextual
     Y bajo la página hasta ver "Rumores del puerto"
     Y pulso "Elira" en "PNJs que la frecuentan"
     Entonces se abre la ficha de "Elira" con la página arriba del todo
-    Cuando despliego la fila de "Kael" en "Actitud hacia los PJs"
+    Cuando pulso "Kael" en "Actitud hacia los PJs"
+    Y abro la pestaña "PNJs (1)"
+    Y despliego la fila de "Elira"
+    Y pulso "Abrir la ficha de Elira"
     Y pulso "Puerto Gris" en "Ubicaciones que frecuenta"
     Entonces se abre la ficha de "Puerto Gris" con la página arriba del todo
     Y "PNJs que la frecuentan" muestra solo "Ansel", "Brunilda", "Cora", "Dora" y "Edgar" y tiene el botón "Ver todos (7)"
-    Cuando abro la ficha de "Elira" desde el enlace "Elira" de la lista de PNJs de la ficha
-    Entonces la fila de "Kael" en "Actitud hacia los PJs" está plegada
+    Cuando pulso "Ansel" en "PNJs que la frecuentan"
+    Y voy a la sección "PJs"
+    Y abro la ficha del PJ "Kael"
+    Y abro la pestaña "PNJs (1)"
+    Entonces la fila de "Elira" está plegada
 
   # --- Solo con el teclado (NFR-005) ---
 
@@ -543,7 +552,7 @@ Característica: Navegación contextual
     Entonces la pestaña muestra estas filas, en este orden:
       | Elira → rival de |
 
-  @ui @NFR-005 @FR-014 @T04 @pending
+  @ui @NFR-005 @FR-014 @T04
   Escenario: Los botones de la cabecera se manejan con el teclado
     Dado que existen los PNJs "Elira" y "Varo"
     Cuando abro directamente la página de la campaña "La Costa Rota"
