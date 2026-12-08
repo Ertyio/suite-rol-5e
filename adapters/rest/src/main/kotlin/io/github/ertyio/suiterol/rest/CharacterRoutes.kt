@@ -3,6 +3,7 @@ package io.github.ertyio.suiterol.rest
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.features.links.domain.PcAtLocation
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.respond
@@ -11,7 +12,15 @@ import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
+import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
+
+private fun PcAtLocation.toDto() =
+    PcAtLocationDto(
+        PlayerCharacterRefDto(pc.ref.id.toString(), pc.name, pc.disambiguator, null, !pc.inactive),
+        location.toEntityRefDto(),
+        relativePath.map { it.toEntityRefDto() },
+    )
 
 private fun ApplicationCall.characterId(
     type: EntityType,
@@ -19,6 +28,16 @@ private fun ApplicationCall.characterId(
 ): EntityRef =
     parameters[parameter]?.let { runCatching { Uuid.parse(it) }.getOrNull() }?.let { EntityRef(type, it) }
         ?: throw MalformedPathId(parameter)
+
+/** A PC that knows a location. */
+@Serializable
+data class PcAtLocationDto(
+    val pc: PlayerCharacterRefDto,
+    /** The location the PC knows. */
+    val location: EntityRefDto,
+    /** From just below the location that was asked for down to [location]; empty when it is the same one. */
+    val relativePath: List<EntityRefDto>,
+)
 
 /**
  * Routes of the roles and known locations of characters (spec 008 FR-002, FR-005 to FR-007, FR-013); errors are mapped
@@ -101,6 +120,32 @@ private fun Route.pcLocationRoutes(gateway: CampaignGateway) {
         val id = call.campaignIdOrNotFound()
         val pcId = call.pcIdOrNotFound()
         call.respond(gateway.inCampaign(id) { it.links.pcFrequents(pcId) }.map { it.toDto() })
+    }
+
+    /*
+     * The PCs that know a location; with `includeContained=true` also those of every location below it, one entry per
+     * location the PC knows. Inactive PCs are listed.
+     *
+     * Tag: Links
+     *
+     * Parameters:
+     *  - includeContained [query] `true` or `false` (the default).
+     *
+     * Responses:
+     *  - 200 application/json The PCs, each with its location and relative path.
+     *  - 400 application/problem+json [ValidationProblem] `validation-failed`: `includeContained` is not a boolean.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or location.
+     */
+    get("/api/campaigns/{campaignId}/locations/{locationId}/player-characters") {
+        val id = call.campaignIdOrNotFound()
+        val locationId = call.locationIdOrNotFound()
+        val includeContained =
+            when (val text = call.request.queryParameters["includeContained"]) {
+                null -> false
+                else -> text.toBooleanStrictOrNull() ?: throw MalformedBody()
+            }
+        val found = gateway.inCampaign(id) { it.links.pcsAtLocation(locationId, includeContained) }
+        call.respond(found.map { it.toDto() })
     }
 }
 

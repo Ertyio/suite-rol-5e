@@ -9,6 +9,7 @@ import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.links.domain.FrequentedLocation
 import io.github.ertyio.suiterol.features.links.domain.KnowledgeSources
 import io.github.ertyio.suiterol.features.links.domain.Link
+import io.github.ertyio.suiterol.features.links.domain.PcAtLocation
 import io.github.ertyio.suiterol.features.links.domain.summaryOrder
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -90,6 +91,39 @@ class PcsOfLocation(
             .filter { it.source.type == EntityType.PC }
             .mapNotNull { directory.summary(it.source) }
             .distinctBy { it.ref.id }
+    }
+}
+
+/** Spec 011 FR-010: the PCs that know a location and, on request, those of the locations below it. */
+class PcsAtLocation(
+    private val repository: LinkRepository,
+    private val directory: EntityDirectory,
+    private val tree: LocationTree,
+) {
+    /**
+     * Each PC appears once per location it knows, ordered by PC name, then relative path, then location id. Throws
+     * [EntityNotFound] when the location does not exist.
+     */
+    operator fun invoke(
+        locationId: Uuid,
+        includeContained: Boolean,
+    ): List<PcAtLocation> {
+        val opened = directory.require(locationRef(locationId))
+        val relativePaths = tree.relativePaths(opened, includeContained)
+        return repository
+            .toTargets(LinkKind.FREQUENTS, relativePaths.keys)
+            .filter { it.source.type == EntityType.PC }
+            .mapNotNull { link ->
+                val (location, relative) = relativePaths.getValue(link.target.id)
+                directory.summary(link.source)?.let { PcAtLocation(it, location, relative) }
+            }.sortedWith(
+                compareBy<PcAtLocation, EntitySummary>(summaryOrder) { it.pc }
+                    .thenBy { entry -> entry.relativePath.joinToString("/") { it.name.lowercase() } }
+                    .thenBy {
+                        it.location.ref.id
+                            .toString()
+                    },
+            )
     }
 }
 

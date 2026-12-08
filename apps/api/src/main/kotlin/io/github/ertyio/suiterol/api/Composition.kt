@@ -104,6 +104,7 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfLocat
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.PcFrequents
+import io.github.ertyio.suiterol.features.links.application.PcsAtLocation
 import io.github.ertyio.suiterol.features.links.application.PcsOfLocation
 import io.github.ertyio.suiterol.features.links.application.RelationSearchDocuments
 import io.github.ertyio.suiterol.features.links.application.RelationsByKey
@@ -769,6 +770,7 @@ private class CampaignWiring(
             removePcFrequents = RemovePcFrequents(linkRepository, transactions, reindexCharacter, relationsChanged),
             pcFrequents = PcFrequents(linkRepository, directory, tree),
             pcsOfLocation = PcsOfLocation(linkRepository, directory, tree),
+            pcsAtLocation = PcsAtLocation(linkRepository, directory, tree),
             setClass = SetClass(linkRepository, directory, transactions, clock, relationsChanged),
             unsetClass = UnsetClass(linkRepository, transactions, relationsChanged),
             classesOf = ClassesOf(linkRepository, directory),

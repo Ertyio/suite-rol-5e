@@ -105,6 +105,53 @@ class CharacterUseCasesTest {
     }
 
     @Test
+    fun `the PCs of a location are those that know it, plus those of contained locations on request`() {
+        val port = world.entities.location("Puerto Gris")
+        val inn = world.entities.location("La Sirena Varada", port)
+        val cellar = world.entities.location("Bodega", inn)
+        val bay = world.entities.location("Bahía del Faro")
+        val mira = world.entities.pc("Mira")
+        val borin = world.entities.pc("Borin", inactive = true)
+        val elira = world.entities.npc("Elira")
+        world.addPcFrequents(mira, cellar)
+        world.addPcFrequents(borin, port)
+        world.addPcFrequents(mira, bay)
+        world.add(elira, port)
+
+        assertEquals(listOf("Borin"), world.pcsAt(port, includeContained = false).map { it.pc.name })
+        assertEquals(
+            true,
+            world
+                .pcsAt(port, includeContained = false)
+                .single()
+                .pc.inactive,
+        )
+
+        val found = world.pcsAt(port, includeContained = true)
+        assertEquals(listOf("Borin", "Mira"), found.map { it.pc.name })
+        assertEquals(emptyList(), found[0].relativePath)
+        assertEquals("Bodega", found[1].location.name)
+        assertEquals(listOf("La Sirena Varada", "Bodega"), found[1].relativePath.map { it.name })
+    }
+
+    @Test
+    fun `a PC appears once per contained location it knows, ordered by relative path`() {
+        val port = world.entities.location("Puerto Gris")
+        val inn = world.entities.location("La Sirena Varada", port)
+        val pier = world.entities.location("Muelle", port)
+        val mira = world.entities.pc("Mira")
+        world.addPcFrequents(mira, pier)
+        world.addPcFrequents(mira, inn)
+        val found = world.pcsAt(port, includeContained = true)
+        assertEquals(listOf("La Sirena Varada", "Muelle"), found.map { it.location.name })
+    }
+
+    @Test
+    fun `the PCs of an unknown location are refused`() {
+        assertFailsWith<EntityNotFound> { world.pcsAt(Uuid.random(), includeContained = true) }
+    }
+
+    @Test
     fun `knowledge sources gather organizations, known locations and classes in link order`() {
         val mira = world.entities.pc("Mira")
         val guild = world.entities.organization("Gremio")

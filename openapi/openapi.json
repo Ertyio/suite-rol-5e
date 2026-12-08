@@ -608,6 +608,74 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/locations/{locationId}/player-characters": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "The PCs that know a location; with `includeContained=true` also those of every location below it, one entry per\nlocation the PC knows. Inactive PCs are listed.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeContained",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PCs, each with its location and relative path.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PcAtLocationDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: `includeContained` is not a boolean.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or location.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/locations/{locationId}/npcs": {
       "post": {
         "tags": [
@@ -5543,6 +5611,61 @@
           }
         }
       },
+      "PlayerCharacterRefDto": {
+        "type": "object",
+        "title": "PlayerCharacterRefDto",
+        "required": [
+          "id",
+          "name",
+          "active"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "player": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PcAtLocationDto": {
+        "type": "object",
+        "title": "PcAtLocationDto",
+        "required": [
+          "pc",
+          "location",
+          "relativePath"
+        ],
+        "properties": {
+          "pc": {
+            "$ref": "#/components/schemas/PlayerCharacterRefDto"
+          },
+          "location": {
+            "$ref": "#/components/schemas/EntityRefDto"
+          },
+          "relativePath": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityRefDto"
+            }
+          }
+        }
+      },
       "NpcRefDto": {
         "type": "object",
         "title": "NpcRefDto",
@@ -5910,38 +6033,6 @@
           },
           "organization": {
             "$ref": "#/components/schemas/EntityRefDto"
-          }
-        }
-      },
-      "PlayerCharacterRefDto": {
-        "type": "object",
-        "title": "PlayerCharacterRefDto",
-        "required": [
-          "id",
-          "name",
-          "active"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "disambiguator": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "player": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "active": {
-            "type": "boolean"
           }
         }
       },

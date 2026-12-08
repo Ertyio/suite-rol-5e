@@ -43,6 +43,7 @@ class LinkUseCases(
     val addPcFrequents: AddPcFrequents,
     val removePcFrequents: RemovePcFrequents,
     val pcFrequents: PcFrequents,
+    val pcsAtLocation: PcsAtLocation,
     val pcsOfLocation: PcsOfLocation,
     val setClass: SetClass,
     val unsetClass: UnsetClass,

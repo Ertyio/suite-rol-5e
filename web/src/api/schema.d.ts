@@ -588,6 +588,68 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/locations/{locationId}/player-characters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The PCs that know a location; with `includeContained=true` also those of every location below it, one entry per
+         *     location the PC knows. Inactive PCs are listed.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    includeContained?: string;
+                };
+                header?: never;
+                path: {
+                    campaignId: string;
+                    locationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The PCs, each with its location and relative path. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PcAtLocationDto"][];
+                    };
+                };
+                /** @description `validation-failed`: `includeContained` is not a boolean. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or location. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{campaignId}/locations/{locationId}/npcs": {
         parameters: {
             query?: never;
@@ -4741,6 +4803,20 @@ export interface components {
             status: number;
             matches: components["schemas"]["EntityRefDto"][];
         };
+        /** PlayerCharacterRefDto */
+        PlayerCharacterRefDto: {
+            id: string;
+            name: string;
+            disambiguator?: string | null;
+            player?: string | null;
+            active: boolean;
+        };
+        /** PcAtLocationDto */
+        PcAtLocationDto: {
+            pc: components["schemas"]["PlayerCharacterRefDto"];
+            location: components["schemas"]["EntityRefDto"];
+            relativePath: components["schemas"]["EntityRefDto"][];
+        };
         /** NpcRefDto */
         NpcRefDto: {
             id: string;
@@ -4834,14 +4910,6 @@ export interface components {
         OrganizationOfNpcDto: {
             linkId: string;
             organization: components["schemas"]["EntityRefDto"];
-        };
-        /** PlayerCharacterRefDto */
-        PlayerCharacterRefDto: {
-            id: string;
-            name: string;
-            disambiguator?: string | null;
-            player?: string | null;
-            active: boolean;
         };
         /** CreatePlayerCharacterRequest */
         CreatePlayerCharacterRequest: {
