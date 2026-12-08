@@ -190,8 +190,10 @@ criterion as `@api`; `@ui` only for what exists only in the interface, plus the 
 
 ## 9. Open questions
 
-- [ ] The owner reviews the DM walkthrough (`decisions.md`) and the **New** assumptions of §8.
+- [x] None left. The owner reviewed the DM walkthrough (`decisions.md`) and confirmed the **New** assumptions of §8
+  as written (2026-12-08).
 
 ## 10. Changelog
 
 - 2026-12-08 — created (draft) from US-022, US-023, doc 45 (P01-P10) and doc 46 (Q1-Q3, ids kept)
+- 2026-12-08 — the owner reviewed the DM walkthrough and confirmed the **New** assumptions of §8; no change
