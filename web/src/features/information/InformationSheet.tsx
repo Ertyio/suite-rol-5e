@@ -6,7 +6,6 @@ import {
   Box,
   Button,
   Group,
-  List,
   Loader,
   Stack,
   Switch,
@@ -22,6 +21,9 @@ import { parseProblem, problemMessageKey } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { EntitySelect, refLabel } from "../../components/EntitySelect";
+import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
+import { MentionedInBlock } from "../../components/MentionedInBlock";
+import { SheetGroup } from "../../components/SheetGroup";
 import { InformationMarks } from "../../components/InformationMarks";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
@@ -265,56 +267,55 @@ function InformationForm({
             {...text.editorProps}
             error={blank ? t("information.sheet.textRequired") : state.fieldErrors.text}
           />
-          <Stack gap="xs" component="section" aria-label={t("information.sheet.aboutTitle")}>
-            <Group justify="space-between">
-              <Title order={3} size="h5">
-                {t("information.sheet.aboutTitle")}
-              </Title>
-              {!linking && (
+          <SheetGroup
+            id={`${item.id}:about`}
+            title={t("information.sheet.aboutTitle")}
+            kind="reference"
+            editable
+            listTestId="information-about-list"
+            actions={
+              !linking && (
                 <Button size="xs" variant="default" onClick={() => setLinking(true)}>
                   {t("information.sheet.linkOpen")}
                 </Button>
-              )}
-            </Group>
-            {linking && (
-              <EntitySelect
-                campaignId={campaignId}
-                kind="entity"
-                label={t("information.sheet.linkLabel")}
-                excludeIds={item.about.map((entity) => entity.id)}
-                focusOnMount
-                onChange={(entityId) => {
-                  if (!entityId) return;
-                  setLinking(false);
-                  void write(() => link.mutateAsync(aboutParams(entityId)));
-                }}
-              />
-            )}
-            {item.about.length === 0 && <Text c="dimmed">{t("information.sheet.aboutEmpty")}</Text>}
-            {item.about.length > 0 && (
-              <List listStyleType="none" spacing={4} data-testid="information-about-list">
-                {item.about.map((entity) => (
-                  <List.Item key={entity.id}>
-                    <Group gap="xs" wrap="nowrap">
-                      <Badge size="sm" variant="light">
-                        {t(`entitySelect.types.${entity.type}`)}
-                      </Badge>
-                      <EntityLink campaignId={campaignId} entity={entity} />
-                      <ActionIcon
-                        variant="subtle"
-                        color="gray"
-                        size="sm"
-                        aria-label={t("information.sheet.unlink", { name: refLabel(entity) })}
-                        onClick={() => void write(() => unlink.mutateAsync(aboutParams(entity.id)))}
-                      >
-                        {"×"}
-                      </ActionIcon>
-                    </Group>
-                  </List.Item>
-                ))}
-              </List>
-            )}
-          </Stack>
+              )
+            }
+            top={
+              linking && (
+                <EntitySelect
+                  campaignId={campaignId}
+                  kind="entity"
+                  label={t("information.sheet.linkLabel")}
+                  excludeIds={item.about.map((entity) => entity.id)}
+                  focusOnMount
+                  onChange={(entityId) => {
+                    if (!entityId) return;
+                    setLinking(false);
+                    void write(() => link.mutateAsync(aboutParams(entityId)));
+                  }}
+                />
+              )
+            }
+            items={item.about.map((entity) => (
+              <Group gap="xs" wrap="nowrap" key={entity.id}>
+                <Badge size="sm" variant="light">
+                  {t(`entitySelect.types.${entity.type}`)}
+                </Badge>
+                <EntityLink campaignId={campaignId} entity={entity} />
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  aria-label={t("information.sheet.unlink", { name: refLabel(entity) })}
+                  onClick={() => void write(() => unlink.mutateAsync(aboutParams(entity.id)))}
+                >
+                  {"×"}
+                </ActionIcon>
+              </Group>
+            ))}
+          />
+          <FreeRelationsGroup campaignId={campaignId} entityId={item.id} />
+          <MentionedInBlock campaignId={campaignId} entityId={item.id} />
         </Stack>
       </Box>
     </>

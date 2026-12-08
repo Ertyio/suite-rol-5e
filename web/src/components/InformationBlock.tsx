@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { ActionIcon, Alert, Button, Group, List, Select, Stack, Text, Title } from "@mantine/core";
+import { ActionIcon, Alert, Button, Group, Select, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,7 @@ import { $api } from "../api/client";
 import { parseProblem, problemMessageKey } from "../api/problems";
 import { InformationCreateModal } from "./InformationCreateModal";
 import { InformationMarks } from "./InformationMarks";
+import { SheetGroup } from "./SheetGroup";
 import { useEntityInformation } from "./useEntityInformation";
 import { useInvalidateWorld } from "./useInvalidateWorld";
 
@@ -60,25 +61,8 @@ export function InformationBlock({ campaignId, entityId, titled = true }: Props)
     .filter((item) => !linkedIds.has(item.id))
     .map((item) => ({ value: item.id, label: item.displayName }));
 
-  return (
-    <Stack gap="xs" component="section" aria-label={t("information.block.title")}>
-      <Group justify="space-between">
-        {titled && (
-          <Title order={3} size="h5">
-            {t("information.block.title")}
-          </Title>
-        )}
-        <Group gap="xs">
-          <Button size="xs" variant="default" onClick={() => setCreating(true)}>
-            {t("information.block.add")}
-          </Button>
-          {!linking && (
-            <Button size="xs" variant="default" onClick={() => setLinking(true)}>
-              {t("information.block.link")}
-            </Button>
-          )}
-        </Group>
-      </Group>
+  const top = (
+    <>
       {message && <Alert color="red">{message}</Alert>}
       {linking && (
         <Select
@@ -101,33 +85,57 @@ export function InformationBlock({ campaignId, entityId, titled = true }: Props)
           {t("information.block.error")}
         </Text>
       )}
-      {data && data.length === 0 && <Text c="dimmed">{t("information.block.empty")}</Text>}
-      {data && data.length > 0 && (
-        <List listStyleType="none" spacing={4} data-testid="information-block-list">
-          {data.map((item) => (
-            <List.Item key={item.id}>
-              <Group gap="xs" wrap="nowrap">
-                <Link
-                  to="/campaigns/$campaignId/information/{-$infoId}"
-                  params={{ campaignId, infoId: item.id }}
-                >
-                  {item.displayName}
-                </Link>
-                <InformationMarks draft={item.draft} rumor={item.rumor} />
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="sm"
-                  aria-label={t("information.block.unlink", { name: item.displayName })}
-                  onClick={() => void write(() => unlink.mutateAsync(params(item.id)))}
-                >
-                  {"×"}
-                </ActionIcon>
-              </Group>
-            </List.Item>
-          ))}
-        </List>
+      {/* The PC's tab keeps its empty text; a group without items is one line (spec 011 FR-004). */}
+      {!titled && data && data.length === 0 && (
+        <Text c="dimmed">{t("information.block.empty")}</Text>
       )}
+    </>
+  );
+
+  return (
+    <>
+      <SheetGroup
+        id={`${entityId}:information`}
+        title={t("information.block.title")}
+        kind="reference"
+        editable
+        uncut={!titled}
+        showTitle={titled}
+        listTestId="information-block-list"
+        actions={
+          <>
+            <Button size="xs" variant="default" onClick={() => setCreating(true)}>
+              {t("information.block.add")}
+            </Button>
+            {!linking && (
+              <Button size="xs" variant="default" onClick={() => setLinking(true)}>
+                {t("information.block.link")}
+              </Button>
+            )}
+          </>
+        }
+        top={top}
+        items={(data ?? []).map((item) => (
+          <Group gap="xs" wrap="nowrap" key={item.id}>
+            <Link
+              to="/campaigns/$campaignId/information/{-$infoId}"
+              params={{ campaignId, infoId: item.id }}
+            >
+              {item.displayName}
+            </Link>
+            <InformationMarks draft={item.draft} rumor={item.rumor} />
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              size="sm"
+              aria-label={t("information.block.unlink", { name: item.displayName })}
+              onClick={() => void write(() => unlink.mutateAsync(params(item.id)))}
+            >
+              {"×"}
+            </ActionIcon>
+          </Group>
+        ))}
+      />
       {creating && (
         <InformationCreateModal
           campaignId={campaignId}
@@ -136,6 +144,6 @@ export function InformationBlock({ campaignId, entityId, titled = true }: Props)
           onCreated={() => setCreating(false)}
         />
       )}
-    </Stack>
+    </>
   );
 }

@@ -20,6 +20,7 @@ import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveFiel
 import type { components } from "../../api/schema";
 import { parseProblem } from "../../api/problems";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
+import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
 import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
@@ -268,6 +269,7 @@ function NpcForm({
           <FrequentedLocations campaignId={campaignId} ownerId={npc.id} />
           <NpcOrganizations campaignId={campaignId} npcId={npc.id} />
           <AttitudeBlock campaignId={campaignId} npcId={npc.id} />
+          <FreeRelationsGroup campaignId={campaignId} entityId={npc.id} />
           <InformationBlock campaignId={campaignId} entityId={npc.id} />
           <MentionedInBlock campaignId={campaignId} entityId={npc.id} />
           <SecretPart>

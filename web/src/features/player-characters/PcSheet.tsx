@@ -25,6 +25,8 @@ import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveFiel
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
+import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
+import { KindIcon } from "../../components/KindIcon";
 import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { useMentionedIn } from "../../components/useMentionedIn";
@@ -193,6 +195,7 @@ function PcForm({
   const organizationCount = relations.organizations.data?.length ?? 0;
   const mentionedCount = useMentionedIn(campaignId, pc.id).data?.length ?? 0;
   const locationCount = knownLocations.data?.length ?? 0;
+  const relationCount = relations.free.relations.length;
   const informationCount = useEntityInformation(campaignId, pc.id).data?.length ?? 0;
 
   return (
@@ -248,17 +251,46 @@ function PcForm({
             <Tabs.List aria-label={t("pcs.tabs.label")}>
               <Tabs.Tab value="highlights">{t("pcs.tabs.highlights")}</Tabs.Tab>
               <Tabs.Tab value="sheet">{t("pcs.tabs.sheet")}</Tabs.Tab>
-              <Tabs.Tab value="npcs">{t("pcs.tabs.npcs", { count: npcCount })}</Tabs.Tab>
-              <Tabs.Tab value="organizations">
+              <Tabs.Tab
+                value="npcs"
+                aria-label={t("pcs.tabs.npcs", { count: npcCount })}
+                leftSection={<KindIcon kind="world" focusable={false} />}
+              >
+                {t("pcs.tabs.npcs", { count: npcCount })}
+              </Tabs.Tab>
+              <Tabs.Tab
+                value="relations"
+                aria-label={t("pcs.tabs.relations", { count: relationCount })}
+                leftSection={<KindIcon kind="free" focusable={false} />}
+              >
+                {t("pcs.tabs.relations", { count: relationCount })}
+              </Tabs.Tab>
+              <Tabs.Tab
+                aria-label={t("pcs.tabs.organizations", { count: organizationCount })}
+                value="organizations"
+                leftSection={<KindIcon kind="world" focusable={false} />}
+              >
                 {t("pcs.tabs.organizations", { count: organizationCount })}
               </Tabs.Tab>
-              <Tabs.Tab value="locations">
+              <Tabs.Tab
+                value="locations"
+                aria-label={t("pcs.tabs.locations", { count: locationCount })}
+                leftSection={<KindIcon kind="world" focusable={false} />}
+              >
                 {t("pcs.tabs.locations", { count: locationCount })}
               </Tabs.Tab>
-              <Tabs.Tab value="information">
+              <Tabs.Tab
+                aria-label={t("pcs.tabs.information", { count: informationCount })}
+                value="information"
+                leftSection={<KindIcon kind="reference" focusable={false} />}
+              >
                 {t("pcs.tabs.information", { count: informationCount })}
               </Tabs.Tab>
-              <Tabs.Tab value="mentioned">
+              <Tabs.Tab
+                aria-label={t("pcs.tabs.mentionedIn", { count: mentionedCount })}
+                value="mentioned"
+                leftSection={<KindIcon kind="reference" focusable={false} />}
+              >
                 {t("pcs.tabs.mentionedIn", { count: mentionedCount })}
               </Tabs.Tab>
             </Tabs.List>
@@ -303,6 +335,9 @@ function PcForm({
             </Tabs.Panel>
             <Tabs.Panel value="npcs" pt="md">
               <NpcsTab campaignId={campaignId} pcId={pc.id} relations={relations} />
+            </Tabs.Panel>
+            <Tabs.Panel value="relations" pt="md">
+              <FreeRelationsGroup campaignId={campaignId} entityId={pc.id} tab />
             </Tabs.Panel>
             <Tabs.Panel value="organizations" pt="md">
               <OrganizationsTab campaignId={campaignId} pcId={pc.id} relations={relations} />

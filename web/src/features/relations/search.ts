@@ -11,6 +11,8 @@ export interface RelationsSearch {
   /** "Clase": free relations only, or typed links only; absent means both (spec 010 FR-004). */
   kind?: RelationClass;
   validity?: Validity;
+  /** Opens "Nueva relación" with the filtered entity as "Desde" (spec 011 FR-006); removed on closing the dialog. */
+  new?: true;
 }
 
 export const RELATION_CLASSES = ["free", "typed"] as const;
@@ -37,5 +39,6 @@ export function parseRelationsSearch(raw: Record<string, unknown>): RelationsSea
     result.kind = raw.kind as RelationClass;
   if (typeof raw.validity === "string" && (VALIDITIES as readonly string[]).includes(raw.validity))
     result.validity = raw.validity as Validity;
+  if (raw.new === true || raw.new === "true") result.new = true;
   return result;
 }

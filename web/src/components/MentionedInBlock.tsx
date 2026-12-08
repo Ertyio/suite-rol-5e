@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Alert, Badge, Button, Group, List, Stack, Text, Title } from "@mantine/core";
+import { Alert, Badge, Button, Group, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,7 @@ import { $api } from "../api/client";
 import { parseProblem, problemMessageKey } from "../api/problems";
 import type { components } from "../api/schema";
 import { InformationMarks } from "./InformationMarks";
+import { SheetGroup } from "./SheetGroup";
 import { useInvalidateWorld } from "./useInvalidateWorld";
 import { useMentionedIn } from "./useMentionedIn";
 import { refLabel } from "./EntitySelect";
@@ -116,49 +117,49 @@ export function MentionedInBlock({
   if (isPending) return null;
 
   return (
-    <Stack gap="xs" component="section" aria-label={t("mentions.block.title")}>
-      {titled && (
-        <Title order={3} size="h5">
-          {t("mentions.block.title")}
-        </Title>
-      )}
-      {message && <Alert color="red">{message}</Alert>}
-      {isError && (
-        <Text c="red" size="sm">
-          {t("mentions.block.error")}
-        </Text>
-      )}
-      {!isError && rows.length === 0 && <Text c="dimmed">{t("mentions.block.empty")}</Text>}
-      {rows.length > 0 && (
-        <List listStyleType="none" spacing={4} data-testid="mentioned-in-list">
-          {rows.map((row) => (
-            <List.Item key={`${row.source.id}:${row.field}`}>
-              <Group gap="xs" wrap="nowrap">
-                <Badge size="sm" variant="light">
-                  {t(`search.types.${row.source.type.toLowerCase()}`)}
-                </Badge>
-                <SourceLink campaignId={campaignId} source={row.source} />
-                {row.source.type !== "INFORMATION" && (
-                  <Text span size="sm" c="dimmed">
-                    {t(`mentions.fields.${row.field}`, { defaultValue: row.field })}
-                  </Text>
-                )}
-                <InformationMarks draft={row.source.draft} rumor={row.source.rumor} />
-                {row.source.type === "INFORMATION" && (
-                  <Button
-                    size="compact-xs"
-                    variant="default"
-                    aria-label={t("mentions.block.bindLabel", { name: refLabel(row.source) })}
-                    onClick={() => void bind(row.source.id)}
-                  >
-                    {t("mentions.block.bind")}
-                  </Button>
-                )}
-              </Group>
-            </List.Item>
-          ))}
-        </List>
-      )}
-    </Stack>
+    <SheetGroup
+      id={`${entityId}:mentioned`}
+      title={t("mentions.block.title")}
+      kind="reference"
+      editable={showEmpty}
+      uncut={!titled}
+      showTitle={titled}
+      listTestId="mentioned-in-list"
+      top={
+        <>
+          {message && <Alert color="red">{message}</Alert>}
+          {isError && (
+            <Text c="red" size="sm">
+              {t("mentions.block.error")}
+            </Text>
+          )}
+          {!isError && rows.length === 0 && <Text c="dimmed">{t("mentions.block.empty")}</Text>}
+        </>
+      }
+      items={rows.map((row) => (
+        <Group gap="xs" wrap="nowrap" key={`${row.source.id}:${row.field}`}>
+          <Badge size="sm" variant="light">
+            {t(`search.types.${row.source.type.toLowerCase()}`)}
+          </Badge>
+          <SourceLink campaignId={campaignId} source={row.source} />
+          {row.source.type !== "INFORMATION" && (
+            <Text span size="sm" c="dimmed">
+              {t(`mentions.fields.${row.field}`, { defaultValue: row.field })}
+            </Text>
+          )}
+          <InformationMarks draft={row.source.draft} rumor={row.source.rumor} />
+          {row.source.type === "INFORMATION" && (
+            <Button
+              size="compact-xs"
+              variant="default"
+              aria-label={t("mentions.block.bindLabel", { name: refLabel(row.source) })}
+              onClick={() => void bind(row.source.id)}
+            >
+              {t("mentions.block.bind")}
+            </Button>
+          )}
+        </Group>
+      ))}
+    />
   );
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { ActionIcon, Alert, Button, Group, List, Stack, Text, Title } from "@mantine/core";
+import { ActionIcon, Alert, Button, Group, Text } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -8,6 +8,7 @@ import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import { CommonKnowledgeRowButton } from "../../components/CommonKnowledgeRowButton";
 import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
+import { SheetGroup } from "../../components/SheetGroup";
 
 const AFFECTED_PATHS = [
   "/api/campaigns/{campaignId}/npcs/{npcId}/frequented-locations",
@@ -95,18 +96,8 @@ export function FrequentedLocations({ campaignId, ownerId, owner = "npcs" }: Pro
 
   const chosen = new Set((data ?? []).map((entry) => entry.location.id));
 
-  return (
-    <Stack gap="xs" component="section" aria-label={t(`${texts}.title`)}>
-      <Group justify="space-between">
-        <Title order={3} size="h5">
-          {t(`${texts}.title`)}
-        </Title>
-        {!adding && (
-          <Button size="xs" variant="default" onClick={() => setAdding(true)}>
-            {t(`${texts}.add`)}
-          </Button>
-        )}
-      </Group>
+  const top = (
+    <>
       {message && <Alert color="red">{message}</Alert>}
       {adding && (
         <Group align="flex-end" wrap="nowrap">
@@ -134,45 +125,56 @@ export function FrequentedLocations({ campaignId, ownerId, owner = "npcs" }: Pro
       )}
       {isPending && <Text c="dimmed">{t(`${texts}.loading`)}</Text>}
       {isError && <Alert color="red">{t(`${texts}.error`)}</Alert>}
-      {data && data.length === 0 && <Text c="dimmed">{t(`${texts}.empty`)}</Text>}
-      {data && data.length > 0 && (
-        <List
-          listStyleType="none"
-          spacing={4}
-          data-testid={isNpc ? "npc-locations" : "pc-locations"}
-        >
-          {data.map((entry) => (
-            <List.Item key={entry.location.id}>
-              <Group gap="xs" wrap="nowrap">
-                <Link
-                  to="/campaigns/$campaignId/locations/{-$locationId}"
-                  params={{ campaignId, locationId: entry.location.id }}
-                >
-                  {pathLabel(entry.path)}
-                </Link>
-                {!isNpc && (
-                  <CommonKnowledgeRowButton
-                    campaignId={campaignId}
-                    pcId={ownerId}
-                    sourceId={entry.location.id}
-                    sourceName={refLabel(entry.location)}
-                    onError={setMessage}
-                  />
-                )}
-                <ActionIcon
-                  variant="subtle"
-                  color="red"
-                  size="sm"
-                  aria-label={t(`${texts}.remove`, { name: refLabel(entry.location) })}
-                  onClick={() => void write(() => removeLocation(entry.location.id))}
-                >
-                  {"×"}
-                </ActionIcon>
-              </Group>
-            </List.Item>
-          ))}
-        </List>
-      )}
-    </Stack>
+      {/* The PC's tab keeps its empty text; a group without items is one line (spec 011 FR-004). */}
+      {!isNpc && data && data.length === 0 && <Text c="dimmed">{t(`${texts}.empty`)}</Text>}
+    </>
+  );
+
+  return (
+    <SheetGroup
+      id={`${ownerId}:locations`}
+      title={t(`${texts}.title`)}
+      kind="world"
+      editable
+      uncut={!isNpc}
+      icon={isNpc}
+      listTestId={isNpc ? "npc-locations" : "pc-locations"}
+      actions={
+        !adding && (
+          <Button size="xs" variant="default" onClick={() => setAdding(true)}>
+            {t(`${texts}.add`)}
+          </Button>
+        )
+      }
+      top={top}
+      items={(data ?? []).map((entry) => (
+        <Group gap="xs" wrap="nowrap" key={entry.location.id}>
+          <Link
+            to="/campaigns/$campaignId/locations/{-$locationId}"
+            params={{ campaignId, locationId: entry.location.id }}
+          >
+            {pathLabel(entry.path)}
+          </Link>
+          {!isNpc && (
+            <CommonKnowledgeRowButton
+              campaignId={campaignId}
+              pcId={ownerId}
+              sourceId={entry.location.id}
+              sourceName={refLabel(entry.location)}
+              onError={setMessage}
+            />
+          )}
+          <ActionIcon
+            variant="subtle"
+            color="red"
+            size="sm"
+            aria-label={t(`${texts}.remove`, { name: refLabel(entry.location) })}
+            onClick={() => void write(() => removeLocation(entry.location.id))}
+          >
+            {"×"}
+          </ActionIcon>
+        </Group>
+      ))}
+    />
   );
 }

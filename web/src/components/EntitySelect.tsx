@@ -73,6 +73,8 @@ interface Props {
    * dialog; once saved, `onChange` is called with the new entity, as if it had been chosen from the list.
    */
   creatable?: CreatableKind[];
+  /** Shows the type badge ("PNJ", "PJ") in the `member` selector, as `entity` and `any` do (spec 011 FR-011). */
+  typeBadges?: boolean;
 }
 
 /**
@@ -93,6 +95,7 @@ export function EntitySelect({
   focusOnMount,
   disabled = false,
   creatable = [],
+  typeBadges = false,
 }: Props) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
@@ -178,11 +181,14 @@ export function EntitySelect({
     else if (kind === "npc") all = plain(npcs.data ?? []);
     else if (kind === "pc") all = pcOptions(pcs.data ?? []);
     else if (kind === "organization") all = plain(organizations.data ?? []);
+    else if (typeBadges)
+      all = [...typed(plain(npcs.data ?? []), "NPC"), ...typed(pcOptions(pcs.data ?? []), "PC")];
     else all = [...plain(npcs.data ?? []), ...pcOptions(pcs.data ?? [])];
     return all.filter((option) => !excluded.has(option.value));
   }, [
     kind,
     world,
+    typeBadges,
     excludedKey,
     locations.data,
     npcs.data,

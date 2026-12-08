@@ -7,6 +7,7 @@ import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { CommonKnowledgeRowButton } from "../../components/CommonKnowledgeRowButton";
+import { FreeRelationText, useFreeRelations } from "../../components/FreeRelationsGroup";
 import { EntitySelect, refLabel } from "../../components/EntitySelect";
 import { RelationItem } from "../../components/RelationItem";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
@@ -27,7 +28,8 @@ export function usePcRelations(campaignId: string, pcId: string) {
     "/api/campaigns/{campaignId}/player-characters/{pcId}/organizations",
     params,
   );
-  return { attitudes, organizations };
+  const free = useFreeRelations(campaignId, pcId);
+  return { attitudes, organizations, free };
 }
 
 /** Stores or removes a highlight of the PC's sheet (FR-025) and reports a failure as a message. */
@@ -197,17 +199,25 @@ export function HighlightsTab({
 }) {
   const { t } = useTranslation();
   const highlight = useHighlight(campaignId, pcId);
-  const { attitudes, organizations } = relations;
-  if (attitudes.isPending || organizations.isPending) return <Loading label={t("pcs.loading")} />;
+  const { attitudes, organizations, free } = relations;
+  if (attitudes.isPending || organizations.isPending || free.query.isPending)
+    return <Loading label={t("pcs.loading")} />;
   if (attitudes.isError || organizations.isError || !attitudes.data || !organizations.data) {
     return <Alert color="red">{t("pcs.relations.error")}</Alert>;
   }
+  // The highlighted free relations come after attitudes and organizations, read-only (spec 011 FR-008).
+  const starredFree = free.relations.filter((relation) => relation.highlighted);
   const starredAttitudes = attitudes.data.filter((attitude) => attitude.highlighted);
   const starredOrganizations = organizations.data.filter((membership) => membership.highlighted);
   return (
     <Stack gap="sm" data-testid="pc-highlights">
       {highlight.message && <Alert color="red">{highlight.message}</Alert>}
-      {starredAttitudes.length + starredOrganizations.length === 0 ? (
+      {free.query.isError && (
+        <Text c="red" size="sm">
+          {t("groups.free.error")}
+        </Text>
+      )}
+      {starredAttitudes.length + starredOrganizations.length + starredFree.length === 0 ? (
         <Text c="dimmed" data-testid="highlights-empty">
           {t("pcs.highlights.empty")}
         </Text>
@@ -231,6 +241,11 @@ export function HighlightsTab({
               defaultOpen
               onToggleStar={() => void highlight.toggle(membership.linkId, true)}
             />
+          ))}
+          {starredFree.map((relation) => (
+            <li key={relation.id} data-testid="pc-free-relation">
+              <FreeRelationText campaignId={campaignId} entityId={pcId} relation={relation} />
+            </li>
           ))}
         </List>
       )}
