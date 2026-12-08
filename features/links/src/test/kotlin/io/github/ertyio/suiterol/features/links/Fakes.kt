@@ -49,6 +49,7 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfLocat
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.PcFrequents
+import io.github.ertyio.suiterol.features.links.application.PcsAtLocation
 import io.github.ertyio.suiterol.features.links.application.PcsOfLocation
 import io.github.ertyio.suiterol.features.links.application.RelationSearchDocuments
 import io.github.ertyio.suiterol.features.links.application.RelationsByKey
@@ -475,6 +476,7 @@ class World {
     val removePcFrequents = RemovePcFrequents(links, transactions, changed, relationsChanged)
     val pcFrequents = PcFrequents(links, entities, entities)
     val pcsOfLocation = PcsOfLocation(links, entities, entities)
+    val pcsAt = PcsAtLocation(links, entities, entities)
     val setClass = SetClass(links, entities, transactions, FixedClock, relationsChanged)
     val unsetClass = UnsetClass(links, transactions, relationsChanged)
     val classesOf = ClassesOf(links, entities)

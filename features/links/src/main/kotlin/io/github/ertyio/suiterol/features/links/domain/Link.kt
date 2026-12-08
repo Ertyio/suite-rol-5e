@@ -40,6 +40,13 @@ data class NpcAtLocation(
     val relativePath: List<EntitySummary>,
 )
 
+/** A PC that knows [location]; [relativePath] is as in [NpcAtLocation] (spec 011 FR-010). */
+data class PcAtLocation(
+    val pc: EntitySummary,
+    val location: EntitySummary,
+    val relativePath: List<EntitySummary>,
+)
+
 /** The organizations, known locations and classes of a PC, as ids (spec 008 FR-012, FR-013). */
 data class KnowledgeSources(
     val organizations: List<Uuid>,
