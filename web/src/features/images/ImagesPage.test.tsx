@@ -74,10 +74,18 @@ async function chooseFromMenu(
   name: string,
   item: string,
 ) {
-  await user.click(await screen.findByRole("button", { name: `Acciones de ${name}` }));
-  // A menu closed a moment ago may still be in the page: the entry to pick is the one of the menu opened last.
-  const entries = await screen.findAllByRole("menuitem", { name: item }, { timeout: 4000 });
-  await user.click(entries[entries.length - 1]!);
+  const label = `Acciones de ${name}`;
+  // A menu closed a moment ago stays in the page while it fades out: wait until it is gone, so the only menu is the
+  // one opened here. Mantine marks a menu hidden in jsdom while it opens, hence `hidden: true`.
+  await waitFor(() => expect(screen.queryAllByRole("menu", { hidden: true })).toHaveLength(0));
+  // A first click can land while the page is still drawing its queries, and the menu closes again: click again, only
+  // while its button says it is collapsed (a second click on an opening menu would close it).
+  const menu = await waitFor(async () => {
+    const closed = screen.queryByRole("button", { name: label, expanded: false });
+    if (closed) await user.click(closed);
+    return screen.getByRole("menu", { hidden: true });
+  });
+  await user.click(await within(menu).findByRole("menuitem", { name: item, hidden: true }));
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -184,9 +192,10 @@ describe("ImagesPage", () => {
     expect(server.deleted).toEqual([]);
 
     await chooseFromMenu(user, "elira", "Eliminar");
-    dialog = await screen.findByRole("dialog");
+    // Under load the first dialog may still be closing: wait for the one named after this image.
+    dialog = await screen.findByRole("dialog", { name: "¿Eliminar la imagen «elira»?" });
     expect(
-      within(dialog).getByText("Es el retrato de: Elira, Kael. Se quedarán sin retrato."),
+      await within(dialog).findByText("Es el retrato de: Elira, Kael. Se quedarán sin retrato."),
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Eliminar" }));
     await waitFor(() => expect(server.deleted).toEqual([elira]));
