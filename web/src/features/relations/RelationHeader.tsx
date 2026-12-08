@@ -9,7 +9,7 @@ import type { TypedLink } from "./typedKinds";
 interface Props {
   campaignId: string;
   relation: Relation;
-  /** The entity the list is filtered by: the relation is read from it (spec 009 FR-008). */
+  /** The entity the list is filtered by: the line starts with it (spec 010 "Line of a row"). */
   fromId?: string;
   /** Names as links to their sheets; plain in the deletion confirmation. */
   links?: boolean;
@@ -17,7 +17,7 @@ interface Props {
   typed?: TypedLink[];
 }
 
-/** A reading as a row shows it: the neutral form or "label: other end" (spec 009 FR-008, spec 010 FR-003). */
+/** A reading as a row shows it: always the whole line, both ends as links (spec 010 "Line of a row"). */
 export function ReadingView({
   campaignId,
   reading,
@@ -32,26 +32,9 @@ export function ReadingView({
   );
   return (
     <span>
-      {reading.form === "neutral" && (
-        <>
-          {end(reading.source)} {"— "}
-          {reading.label} {"→ "}
-          {end(reading.target)}
-        </>
-      )}
-      {reading.form === "target" && (
-        <>
-          {end(reading.other)} {"→ "}
-          {reading.label}
-        </>
-      )}
-      {(reading.form === "source" || reading.form === "targetInverse") && (
-        <>
-          {reading.label}
-          {": "}
-          {end(reading.other)}
-        </>
-      )}
+      {end(reading.first)} {"— "}
+      {reading.label} {"→ "}
+      {end(reading.second)}
     </span>
   );
 }
@@ -64,7 +47,7 @@ export function RelationHeader({ campaignId, relation, fromId, links = true, typ
     <Group gap="xs" wrap="wrap" component="span">
       <ReadingView campaignId={campaignId} reading={reading} links={links} />
       {typed.map((link) => (
-        <TypedChip key={link.key} link={link} fromId={fromId} />
+        <TypedChip key={link.key} link={link} fromId={reading.first.id} />
       ))}
       {relation.categories.map((category) => (
         <Badge

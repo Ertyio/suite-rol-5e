@@ -61,7 +61,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Entonces la respuesta tiene el estado 200
     Y la respuesta es una lista vacía
 
-  @ui @FR-002 @FR-003 @T04
+  @ui @FR-002 @FR-003 @T05
   Escenario: La relación de ficha es un chip aparte
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -80,9 +80,30 @@ Característica: Relaciones de ficha en la sección Relaciones
     Cuando despliego la fila "Elira — actitud hacia → Kael"
     Entonces veo "Le debe un favor"
     Cuando filtro por la entidad "Gremio"
-    Entonces veo la fila "tiene como miembro: Kael"
-    Y veo la fila "tiene como maestra: Elira"
-    Y veo el chip de ficha "tiene como miembro" en la fila "tiene como maestra: Elira"
+    Entonces veo la fila "Gremio — tiene como miembro → Kael"
+    Y veo la fila "Gremio — tiene como maestra → Elira"
+    Y veo el chip de ficha "tiene como miembro" en la fila "Gremio — tiene como maestra → Elira"
+
+  @ui @FR-003 @T05
+  Escenario: Con el filtro la línea completa empieza por la entidad filtrada
+    Dado que abro la página de inicio
+    Cuando creo la campaña "La Costa Rota" desde la lista de campañas
+    Y abro la campaña "La Costa Rota"
+    Y existen el PNJ "Elira", el PNJ "Varo" y la organización "Gremio"
+    Y existe la relación de ficha "miembro de" de "Elira" hacia "Gremio"
+    Y existe la relación "hermana de" de "Elira" hacia "Varo" con la inversa "hermano de"
+    Y existe la relación "rival de" de "Elira" hacia "Varo" sin inversa
+    Y existe la relación "tiene como maestra a" de "Gremio" hacia "Elira" sin inversa
+    Y voy a la sección "Relaciones"
+    Entonces veo la fila "Elira — hermana de → Varo"
+    Y la fila "Gremio — tiene como maestra a → Elira" muestra el chip de ficha "tiene como miembro"
+    Y no veo la fila "Elira — miembro de → Gremio"
+    Cuando filtro por la entidad "Varo"
+    Entonces veo la fila "Varo — hermano de → Elira" con sus dos extremos como enlaces
+    Y veo la fila "Elira — rival de → Varo"
+    Cuando filtro por la entidad "Gremio"
+    Y filtro por la otra entidad "Elira"
+    Entonces veo una sola fila "Gremio — tiene como maestra a → Elira"
 
   # --- Una fila por pareja y sentido (FR-003) ---
 
@@ -99,16 +120,30 @@ Característica: Relaciones de ficha en la sección Relaciones
     Y la fila de "PNJ: Elira" hacia "organización: Gremio" con la relación libre "maestra en" lleva las relaciones de ficha "miembro de"
     Y la fila de "PNJ: Elira" hacia "organización: Gremio" con la relación libre "espía de" lleva las relaciones de ficha "miembro de"
 
-  @api @FR-003 @T03
-  Escenario: Sin relación libre, la de ficha tiene su fila
+  @api @FR-003 @T05
+  Escenario: Una relación libre guardada al revés lleva también el chip de la de ficha
     Dado que existe el PNJ "Elira"
     Y que existe la organización "Gremio"
     Y que el PNJ "Elira" es miembro de la organización "Gremio"
     Y que existe la relación libre de "organización: Gremio" hacia "PNJ: Elira" con la etiqueta "tiene como maestra"
     Cuando consulto las relaciones de la sección
     Entonces la respuesta tiene el estado 200
+    Y la respuesta tiene 1 filas
+    Y la fila de "organización: Gremio" hacia "PNJ: Elira" con la relación libre "tiene como maestra" lleva las relaciones de ficha "miembro de"
+    Y no hay ninguna fila de "PNJ: Elira" hacia "organización: Gremio"
+
+  @api @FR-003 @T05
+  Escenario: Sin relación libre en ningún sentido, la de ficha tiene su fila
+    Dado que existe el PNJ "Elira"
+    Y que existe el PNJ "Varo"
+    Y que existe la organización "Gremio"
+    Y que el PNJ "Elira" es miembro de la organización "Gremio"
+    Y que el PNJ "Varo" es miembro de la organización "Gremio"
+    Y que existe la relación libre de "organización: Gremio" hacia "PNJ: Varo" con la etiqueta "tiene como aprendiz a"
+    Cuando consulto las relaciones de la sección
+    Entonces la respuesta tiene el estado 200
     Y la respuesta tiene 2 filas
-    Y la fila de "organización: Gremio" hacia "PNJ: Elira" con la relación libre "tiene como maestra" lleva las relaciones de ficha "ninguna"
+    Y la fila de "organización: Gremio" hacia "PNJ: Varo" con la relación libre "tiene como aprendiz a" lleva las relaciones de ficha "miembro de"
     Y hay una fila de "PNJ: Elira" hacia "organización: Gremio" solo con la relación de ficha "miembro de"
 
   @api @FR-003 @T03
@@ -248,20 +283,21 @@ Característica: Relaciones de ficha en la sección Relaciones
       | otra entidad | desconocida |
     Entonces la respuesta tiene el estado 404
 
-  @ui @FR-004 @T04
+  @ui @FR-004 @T05
   Escenario: El filtro de clase se conserva al volver atrás
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
     Y abro la campaña "La Costa Rota"
     Y existen el PNJ "Elira", el PNJ "Varo" y la organización "Gremio"
     Y existe la relación de ficha "miembro de" de "Elira" hacia "Gremio"
-    Y existe la relación "rival de" de "Elira" hacia "Varo" sin inversa
+    Y existe la relación "rival de" de "Elira" hacia "Varo" sin inversa y con la categoría "enemistad"
     Y voy a la sección "Relaciones"
-    Entonces el filtro de categoría ofrece primero el grupo "De ficha" con las siete relaciones de ficha y después las categorías libres
+    Entonces el filtro de categoría ofrece primero las siete relaciones de ficha con su icono, sin encabezado de grupo, y después las categorías libres
     Y el filtro "Clase" ofrece "Todas", "Libres" y "De ficha" y vale "Todas"
     Cuando filtro por la clase "De ficha"
     Entonces veo la fila "Elira — miembro de → Gremio"
     Y no veo la fila "Elira — rival de → Varo"
+    Y el filtro de categoría ofrece solo las siete relaciones de ficha
     Y la dirección contiene la clase "De ficha" y ningún otro filtro
     Cuando pulso el enlace "Elira" de la fila "Elira — miembro de → Gremio"
     Y vuelvo atrás
@@ -269,8 +305,7 @@ Característica: Relaciones de ficha en la sección Relaciones
     Cuando filtro por la clase "Libres"
     Entonces veo la fila "Elira — rival de → Varo"
     Y no veo la fila "Elira — miembro de → Gremio"
-    Cuando filtro por la categoría "miembro de"
-    Entonces veo el texto "Ninguna relación cumple el filtro"
+    Y el filtro de categoría ofrece solo las categorías libres
 
   # --- Sin indicar y fechas (FR-005) ---
 
@@ -352,31 +387,51 @@ Característica: Relaciones de ficha en la sección Relaciones
 
   # --- Crear relaciones de ficha (FR-007) ---
 
-  @ui @FR-007 @T04
-  Escenario: Crear una relación de ficha desde Nueva relación
+  @ui @FR-007 @T05
+  Escenario: Marcar una categoría básica crea la relación de ficha junto a la libre
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
     Y abro la campaña "La Costa Rota"
-    Y existen el PNJ "Elira", el PNJ "Varo" y la organización "Gremio"
+    Y existen el PNJ "Elira", el PNJ "Varo", el PJ "Kael" y la organización "Gremio"
     Y voy a la sección "Relaciones"
     Y pulso "Nueva relación"
     Y elijo "Elira" en "Desde" y elijo "Gremio" en "Hacia"
-    Entonces el diálogo muestra la línea "Relación de ficha:" con el botón "miembro de" y ningún otro
+    Entonces "Categorías" ofrece primero la categoría básica "miembro de" sin marcar
     Cuando elijo "Gremio" en "Desde" y elijo "Elira" en "Hacia"
-    Entonces el diálogo no muestra la línea "Relación de ficha:"
+    Entonces "Categorías" ofrece la categoría básica "tiene como miembro"
     Cuando elijo "Elira" en "Desde" y elijo "Varo" en "Hacia"
-    Entonces el diálogo no muestra la línea "Relación de ficha:"
-    Cuando elijo "Elira" en "Desde" y elijo "Gremio" en "Hacia"
-    Y pulso el botón de ficha "miembro de"
-    Entonces el diálogo se cierra
-    Y veo la fila "Elira — miembro de → Gremio"
+    Entonces "Categorías" no ofrece ninguna categoría básica
+    Cuando elijo "Elira" en "Desde", escribo "es maestra del" en "Etiqueta" y elijo "Gremio" en "Hacia"
+    Y marco la categoría básica "miembro de"
+    Y guardo el diálogo
+    Entonces veo la fila "Elira — es maestra del → Gremio"
+    Y la fila "Elira — es maestra del → Gremio" muestra el chip de ficha "miembro de"
     Y la organización "Gremio" tiene a "Elira" como miembro
     Cuando pulso "Nueva relación"
-    Y elijo "Elira" en "Desde" y elijo "Gremio" en "Hacia"
-    Entonces el diálogo no muestra el botón de ficha "miembro de"
+    Y elijo "Gremio" en "Desde", escribo "cuenta con" en "Etiqueta" y elijo "Kael" en "Hacia"
+    Y marco la categoría básica "tiene como miembro"
+    Y guardo el diálogo
+    Entonces la fila "Gremio — cuenta con → Kael" muestra el chip de ficha "tiene como miembro"
+    Y la organización "Gremio" tiene a "Kael" como miembro
 
-  @ui @FR-007 @T04
-  Escenario: Crear una actitud pide su valor
+  @ui @FR-007 @T05
+  Escenario: Una categoría básica sin etiqueta crea solo la relación de ficha
+    Dado que abro la página de inicio
+    Cuando creo la campaña "La Costa Rota" desde la lista de campañas
+    Y abro la campaña "La Costa Rota"
+    Y existen el PNJ "Elira" y la ubicación "Puerto Gris"
+    Y voy a la sección "Relaciones"
+    Y pulso "Nueva relación"
+    Y elijo "Elira" en "Desde" y elijo "Puerto Gris" en "Hacia"
+    Entonces no se puede guardar el diálogo
+    Cuando marco la categoría básica "frecuenta"
+    Entonces se puede guardar el diálogo
+    Cuando guardo el diálogo
+    Entonces la fila "Elira — frecuenta → Puerto Gris" es solo de ficha
+    Y no hay ninguna relación libre
+
+  @ui @FR-007 @T05
+  Escenario: Marcar actitud hacia pide su valor en el diálogo
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
     Y abro la campaña "La Costa Rota"
@@ -384,14 +439,37 @@ Característica: Relaciones de ficha en la sección Relaciones
     Y voy a la sección "Relaciones"
     Y pulso "Nueva relación"
     Y elijo "Elira" en "Desde" y elijo "Kael" en "Hacia"
-    Y pulso el botón de ficha "actitud hacia"
-    Entonces se abre el diálogo de actitud
-    Y el diálogo de actitud no deja guardar
-    Cuando elijo el valor "Confía" en el diálogo de actitud y escribo la nota "Le debe un favor"
-    Y guardo el diálogo de actitud
-    Entonces veo la fila "Elira — actitud hacia → Kael"
-    Y la fila "Elira — actitud hacia → Kael" muestra el chip de ficha "actitud hacia · Confía"
+    Entonces el diálogo no muestra "Valor" ni "Nota"
+    Cuando marco la categoría básica "actitud hacia"
+    Entonces el diálogo muestra "Valor" y "Nota"
+    Y no se puede guardar el diálogo
+    Cuando elijo el valor "Confía" y escribo la nota "Le debe un favor" en el diálogo
+    Y guardo el diálogo
+    Entonces la fila "Elira — actitud hacia → Kael" muestra el chip de ficha "actitud hacia · Confía"
     Y el PNJ "Elira" tiene la actitud "Confía" hacia el PJ "Kael" con la nota "Le debe un favor"
+    Cuando despliego la fila "Elira — actitud hacia → Kael" y pulso "Editar"
+    Entonces el diálogo muestra el valor "Confía" y la nota "Le debe un favor"
+    Cuando elijo el valor "Hostil" en el diálogo y lo guardo
+    Entonces la fila "Elira — actitud hacia → Kael" muestra el chip de ficha "actitud hacia · Hostil"
+
+  @ui @FR-007 @T05
+  Escenario: Desmarcar una categoría básica quita la relación de ficha
+    Dado que abro la página de inicio
+    Cuando creo la campaña "La Costa Rota" desde la lista de campañas
+    Y abro la campaña "La Costa Rota"
+    Y existen el PNJ "Elira" y la organización "Gremio"
+    Y existe la relación de ficha "miembro de" de "Elira" hacia "Gremio"
+    Y voy a la sección "Relaciones"
+    Y pulso "Nueva relación"
+    Y elijo "Elira" en "Desde" y elijo "Gremio" en "Hacia"
+    Entonces la categoría básica "miembro de" está marcada
+    Cuando desmarco la categoría básica "miembro de" y guardo el diálogo
+    Entonces una confirmación muestra "Elira — miembro de → Gremio"
+    Cuando cancelo la confirmación
+    Entonces la organización "Gremio" tiene a "Elira" como miembro
+    Cuando guardo el diálogo y confirmo "Quitar y guardar"
+    Entonces veo el texto "Aún no hay relaciones"
+    Y la organización "Gremio" no tiene a "Elira" como miembro
 
   @api @FR-007 @T03
   Escenario: No se ofrece dentro de a una ubicación con padre
@@ -462,9 +540,33 @@ Característica: Relaciones de ficha en la sección Relaciones
     Entonces la respuesta tiene 1 filas
     Y hay una fila de "PNJ: Elira" hacia "organización: Gremio" solo con la relación de ficha "miembro de"
 
+  @ui @FR-008 @T05
+  Escenario: Editar una fila solo de ficha y darle etiqueta
+    Dado que abro la página de inicio
+    Cuando creo la campaña "La Costa Rota" desde la lista de campañas
+    Y abro la campaña "La Costa Rota"
+    Y existen el PNJ "Elira" y la organización "Gremio"
+    Y existe la relación de ficha "miembro de" de "Elira" hacia "Gremio"
+    Y voy a la sección "Relaciones"
+    Y despliego la fila "Elira — miembro de → Gremio"
+    Entonces la fila ofrece "Editar" y "×"
+    Cuando pulso "Editar"
+    Entonces el diálogo tiene la etiqueta vacía, los extremos "Desde" y "Hacia" fijos y la categoría básica "miembro de" marcada
+    Cuando escribo "maestra en" en "Etiqueta" y guardo el diálogo
+    Entonces veo la fila "Elira — maestra en → Gremio" con el chip de ficha "miembro de"
+    Y no veo la fila "Elira — miembro de → Gremio"
+    Cuando despliego la fila "Elira — maestra en → Gremio" y pulso "×" y confirmo la eliminación
+    Entonces veo la fila "Elira — miembro de → Gremio"
+    Y la organización "Gremio" tiene a "Elira" como miembro
+    Cuando despliego la fila "Elira — miembro de → Gremio" y pulso "×"
+    Entonces el diálogo de confirmación muestra "Elira — miembro de → Gremio"
+    Cuando confirmo la eliminación
+    Entonces veo el texto "Aún no hay relaciones"
+    Y la organización "Gremio" no tiene a "Elira" como miembro
+
   # --- Aviso de relación de ficha existente (FR-009) ---
 
-  @ui @FR-009 @T04
+  @ui @FR-009 @T05
   Escenario: Dos extremos con relación de ficha lo avisan
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -476,8 +578,12 @@ Característica: Relaciones de ficha en la sección Relaciones
     Y pulso "Nueva relación"
     Y elijo "Elira" en "Desde" y elijo "Gremio" en "Hacia"
     Entonces veo el aviso "Elira ya es miembro de Gremio. Añade lo que esta relación tiene de propio."
+    Y la categoría básica "miembro de" está marcada
     Cuando elijo "Elira" en "Desde" y elijo "Puerto Gris" en "Hacia"
     Entonces veo el aviso "Elira ya frecuenta Puerto Gris. Añade lo que esta relación tiene de propio."
+    Cuando elijo "Gremio" en "Desde" y elijo "Elira" en "Hacia"
+    Entonces veo el aviso "Gremio ya tiene como miembro a Elira. Añade lo que esta relación tiene de propio."
+    Y la categoría básica "tiene como miembro" está marcada
     Cuando elijo "Elira" en "Desde" y elijo "Varo" en "Hacia"
     Entonces no veo ningún aviso de relación de ficha existente
     Cuando elijo "Elira" en "Desde", escribo "maestra en" en "Etiqueta" y elijo "Gremio" en "Hacia"
@@ -487,7 +593,7 @@ Característica: Relaciones de ficha en la sección Relaciones
 
   # --- Teclado (NFR-005) ---
 
-  @ui @NFR-005 @T04
+  @ui @NFR-005 @T05
   Escenario: La sección con relaciones de ficha se maneja solo con el teclado
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -501,12 +607,13 @@ Característica: Relaciones de ficha en la sección Relaciones
     Cuando elijo con el teclado la clase "De ficha"
     Entonces veo la fila "Elira — miembro de → Gremio"
     Cuando despliego con el teclado la fila "Elira — actitud hacia → Kael"
-    Entonces el foco puede llegar a "Editar actitud" y a "Quitar" de esa fila
-    Cuando pulso Intro en "Editar actitud"
-    Entonces se abre el diálogo de actitud con el foco dentro
-    Cuando elijo con el teclado el valor "Hostil" en el diálogo de actitud y lo guardo con Intro
+    Entonces el foco puede llegar a "Editar" y a "×" de esa fila
+    Cuando pulso Intro en "Editar"
+    Entonces se abre el diálogo con el foco dentro y con "Valor" relleno
+    Cuando elijo con el teclado el valor "Hostil" y lo guardo con Intro
     Entonces la fila "Elira — actitud hacia → Kael" muestra el chip de ficha "actitud hacia · Hostil"
     Cuando abro "Nueva relación" con el teclado y elijo con el teclado "Elira" en "Desde" y "Gremio" en "Hacia"
-    Entonces el foco puede llegar a los botones de "Relación de ficha:" y al aviso
+    Entonces el foco puede llegar al aviso y a la categoría básica "miembro de"
+    Y la categoría básica se marca y se desmarca con Intro y con Espacio
     Cuando cierro el diálogo con Escape
     Entonces el foco vuelve al botón "Nueva relación"

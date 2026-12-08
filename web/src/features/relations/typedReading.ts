@@ -9,21 +9,13 @@ function readingOf(t: TFunction, link: TypedLink, part: "source" | "target"): st
 }
 
 /**
- * How a typed link reads (spec 010 FR-003): neutral, "Elira — miembro de → Gremio", or, when the list is filtered
- * by one of its ends, "miembro de: Gremio" / "tiene como miembro: Elira". A typed link always has both readings, so
- * the form "Elira → hermana de" of a free relation without an inverse never applies.
+ * How a typed link reads (spec 010 "Line of a row"): from its source, "Elira — miembro de → Gremio"; when the list is
+ * filtered by its target, from there, "Gremio — tiene como miembro → Elira". A typed link always has both readings.
  */
 export function typedReading(t: TFunction, link: TypedLink, fromId: string | undefined): Reading {
-  if (fromId && link.source.id === fromId)
-    return { form: "source", label: readingOf(t, link, "source"), other: link.target };
   if (fromId && link.target.id === fromId)
-    return { form: "targetInverse", label: readingOf(t, link, "target"), other: link.source };
-  return {
-    form: "neutral",
-    source: link.source,
-    label: readingOf(t, link, "source"),
-    target: link.target,
-  };
+    return { first: link.target, label: readingOf(t, link, "target"), second: link.source };
+  return { first: link.source, label: readingOf(t, link, "source"), second: link.target };
 }
 
 /** The attitude value as the NPC sheet names it (spec 008), or null when the link has none. */

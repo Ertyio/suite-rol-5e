@@ -420,6 +420,14 @@ class FreeRelationUseCasesTest {
         assertEquals(npc(varo), row.target.ref)
     }
 
+    @Test
+    fun `the relation behind a key carries the typed link of its pair whatever the stored direction`() {
+        world.addMember(gremio, elira)
+        val relation = create(gremio, elira, "tiene como maestra a").relation
+        val row = world.relationsByKey(listOf(relation.id.toString())).getValue(relation.id.toString())
+        assertEquals(listOf("MEMBER_OF"), row.typed.map { it.kind.name })
+    }
+
     // Deletion of an entity
 
     @Test

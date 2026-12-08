@@ -7,19 +7,19 @@ import { refLabel } from "../../components/EntitySelect";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 import { ReadingView, RelationHeader } from "./RelationHeader";
-import { readRelation, readingText, type Relation } from "./relationText";
+import { readRelation, readingText, type Reading, type Relation } from "./relationText";
 import { TypedChip } from "./TypedChip";
-import type { SectionRow, TypedLink } from "./typedKinds";
+import type { SectionRow } from "./typedKinds";
 import { typedReading } from "./typedReading";
 
 interface Props {
   campaignId: string;
   row: SectionRow;
   fromId?: string;
-  onEdit: (relation: Relation) => void;
-  onRemove: (relation: Relation) => void;
-  onEditAttitude: (link: TypedLink) => void;
-  onRemoveTyped: (link: TypedLink) => void;
+  /** "Editar": the free relation of the row, or the ends of a row with only typed links. */
+  onEdit: (target: { relation?: Relation; row: SectionRow }) => void;
+  /** "×": the free relation, or the typed links of a row without one (spec 010 FR-008). */
+  onRemove: (target: { relation?: Relation; row: SectionRow; reading: Reading }) => void;
 }
 
 /**
@@ -28,15 +28,7 @@ interface Props {
  * with no free relation holds typed links only: no star, validity or draft mark. Everything is a button or a link,
  * so the keyboard reaches it (NFR-005).
  */
-export function RelationRow({
-  campaignId,
-  row,
-  fromId,
-  onEdit,
-  onRemove,
-  onEditAttitude,
-  onRemoveTyped,
-}: Props) {
+export function RelationRow({ campaignId, row, fromId, onEdit, onRemove }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [starred, setStarred] = useState<boolean | null>(null);
@@ -47,11 +39,12 @@ export function RelationRow({
   // The generated client names the non-null free relation `FreeRelationDto2`.
   const relation = (row.relation ?? null) as Relation | null;
   const first = row.typed[0];
-  const title = relation
-    ? readingText(readRelation(relation, fromId))
+  const reading: Reading | null = relation
+    ? readRelation(relation, fromId)
     : first
-      ? readingText(typedReading(t, first, fromId))
-      : "";
+      ? typedReading(t, first, fromId)
+      : null;
+  const title = reading ? readingText(reading) : "";
   const highlighted = starred ?? relation?.highlighted ?? false;
 
   async function toggleStar() {
@@ -112,11 +105,11 @@ export function RelationRow({
               typed={row.typed}
             />
           ) : (
-            first && (
+            reading && (
               <Group gap="xs" wrap="wrap" component="span">
-                <ReadingView campaignId={campaignId} reading={typedReading(t, first, fromId)} />
+                <ReadingView campaignId={campaignId} reading={reading} />
                 {row.typed.map((link) => (
-                  <TypedChip key={link.key} link={link} fromId={fromId} />
+                  <TypedChip key={link.key} link={link} fromId={reading.first.id} />
                 ))}
               </Group>
             )
@@ -147,39 +140,34 @@ export function RelationRow({
                 readOnly
               />
             )}
-            {relation && (
-              <Group gap="xs" mt="xs">
-                <Button size="xs" variant="default" onClick={() => onEdit(relation)}>
-                  {t("relations.row.edit")}
-                </Button>
-                <Button
-                  size="xs"
-                  variant="default"
-                  color="red"
-                  title={t("relations.row.removeTitle")}
-                  onClick={() => onRemove(relation)}
-                >
-                  {t("relations.row.remove")}
-                </Button>
-              </Group>
-            )}
-            {row.typed.map((link) => (
-              <Group gap="xs" mt="xs" key={link.key} data-testid="typed-actions">
-                {link.note && (
-                  <Text size="sm" data-testid="typed-note">
+            {row.typed.map(
+              (link) =>
+                link.note && (
+                  <Text size="sm" key={link.key} data-testid="typed-note">
                     {link.note}
                   </Text>
-                )}
-                {link.kind === "ATTITUDE_TOWARDS" && (
-                  <Button size="xs" variant="default" onClick={() => onEditAttitude(link)}>
-                    {t("relations.editAttitude")}
-                  </Button>
-                )}
-                <Button size="xs" variant="default" onClick={() => onRemoveTyped(link)}>
-                  {t("relations.remove")}
-                </Button>
-              </Group>
-            ))}
+                ),
+            )}
+            <Group gap="xs" mt="xs">
+              <Button
+                size="xs"
+                variant="default"
+                onClick={() => onEdit({ relation: relation ?? undefined, row })}
+              >
+                {t("relations.row.edit")}
+              </Button>
+              <Button
+                size="xs"
+                variant="default"
+                color="red"
+                title={t(relation ? "relations.row.removeTitle" : "relations.row.removeTypedTitle")}
+                onClick={() =>
+                  reading && onRemove({ relation: relation ?? undefined, row, reading })
+                }
+              >
+                {t("relations.row.remove")}
+              </Button>
+            </Group>
           </Box>
         )}
       </div>

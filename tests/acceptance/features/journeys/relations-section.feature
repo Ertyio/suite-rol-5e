@@ -13,7 +13,7 @@ Característica: Un viaje por las relaciones de ficha
   Como DM
   Quiero crear una relación de ficha desde la sección, editar una actitud, encontrarla en la búsqueda y quitarla
 
-  @ui @FR-003 @FR-007 @FR-008 @FR-010 @FR-011 @T04
+  @ui @FR-003 @FR-007 @FR-008 @FR-010 @FR-011 @T05
   Escenario: Crear una relación de ficha, editar una actitud, encontrarla en la búsqueda y quitarla
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -22,25 +22,35 @@ Característica: Un viaje por las relaciones de ficha
     Y voy a la sección "Relaciones"
     Y pulso "Nueva relación"
     Y elijo "Elira" en "Desde" y elijo "Gremio" en "Hacia"
-    Y pulso el botón de ficha "miembro de"
-    Entonces veo la fila "Elira — miembro de → Gremio"
+    Y escribo "es maestra del" en "Etiqueta" y marco la categoría básica "miembro de"
+    Y guardo el diálogo
+    Entonces veo la fila "Elira — es maestra del → Gremio"
+    Y la fila "Elira — es maestra del → Gremio" muestra el chip de ficha "miembro de"
     Cuando pulso "Nueva relación"
     Y elijo "Elira" en "Desde" y elijo "Kael" en "Hacia"
-    Y pulso el botón de ficha "actitud hacia"
-    Y elijo el valor "Confía" en el diálogo de actitud y escribo la nota "Le debe un favor"
-    Y guardo el diálogo de actitud
+    Y marco la categoría básica "actitud hacia"
+    Y elijo el valor "Confía" y escribo la nota "Le debe un favor" en el diálogo
+    Y guardo el diálogo
     Entonces la fila "Elira — actitud hacia → Kael" muestra el chip de ficha "actitud hacia · Confía"
-    Cuando despliego la fila "Elira — actitud hacia → Kael" y pulso "Editar actitud"
-    Y elijo el valor "Hostil" en el diálogo de actitud y guardo el diálogo de actitud
+    Cuando despliego la fila "Elira — actitud hacia → Kael" y pulso "Editar"
+    Y elijo el valor "Hostil" en el diálogo y lo guardo
     Entonces la fila "Elira — actitud hacia → Kael" muestra el chip de ficha "actitud hacia · Hostil"
     Cuando busco "miembro de Gremio" en la búsqueda general
     Entonces el resultado "Elira — miembro de → Gremio" muestra la insignia "Relación"
     Cuando abro el resultado "Elira — miembro de → Gremio"
     Entonces la sección está filtrada por las entidades "Elira" y "Gremio"
-    Y veo la fila "miembro de: Gremio"
-    Y no veo la fila "actitud hacia: Kael"
-    Cuando despliego la fila "miembro de: Gremio" y pulso "Quitar"
+    Y veo la fila "Elira — es maestra del → Gremio"
+    Y no veo la fila "Elira — actitud hacia → Kael"
+    Cuando despliego la fila "Elira — es maestra del → Gremio" y pulso "×"
+    Y confirmo la eliminación
+    Entonces veo la fila "Elira — miembro de → Gremio"
+    Cuando despliego la fila "Elira — miembro de → Gremio" y pulso "×"
     Entonces el diálogo de confirmación muestra "Elira — miembro de → Gremio"
     Cuando confirmo la eliminación
     Entonces veo el texto "Ninguna relación cumple el filtro"
     Y la organización "Gremio" no tiene a "Elira" como miembro
+    Cuando elimino el elemento de tipo "PNJ" "Elira"
+    Y busco "hermano de"
+    Entonces ninguna relación está entre los resultados
+    Cuando busco "miembro de Gremio"
+    Entonces ninguna relación está entre los resultados

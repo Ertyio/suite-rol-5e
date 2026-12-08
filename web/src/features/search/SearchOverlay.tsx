@@ -233,7 +233,7 @@ function RelationResultRow({ result }: { result: Result }) {
         {refLabel(relation.to)}
       </Text>
       {relation.typed.map((link) => (
-        <TypedChip key={link.key} link={link} />
+        <TypedChip key={link.key} link={link} fromId={relation.from.id} />
       ))}
       {result.draft && (
         <Badge size="sm" variant="light" color="yellow">

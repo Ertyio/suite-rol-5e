@@ -5,12 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { EntitySelect } from "../../components/EntitySelect";
-import { AttitudeDialog } from "./AttitudeDialog";
 import { DeleteRelationDialog } from "./DeleteRelationDialog";
 import { DeleteTypedDialog } from "./DeleteTypedDialog";
 import { RelationDialog } from "./RelationDialog";
 import { RelationRow } from "./RelationRow";
-import type { Relation } from "./relationText";
+import { TypedIcon } from "./TypedChip";
+import type { Reading, Relation } from "./relationText";
 import {
   RELATION_CLASSES,
   VALIDITIES,
@@ -18,7 +18,7 @@ import {
   type RelationsSearch,
   type Validity,
 } from "./search";
-import { isTypedKind, TYPED_KINDS, type TypedLink } from "./typedKinds";
+import { isTypedKind, TYPED_KINDS, type SectionRow } from "./typedKinds";
 
 /**
  * The "Relaciones" section (spec 009 FR-006 to FR-014, spec 010 FR-001 to FR-008): the free relations of the campaign
@@ -30,16 +30,20 @@ export function RelationsPage() {
   const { campaignId = "" } = useParams({ strict: false });
   const search = useSearch({ strict: false }) as RelationsSearch;
   const navigate = useNavigate();
-  const [dialog, setDialog] = useState<{ relationId?: string } | null>(null);
+  const [dialog, setDialog] = useState<{
+    relationId?: string;
+    typedEnds?: { sourceId: string; targetId: string };
+  } | null>(null);
   const [removing, setRemoving] = useState<Relation | null>(null);
-  const [editingAttitude, setEditingAttitude] = useState<TypedLink | null>(null);
-  const [removingTyped, setRemovingTyped] = useState<TypedLink | null>(null);
+  const [removingTyped, setRemovingTyped] = useState<{ row: SectionRow; reading: Reading } | null>(
+    null,
+  );
 
   // The dialogs are mounted only while open, so Mantine cannot return the focus: the button that opened one gets it
   // back when the last one closes (spec 010 NFR-005).
   const opener = useRef<HTMLElement | null>(null);
   const wasOpen = useRef(false);
-  const anyDialog = dialog ?? removing ?? editingAttitude ?? removingTyped;
+  const anyDialog = dialog ?? removing ?? removingTyped;
   useEffect(() => {
     if (anyDialog) {
       wasOpen.current = true;
@@ -96,20 +100,22 @@ export function RelationsPage() {
     });
   }
 
-  // The group "De ficha" (the seven kinds) goes first, then the free categories (spec 010 FR-004). The values carry
+  // The seven typed kinds go first, with their icon and no group heading, then the free categories (spec 010 FR-004).
+  // With "Clase" = "De ficha" only the kinds are offered, with "Libres" only the free categories. The values carry
   // their origin, so a free category can never be taken for a kind.
   const freeCategories = [...(categories.data ?? [])];
   if (search.category && !freeCategories.includes(search.category))
     freeCategories.push(search.category);
   const categoryOptions = [
-    {
-      group: t("relations.filters.typedGroup"),
-      items: TYPED_KINDS.map((kind) => ({
-        value: `typed:${kind}`,
-        label: t(`relations.typed.${kind}.chip`),
-      })),
-    },
-    ...freeCategories.map((category) => ({ value: `category:${category}`, label: category })),
+    ...(search.kind === "free"
+      ? []
+      : TYPED_KINDS.map((kind) => ({
+          value: `typed:${kind}`,
+          label: t(`relations.typed.${kind}.chip`),
+        }))),
+    ...(search.kind === "typed"
+      ? []
+      : freeCategories.map((category) => ({ value: `category:${category}`, label: category }))),
   ];
   const categoryValue = search.typedKind
     ? `typed:${search.typedKind}`
@@ -123,6 +129,17 @@ export function RelationsPage() {
       const kind = value.slice("typed:".length);
       setFilters({ ...base, typedKind: isTypedKind(kind) ? kind : undefined });
     } else setFilters({ ...base, category: value?.slice("category:".length) });
+  }
+
+  /** Changing "Clase" drops a category or kind that the new class does not offer. */
+  function chooseClass(kind: string | null) {
+    const next = kind === "free" || kind === "typed" ? (kind as RelationClass) : undefined;
+    setFilters({
+      ...search,
+      kind: next,
+      category: next === "typed" ? undefined : search.category,
+      typedKind: next === "free" ? undefined : search.typedKind,
+    });
   }
 
   return (
@@ -166,17 +183,20 @@ export function RelationsPage() {
             })),
           ]}
           value={search.kind ?? "all"}
-          onChange={(kind) =>
-            setFilters({
-              ...search,
-              kind: kind === "free" || kind === "typed" ? (kind as RelationClass) : undefined,
-            })
-          }
+          onChange={chooseClass}
           allowDeselect={false}
         />
         <Select
           label={t("relations.filters.category")}
           data={categoryOptions}
+          renderOption={({ option }) => (
+            <Group gap="xs" wrap="nowrap">
+              {option.value.startsWith("typed:") && (
+                <TypedIcon kind={option.value.slice("typed:".length)} />
+              )}
+              <span>{option.label}</span>
+            </Group>
+          )}
           value={categoryValue}
           onChange={chooseCategory}
           searchable
@@ -223,10 +243,18 @@ export function RelationsPage() {
               campaignId={campaignId}
               row={row}
               fromId={search.entity}
-              onEdit={(relation) => remember(setDialog)({ relationId: relation.id })}
-              onRemove={remember(setRemoving)}
-              onEditAttitude={remember(setEditingAttitude)}
-              onRemoveTyped={remember(setRemovingTyped)}
+              onEdit={({ relation, row: target }) =>
+                remember(setDialog)(
+                  relation
+                    ? { relationId: relation.id }
+                    : { typedEnds: { sourceId: target.source.id, targetId: target.target.id } },
+                )
+              }
+              onRemove={({ relation, row: target, reading }) =>
+                relation
+                  ? remember(setRemoving)(relation)
+                  : remember(setRemovingTyped)({ row: target, reading })
+              }
             />
           ))}
         </Stack>
@@ -235,23 +263,16 @@ export function RelationsPage() {
         <RelationDialog
           campaignId={campaignId}
           relationId={dialog.relationId}
+          typedEnds={dialog.typedEnds}
           initialSourceId={search.entity}
           onClose={() => setDialog(null)}
-        />
-      )}
-      {editingAttitude && (
-        <AttitudeDialog
-          campaignId={campaignId}
-          npc={editingAttitude.source}
-          pc={editingAttitude.target}
-          editing
-          onClose={() => setEditingAttitude(null)}
         />
       )}
       {removingTyped && (
         <DeleteTypedDialog
           campaignId={campaignId}
-          link={removingTyped}
+          links={removingTyped.row.typed}
+          reading={removingTyped.reading}
           onClose={() => setRemovingTyped(null)}
         />
       )}

@@ -5,17 +5,20 @@ import { useTranslation } from "react-i18next";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 import { ReadingView } from "./RelationHeader";
+import type { Reading } from "./relationText";
 import { removeTypedLink, type TypedLink } from "./typedKinds";
-import { typedReading } from "./typedReading";
 
 interface Props {
   campaignId: string;
-  link: TypedLink;
+  /** The typed links of the row, which has no free relation. */
+  links: TypedLink[];
+  /** The line of the row, as it reads there. */
+  reading: Reading;
   onClose: () => void;
 }
 
-/** Small confirmation of "Quitar": shows the typed link as a row header, then removes it (spec 010 FR-008). */
-export function DeleteTypedDialog({ campaignId, link, onClose }: Props) {
+/** Small confirmation of "×" on a row with only typed links: shows the row's line, then removes them (spec 010 FR-008). */
+export function DeleteTypedDialog({ campaignId, links, reading, onClose }: Props) {
   const { t } = useTranslation();
   const invalidate = useInvalidateWorld();
   const [pending, setPending] = useState(false);
@@ -25,11 +28,14 @@ export function DeleteTypedDialog({ campaignId, link, onClose }: Props) {
     setPending(true);
     setFailure(null);
     try {
-      const { error } = await removeTypedLink(campaignId, link);
-      if (error) throw error;
+      for (const link of links) {
+        const { error } = await removeTypedLink(campaignId, link);
+        if (error) throw error;
+      }
       await invalidate();
       onClose();
     } catch (error) {
+      await invalidate();
       setPending(false);
       setFailure(t(problemMessageKey(parseProblem(error).slug)));
     }
@@ -40,11 +46,7 @@ export function DeleteTypedDialog({ campaignId, link, onClose }: Props) {
       <Stack>
         {failure && <Alert color="red">{failure}</Alert>}
         <div data-testid="typed-removal-header">
-          <ReadingView
-            campaignId={campaignId}
-            reading={typedReading(t, link, undefined)}
-            links={false}
-          />
+          <ReadingView campaignId={campaignId} reading={reading} links={false} />
         </div>
         <Text size="sm">{t("relations.removeTyped.text")}</Text>
         <Group justify="flex-end">
