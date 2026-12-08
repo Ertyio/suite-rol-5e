@@ -70,6 +70,26 @@ async function openSection(page: Page, campaignId: string, search = "") {
   await expect(page.getByRole("heading", { name: "Relaciones", level: 2 })).toBeVisible();
 }
 
+/**
+ * Types `text` into a selector and picks its first option with ArrowDown + Enter (NFR-006). It waits until no other list
+ * is open (a closing list still shows every option). Mantine resets the highlighted option in a zero-delay timer when
+ * its list opens; a key pressed before that timer runs is lost, so the pending zero-delay timers run first.
+ */
+async function pickWithKeys(page: Page, box: Locator, text: string, replace = false) {
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await box.focus();
+  if (replace) await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type(text);
+  const listbox = page.getByRole("listbox");
+  await expect(listbox.getByRole("option").first()).toContainText(text);
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)));
+  await page.keyboard.press("ArrowDown");
+  await expect(listbox.locator("[data-combobox-selected]")).toContainText(text);
+  await page.keyboard.press("Enter");
+  await expect(listbox).toHaveCount(0);
+  await expect(box).toHaveValue(new RegExp(text));
+}
+
 /** Opens a selector (`Entidad`, `Desde`...) and picks the option that starts with `name`. */
 async function pick(page: Page, scope: Page | Locator, field: string, name: string) {
   await scope.getByRole("combobox", { name: field, exact: true }).click();
@@ -518,11 +538,7 @@ test("the section works with the keyboard alone (NFR-006)", async ({ page, reque
   await openSection(page, campaignId);
   // Filter: type in the selector, choose with the arrows and Enter.
   const entity = page.getByRole("combobox", { name: "Entidad", exact: true });
-  await entity.focus();
-  await page.keyboard.type("Varo");
-  await expect(page.getByRole("option", { name: /Varo/ }).first()).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  await pickWithKeys(page, entity, "Varo");
   await expect(page).toHaveURL(new RegExp(`entity=${varo}`));
   const reading = "Varo — hermano de → Elira";
 
@@ -563,20 +579,11 @@ test("the section works with the keyboard alone (NFR-006)", async ({ page, reque
   await expect(label).toHaveValue("hermana de");
   await label.fill("miembro de");
   const from = dialog.getByRole("combobox", { name: "Desde", exact: true });
-  await from.focus();
   // FR-009: with the "Varo" filter the dialog starts with Varo in "Desde"; replace it.
   await expect(from).toHaveValue(/Varo/);
-  await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.type("Elira");
-  await expect(page.getByRole("option", { name: /Elira/ }).first()).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  await pickWithKeys(page, from, "Elira", true);
   const to = dialog.getByRole("combobox", { name: "Hacia", exact: true });
-  await to.focus();
-  await page.keyboard.type("Gremio");
-  await expect(page.getByRole("option", { name: /Gremio/ }).first()).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  await pickWithKeys(page, to, "Gremio");
   const accept = dialog.getByRole("button", { name: "Marcar la categoría" });
   await expect(accept).toBeVisible();
   await accept.focus();
