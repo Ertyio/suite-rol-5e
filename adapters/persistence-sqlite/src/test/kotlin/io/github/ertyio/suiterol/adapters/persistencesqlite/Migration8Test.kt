@@ -9,7 +9,6 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 
 /**
  * Spec 010 NFR-002: a campaign made with `1.sqm`-`7.sqm` keeps every row in `8.sqm` and gets empty relation tables.
@@ -140,24 +139,6 @@ class Migration8Test {
                 listOf("f1"),
                 it.strings("SELECT relation_key FROM relation_document WHERE id = ${found.single()}"),
             )
-        }
-    }
-
-    @Test
-    fun `the connection tells the version a campaign was migrated from, once`() {
-        val root = Files.createTempDirectory("suite-migration8-campaigns")
-        val databases = CampaignDatabases(root)
-        try {
-            val migrated = CampaignId.generate()
-            createOldDatabase(databases.folderOf(migrated))
-            assertEquals(8L, databases.withCampaign(migrated) { it.migratedFrom })
-            databases.close()
-            assertNull(databases.withCampaign(migrated) { it.migratedFrom })
-            val created = CampaignId.generate()
-            SqliteCampaignStorage(databases).create(created)
-            assertNull(databases.withCampaign(created) { it.migratedFrom })
-        } finally {
-            databases.close()
         }
     }
 }

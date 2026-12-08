@@ -45,6 +45,10 @@ internal class FakeStore : SearchIndexStore {
         documents.remove(ref)
     }
 
+    override fun removeField(field: String) {
+        documents.replaceAll { _, fields -> fields.filter { it.key != field } }
+    }
+
     override fun find(
         words: List<List<TermAlternative>>,
         nameFields: Set<String>,
@@ -357,7 +361,7 @@ class SearchEntitiesTest {
     }
 
     @Test
-    fun `a stale relations field of an old document is searched as ordinary text`() {
+    fun `removing the relations field of old documents stops its text from being found, others stay`() {
         val sister = EntityRef(EntityType.NPC, Uuid.random())
         val brother = EntityRef(EntityType.NPC, Uuid.random())
         index(
@@ -369,14 +373,14 @@ class SearchEntitiesTest {
         index(
             SearchDocument(
                 brother,
-                listOf(SearchField("name", "Varo", false), SearchField("relations", "hermano de", false)),
+                listOf(SearchField("name", "Varo", false), SearchField("description", "hermana lejana", false)),
             ),
         )
+        assertEquals(setOf(sister, brother), search("hermana").map { it.ref }.toSet())
 
-        val found = search("hermana")
-        assertEquals(sister, found.first().ref)
-        assertEquals("relations", found.first().matchedField)
-        assertEquals(false, found.first().approximate)
-        assertEquals(listOf(sister), search("herma").filter { it.ref == sister }.map { it.ref })
+        store.removeField("relations")
+
+        assertEquals(listOf(brother), search("hermana").map { it.ref })
+        assertEquals(listOf(sister), search("elira").map { it.ref })
     }
 }

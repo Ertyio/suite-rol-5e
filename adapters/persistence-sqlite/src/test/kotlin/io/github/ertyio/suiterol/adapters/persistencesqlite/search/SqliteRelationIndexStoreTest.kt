@@ -53,6 +53,16 @@ class SqliteRelationIndexStoreTest {
     private fun words(vararg texts: String) = texts.map { listOf(TermAlternative(it, prefix = true)) }
 
     @Test
+    fun `tells whether the index holds any document`() =
+        withStore { store, _ ->
+            assertEquals(true, store.isEmpty())
+            store.replaceAll(listOf(brothers))
+            assertEquals(false, store.isEmpty())
+            store.removeInvolving(elira)
+            assertEquals(true, store.isEmpty())
+        }
+
+    @Test
     fun `finds a relation by a reading and the name of an end, and by the other reading`() =
         withStore { store, _ ->
             store.replaceAll(listOf(brothers, member))

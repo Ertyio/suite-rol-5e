@@ -56,6 +56,8 @@ class SqliteRelationIndexStore(
         documents.forEach(::insert)
     }
 
+    override fun isEmpty(): Boolean = !queries.hasDocuments().executeAsOne()
+
     private fun delete(ids: List<Long>) {
         ids.chunked(CHUNK).forEach { chunk ->
             queries.deleteSearchRows(chunk)
