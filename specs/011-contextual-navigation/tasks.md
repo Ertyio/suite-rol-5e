@@ -1,6 +1,6 @@
 ---
 spec: "011"
-status: in-progress      # draft | approved | in-progress | done
+status: done             # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 011 Contextual navigation
@@ -96,6 +96,6 @@ status: in-progress      # draft | approved | in-progress | done
   - `web/src/`, `web/e2e/`
   - `tests/acceptance/features/navigation/contextual-navigation.feature`, `tests/acceptance/features/journeys/contextual-navigation.feature`
 - **Done when:**
-  - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
-  - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-011` scenario
-- **Status:** todo
+  - [x] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
+  - [x] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-011` scenario
+- **Status:** done
