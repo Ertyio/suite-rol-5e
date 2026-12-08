@@ -406,7 +406,7 @@ test("Poner y ver un retrato solo con el teclado (FR-006, FR-007, NFR-006)", asy
 
   await page.goto(`/campaigns/${c}/npcs`);
   const link = page.getByRole("link", { name: "Elira" });
-  await link.focus();
+  await tabTo(page, link);
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
 

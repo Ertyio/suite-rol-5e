@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { pickWithKeys } from "./keyboard";
+import { pickWithKeys, tabTo } from "./keyboard";
 
 // @T03 @ui scenarios of spec 011, run on the production build:
 // - navigation/contextual-navigation.feature: the groups, "Relaciones" group and tab, "Destacadas", links,
@@ -101,21 +101,6 @@ async function highlightAttitude(
 
 const sheet = (campaignId: string, kind: string, id: string) =>
   `/campaigns/${campaignId}/${kind}/${id}`;
-
-/**
- * Moves the focus to `target` with Tab presses only (Shift+Tab if it lies before the focus), checking after each press;
- * bounded, so an unreachable control fails the test.
- */
-async function tabTo(page: Page, target: Locator, max = 80) {
-  const focused = () => target.evaluate((node) => node === document.activeElement);
-  for (const key of ["Tab", "Shift+Tab"]) {
-    for (let i = 0; i < max; i++) {
-      if (await focused()) return expect(target).toBeFocused();
-      await page.keyboard.press(key);
-    }
-  }
-  await expect(target).toBeFocused();
-}
 
 /** The tooltip of the focused control: the ones of the controls left behind have faded out by then. */
 async function expectOnlyTooltip(page: Page, text: string) {
