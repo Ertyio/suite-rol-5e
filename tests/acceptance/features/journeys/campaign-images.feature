@@ -45,7 +45,7 @@ Característica: Un viaje por los retratos de la campaña
     Cuando pulso Esc
     Entonces la vista ampliada se cierra
 
-  @ui @FR-006 @FR-007 @FR-008 @FR-009 @FR-010 @FR-011 @T04 @pending
+  @ui @FR-006 @FR-007 @FR-008 @FR-009 @FR-010 @FR-011 @T04
   Escenario: Varo comparte el retrato de Elira y luego lo pierde
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"
@@ -73,7 +73,7 @@ Característica: Un viaje por los retratos de la campaña
     Cuando abro la sección "Imágenes"
     Entonces la imagen "elira" dice "Usada por: Elira"
 
-  @ui @FR-002 @FR-003 @FR-010 @FR-011 @T04 @pending
+  @ui @FR-002 @FR-003 @FR-010 @FR-011 @T04
   Escenario: El mismo fichero dos veces, y un PDF
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"
@@ -93,7 +93,7 @@ Característica: Un viaje por los retratos de la campaña
     Entonces veo "Formato no admitido: usa PNG, JPEG o WebP"
     Y la galería tiene una sola imagen "elira"
 
-  @ui @FR-011 @FR-012 @FR-013 @T04 @pending
+  @ui @FR-011 @FR-012 @FR-013 @T04
   Escenario: Limpio la galería
     Dado que existe la imagen "elira.webp"
     Y que existe la imagen "boceto-taberna.png"

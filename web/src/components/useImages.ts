@@ -33,6 +33,19 @@ export function useUploadImage(campaignId: string) {
   };
 }
 
+/** Renames an image (`PATCH`); rejects with the Problem Details body. The caller refreshes the queries. */
+export function useRenameImage(campaignId: string) {
+  const mutation = $api.useMutation("patch", "/api/campaigns/{campaignId}/images/{imageId}");
+  return (imageId: string, name: string) =>
+    mutation.mutateAsync({ params: { path: { campaignId, imageId } }, body: { name } });
+}
+
+/** Deletes an image, which clears every portrait that used it (FR-013). The caller refreshes the queries. */
+export function useDeleteImage(campaignId: string) {
+  const mutation = $api.useMutation("delete", "/api/campaigns/{campaignId}/images/{imageId}");
+  return (imageId: string) => mutation.mutateAsync({ params: { path: { campaignId, imageId } } });
+}
+
 /** Sets or removes the portrait of an NPC or a PC; the caller refreshes the queries (plan 012 §2.4). */
 export function usePortraitWrite(campaignId: string, kind: PortraitKind, id: string) {
   const putNpc = $api.useMutation("put", "/api/campaigns/{campaignId}/npcs/{npcId}/portrait");

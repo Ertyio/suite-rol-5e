@@ -83,7 +83,8 @@
     "organizations": "Organizaciones",
     "information": "Información",
     "relations": "Relaciones",
-    "classes": "Clases y oficios"
+    "classes": "Clases y oficios",
+    "images": "Imágenes"
   },
   "npcs": {
     "title": "PNJs",
@@ -287,7 +288,9 @@
   },
   "relations": {
     "title": "Relaciones",
-    "create": { "open": "Nueva relación" },
+    "create": {
+      "open": "Nueva relación"
+    },
     "filters": {
       "label": "Filtros de las relaciones",
       "entity": "Entidad",
@@ -401,7 +404,11 @@
       "removeTypedTitle": "Quitar la relación de ficha",
       "fromInverse": "Desde {{name}}: {{label}}",
       "categories": "Categorías",
-      "marks": { "past": "Pasada", "future": "Futura", "draft": "Borrador" },
+      "marks": {
+        "past": "Pasada",
+        "future": "Futura",
+        "draft": "Borrador"
+      },
       "starError": "No se pudo cambiar el destacado."
     },
     "dialog": {
@@ -981,6 +988,25 @@
       "unsupported": "Formato no admitido: usa PNG, JPEG o WebP",
       "tooLarge": "La imagen supera el límite de 10 MB",
       "failed": "No se pudo subir la imagen"
+    },
+    "gallery": {
+      "title": "Imágenes",
+      "list": "Imágenes de la campaña",
+      "view": "Ver {{name}} en grande",
+      "unused": "Sin usar",
+      "usedBy": "Usada por:",
+      "menu": "Acciones de {{name}}",
+      "rename": "Renombrar",
+      "renameField": "Nombre de la imagen",
+      "renameFailed": "No se pudo renombrar la imagen",
+      "delete": "Eliminar",
+      "deleteFailed": "No se pudo eliminar la imagen"
+    },
+    "deleteDialog": {
+      "title": "¿Eliminar la imagen «{{name}}»?",
+      "inUse": "Es el retrato de: {{names}}. Se quedarán sin retrato.",
+      "confirm": "Eliminar",
+      "cancel": "Cancelar"
     }
   }
 }
