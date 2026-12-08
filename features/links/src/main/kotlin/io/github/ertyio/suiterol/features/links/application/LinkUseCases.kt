@@ -89,6 +89,7 @@ class AddFrequents(
     private val transactions: TransactionRunner,
     private val clock: Clock,
     private val frequentsChanged: FrequentsChanged,
+    private val relationsChanged: RelationsChanged,
 ) {
     /** Throws [EntityNotFound] when the NPC or the location does not exist; nothing is stored then. */
     operator fun invoke(
@@ -108,7 +109,10 @@ class AddFrequents(
                         clock.now(),
                     ),
                 )
-            if (stored) frequentsChanged.changed(npcRef(npcId))
+            if (stored) {
+                frequentsChanged.changed(npcRef(npcId))
+                relationsChanged.changed(npcRef(npcId), locationRef(locationId))
+            }
         }
     }
 }
@@ -118,13 +122,17 @@ class RemoveFrequents(
     private val repository: LinkRepository,
     private val transactions: TransactionRunner,
     private val frequentsChanged: FrequentsChanged,
+    private val relationsChanged: RelationsChanged,
 ) {
     operator fun invoke(
         npcId: Uuid,
         locationId: Uuid,
     ) {
         transactions.inTransaction {
-            if (repository.delete(LinkKind.FREQUENTS, npcId, locationId)) frequentsChanged.changed(npcRef(npcId))
+            if (repository.delete(LinkKind.FREQUENTS, npcId, locationId)) {
+                frequentsChanged.changed(npcRef(npcId))
+                relationsChanged.changed(npcRef(npcId), locationRef(locationId))
+            }
         }
     }
 }

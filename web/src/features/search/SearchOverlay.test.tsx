@@ -271,23 +271,75 @@ describe("SearchOverlay", () => {
     const options = await findResults();
     expect(options[0]!).toHaveTextContent("Conocimiento común: tres golpes");
   });
-  it("names the field of a match in the labels of the free relations (spec 009 FR-018)", async () => {
-    stub([
-      {
-        type: "NPC",
-        id: "n1",
-        name: "Varo",
-        approximate: false,
-        matchedField: "relations",
-        fragment: [{ text: "hermano de", highlighted: true }],
-      },
-    ]);
+  const relationResult = {
+    type: "RELATION",
+    id: "r1",
+    name: "hermano de",
+    approximate: false,
+    draft: true,
+    rumor: false,
+    fragment: [{ text: "hermano de", highlighted: true }],
+    relation: {
+      from: { id: "v1", type: "NPC", name: "Varo" },
+      to: { id: "e1", type: "NPC", name: "Elira" },
+      label: "hermano de",
+      freeRelationId: "fr1",
+      typed: [
+        {
+          key: "t1",
+          kind: "ATTITUDE_TOWARDS",
+          linkId: "l1",
+          source: { id: "v1", type: "NPC", name: "Varo" },
+          target: { id: "p1", type: "PC", name: "Kael" },
+          attitude: "TRUSTS",
+          changedAt: "2026-01-01T00:00:00Z",
+        },
+        {
+          key: "t2",
+          kind: "MEMBER_OF",
+          linkId: "l2",
+          source: { id: "v1", type: "NPC", name: "Varo" },
+          target: { id: "g1", type: "ORGANIZATION", name: "Gremio" },
+          changedAt: "2026-01-01T00:00:00Z",
+        },
+      ],
+    },
+  };
+
+  it("shows a relation result with its badge, typed chips and draft mark (spec 010 FR-011)", async () => {
+    stub([relationResult]);
     const user = userEvent.setup();
     renderAt(`/campaigns/${campaignId}/npcs`);
     await screen.findByTestId("campaign-name");
     await user.keyboard("{Control>}k{/Control}");
     await user.type(await screen.findByRole("combobox", { name: es.search.input }), "hermano");
     const options = await findResults();
-    expect(options[0]!).toHaveTextContent("relaciones: hermano de");
+    expect(options[0]!).toHaveTextContent("Relación");
+    expect(within(options[0]!).getByTestId("relation-result-title")).toHaveTextContent(
+      "Varo — hermano de → Elira",
+    );
+    expect(within(options[0]!).getByText("hermano de", { selector: "mark" })).toBeInTheDocument();
+    const chips = within(options[0]!).getAllByTestId("typed-chip");
+    expect(chips.map((chip) => chip.textContent)).toEqual(["actitud hacia · Confía", "miembro de"]);
+    expect(options[0]!).toHaveTextContent("Borrador");
+    expect(options[0]!).not.toHaveTextContent("relaciones:");
+  });
+
+  it("filters by 'Relaciones' with type=RELATION and opens the section filtered by both ends (spec 010 FR-011)", async () => {
+    stub([relationResult]);
+    const user = userEvent.setup();
+    const { router } = renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Relaciones" }));
+    await user.type(screen.getByRole("combobox", { name: es.search.input }), "hermano");
+    await waitFor(() => expect(typesSeen).toContain("RELATION"));
+    await findResults();
+    await user.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/relations`),
+    );
+    expect(router.state.location.search).toEqual({ entity: "v1", other: "e1" });
   });
 });

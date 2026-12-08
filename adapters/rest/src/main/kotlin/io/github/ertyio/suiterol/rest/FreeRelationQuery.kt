@@ -5,7 +5,9 @@ import io.github.ertyio.suiterol.features.links.application.DuplicateRelation
 import io.github.ertyio.suiterol.features.links.application.FreeRelationNotFound
 import io.github.ertyio.suiterol.features.links.application.NoInverseLabel
 import io.github.ertyio.suiterol.features.links.application.SameEntity
-import io.github.ertyio.suiterol.features.links.domain.FreeRelationFilter
+import io.github.ertyio.suiterol.features.links.domain.RelationClass
+import io.github.ertyio.suiterol.features.links.domain.RelationRowFilter
+import io.github.ertyio.suiterol.features.links.domain.TypedRelationKind
 import io.github.ertyio.suiterol.features.links.domain.relationKey
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
@@ -19,13 +21,24 @@ internal fun ApplicationCall.relationIdOrNotFound(): Uuid = pathIdOrNotFound("re
 private fun ApplicationCall.filterEntity(name: String): Uuid? =
     request.queryParameters[name]?.let { runCatching { Uuid.parse(it) }.getOrNull() ?: throw MalformedPathId(name) }
 
-/** The filters of the list from the query: a bad `validity` throws [MalformedBody] (400), a bad entity id 404. */
-internal fun ApplicationCall.freeRelationFilter() =
-    FreeRelationFilter(
+/**
+ * The filters of the rows of the section (spec 010 FR-004): the list parameters plus `typedKind` and `kind`
+ * (`ALL`, `FREE` or `TYPED`). A bad value throws [MalformedBody] (400), a bad entity id 404.
+ */
+internal fun ApplicationCall.relationRowFilter() =
+    RelationRowFilter(
         entityId = filterEntity("entityId"),
         otherEntityId = filterEntity("otherEntityId"),
         categoryKey = request.queryParameters["category"]?.let(::relationKey),
+        typedKind =
+            request.queryParameters["typedKind"]?.let { name ->
+                TypedRelationKind.entries.firstOrNull { it.name == name } ?: throw MalformedBody()
+            },
         validity = request.queryParameters["validity"]?.toValidity(),
+        kind =
+            request.queryParameters["kind"]?.let { name ->
+                RelationClass.entries.firstOrNull { it.name == name } ?: throw MalformedBody()
+            } ?: RelationClass.ALL,
     )
 
 /** Maps the errors of the free relations to problems; called by [installProblemDetails]. */

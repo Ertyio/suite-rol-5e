@@ -14,27 +14,31 @@ import kotlinx.serialization.json.JsonObject
 @Suppress("LongMethod")
 fun Route.freeRelationRoutes(gateway: CampaignGateway) {
     /*
-     * The free relations of the campaign. Highlighted ones come first, then current and unspecified, future and past;
-     * inside each group the most recently changed first. With `entityId` only the relations of that entity, in either
-     * direction; with `otherEntityId` too, only those between the two, in either direction.
+     * The rows of the relations section. Each free relation is a row with the typed links of the same pair as chips,
+     * and a typed link without a free relation is a row of its own. Highlighted free rows come first, then current and
+     * unspecified, future and past; inside each group the most recently changed first (a typed-only row counts as
+     * unspecified and is dated by its link). With `entityId` only the rows of that entity, in either direction; with
+     * `otherEntityId` too, only those between the two. A contradictory filter gives an empty list.
      *
      * Tag: Relations
      *
      * Parameters:
-     *  - entityId [query] Only the relations that start or end at this entity.
+     *  - entityId [query] Only the rows that start or end at this entity.
      *  - otherEntityId [query] Together with `entityId`, only those between the two entities.
-     *  - category [query] Only the relations with this category, ignoring case and accents.
-     *  - validity [query] `CURRENT`, `PAST`, `FUTURE` or `UNSPECIFIED`.
+     *  - category [query] Only the free relations with this category, ignoring case and accents.
+     *  - typedKind [query] Only typed links of this kind, each in its own row.
+     *  - validity [query] `CURRENT`, `PAST`, `FUTURE` or `UNSPECIFIED`; typed-only rows count as `UNSPECIFIED`.
+     *  - kind [query] `ALL` (the default), `FREE` (free relations without chips) or `TYPED` (typed links only).
      *
      * Responses:
-     *  - 200 application/json The relations, in the order above.
-     *  - 400 application/problem+json [ValidationProblem] `validation-failed`: `validity` is not valid.
+     *  - 200 application/json The rows, in the order above.
+     *  - 400 application/problem+json [ValidationProblem] `validation-failed`: a filter value is not valid.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or filtered entity.
      */
     get("/api/campaigns/{campaignId}/relations") {
         val id = call.campaignIdOrNotFound()
-        val filter = call.freeRelationFilter()
-        call.respond(gateway.inCampaign(id) { it.freeRelations.list(filter) }.map { it.toDto() })
+        val filter = call.relationRowFilter()
+        call.respond(gateway.inCampaign(id) { it.freeRelations.rows(filter) }.map { it.toDto() })
     }
 
     /*

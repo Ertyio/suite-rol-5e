@@ -145,6 +145,19 @@ class SqliteLinkRepository(
         }
     }
 
+    override fun ofKinds(
+        kinds: Set<LinkKind>,
+        entityId: Uuid?,
+    ): List<Link> {
+        if (kinds.isEmpty()) return emptyList()
+        val names = kinds.map { it.name }
+        return if (entityId == null) {
+            queries.selectOfKinds(names, ::row).executeAsList()
+        } else {
+            queries.selectOfKindsInvolving(names, entityId.toString(), ::row).executeAsList()
+        }
+    }
+
     override fun involving(entityId: Uuid): List<Link> =
         queries.selectInvolving(entityId.toString(), ::row).executeAsList()
 

@@ -100,7 +100,7 @@ test("the section lists each relation with its ends, chips and marks (FR-006, FR
   expect(links.indexOf("Relaciones")).toBe(links.indexOf("Información") + 1);
 
   await page.getByRole("link", { name: "Relaciones" }).click();
-  await expect(page.getByText("Aún no hay relaciones libres")).toBeVisible();
+  await expect(page.getByText("Aún no hay relaciones")).toBeVisible();
   await expect(page.getByRole("button", { name: "Nueva relación" })).toBeVisible();
 
   await relate(request, campaignId, elira, varo, "hermana de", {
@@ -146,7 +146,10 @@ test("a future relation shows its mark and the order respects the validity (FR-0
   await expect(row(page, "Elira — aliada de → Varo").getByText("Futura")).toBeVisible();
 });
 
-test("with an entity filter each row reads from it (FR-008)", async ({ page, request }) => {
+test("with an entity filter each row shows its whole line, starting with it (FR-008, spec 010)", async ({
+  page,
+  request,
+}) => {
   const { campaignId, elira, varo } = await world(request);
   await relate(request, campaignId, elira, varo, "hermana de", { inverseLabel: "hermano de" });
   await relate(request, campaignId, varo, elira, "teme a");
@@ -154,13 +157,14 @@ test("with an entity filter each row reads from it (FR-008)", async ({ page, req
 
   await openSection(page, campaignId);
   await pick(page, page, "Entidad", "Elira");
-  await expect(row(page, "hermana de: Varo")).toBeVisible();
-  await expect(row(page, "Varo → teme a")).toBeVisible();
+  await expect(row(page, "Elira — hermana de → Varo")).toBeVisible();
+  await expect(row(page, "Varo — teme a → Elira")).toBeVisible();
 
   await pick(page, page, "Entidad", "Varo");
-  await expect(row(page, "hermano de: Elira")).toBeVisible();
-  await expect(row(page, "Elira → sirve a")).toBeVisible();
-  await expect(row(page, "teme a: Elira")).toBeVisible();
+  await expect(row(page, "Varo — hermano de → Elira")).toBeVisible();
+  // A relation without an inverse label, filtered by its target, keeps its stored direction.
+  await expect(row(page, "Elira — sirve a → Varo")).toBeVisible();
+  await expect(row(page, "Varo — teme a → Elira")).toBeVisible();
 });
 
 test("a filter without matches says so (FR-008, FR-010)", async ({ page, request }) => {
@@ -182,16 +186,16 @@ test("the filter survives going back (FR-008)", async ({ page, request }) => {
   await openSection(page, campaignId);
   await pick(page, page, "Entidad", "Varo");
   await pick(page, page, "Categoría", "parentesco");
-  await expect(row(page, "hermano de: Elira")).toBeVisible();
+  await expect(row(page, "Varo — hermano de → Elira")).toBeVisible();
   const url = new URL(page.url());
   expect([...url.searchParams.keys()].sort()).toEqual(["category", "entity"]);
   expect(url.searchParams.get("entity")).toBe(varo);
   expect(url.searchParams.get("category")).toBe("parentesco");
 
-  await row(page, "hermano de: Elira").getByRole("link", { name: "Elira" }).click();
+  await row(page, "Varo — hermano de → Elira").getByRole("link", { name: "Elira" }).click();
   await expect(page).toHaveURL(new RegExp(`/npcs/${elira}$`));
   await page.goBack();
-  await expect(row(page, "hermano de: Elira")).toBeVisible();
+  await expect(row(page, "Varo — hermano de → Elira")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Entidad", exact: true })).toHaveValue("Varo");
   await expect(page.getByRole("combobox", { name: "Categoría", exact: true })).toHaveValue(
     "parentesco",
@@ -362,7 +366,7 @@ test("the cross asks for confirmation before deleting (FR-014)", async ({ page, 
 
   await row(page, "Elira — hermana de → Varo").getByRole("button", { name: "×" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Eliminar" }).click();
-  await expect(page.getByText("Aún no hay relaciones libres")).toBeVisible();
+  await expect(page.getByText("Aún no hay relaciones")).toBeVisible();
 });
 
 test("choosing a label suggestion fills only its field (FR-015)", async ({ page, request }) => {
@@ -424,14 +428,22 @@ test("typing 'miembro de' between an NPC and an organization offers the sheet li
   await dialog.getByLabel(/^Etiqueta$|^Etiqueta \*$/).fill("Miembro de");
   await pick(page, dialog, "Hacia", "Gremio");
   await expect(
-    dialog.getByText(
-      "Ya existe esta relación en las fichas: ¿añadir a Elira como miembro de Gremio?",
-    ),
+    dialog.getByText("También es una relación de ficha: ¿marcar que Elira es miembro de Gremio?"),
   ).toBeVisible();
-  await dialog.getByRole("button", { name: "Añadir en la ficha" }).click();
+  // Accepting only marks the basic category (spec 010 §8): nothing is created until saving.
+  await dialog.getByRole("button", { name: "Marcar la categoría" }).click();
+  await expect(dialog.getByRole("button", { name: "miembro de", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(dialog.getByTestId("typed-relation-hint")).toHaveCount(0);
+  await dialog.getByLabel(/^Etiqueta$|^Etiqueta \*$/).fill("");
+  await dialog.getByRole("button", { name: "Guardar" }).click();
 
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByText("Aún no hay relaciones libres")).toBeVisible();
+  // The typed link is not a free relation, but the section lists it in a row of its own (spec 010 FR-001).
+  await expect(row(page, "Elira — miembro de → Gremio")).toBeVisible();
+  await expect(row(page, "Elira — miembro de → Gremio")).toHaveAttribute("data-typed-only", "true");
   const members = await request.get(`/api/campaigns/${campaignId}/organizations/${gremio}/members`);
   expect(JSON.stringify(await members.json())).toContain("Elira");
 });
@@ -495,14 +507,13 @@ test("the deletion dialog of an entity counts its free relations (FR-019)", asyn
   await expect(page.getByTestId("npc-heading")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Relaciones" }).click();
-  await expect(page.getByText("Aún no hay relaciones libres")).toBeVisible();
+  await expect(page.getByText("Aún no hay relaciones")).toBeVisible();
 });
 
 test("the section works with the keyboard alone (NFR-006)", async ({ page, request }) => {
   const { campaignId, elira, varo } = await world(request);
-  await post(request, campaignId, "organizations", { name: "Gremio" });
+  const gremio = await post(request, campaignId, "organizations", { name: "Gremio" });
   await relate(request, campaignId, elira, varo, "hermana de", { inverseLabel: "hermano de" });
-  const title = "Elira — hermana de → Varo";
 
   await openSection(page, campaignId);
   // Filter: type in the selector, choose with the arrows and Enter.
@@ -513,7 +524,7 @@ test("the section works with the keyboard alone (NFR-006)", async ({ page, reque
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(new RegExp(`entity=${varo}`));
-  const reading = "hermano de: Elira";
+  const reading = "Varo — hermano de → Elira";
 
   // Fold, star, edit and cross are buttons that take focus.
   const toggle = row(page, reading).getByRole("button", { name: /^Desplegar la relación/ });
@@ -566,12 +577,26 @@ test("the section works with the keyboard alone (NFR-006)", async ({ page, reque
   await expect(page.getByRole("option", { name: /Gremio/ }).first()).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
-  const accept = dialog.getByRole("button", { name: "Añadir en la ficha" });
+  const accept = dialog.getByRole("button", { name: "Marcar la categoría" });
   await expect(accept).toBeVisible();
   await accept.focus();
   await page.keyboard.press("Enter");
+  const marked = dialog.getByRole("button", { name: "miembro de", exact: true });
+  await expect(marked).toHaveAttribute("aria-pressed", "true");
+  // The basic category is reached and toggled with the keyboard.
+  await marked.focus();
+  await page.keyboard.press("Enter");
+  await expect(marked).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Space");
+  await expect(marked).toHaveAttribute("aria-pressed", "true");
+  await label.fill("");
+  await dialog.getByRole("button", { name: "Guardar" }).focus();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(row(page, title)).toHaveCount(0);
+  // The section is still filtered by Varo; the typed link was saved on Gremio's sheet.
+  await expect(row(page, "Elira — miembro de → Gremio")).toHaveCount(0);
+  const members = await request.get(`/api/campaigns/${campaignId}/organizations/${gremio}/members`);
+  expect(JSON.stringify(await members.json())).toContain("Elira");
 });
 
 test("journey: create Elira and Varo's relation with its inverse, filter by Varo and read it from him", async ({
@@ -598,11 +623,13 @@ test("journey: create Elira and Varo's relation with its inverse, filter by Varo
   await expect(row(page, "Elira — hermana de → Varo")).toBeVisible();
 
   await pick(page, page, "Entidad", "Varo");
-  await expect(row(page, "hermano de: Elira")).toBeVisible();
-  await unfold(page, "hermano de: Elira");
-  await expect(row(page, "hermano de: Elira").getByText("Desde Varo: hermano de")).toBeVisible();
-  await row(page, "hermano de: Elira")
+  await expect(row(page, "Varo — hermano de → Elira")).toBeVisible();
+  await unfold(page, "Varo — hermano de → Elira");
+  await expect(
+    row(page, "Varo — hermano de → Elira").getByText("Desde Varo: hermano de"),
+  ).toBeVisible();
+  await row(page, "Varo — hermano de → Elira")
     .getByRole("button", { name: /^Destacar la relación/ })
     .click();
-  await expect(row(page, "hermano de: Elira")).toHaveAttribute("data-highlighted", "true");
+  await expect(row(page, "Varo — hermano de → Elira")).toHaveAttribute("data-highlighted", "true");
 });

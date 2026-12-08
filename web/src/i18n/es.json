@@ -277,6 +277,87 @@
       "validity": "Vigencia",
       "clear": "Quitar filtros"
     },
+    "kindFilter": {
+      "label": "Clase",
+      "all": "Todas",
+      "free": "Libres",
+      "typed": "De ficha"
+    },
+    "typed": {
+      "MEMBER_OF": {
+        "chip": "miembro de",
+        "source": "miembro de",
+        "target": "tiene como miembro",
+        "already": "ya es miembro de",
+        "alreadyTarget": "ya tiene como miembro a"
+      },
+      "FREQUENTS": {
+        "chip": "frecuenta",
+        "source": "frecuenta",
+        "target": "es frecuentada por",
+        "already": "ya frecuenta",
+        "alreadyTarget": "ya es frecuentada por"
+      },
+      "KNOWS": {
+        "chip": "conoce",
+        "source": "conoce",
+        "target": "es conocida por",
+        "already": "ya conoce",
+        "alreadyTarget": "ya es conocida por"
+      },
+      "OPERATES_IN": {
+        "chip": "opera en",
+        "source": "opera en",
+        "target": "tiene operando a",
+        "already": "ya opera en",
+        "alreadyTarget": "ya tiene operando a"
+      },
+      "INSIDE": {
+        "chip": "dentro de",
+        "source": "dentro de",
+        "target": "contiene",
+        "already": "ya está dentro de",
+        "alreadyTarget": "ya contiene a"
+      },
+      "ATTITUDE_TOWARDS": {
+        "chip": "actitud hacia",
+        "source": "actitud hacia",
+        "target": "actitud de",
+        "already": "ya tiene una actitud hacia",
+        "alreadyTarget": "ya recibe la actitud de"
+      },
+      "ROLE": {
+        "chip": "rol",
+        "source": "tiene el rol",
+        "target": "es rol de",
+        "already": "ya tiene el rol",
+        "alreadyTarget": "ya es el rol de"
+      },
+      "chipWithValue": "{{name}} · {{value}}",
+      "chipLabel": "Relación de ficha: {{name}}"
+    },
+    "alreadyTyped": {
+      "sentence": "{{from}} {{already}} {{to}}",
+      "and": " y ",
+      "suffix": "Añade lo que esta relación tiene de propio."
+    },
+    "attitude": {
+      "value": "Valor",
+      "choose": "Elige un valor",
+      "note": "Nota"
+    },
+    "unmark": {
+      "title": "Quitar la relación de ficha",
+      "text": "Al guardar se quitará de las fichas. No se puede deshacer.",
+      "cancel": "Cancelar",
+      "submit": "Quitar y guardar"
+    },
+    "removeTyped": {
+      "title": "Quitar la relación de ficha",
+      "text": "Se quitarán de las fichas. No se puede deshacer.",
+      "cancel": "Cancelar",
+      "submit": "Quitar"
+    },
     "validity": {
       "CURRENT": "Vigente",
       "PAST": "Pasada",
@@ -287,7 +368,7 @@
       "label": "Lista de relaciones",
       "loading": "Cargando las relaciones…",
       "error": "No se pudieron cargar las relaciones.",
-      "empty": "Aún no hay relaciones libres",
+      "empty": "Aún no hay relaciones",
       "noMatch": "Ninguna relación cumple el filtro"
     },
     "row": {
@@ -298,6 +379,7 @@
       "edit": "Editar",
       "remove": "×",
       "removeTitle": "Eliminar la relación",
+      "removeTypedTitle": "Quitar la relación de ficha",
       "fromInverse": "Desde {{name}}: {{label}}",
       "categories": "Categorías",
       "marks": { "past": "Pasada", "future": "Futura", "draft": "Borrador" },
@@ -335,13 +417,12 @@
       "submit": "Eliminar"
     },
     "hint": {
-      "intro": "Ya existe esta relación en las fichas:",
-      "member": "¿añadir a {{source}} como miembro de {{target}}?",
-      "frequents": "¿añadir {{target}} a las ubicaciones que frecuenta {{source}}?",
-      "knows": "¿añadir {{target}} a las ubicaciones que conoce {{source}}?",
-      "operates": "¿añadir {{target}} a las ubicaciones donde opera {{source}}?",
-      "accept": "Añadir en la ficha",
-      "error": "No se pudo añadir en la ficha."
+      "intro": "También es una relación de ficha:",
+      "member": "¿marcar que {{source}} es miembro de {{target}}?",
+      "frequents": "¿marcar que {{source}} frecuenta {{target}}?",
+      "knows": "¿marcar que {{source}} conoce {{target}}?",
+      "operates": "¿marcar que {{source}} opera en {{target}}?",
+      "accept": "Marcar la categoría"
     }
   },
   "search": {
@@ -357,7 +438,11 @@
       "location": "Ubicación",
       "organization": "Organización",
       "information": "Información",
-      "character_class": "Clase u oficio"
+      "character_class": "Clase u oficio",
+      "relation": "Relaciones"
+    },
+    "badges": {
+      "relation": "Relación"
     },
     "fields": {
       "name": "Nombre",
@@ -372,8 +457,7 @@
       "organizations": "Organizaciones",
       "title": "Título",
       "text": "Texto",
-      "commonKnowledge": "Conocimiento común",
-      "relations": "relaciones"
+      "commonKnowledge": "Conocimiento común"
     },
     "filter": {
       "label": "Tipo de resultado",

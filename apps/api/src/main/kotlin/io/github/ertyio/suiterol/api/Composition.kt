@@ -17,6 +17,7 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.locations.SqliteLoca
 import io.github.ertyio.suiterol.adapters.persistencesqlite.npcs.SqliteNpcRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.organizations.SqliteOrganizationRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.playercharacters.SqlitePcRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.search.SqliteRelationIndexStore
 import io.github.ertyio.suiterol.adapters.persistencesqlite.search.SqliteSearchIndexStore
 import io.github.ertyio.suiterol.core.campaign.application.CampaignContents
 import io.github.ertyio.suiterol.core.campaign.application.CampaignNotFound
@@ -34,6 +35,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.SearchField
+import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDescriber
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDocumentRemover
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassSearchIndexer
@@ -76,7 +78,6 @@ import io.github.ertyio.suiterol.features.links.application.EntityDirectory
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
 import io.github.ertyio.suiterol.features.links.application.EntitySummaries
 import io.github.ertyio.suiterol.features.links.application.FindEntity
-import io.github.ertyio.suiterol.features.links.application.FreeRelationLabels
 import io.github.ertyio.suiterol.features.links.application.FreeRelationUseCases
 import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
@@ -88,6 +89,7 @@ import io.github.ertyio.suiterol.features.links.application.LinkCounts
 import io.github.ertyio.suiterol.features.links.application.LinkImpact
 import io.github.ertyio.suiterol.features.links.application.LinkUseCases
 import io.github.ertyio.suiterol.features.links.application.ListFreeRelations
+import io.github.ertyio.suiterol.features.links.application.ListRelationRows
 import io.github.ertyio.suiterol.features.links.application.LocationTree
 import io.github.ertyio.suiterol.features.links.application.LocationsOfOrganization
 import io.github.ertyio.suiterol.features.links.application.MemberOrganizations
@@ -103,7 +105,10 @@ import io.github.ertyio.suiterol.features.links.application.OrganizationsOfNpc
 import io.github.ertyio.suiterol.features.links.application.OrganizationsOfPc
 import io.github.ertyio.suiterol.features.links.application.PcFrequents
 import io.github.ertyio.suiterol.features.links.application.PcsOfLocation
-import io.github.ertyio.suiterol.features.links.application.RelationEndsChanged
+import io.github.ertyio.suiterol.features.links.application.RelationSearchDocuments
+import io.github.ertyio.suiterol.features.links.application.RelationsByKey
+import io.github.ertyio.suiterol.features.links.application.RelationsChanged
+import io.github.ertyio.suiterol.features.links.application.RelationsRemoved
 import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
@@ -118,6 +123,9 @@ import io.github.ertyio.suiterol.features.links.application.UnhighlightRelation
 import io.github.ertyio.suiterol.features.links.application.UnsetClass
 import io.github.ertyio.suiterol.features.links.application.UpdateFreeRelation
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
+import io.github.ertyio.suiterol.features.links.domain.ParentLink
+import io.github.ertyio.suiterol.features.links.domain.RelationSearchText
+import io.github.ertyio.suiterol.features.locations.application.AllLocations
 import io.github.ertyio.suiterol.features.locations.application.CreateLocation
 import io.github.ertyio.suiterol.features.locations.application.DeleteLocation
 import io.github.ertyio.suiterol.features.locations.application.DescendantsOf
@@ -134,6 +142,7 @@ import io.github.ertyio.suiterol.features.locations.application.LocationUseCases
 import io.github.ertyio.suiterol.features.locations.application.RewriteLocationText
 import io.github.ertyio.suiterol.features.locations.application.SuggestLocationTypes
 import io.github.ertyio.suiterol.features.locations.application.UpdateLocation
+import io.github.ertyio.suiterol.features.locations.domain.Location
 import io.github.ertyio.suiterol.features.locations.domain.LocationRef
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpc
 import io.github.ertyio.suiterol.features.npcs.application.CreateNpcAtLocation
@@ -185,9 +194,11 @@ import io.github.ertyio.suiterol.features.playercharacters.application.RewritePc
 import io.github.ertyio.suiterol.features.playercharacters.application.SuggestPcRoles
 import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
 import io.github.ertyio.suiterol.features.search.application.IndexDocument
+import io.github.ertyio.suiterol.features.search.application.IndexRelations
 import io.github.ertyio.suiterol.features.search.application.RemoveDocument
 import io.github.ertyio.suiterol.features.search.application.ResultSummaries
 import io.github.ertyio.suiterol.features.search.application.SearchEntities
+import io.github.ertyio.suiterol.features.search.domain.RelationDocument
 import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.CampaignServices
 import io.github.ertyio.suiterol.rest.CampaignUseCases
@@ -254,8 +265,26 @@ class Composition(
         block: (CampaignServices) -> T,
     ): T {
         catalog.find(campaignId) ?: throw CampaignNotFound(campaignId)
-        return databases.withCampaign(campaignId) { connection -> block(CampaignWiring(connection, clock)) }
+        return databases.withCampaign(campaignId) { connection -> block(wiringOf(connection)) }
     }
+
+    /** The connection whose relation index was already checked (NFR-002); compared by identity. */
+    private var checkedFor: CampaignConnection? = null
+
+    /**
+     * The services over [connection]. The first time a connection is used, whatever path opened or migrated its
+     * database, the data decides: an empty relation index of a campaign that has relations is built from them (a
+     * migration only creates it empty), and the `relations` field of spec 009 leaves the entity documents (FR-011).
+     * The connection is remembered only after that succeeded, so an interrupted or failed rebuild runs again on the
+     * next use (NFR-002).
+     */
+    private fun wiringOf(connection: CampaignConnection): CampaignWiring =
+        CampaignWiring(connection, clock).also {
+            if (checkedFor !== connection) {
+                it.relationIndexing.buildIfMissing()
+                checkedFor = connection
+            }
+        }
 
     /**
      * Like [inCampaign], but the whole [block] is one transaction: it all commits, or none of it. Used to load a
@@ -267,7 +296,10 @@ class Composition(
     ): T {
         catalog.find(campaignId) ?: throw CampaignNotFound(campaignId)
         return databases.withCampaign(campaignId) { connection ->
-            SqliteTransactionRunner(connection.database).inTransaction { block(CampaignWiring(connection, clock)) }
+            // The relation index check commits before the outer transaction: a rollback of [block] must not undo a
+            // rebuild that `checkedFor` already remembers (review F7).
+            val wiring = wiringOf(connection)
+            SqliteTransactionRunner(connection.database).inTransaction { block(wiring) }
         }
     }
 
@@ -278,12 +310,47 @@ class Composition(
     internal fun <T> withDescribers(
         campaignId: CampaignId,
         block: (Map<EntityType, EntityDescriber>) -> T,
-    ): T = databases.withCampaign(campaignId) { connection -> block(CampaignWiring(connection, clock).describers) }
+    ): T = databases.withCampaign(campaignId) { connection -> block(wiringOf(connection).describers) }
 
     override fun close() {
         databases.close()
         indexDriver.close()
     }
+}
+
+private fun RelationSearchText.toDocument() =
+    RelationDocument(key, source.id, target.id, sourceReading, targetReading, sourceName, targetName)
+
+/** Keeps the relation index current (spec 010 FR-012): `links` builds the documents, `search` stores them. */
+private class RelationIndexing(
+    private val index: IndexRelations,
+    private val documents: RelationSearchDocuments,
+    private val transactions: TransactionRunner,
+    private val dropOldField: () -> Unit,
+) {
+    /** Replaces the documents between [a] and [b] with the current ones. */
+    fun between(
+        a: EntityRef,
+        b: EntityRef,
+    ) = index.between(a.id, b.id, documents.between(a, b).map { it.toDocument() })
+
+    /** Replaces every document of [entityId]: a rename, a new disambiguator or a move changes their text. */
+    fun involving(entityId: Uuid) = index.involving(entityId, documents.involving(entityId).map { it.toDocument() })
+
+    /**
+     * When the index is empty but the campaign has relations, builds every document and removes the old `relations`
+     * field of the entities, all in one transaction (NFR-002, FR-011). An index with documents costs one query.
+     */
+    fun buildIfMissing() =
+        transactions.inTransaction {
+            if (index.isEmpty()) {
+                val all = documents.all()
+                if (all.isNotEmpty()) {
+                    index.rebuild(all.map { it.toDocument() })
+                    dropOldField()
+                }
+            }
+        }
 }
 
 /** The `links` view of the location hierarchy, over the locations use cases (ADR-0002: no feature imports another). */
@@ -305,7 +372,26 @@ private class LocationHierarchy(
         } catch (_: LocationNotFound) {
             emptyList()
         }
+
+    override fun parentLinks(): List<ParentLink> {
+        val all = locations.all()
+        val byId = all.associateBy { it.id }
+        return all.mapNotNull { child ->
+            val parent = child.parentId?.let(byId::get) ?: return@mapNotNull null
+            ParentLink(child.toSummary(), parent.toSummary(), child.updatedAt)
+        }
+    }
+
+    override fun children(locationId: Uuid): List<EntitySummary> =
+        try {
+            locations.get(locationId).children.map { it.toSummary() }
+        } catch (_: LocationNotFound) {
+            emptyList()
+        }
 }
+
+private fun Location.toSummary() =
+    EntitySummary(EntityRef(EntityType.LOCATION, id), name, disambiguator, updatedAt = updatedAt)
 
 private fun LocationRef.toSummary() = EntitySummary(EntityRef(EntityType.LOCATION, id), name, disambiguator)
 
@@ -321,14 +407,6 @@ private class SearchReindexer(
         describers[ref.type]?.searchDocument(ref.id)?.let(index)
     }
 }
-
-/** The document with the field `relations`: the labels of the free relations joined with " | " (FR-018). */
-private fun SearchDocument.withRelations(labels: List<String>): SearchDocument =
-    if (labels.isEmpty()) {
-        this
-    } else {
-        copy(fields = fields + SearchField("relations", labels.joinToString(" | "), secret = false))
-    }
 
 /** The frequented locations of an NPC and every location containing them, each once, as search text (FR-031). */
 private fun frequentedLocationNames(
@@ -407,14 +485,7 @@ private class CampaignWiring(
     private val searchStore = SqliteSearchIndexStore(connection.database, connection.driver)
     private val index = IndexDocument(searchStore, plainText)
     private val freeRelationRepository = SqliteFreeRelationRepository(connection.database)
-    private val freeRelationLabels = FreeRelationLabels(freeRelationRepository)
-
-    /**
-     * The one indexing point of every entity type (spec 009 FR-018): before a document reaches the index it gains the
-     * field `relations`, the labels of the entity's free relations as read from it. It only reads, so it never
-     * triggers another reindex.
-     */
-    private val indexEntity: (SearchDocument) -> Unit = { index(it.withRelations(freeRelationLabels(it.ref.id))) }
+    private val indexEntity: (SearchDocument) -> Unit = { index(it) }
     private val transactions = SqliteTransactionRunner(connection.database)
     private val locationRepository = SqliteLocationRepository(connection.database)
     private val npcRepository = SqliteNpcRepository(connection.database)
@@ -474,9 +545,27 @@ private class CampaignWiring(
             transactions,
             reindexCharacter,
             reindexMember,
-            RelationEndsChanged { entity -> reindexer.reindex(entity) },
+            RelationsRemoved { indexRelations.remove(it) },
         )
     private val linkCounts = LinkCounts(linkRepository, directory)
+
+    // The relation index (spec 010 FR-012): its documents are rebuilt from the current state inside the write.
+    private val relationStore = SqliteRelationIndexStore(connection.database, connection.driver)
+    private val indexRelations = IndexRelations(relationStore)
+
+    // One transaction for the whole batch: a read outside one costs about 0.3 ms each, inside about 0.02 ms
+    // (measured with 1,000 relations), which keeps the list under the NFR-003 limit.
+    private val relationSummaries =
+        EntitySummaries { refs ->
+            transactions.inTransaction {
+                refs.mapNotNull { describers[it.type]?.summary(it.id) }.associateBy { it.ref }
+            }
+        }
+    private val relationDocuments =
+        RelationSearchDocuments(freeRelationRepository, linkRepository, tree, relationSummaries)
+    val relationIndexing =
+        RelationIndexing(indexRelations, relationDocuments, transactions) { searchStore.removeField("relations") }
+    private val relationsChanged = RelationsChanged { a, b -> relationIndexing.between(a, b) }
 
     private val deletion = { type: EntityType -> EntityDeletion(type, linkCounts, removeEntityLinks) }
     private val removeDocument = RemoveDocument(searchStore)
@@ -492,7 +581,12 @@ private class CampaignWiring(
     private fun renamed(
         type: EntityType,
         id: Uuid,
-    ) = mentionsRenamed(EntityRef(type, id))
+    ) {
+        mentionsRenamed(EntityRef(type, id))
+        relationIndexing.involving(id)
+    }
+
+    /** Rebuilds every relation document of [entityId]: a rename, a new disambiguator or a move changes their text. */
 
     private fun repositories() =
         TextRepositories(
@@ -504,7 +598,7 @@ private class CampaignWiring(
             knowledgeRepository,
         )
 
-    override val search = SearchEntities(searchStore, resultSummaries())
+    override val search = SearchEntities(searchStore, resultSummaries(), relationStore)
     override val locations: LocationUseCases = locationUseCases(clock)
     override val links: LinkUseCases = linkUseCases(clock)
     override val npcs: NpcUseCases = npcUseCases(clock)
@@ -535,25 +629,32 @@ private class CampaignWiring(
         )
     override val freeRelations: FreeRelationUseCases =
         run {
-            // One transaction for the whole batch: a read outside one costs about 0.3 ms each, inside about 0.02 ms
-            // (measured with 1,000 relations), which keeps the list under the NFR-004 limit.
-            val summaries =
-                EntitySummaries { refs ->
-                    transactions.inTransaction {
-                        refs.mapNotNull { describers[it.type]?.summary(it.id) }.associateBy { it.ref }
-                    }
-                }
-            val ends = RelationEndsChanged { entity -> reindexer.reindex(entity) }
+            val summaries = relationSummaries
             FreeRelationUseCases(
-                create = CreateFreeRelation(freeRelationRepository, directory, transactions, clock, ends),
-                update = UpdateFreeRelation(freeRelationRepository, summaries, transactions, clock, ends),
+                create =
+                    CreateFreeRelation(
+                        freeRelationRepository,
+                        directory,
+                        transactions,
+                        clock,
+                        relationsChanged,
+                    ),
+                update =
+                    UpdateFreeRelation(
+                        freeRelationRepository,
+                        summaries,
+                        transactions,
+                        clock,
+                        relationsChanged,
+                    ),
                 get = GetFreeRelation(freeRelationRepository, summaries),
-                delete = DeleteFreeRelation(freeRelationRepository, transactions, ends),
+                delete = DeleteFreeRelation(freeRelationRepository, transactions, relationsChanged),
                 list = ListFreeRelations(freeRelationRepository, directory, summaries),
                 labelSuggestions = LabelSuggestions(freeRelationRepository),
                 categorySuggestions = CategorySuggestions(freeRelationRepository),
-                labels = freeRelationLabels,
                 count = CountFreeRelations(freeRelationRepository),
+                rows = ListRelationRows(freeRelationRepository, linkRepository, tree, directory, summaries),
+                relationsByKey = RelationsByKey(freeRelationRepository, linkRepository, tree, summaries),
             )
         }
     override val mentionedIn = MentionedIn(linkRepository, directory)
@@ -568,6 +669,7 @@ private class CampaignWiring(
                     .distinct()
                     .forEach(reindexer::reindex)
                 links.pcsOfLocation(locationId).map { it.ref }.forEach(reindexer::reindex)
+                relationIndexing.involving(locationId)
             }
         val locationLinks =
             object : LocationDeletionLinks {
@@ -581,7 +683,16 @@ private class CampaignWiring(
         val mentions = LocationTextMentions { id, field, text -> sync(EntityType.LOCATION, id, field, text) }
         val entityRenamed = LocationEntityRenamed { renamed(EntityType.LOCATION, it) }
         return LocationUseCases(
-            create = CreateLocation(locationRepository, indexer, blockText, mentions, transactions, clock),
+            create =
+                CreateLocation(
+                    locationRepository,
+                    indexer,
+                    blockText,
+                    mentions,
+                    transactions,
+                    clock,
+                    LocationRenamedOrMoved { relationIndexing.involving(it) },
+                ),
             get = GetLocation(locationRepository),
             tree = LocationTreeUseCase(locationRepository),
             update =
@@ -608,27 +719,36 @@ private class CampaignWiring(
                     transactions,
                 ),
             deletionImpact = LocationDeletionImpact(locationRepository, locationLinks, sourceKnowledge),
+            all = AllLocations(locationRepository),
         )
     }
 
     private fun linkUseCases(clock: Clock) =
         LinkUseCases(
-            addFrequents = AddFrequents(linkRepository, directory, transactions, clock, reindexCharacter),
-            removeFrequents = RemoveFrequents(linkRepository, transactions, reindexCharacter),
+            addFrequents =
+                AddFrequents(
+                    linkRepository,
+                    directory,
+                    transactions,
+                    clock,
+                    reindexCharacter,
+                    relationsChanged,
+                ),
+            removeFrequents = RemoveFrequents(linkRepository, transactions, reindexCharacter, relationsChanged),
             frequentedLocations = FrequentedLocations(linkRepository, directory, tree),
             npcsOfLocation = npcsOfLocation,
-            setAttitude = SetAttitude(linkRepository, directory, transactions, clock),
-            removeAttitude = RemoveAttitude(linkRepository, transactions),
+            setAttitude = SetAttitude(linkRepository, directory, transactions, clock, relationsChanged),
+            removeAttitude = RemoveAttitude(linkRepository, transactions, relationsChanged),
             attitudesOfNpc = AttitudesOfNpc(linkRepository, directory),
             attitudesTowardsPc = AttitudesTowardsPc(linkRepository, directory),
-            addMember = AddMember(linkRepository, directory, transactions, clock, reindexMember),
-            removeMember = RemoveMember(linkRepository, transactions, reindexMember),
+            addMember = AddMember(linkRepository, directory, transactions, clock, reindexMember, relationsChanged),
+            removeMember = RemoveMember(linkRepository, transactions, reindexMember, relationsChanged),
             membersOfOrganization = MembersOfOrganization(linkRepository, directory),
             organizationsOfNpc = OrganizationsOfNpc(linkRepository, directory),
             organizationsOfPc = OrganizationsOfPc(linkRepository, directory, organizationDetails),
             memberOrganizations = MemberOrganizations(linkRepository, directory),
-            addOperatesIn = AddOperatesIn(linkRepository, directory, transactions, clock),
-            removeOperatesIn = RemoveOperatesIn(linkRepository, transactions),
+            addOperatesIn = AddOperatesIn(linkRepository, directory, transactions, clock, relationsChanged),
+            removeOperatesIn = RemoveOperatesIn(linkRepository, transactions, relationsChanged),
             locationsOfOrganization = LocationsOfOrganization(linkRepository, directory, tree),
             organizationsOfLocation = OrganizationsOfLocation(linkRepository, directory, tree),
             highlightRelation = HighlightRelation(linkRepository, directory, transactions, clock),
@@ -637,12 +757,20 @@ private class CampaignWiring(
             removeAbout = RemoveAbout(linkRepository, transactions),
             aboutTargets = AboutTargets(linkRepository, directory),
             aboutSources = AboutSources(linkRepository),
-            addPcFrequents = AddPcFrequents(linkRepository, directory, transactions, clock, reindexCharacter),
-            removePcFrequents = RemovePcFrequents(linkRepository, transactions, reindexCharacter),
+            addPcFrequents =
+                AddPcFrequents(
+                    linkRepository,
+                    directory,
+                    transactions,
+                    clock,
+                    reindexCharacter,
+                    relationsChanged,
+                ),
+            removePcFrequents = RemovePcFrequents(linkRepository, transactions, reindexCharacter, relationsChanged),
             pcFrequents = PcFrequents(linkRepository, directory, tree),
             pcsOfLocation = PcsOfLocation(linkRepository, directory, tree),
-            setClass = SetClass(linkRepository, directory, transactions, clock),
-            unsetClass = UnsetClass(linkRepository, transactions),
+            setClass = SetClass(linkRepository, directory, transactions, clock, relationsChanged),
+            unsetClass = UnsetClass(linkRepository, transactions, relationsChanged),
             classesOf = ClassesOf(linkRepository, directory),
             classHolders = ClassHolders(linkRepository, directory),
             knowledgeSourcesOf = KnowledgeSourcesOf(linkRepository),

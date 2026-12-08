@@ -26,6 +26,7 @@ class LocationUseCases(
     val rewriteText: RewriteLocationText,
     val delete: DeleteLocation,
     val deletionImpact: LocationDeletionImpact,
+    val all: AllLocations,
 )
 
 /** A location with its path from the root (itself included) and its directly contained locations. */
@@ -110,6 +111,7 @@ private fun validate(
     }
 
 /** FR-015, FR-013, FR-026: creates a location, at the root or inside [NewLocation.parentId]. */
+@Suppress("LongParameterList")
 class CreateLocation(
     private val repository: LocationRepository,
     private val indexer: LocationSearchIndexer,
@@ -117,10 +119,11 @@ class CreateLocation(
     private val mentions: TextMentions,
     private val transactions: TransactionRunner,
     private val clock: Clock,
+    private val placed: LocationRenamedOrMoved = LocationRenamedOrMoved { },
 ) {
     /**
      * Throws `InvalidFields`, [LocationNotFound] (unknown parent) or [DuplicateLocationName]. The description and the
-     * secret are stored canonical.
+     * secret are stored canonical. A location created inside a parent is reported to [placed], as a move into it is.
      */
     operator fun invoke(new: NewLocation): LocationDetails {
         val valid = validate(new.name, new.disambiguator, new.description, new.types, new.secret)
@@ -144,6 +147,7 @@ class CreateLocation(
                 )
             repository.insert(location)
             indexer.index(searchDocumentOf(location, knowledge))
+            if (new.parentId != null) placed.changed(id)
             repository.detailsOf(location)
         }
     }
@@ -330,4 +334,14 @@ class DescendantsOf(
         }
         return found.map { it.toRef() }.sortedWith(locationOrder)
     }
+}
+
+/**
+ * Every location of the campaign with its `parentId` and `updatedAt`, ordered like the tree levels (FR-020); used by
+ * `links` through a port to read the "dentro de" relations (spec 010).
+ */
+class AllLocations(
+    private val repository: LocationRepository,
+) {
+    operator fun invoke(): List<Location> = repository.all().sortedWith(compareBy(locationOrder) { it.toRef() })
 }
