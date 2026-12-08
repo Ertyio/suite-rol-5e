@@ -9,11 +9,16 @@ import io.github.ertyio.suiterol.api.startServer
 import io.github.ertyio.suiterol.rest.AppInfo
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
+import io.ktor.client.request.forms.MultiPartFormDataContent
+import io.ktor.client.request.forms.formData
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.Headers
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import kotlinx.coroutines.runBlocking
@@ -43,11 +48,21 @@ class ServerWorld {
     var body: String = ""
         private set
 
+    /** The raw bytes of the last response (images are binary). */
+    var bodyBytes: ByteArray = ByteArray(0)
+        private set
+
     /** Campaign name -> id of the campaigns created in this scenario. */
     val campaignIds = mutableMapOf<String, String>()
 
     /** Name of the campaign the steps work in (the last one created or switched to). */
     var currentCampaign: String? = null
+
+    /** (campaign name, image name) -> image id, for the images the scenario uploaded (spec 012). */
+    val imageIds = mutableMapOf<Pair<String, String>, String>()
+
+    /** File name -> the bytes the scenario uploaded under that name (spec 012). */
+    val uploadedFiles = mutableMapOf<String, ByteArray>()
 
     private val entityIds = mutableMapOf<Triple<String, String, String>, String>()
 
@@ -95,6 +110,39 @@ class ServerWorld {
 
     fun delete(path: String) = request(HttpMethod.Delete, path)
 
+    /** Uploads [bytes] as the multipart part `file` named [fileName] (spec 012, plan §2.4). */
+    fun upload(
+        path: String,
+        fileName: String,
+        bytes: ByteArray,
+        mediaType: String,
+    ) {
+        val running = checkNotNull(server) { "server not started" }
+        runBlocking {
+            val res =
+                client.request("http://$LOOPBACK_HOST:${running.port}$path") {
+                    method = HttpMethod.Post
+                    setBody(
+                        MultiPartFormDataContent(
+                            formData {
+                                append(
+                                    "file",
+                                    bytes,
+                                    Headers.build {
+                                        append(HttpHeaders.ContentType, mediaType)
+                                        append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
+                                    },
+                                )
+                            },
+                        ),
+                    )
+                }
+            response = res
+            bodyBytes = res.bodyAsBytes()
+            body = res.bodyAsText()
+        }
+    }
+
     fun request(
         method: HttpMethod,
         path: String,
@@ -111,6 +159,7 @@ class ServerWorld {
                     }
                 }
             response = res
+            bodyBytes = res.bodyAsBytes()
             body = res.bodyAsText()
         }
     }
