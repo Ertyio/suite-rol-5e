@@ -79,6 +79,7 @@ function AttitudeItem({
       starred={attitude.highlighted}
       onToggleStar={onToggleStar}
       testId="pc-attitude"
+      stateId={`attitude:${attitude.linkId}${defaultOpen ? ":highlights" : ""}`}
       header={
         <>
           <Text fw={500}>{name}</Text>
@@ -142,6 +143,7 @@ function MembershipItem({
         ) : undefined
       }
       testId="pc-membership"
+      stateId={`membership:${membership.linkId}${defaultOpen ? ":highlights" : ""}`}
       header={
         <>
           <Text fw={500}>{name}</Text>

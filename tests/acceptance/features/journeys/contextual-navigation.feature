@@ -19,7 +19,7 @@ Característica: Un viaje por la navegación contextual
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @ui @FR-001 @FR-002 @FR-003 @FR-009 @FR-010 @FR-014 @FR-015 @T04 @pending
+  @ui @FR-001 @FR-002 @FR-003 @FR-009 @FR-010 @FR-014 @FR-015 @T04
   Escenario: Desde Puerto Gris llego a Elira y vuelvo
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Faro" dentro de "Puerto Gris"

@@ -763,3 +763,320 @@ test("Las fichas se manejan solo con el teclado (NFR-005)", async ({ page, reque
   await page.keyboard.press("Enter");
   await expect(rows(page.getByRole("tabpanel"))).toHaveText(["Elira → rival de"]);
 });
+
+// --- @T04: history and state (FR-013 to FR-015, NFR-005) ---
+
+const headerBack = (page: Page) => page.getByRole("button", { name: "Atrás", exact: true });
+const headerForward = (page: Page) => page.getByRole("button", { name: "Adelante", exact: true });
+const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+
+/** Opens Puerto Gris with seven NPCs and a reference below, in a window 600 px high. */
+async function puertoGrisWithSevenNpcs(page: Page, request: APIRequestContext) {
+  const c = await createCampaign(request);
+  const puerto = await place(request, c, "Puerto Gris");
+  const ids: Record<string, string> = {};
+  for (const name of SEVEN) {
+    ids[name] = await npc(request, c, name);
+    await frequents(request, c, ids[name]!, puerto);
+  }
+  await information(request, c, "Rumores del puerto", [puerto]);
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto(sheet(c, "locations", puerto));
+  await expect(page.getByTestId("location-heading")).toHaveText("Puerto Gris");
+  return { c, puerto, ids };
+}
+
+/** "Ver todos (7)", then scrolls down to "Rumores del puerto"; returns the position. */
+async function openAllAndScroll(page: Page): Promise<number> {
+  const people = group(page, "PNJs que la frecuentan");
+  await people.getByRole("button", { name: "Ver todos (7)" }).click();
+  await expect(people.locator("li")).toHaveCount(7);
+  await group(page, "Información")
+    .getByRole("link", { name: "Rumores del puerto" })
+    .scrollIntoViewIfNeeded();
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(0);
+  // The scroll event of the router's restoration is read on the next frame.
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve(null))));
+  return scrollY(page);
+}
+
+/**
+ * Follows a link without Playwright scrolling it into view first: the position noted before is the one left, as with
+ * a real click on a link that is already visible or reached by the mouse wheel.
+ */
+async function openFromLink(link: Locator) {
+  await link.dispatchEvent("click");
+}
+
+async function expectSevenShown(page: Page) {
+  const people = group(page, "PNJs que la frecuentan");
+  await expect(people.locator("li")).toHaveCount(7);
+  await expect(people.getByRole("button", { name: "Ver menos" })).toBeVisible();
+}
+
+test("Atrás conserva la pestaña del PJ (FR-013, FR-015)", async ({ page, request }) => {
+  const c = await createCampaign(request);
+  const elira = await npc(request, c, "Elira");
+  const kael = await pc(request, c, "Kael");
+  await put(request, c, `npcs/${elira}/attitudes/${kael}`, {
+    value: "DISTRUSTS",
+    note: "Le debe dinero",
+  });
+  await relate(request, c, elira, kael, "rival de");
+
+  await page.goto(`/campaigns/${c}`);
+  await page.getByRole("link", { name: "PJs", exact: true }).click();
+  await page.getByRole("link", { name: "Kael" }).click();
+  await page.getByRole("tab", { name: "PNJs (1)" }).click();
+  await page
+    .getByTestId("pc-attitude")
+    .getByRole("button", { name: /^Elira/ })
+    .click();
+  await expect(page.getByText("Le debe dinero")).toBeVisible();
+  await expect(page).toHaveURL(/[?&]tab=npcs/);
+
+  await page.getByRole("tab", { name: "Relaciones (1)" }).click();
+  await expect(page).toHaveURL(/[?&]tab=relations/);
+  await page.getByRole("tabpanel").getByRole("link", { name: "Elira" }).click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+
+  await headerBack(page).click();
+  await expect(page.getByTestId("pc-heading")).toHaveText("Kael");
+  await expect(page.getByRole("tab", { name: "Relaciones (1)" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await page.getByRole("tab", { name: "PNJs (1)" }).click();
+  await expect(
+    page.getByTestId("pc-attitude").getByRole("button", { name: /^Elira/ }),
+  ).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("Le debe dinero")).toBeVisible();
+
+  await headerBack(page).click();
+  await expect(page.getByRole("heading", { name: "PJs", level: 2 })).toBeVisible();
+});
+
+test("La pestaña del PJ viene de la dirección y una desconocida se ignora (FR-013)", async ({
+  page,
+  request,
+}) => {
+  const c = await createCampaign(request);
+  const kael = await pc(request, c, "Kael");
+  await page.goto(`${sheet(c, "player-characters", kael)}?tab=mentioned`);
+  await expect(page.getByRole("tab", { name: "Mencionada en (0)" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await page.goto(`${sheet(c, "player-characters", kael)}?tab=nada`);
+  await expect(page.getByRole("tab", { name: "Destacadas" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+});
+
+test("Atrás conserva Ver todos y la posición (FR-015)", async ({ page, request }) => {
+  await puertoGrisWithSevenNpcs(page, request);
+  const saved = await openAllAndScroll(page);
+  await openFromLink(group(page, "PNJs que la frecuentan").getByRole("link", { name: "Elira" }));
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+
+  await headerBack(page).click();
+  await expect(page.getByTestId("location-heading")).toHaveText("Puerto Gris");
+  await expectSevenShown(page);
+  await expect.poll(() => scrollY(page)).toBe(saved);
+
+  await headerForward(page).click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  await headerBack(page).click();
+  await expectSevenShown(page);
+  await expect.poll(() => scrollY(page)).toBe(saved);
+});
+
+test("Atrás conserva los filtros de la sección Relaciones (FR-015)", async ({ page, request }) => {
+  const c = await createCampaign(request);
+  const elira = await npc(request, c, "Elira");
+  const varo = await npc(request, c, "Varo");
+  const gremio = await organization(request, c, "Gremio");
+  await relate(request, c, elira, varo, "hermana de");
+  await relate(request, c, varo, gremio, "socio de");
+
+  await page.goto(sheet(c, "npcs", elira));
+  await group(page, "Relaciones").getByRole("link", { name: "Gestionar en Relaciones" }).click();
+  await expectSectionFilteredBy(page, "Elira");
+  const first = page.locator(
+    '[data-testid="relation-row"][data-title="Elira — hermana de → Varo"]',
+  );
+  await first.getByRole("link", { name: "Varo" }).click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Varo");
+
+  await headerBack(page).click();
+  await expectSectionFilteredBy(page, "Elira");
+  await expect(first).toBeVisible();
+  await expect(
+    page.locator('[data-testid="relation-row"][data-title="Varo — socio de → Gremio"]'),
+  ).toHaveCount(0);
+});
+
+test("Los botones de la cabecera (FR-014)", async ({ page, request }) => {
+  const c = await createCampaign(request);
+  const elira = await npc(request, c, "Elira");
+  const varo = await npc(request, c, "Varo");
+
+  await page.goto(`/campaigns/${c}`);
+  await expect(page.getByTestId("campaign-name")).toBeVisible();
+  await expect(headerBack(page)).toBeDisabled();
+  await expect(headerForward(page)).toBeDisabled();
+
+  await page.getByRole("link", { name: "PJs", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "PJs", level: 2 })).toBeVisible();
+  await page.getByRole("link", { name: "PNJs", exact: true }).click();
+  await page.getByRole("link", { name: "Elira" }).click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  await expect(headerBack(page)).toBeEnabled();
+  await expect(headerForward(page)).toBeDisabled();
+
+  await headerBack(page).click();
+  await expect(page.getByRole("heading", { name: "PNJs", level: 2 })).toBeVisible();
+  await expect(page.getByTestId("npc-heading")).toHaveCount(0);
+  await expect(headerBack(page)).toBeEnabled();
+  await expect(headerForward(page)).toBeEnabled();
+  await headerForward(page).click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+
+  await page.goBack(); // Alt+← is the browser's own shortcut: Playwright cannot press it, goBack does the same
+  await expect(page.getByTestId("npc-heading")).toHaveCount(0);
+  await page.goForward();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+
+  await page.goBack();
+  await expect(page.getByTestId("npc-heading")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "PNJs", level: 2 })).toBeVisible();
+  await headerBack(page).click();
+  await expect(page.getByRole("heading", { name: "PJs", level: 2 })).toBeVisible();
+  await headerBack(page).click();
+  // The campaign's page forwards to the NPC section: that list is the first page of the tab.
+  await expect(page.getByRole("heading", { name: "PNJs", level: 2 })).toBeVisible();
+  await expect(headerBack(page)).toBeDisabled();
+  await expect(headerForward(page)).toBeEnabled();
+
+  await page.getByRole("link", { name: "PNJs", exact: true }).click();
+  await page.getByRole("link", { name: "Varo" }).click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Varo");
+  await expect(headerBack(page)).toBeEnabled();
+  await expect(headerForward(page)).toBeDisabled();
+  expect(elira).not.toBe(varo);
+});
+
+test("Una ficha abierta desde un enlace empieza arriba (FR-015)", async ({ page, request }) => {
+  const { c, ids } = await puertoGrisWithSevenNpcs(page, request);
+  const kael = await pc(request, c, "Kael");
+  await put(request, c, `npcs/${ids.Elira}/attitudes/${kael}`, {
+    value: "DISTRUSTS",
+    note: "Le debe dinero",
+  });
+  await page.reload();
+  await openAllAndScroll(page);
+
+  await group(page, "PNJs que la frecuentan").getByRole("link", { name: "Elira" }).click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  await expect.poll(() => scrollY(page)).toBe(0);
+
+  await group(page, "Actitud hacia los PJs").getByRole("link", { name: "Kael" }).click();
+  await page.getByRole("tab", { name: "PNJs (1)" }).click();
+  const row = page.getByTestId("pc-attitude").getByRole("button", { name: /^Elira/ });
+  await row.click();
+  await expect(row).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("link", { name: "Abrir la ficha de Elira" }).click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  await group(page, "Ubicaciones que frecuenta").getByRole("link", { name: "Puerto Gris" }).click();
+  await expect(page.getByTestId("location-heading")).toHaveText("Puerto Gris");
+  await expect.poll(() => scrollY(page)).toBe(0);
+  const people = group(page, "PNJs que la frecuentan");
+  await expect(people.locator("li")).toHaveText(
+    SEVEN.slice(0, 5).map((name) => new RegExp(`^${name}`)),
+  );
+  await expect(people.getByRole("button", { name: "Ver todos (7)" })).toBeVisible();
+
+  await people.getByRole("link", { name: "Ansel" }).click();
+  await page.getByRole("link", { name: "PJs", exact: true }).click();
+  await page.getByRole("link", { name: "Kael" }).click();
+  await page.getByRole("tab", { name: "PNJs (1)" }).click();
+  await expect(
+    page.getByTestId("pc-attitude").getByRole("button", { name: /^Elira/ }),
+  ).toHaveAttribute("aria-expanded", "false");
+});
+
+test("Los botones de la cabecera se manejan con el teclado (NFR-005, FR-014)", async ({
+  page,
+  request,
+}) => {
+  const c = await createCampaign(request);
+  await npc(request, c, "Elira");
+  await npc(request, c, "Varo");
+
+  await page.goto(`/campaigns/${c}`);
+  await page.getByRole("link", { name: "PNJs", exact: true }).click();
+  await page.getByRole("link", { name: "Elira" }).click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+
+  await headerBack(page).focus();
+  await expect(headerBack(page)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("npc-heading")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "PNJs", level: 2 })).toBeVisible();
+  await expect(headerBack(page)).toHaveAccessibleName("Atrás");
+  await expect(headerForward(page)).toHaveAccessibleName("Adelante");
+
+  await headerForward(page).focus();
+  await expect(headerForward(page)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  await page.goBack(); // Alt+← is the browser's own shortcut: Playwright cannot press it, goBack does the same
+  await expect(page.getByTestId("npc-heading")).toHaveCount(0);
+  await page.goForward();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+});
+
+test("Desde Puerto Gris llego a Elira y vuelvo (walkthrough 1)", async ({ page, request }) => {
+  const c = await createCampaign(request);
+  const puerto = await place(request, c, "Puerto Gris");
+  const faro = await place(request, c, "Faro", puerto);
+  const ids: Record<string, string> = {};
+  for (const name of SEVEN) {
+    ids[name] = await npc(request, c, name);
+    await frequents(request, c, ids[name]!, puerto);
+  }
+  const kael = await pc(request, c, "Kael");
+  await knows(request, c, kael, puerto);
+  const gremio = await organization(request, c, "Gremio");
+  await operates(request, c, gremio, puerto);
+  await relate(request, c, puerto, faro, "rival de");
+  await information(request, c, "Rumores del puerto", [puerto]);
+
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto(`/campaigns/${c}`);
+  await page.getByRole("link", { name: "Ubicaciones", exact: true }).click();
+  await page.getByRole("treeitem", { name: "Puerto Gris", exact: true }).click();
+  await expect(page.getByTestId("location-heading")).toHaveText("Puerto Gris");
+  await expect(group(page, "Contiene")).toContainText("Faro");
+  await expect(group(page, "PNJs que la frecuentan").locator("li")).toHaveText(
+    SEVEN.slice(0, 5).map((name) => new RegExp(`^${name}`)),
+  );
+  await expect(group(page, "PJs que la conocen")).toContainText("Kael");
+  await expect(group(page, "Organizaciones que operan aquí")).toContainText("Gremio");
+  await expect(rows(group(page, "Relaciones"))).toHaveText(["rival de → Faro"]);
+  await expect(group(page, "Información")).toContainText("Rumores del puerto");
+
+  const saved = await openAllAndScroll(page);
+  await openFromLink(group(page, "PNJs que la frecuentan").getByRole("link", { name: "Elira" }));
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  await expect(group(page, "Ubicaciones que frecuenta")).toContainText("Puerto Gris");
+
+  await headerBack(page).click();
+  await expect(page.getByTestId("location-heading")).toHaveText("Puerto Gris");
+  await expectSevenShown(page);
+  await expect.poll(() => scrollY(page)).toBe(saved);
+
+  await headerForward(page).click();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+});

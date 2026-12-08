@@ -34,6 +34,7 @@ import { useEntityInformation } from "../../components/useEntityInformation";
 import { RolesInput } from "../../components/RolesInput";
 import { FrequentedLocations } from "../npcs/FrequentedLocations";
 import { PcClassesKnowledgeButton, PcCommonKnowledge } from "./PcCommonKnowledge";
+import { isPcTab, type PcTab } from "./pcSearch";
 import { HighlightsTab, NpcsTab, OrganizationsTab, usePcRelations } from "./PcRelations";
 
 type Pc = components["schemas"]["PlayerCharacterDto"];
@@ -43,11 +44,14 @@ interface Props {
   pcId: string;
   /** Opens on "Ficha" instead of "Destacadas": right after creating the PC (FR-025). */
   openOnSheet: boolean;
+  /** The tab in the address (FR-013); absent keeps the default. */
+  tab?: PcTab;
+  onTab: (tab: PcTab) => void;
   onOpenPc: (pcId: string) => void;
 }
 
 /** Loads the sheet; the form below is keyed by id so its state restarts when another PC is selected. */
-export function PcSheet({ campaignId, pcId, openOnSheet, onOpenPc }: Props) {
+export function PcSheet({ campaignId, pcId, openOnSheet, tab, onTab, onOpenPc }: Props) {
   const { t } = useTranslation();
   const { data, isPending, isFetchedAfterMount, error } = $api.useQuery(
     "get",
@@ -74,6 +78,8 @@ export function PcSheet({ campaignId, pcId, openOnSheet, onOpenPc }: Props) {
       campaignId={campaignId}
       pc={data}
       openOnSheet={openOnSheet}
+      tab={tab}
+      onTab={onTab}
       onOpenPc={onOpenPc}
     />
   );
@@ -83,11 +89,15 @@ function PcForm({
   campaignId,
   pc,
   openOnSheet,
+  tab: tabInAddress,
+  onTab,
   onOpenPc,
 }: {
   campaignId: string;
   pc: Pc;
   openOnSheet: boolean;
+  tab?: PcTab;
+  onTab: (tab: PcTab) => void;
   onOpenPc: (id: string) => void;
 }) {
   const { t } = useTranslation();
@@ -99,7 +109,7 @@ function PcForm({
   const [justSaved, setJustSaved] = useState(false);
   // Shown at once; goes back to the saved value if the save fails.
   const [active, setActive] = useState(pc.active);
-  const [tab, setTab] = useState<string | null>(openOnSheet ? "sheet" : "highlights");
+  const tab: PcTab = tabInAddress ?? (openOnSheet ? "sheet" : "highlights");
   const relations = usePcRelations(campaignId, pc.id);
   const [roles, setRoles] = useState(pc.roles ?? []);
   const rolesRef = useRef(pc.roles ?? []);
@@ -247,7 +257,7 @@ function PcForm({
               </Stack>
             </Group>
           </Stack>
-          <Tabs value={tab} onChange={setTab} keepMounted={false}>
+          <Tabs value={tab} onChange={(next) => isPcTab(next) && onTab(next)} keepMounted={false}>
             <Tabs.List aria-label={t("pcs.tabs.label")}>
               <Tabs.Tab value="highlights">{t("pcs.tabs.highlights")}</Tabs.Tab>
               <Tabs.Tab value="sheet">{t("pcs.tabs.sheet")}</Tabs.Tab>
