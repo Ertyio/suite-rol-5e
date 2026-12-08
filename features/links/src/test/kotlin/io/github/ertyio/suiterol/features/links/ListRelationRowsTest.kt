@@ -114,7 +114,7 @@ class ListRelationRowsTest {
     }
 
     @Test
-    fun `a typed link is a chip on each free row of its pair and direction, with no row of its own`() {
+    fun `a typed link is a chip on each free row of its pair, with no row of its own`() {
         world.addMember(gremio, elira)
         free(elira, gremio, "aliada de", null)
         free(elira, gremio, "deudora de", null)
@@ -125,15 +125,41 @@ class ListRelationRowsTest {
     }
 
     @Test
-    fun `a free relation stored the other way round has its own row and the typed link keeps its own too`() {
+    fun `a free relation stored the other way round carries the typed link and the pair has no row of its own`() {
         world.addMember(gremio, elira)
         free(gremio, elira, "tiene como maestra a", null)
+        free(elira, gremio, "espía de", null)
         val listed = rows()
         assertEquals(
-            setOf("Gremio|tiene como maestra a|Elira|", "Elira|null|Gremio|MEMBER_OF"),
+            setOf("Gremio|tiene como maestra a|Elira|MEMBER_OF", "Elira|espía de|Gremio|MEMBER_OF"),
             listed.map { it.describe() }.toSet(),
         )
         assertEquals(2, listed.size)
+    }
+
+    @Test
+    fun `a typed link has its own row only when the pair has no free relation in either direction`() {
+        world.addMember(gremio, elira)
+        world.addMember(gremio, varo)
+        free(gremio, varo, "tiene como aprendiz a", null)
+        assertEquals(
+            setOf("Gremio|tiene como aprendiz a|Varo|MEMBER_OF", "Elira|null|Gremio|MEMBER_OF"),
+            rows().map { it.describe() }.toSet(),
+        )
+        assertEquals(
+            listOf("Gremio|tiene como aprendiz a|Varo|MEMBER_OF"),
+            rows(RelationRowFilter(entityId = varo)).map { it.describe() },
+        )
+    }
+
+    @Test
+    fun `dentro de is a chip on the free rows of its pair in either direction`() {
+        val inn = entities.location("Posada", parent = puerto)
+        free(puerto, inn, "alberga a", null)
+        assertEquals(
+            listOf("Puerto|alberga a|Posada|INSIDE"),
+            rows().map { it.describe() },
+        )
     }
 
     @Test
@@ -141,12 +167,12 @@ class ListRelationRowsTest {
         world.addMember(gremio, elira)
         world.addMember(gremio, varo)
         free(gremio, elira, "tiene como maestra a", null)
-        assertEquals(2, rows(RelationRowFilter(entityId = elira)).size)
-        assertEquals(2, rows(RelationRowFilter(entityId = gremio, otherEntityId = elira)).size)
-        assertEquals(2, rows(RelationRowFilter(entityId = elira, otherEntityId = gremio)).size)
-        assertEquals(2, rows(RelationRowFilter(otherEntityId = elira)).size)
+        assertEquals(1, rows(RelationRowFilter(entityId = elira)).size)
+        assertEquals(1, rows(RelationRowFilter(entityId = gremio, otherEntityId = elira)).size)
+        assertEquals(1, rows(RelationRowFilter(entityId = elira, otherEntityId = gremio)).size)
+        assertEquals(1, rows(RelationRowFilter(otherEntityId = elira)).size)
         assertEquals(emptyList(), rows(RelationRowFilter(entityId = elira, otherEntityId = varo)))
-        assertEquals(3, rows().size)
+        assertEquals(2, rows().size)
     }
 
     @Test

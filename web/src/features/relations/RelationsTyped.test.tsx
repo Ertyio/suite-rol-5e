@@ -101,6 +101,11 @@ function stubApi(world: World = {}): Stub {
           .filter((row) => !other || ends(row).includes(other)),
       );
     }
+    const freeId = decodeURIComponent(path.match(/\/relations\/([^/]+)$/)?.[1] ?? "");
+    if (freeId && request.method === "GET")
+      return Response.json(
+        (world.rows ?? []).find((candidate) => candidate.relation?.id === freeId)?.relation,
+      );
     if (request.method !== "GET") {
       const text = await request.text();
       stub.writes.push({
@@ -108,6 +113,8 @@ function stubApi(world: World = {}): Stub {
         path: path.replace(base, ""),
         body: text ? JSON.parse(text) : null,
       });
+      if (request.method === "POST" && path === `${base}/relations`)
+        return Response.json({ id: "new-free" }, { status: 201 });
       return request.method === "DELETE"
         ? new Response(null, { status: 204 })
         : new Response(request.method === "PUT" && path.includes("/attitudes/") ? "{}" : null, {
@@ -185,10 +192,17 @@ async function openDialog(from: string, to: string) {
   return { user, dialog };
 }
 
-const lineButtons = (dialog: HTMLElement) =>
+/** The basic categories that the dialog offers, as named from "Desde". */
+const basics = (dialog: HTMLElement) =>
   within(dialog)
-    .queryAllByTestId("typed-button")
+    .queryAllByTestId("basic-category")
     .map((button) => button.textContent);
+
+const fillLabel = (user: User, dialog: HTMLElement, text: string) =>
+  user.type(within(dialog).getByLabelText(/^Etiqueta( \*)?$/), text);
+
+const save = (user: User, dialog: HTMLElement) =>
+  user.click(within(dialog).getByRole("button", { name: "Guardar" }));
 
 describe("Typed relations in the section", () => {
   beforeAll(() => {
@@ -217,6 +231,15 @@ describe("Typed relations in the section", () => {
       expect(row("Elira — miembro de → Gremio")).toBeUndefined();
     });
 
+    it("reads the typed chip of a free row stored the other way round from the row's first entity", async () => {
+      stubApi({
+        rows: [freeRow(gremio, elira, "tiene como maestra a", [typed("MEMBER_OF", elira, gremio)])],
+      });
+      open();
+      const element = await findRow("Gremio — tiene como maestra a → Elira");
+      expect(within(element).getByTestId("typed-chip")).toHaveTextContent("tiene como miembro");
+    });
+
     it("gives a typed link with no free row its own row, without star, validity or draft", async () => {
       stubApi({
         rows: [
@@ -237,11 +260,13 @@ describe("Typed relations in the section", () => {
         .setup()
         .click(within(element).getByRole("button", { name: /Desplegar la relación/ }));
       expect(within(element).getByText("Le debe un favor")).toBeInTheDocument();
-      expect(within(element).getByRole("button", { name: "Editar actitud" })).toBeInTheDocument();
-      expect(within(element).getByRole("button", { name: "Quitar" })).toBeInTheDocument();
+      expect(within(element).getByRole("button", { name: "Editar" })).toBeInTheDocument();
+      expect(within(element).getByRole("button", { name: "×" })).toBeInTheDocument();
+      expect(within(element).queryByRole("button", { name: "Editar actitud" })).toBeNull();
+      expect(within(element).queryByRole("button", { name: "Quitar" })).toBeNull();
     });
 
-    it("reads every row and chip from the filtered entity", async () => {
+    it("starts every line with the filtered entity and reads the chips from it", async () => {
       stubApi({
         rows: [
           typedRow(typed("MEMBER_OF", kael, gremio)),
@@ -252,19 +277,28 @@ describe("Typed relations in the section", () => {
         ],
       });
       open(`?entity=${gremio.id}`);
-      const only = await findRow("tiene como miembro: Kael");
+      const only = await findRow("Gremio — tiene como miembro → Kael");
       expect(within(only).getByTestId("typed-chip")).toHaveTextContent("tiene como miembro");
-      const free = await findRow("tiene como maestra: Elira");
+      const free = await findRow("Gremio — tiene como maestra → Elira");
       expect(within(free).getByTestId("typed-chip")).toHaveTextContent("tiene como miembro");
+    });
+
+    it("reads a typed row from its target when that is the filtered entity", async () => {
+      stubApi({
+        rows: [typedRow(typed("ATTITUDE_TOWARDS", elira, kael, { attitude: "HOSTILE" }))],
+      });
+      open(`?entity=${kael.id}`);
+      const element = await findRow("Kael — actitud de → Elira");
+      expect(within(element).getByTestId("typed-chip")).toHaveTextContent("actitud de · Hostil");
     });
 
     it("reads a typed row from its source when that is the filtered entity", async () => {
       stubApi({
         rows: [typedRow(typed("ATTITUDE_TOWARDS", elira, kael, { attitude: "HOSTILE" }))],
       });
-      open(`?entity=${kael.id}`);
-      const element = await findRow("actitud de: Elira");
-      expect(within(element).getByTestId("typed-chip")).toHaveTextContent("actitud de · Hostil");
+      open(`?entity=${elira.id}`);
+      const element = await findRow("Elira — actitud hacia → Kael");
+      expect(within(element).getByTestId("typed-chip")).toHaveTextContent("actitud hacia · Hostil");
     });
 
     it("has no icon library: each kind draws its own icon", async () => {
@@ -305,7 +339,7 @@ describe("Typed relations in the section", () => {
       expect(screen.getByRole("combobox", { name: "Clase" })).toHaveValue("Libres");
     });
 
-    it("lists the group 'De ficha' with the seven kinds before the free categories", async () => {
+    it("lists the seven kinds first with their icon, then the free categories, with no group heading", async () => {
       const stub = stubApi();
       const router = open();
       const user = userEvent.setup();
@@ -323,12 +357,45 @@ describe("Typed relations in the section", () => {
         "rol",
         "parentesco",
       ]);
-      expect(
-        screen.getByText("De ficha", { selector: ".mantine-Select-groupLabel" }),
-      ).toBeInTheDocument();
+      expect(screen.queryByText("De ficha", { selector: ".mantine-Select-groupLabel" })).toBeNull();
+      expect(within(list).getAllByTestId("typed-chip-icon")).toHaveLength(7);
       await user.click(within(list).getByRole("option", { name: "dentro de", hidden: true }));
       await waitFor(() => expect(router.state.location.search).toEqual({ typedKind: "INSIDE" }));
       await waitFor(() => expect(stub.lists.at(-1)).toContain("typedKind=INSIDE"));
+    });
+
+    it("offers only the typed kinds with 'De ficha' and only the free categories with 'Libres'", async () => {
+      stubApi();
+      const router = open("?kind=typed");
+      const user = userEvent.setup();
+      const category = await screen.findByRole("combobox", { name: "Categoría" });
+      const typedList = await openList(user, category);
+      expect(
+        within(typedList)
+          .getAllByRole("option", { hidden: true })
+          .map((option) => option.textContent),
+      ).toEqual([
+        "miembro de",
+        "frecuenta",
+        "conoce",
+        "opera en",
+        "dentro de",
+        "actitud hacia",
+        "rol",
+      ]);
+      await user.click(within(typedList).getByRole("option", { name: "rol", hidden: true }));
+      await waitFor(() =>
+        expect(router.state.location.search).toEqual({ kind: "typed", typedKind: "ROLE" }),
+      );
+      // Changing the class to "Libres" drops the kind that it does not offer.
+      await pick(user, screen.getByRole("combobox", { name: "Clase" }), "Libres");
+      await waitFor(() => expect(router.state.location.search).toEqual({ kind: "free" }));
+      const freeList = await openList(user, screen.getByRole("combobox", { name: "Categoría" }));
+      expect(
+        within(freeList)
+          .getAllByRole("option", { hidden: true })
+          .map((option) => option.textContent),
+      ).toEqual(["parentesco"]);
     });
 
     it("sends a free category as 'category' and a typed kind as 'typedKind'", async () => {
@@ -345,47 +412,160 @@ describe("Typed relations in the section", () => {
     });
   });
 
-  describe("the line 'Relación de ficha:' (FR-007)", () => {
-    it("offers 'miembro de' between an NPC and an organization and creates it", async () => {
+  describe("basic categories in the dialog (FR-007)", () => {
+    it("offers 'miembro de' between an NPC and an organization, unmarked, and creates only the free relation when left so", async () => {
       const stub = stubApi();
       open();
       const { user, dialog } = await openDialog("Elira", "Gremio");
-      await waitFor(() => expect(lineButtons(dialog)).toEqual(["miembro de"]));
-      expect(within(dialog).getByText("Relación de ficha:")).toBeInTheDocument();
-      await user.click(within(dialog).getByRole("button", { name: "miembro de" }));
+      await waitFor(() => expect(basics(dialog)).toEqual(["miembro de"]));
+      expect(within(dialog).getByRole("button", { name: "miembro de" })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+      await fillLabel(user, dialog, "maestra en");
+      await save(user, dialog);
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(stub.writes.map((write) => `${write.method} ${write.path}`)).toEqual([
+        "POST /relations",
+      ]);
+    });
+
+    it("creates the free relation and the marked typed link in one save", async () => {
+      const stub = stubApi();
+      open();
+      const { user, dialog } = await openDialog("Elira", "Gremio");
+      await fillLabel(user, dialog, "es maestra del");
+      await user.click(await within(dialog).findByRole("button", { name: "miembro de" }));
+      expect(within(dialog).getByRole("button", { name: "miembro de" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await save(user, dialog);
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(stub.writes).toEqual([
+        {
+          method: "POST",
+          path: "/relations",
+          body: { sourceId: elira.id, targetId: gremio.id, label: "es maestra del" },
+        },
+        { method: "PUT", path: `/organizations/${gremio.id}/members/${elira.id}`, body: null },
+      ]);
+    });
+
+    it("saves only the typed link when a basic category is marked and the label is empty", async () => {
+      const stub = stubApi();
+      open();
+      const { user, dialog } = await openDialog("Elira", "Gremio");
+      const submit = within(dialog).getByRole("button", { name: "Guardar" });
+      expect(submit).toBeDisabled();
+      expect(within(dialog).getByLabelText(/^Etiqueta \*$/)).toBeInTheDocument();
+      await user.click(await within(dialog).findByRole("button", { name: "miembro de" }));
+      expect(submit).toBeEnabled();
+      expect(within(dialog).getByLabelText(/^Etiqueta$/)).toBeInTheDocument();
+      await save(user, dialog);
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
       expect(stub.writes).toEqual([
         { method: "PUT", path: `/organizations/${gremio.id}/members/${elira.id}`, body: null },
       ]);
     });
 
-    it.each([
-      ["Gremio", "Elira"],
-      ["Elira", "Varo"],
-    ])("offers nothing from %s to %s", async (from, to) => {
-      stubApi();
+    it("names the basic category with its reading from 'Desde' and saves it in the stored direction", async () => {
+      const stub = stubApi();
       open();
-      const { dialog } = await openDialog(from, to);
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      expect(within(dialog).queryByText("Relación de ficha:")).toBeNull();
+      const { user, dialog } = await openDialog("Gremio", "Elira");
+      await waitFor(() => expect(basics(dialog)).toEqual(["tiene como miembro"]));
+      await user.click(within(dialog).getByRole("button", { name: "tiene como miembro" }));
+      await save(user, dialog);
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(stub.writes).toEqual([
+        { method: "PUT", path: `/organizations/${gremio.id}/members/${elira.id}`, body: null },
+      ]);
     });
 
-    it("does not offer the kind that already exists in that direction", async () => {
-      stubApi({ rows: [typedRow(typed("MEMBER_OF", elira, gremio))] });
+    it("offers nothing between two NPCs", async () => {
+      stubApi();
       open();
-      const { dialog } = await openDialog("Elira", "Gremio");
-      await screen.findByTestId("typed-notice");
-      expect(lineButtons(dialog)).toEqual([]);
+      const { dialog } = await openDialog("Elira", "Varo");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(basics(dialog)).toEqual([]);
     });
 
     it("offers the matching kind for each pair of types", async () => {
       stubApi();
       open();
       const { dialog } = await openDialog("Elira", "Puerto Gris");
-      await waitFor(() => expect(lineButtons(dialog)).toEqual(["frecuenta"]));
+      await waitFor(() => expect(basics(dialog)).toEqual(["frecuenta"]));
     });
 
-    it("offers 'dentro de' only for a source without parent and a target not inside it", async () => {
+    it("marks an existing typed link, and unmarking it asks for a confirmation that names it before deleting", async () => {
+      const stub = stubApi({ rows: [typedRow(typed("MEMBER_OF", elira, gremio))] });
+      open();
+      const { user, dialog } = await openDialog("Elira", "Gremio");
+      const basic = await within(dialog).findByRole("button", { name: "miembro de" });
+      expect(basic).toHaveAttribute("aria-pressed", "true");
+      await user.click(basic);
+      expect(basic).toHaveAttribute("aria-pressed", "false");
+      await fillLabel(user, dialog, "espía de");
+      await save(user, dialog);
+      const confirm = (await screen.findAllByRole("dialog")).at(-1)!;
+      expect(within(confirm).getByTestId("unmark-line")).toHaveTextContent(
+        /Elira.*— miembro de →.*Gremio/,
+      );
+      expect(stub.writes).toEqual([]);
+      await user.click(within(confirm).getByRole("button", { name: "Cancelar" }));
+      expect(stub.writes).toEqual([]);
+      await save(user, dialog);
+      await user.click(
+        within((await screen.findAllByRole("dialog")).at(-1)!).getByRole("button", {
+          name: "Quitar y guardar",
+        }),
+      );
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(stub.writes.map((write) => `${write.method} ${write.path}`)).toEqual([
+        "POST /relations",
+        `DELETE /organizations/${gremio.id}/members/${elira.id}`,
+      ]);
+    });
+
+    it("offers 'dentro de' only for a location with no parent other than the other end, and not inside it", async () => {
+      stubApi({
+        locations: {
+          [puerto.id]: { parentId: null, path: [puerto] },
+          [faro.id]: { parentId: null, path: [faro] },
+        },
+      });
+      open();
+      const { dialog } = await openDialog("Puerto Gris", "Faro");
+      await waitFor(() => expect(basics(dialog)).toEqual(["dentro de", "contiene"]));
+    });
+
+    it("does not offer 'dentro de' to a location that has another parent, nor when the other end is inside it", async () => {
+      stubApi({
+        locations: {
+          [puerto.id]: { parentId: id(99), path: [puerto] },
+          [faro.id]: { parentId: puerto.id, path: [puerto, faro] },
+        },
+      });
+      open();
+      const { dialog } = await openDialog("Puerto Gris", "Faro");
+      // Puerto Gris has another parent; Faro is inside Puerto Gris, so only "contiene" is left.
+      await waitFor(() => expect(basics(dialog)).toEqual(["contiene"]));
+    });
+
+    it("offers neither direction when both are impossible", async () => {
+      stubApi({
+        locations: {
+          [puerto.id]: { parentId: id(98), path: [puerto] },
+          [faro.id]: { parentId: id(99), path: [faro] },
+        },
+      });
+      open();
+      const { dialog } = await openDialog("Puerto Gris", "Faro");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(basics(dialog)).toEqual([]);
+    });
+
+    it("marks only one basic category of a pair at a time", async () => {
       stubApi({
         locations: {
           [puerto.id]: { parentId: null, path: [puerto] },
@@ -394,35 +574,16 @@ describe("Typed relations in the section", () => {
       });
       open();
       const { user, dialog } = await openDialog("Puerto Gris", "Faro");
-      await waitFor(() => expect(lineButtons(dialog)).toEqual(["dentro de"]));
-      await user.click(within(dialog).getByRole("button", { name: "dentro de" }));
-      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    });
-
-    it("does not offer 'dentro de' to a location that has a parent", async () => {
-      stubApi({
-        locations: {
-          [puerto.id]: { parentId: faro.id, path: [faro, puerto] },
-          [faro.id]: { parentId: null, path: [faro] },
-        },
-      });
-      open();
-      const { dialog } = await openDialog("Puerto Gris", "Faro");
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      expect(lineButtons(dialog)).toEqual([]);
-    });
-
-    it("does not offer 'dentro de' when the target is inside the source", async () => {
-      stubApi({
-        locations: {
-          [puerto.id]: { parentId: null, path: [puerto] },
-          [faro.id]: { parentId: puerto.id, path: [puerto, faro] },
-        },
-      });
-      open();
-      const { dialog } = await openDialog("Puerto Gris", "Faro");
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      expect(lineButtons(dialog)).toEqual([]);
+      await user.click(await within(dialog).findByRole("button", { name: "dentro de" }));
+      await user.click(within(dialog).getByRole("button", { name: "contiene" }));
+      expect(within(dialog).getByRole("button", { name: "dentro de" })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+      expect(within(dialog).getByRole("button", { name: "contiene" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
     });
 
     it("sends 'dentro de' as the location PATCH with its parent", async () => {
@@ -434,8 +595,8 @@ describe("Typed relations in the section", () => {
       });
       open();
       const { user, dialog } = await openDialog("Puerto Gris", "Faro");
-      await waitFor(() => expect(lineButtons(dialog)).toEqual(["dentro de"]));
-      await user.click(within(dialog).getByRole("button", { name: "dentro de" }));
+      await user.click(await within(dialog).findByRole("button", { name: "dentro de" }));
+      await save(user, dialog);
       await waitFor(() => expect(stub.writes).toHaveLength(1));
       expect(stub.writes[0]).toEqual({
         method: "PATCH",
@@ -444,19 +605,39 @@ describe("Typed relations in the section", () => {
       });
     });
 
-    it("asks the value of an attitude first, then creates it and closes", async () => {
+    it("sends 'contiene' as the PATCH of the other location", async () => {
+      const stub = stubApi({
+        locations: {
+          [puerto.id]: { parentId: null, path: [puerto] },
+          [faro.id]: { parentId: null, path: [faro] },
+        },
+      });
+      open();
+      const { user, dialog } = await openDialog("Puerto Gris", "Faro");
+      await user.click(await within(dialog).findByRole("button", { name: "contiene" }));
+      await save(user, dialog);
+      await waitFor(() => expect(stub.writes).toHaveLength(1));
+      expect(stub.writes[0]).toEqual({
+        method: "PATCH",
+        path: `/locations/${faro.id}`,
+        body: { parentId: puerto.id },
+      });
+    });
+
+    it("asks the value of an attitude in the dialog, then creates it with its note", async () => {
       const stub = stubApi();
       open();
       const { user, dialog } = await openDialog("Elira", "Kael");
-      await waitFor(() => expect(lineButtons(dialog)).toEqual(["actitud hacia"]));
+      await waitFor(() => expect(basics(dialog)).toEqual(["actitud hacia"]));
+      expect(within(dialog).queryByLabelText("Valor")).toBeNull();
       await user.click(within(dialog).getByRole("button", { name: "actitud hacia" }));
-      const attitude = (await screen.findAllByRole("dialog")).at(-1)!;
-      const save = within(attitude).getByRole("button", { name: "Guardar" });
-      expect(save).toBeDisabled();
+      const value = within(dialog).getByLabelText(/^Valor/);
+      expect(value).toBeRequired();
+      expect(within(dialog).getByRole("button", { name: "Guardar" })).toBeDisabled();
       expect(stub.writes).toEqual([]);
-      await user.selectOptions(within(attitude).getByLabelText(/^Actitud/), "TRUSTS");
-      await user.type(within(attitude).getByLabelText("Nota"), "Le debe un favor");
-      await user.click(save);
+      await user.selectOptions(value, "TRUSTS");
+      await user.type(within(dialog).getByLabelText("Nota"), "Le debe un favor");
+      await save(user, dialog);
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
       expect(stub.writes).toEqual([
         {
@@ -471,18 +652,78 @@ describe("Typed relations in the section", () => {
       const stub = stubApi();
       open();
       const { user, dialog } = await openDialog("Elira", "Kael");
-      await waitFor(() => expect(lineButtons(dialog)).toEqual(["actitud hacia"]));
-      await user.click(within(dialog).getByRole("button", { name: "actitud hacia" }));
-      const attitude = (await screen.findAllByRole("dialog")).at(-1)!;
-      await user.selectOptions(within(attitude).getByLabelText(/^Actitud/), "HOSTILE");
-      await user.type(within(attitude).getByLabelText("Nota"), "{Enter}");
+      await user.click(await within(dialog).findByRole("button", { name: "actitud hacia" }));
+      await user.selectOptions(within(dialog).getByLabelText(/^Valor/), "HOSTILE");
+      await save(user, dialog);
       await waitFor(() => expect(stub.writes).toHaveLength(1));
       expect(stub.writes[0]!.body).toEqual({ value: "HOSTILE", note: null });
+    });
+
+    it("keeps the chip when the ends are read from the other end, now with the other reading", async () => {
+      stubApi({
+        rows: [
+          withInverse(
+            freeRow(elira, gremio, "maestra en", [typed("MEMBER_OF", elira, gremio)]),
+            "tiene como maestra",
+          ),
+        ],
+      });
+      open();
+      const user = userEvent.setup();
+      const element = await findRow("Elira — maestra en → Gremio");
+      await user.click(within(element).getByRole("button", { name: /Desplegar la relación/ }));
+      await user.click(within(element).getByRole("button", { name: "Editar" }));
+      const dialog = await screen.findByRole("dialog");
+      const basic = await within(dialog).findByRole("button", { name: "miembro de" });
+      expect(basic).toHaveAttribute("aria-pressed", "true");
+      await user.click(within(dialog).getByRole("button", { name: "Leer desde el otro extremo" }));
+      const other = await within(dialog).findByRole("button", { name: "tiene como miembro" });
+      expect(other).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("marks the basic category that the label names when the hint is accepted, and saves it with the free relation", async () => {
+      const stub = stubApi();
+      open();
+      const { user, dialog } = await openDialog("Elira", "Gremio");
+      await fillLabel(user, dialog, "miembro de");
+      await user.click(await within(dialog).findByRole("button", { name: "Marcar la categoría" }));
+      expect(stub.writes).toEqual([]);
+      expect(within(dialog).getByRole("button", { name: "miembro de" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await save(user, dialog);
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(stub.writes.map((write) => `${write.method} ${write.path}`)).toEqual([
+        "POST /relations",
+        `PUT /organizations/${gremio.id}/members/${elira.id}`,
+      ]);
+    });
+
+    it("shows the error and keeps what was not saved when the typed link fails", async () => {
+      stubApi();
+      const original = globalThis.fetch;
+      vi.stubGlobal("fetch", async (request: Request) =>
+        request.method === "PUT"
+          ? Response.json({ status: 404 }, { status: 404 })
+          : original(request),
+      );
+      open();
+      const { user, dialog } = await openDialog("Elira", "Gremio");
+      await fillLabel(user, dialog, "maestra en");
+      await user.click(await within(dialog).findByRole("button", { name: "miembro de" }));
+      await save(user, dialog);
+      expect(await within(dialog).findByRole("alert")).toBeInTheDocument();
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "miembro de" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
     });
   });
 
   describe("the notice of existing typed links (FR-009)", () => {
-    it("names the typed link that already joins the two ends and never blocks saving", async () => {
+    it("names the typed link that already joins the two ends, marked, and never blocks saving", async () => {
       stubApi({ rows: [typedRow(typed("MEMBER_OF", elira, gremio))] });
       open();
       const { dialog } = await openDialog("Elira", "Gremio");
@@ -490,16 +731,33 @@ describe("Typed relations in the section", () => {
       expect(notice).toHaveTextContent(
         "Elira ya es miembro de Gremio. Añade lo que esta relación tiene de propio.",
       );
-      expect(within(dialog).getByRole("button", { name: "Guardar" })).toBeDisabled();
-      await userEvent.setup().type(within(dialog).getByLabelText(/^Etiqueta( \*)?$/), "maestra en");
+      expect(within(dialog).getByRole("button", { name: "miembro de" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await userEvent.setup().type(within(dialog).getByLabelText(/^Etiqueta/), "maestra en");
       expect(within(dialog).getByRole("button", { name: "Guardar" })).toBeEnabled();
     });
 
-    it("says nothing about a typed link in the other direction or about other ends", async () => {
+    it("reads the notice from 'Desde' when that is the target of the typed link", async () => {
+      stubApi({ rows: [typedRow(typed("MEMBER_OF", elira, gremio))] });
+      open();
+      const { dialog } = await openDialog("Gremio", "Elira");
+      const notice = await within(dialog).findByTestId("typed-notice");
+      expect(notice).toHaveTextContent(
+        "Gremio ya tiene como miembro a Elira. Añade lo que esta relación tiene de propio.",
+      );
+      expect(within(dialog).getByRole("button", { name: "tiene como miembro" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    });
+
+    it("says nothing about other ends", async () => {
       stubApi({ rows: [typedRow(typed("MEMBER_OF", varo, gremio))] });
       open();
       const { dialog } = await openDialog("Elira", "Gremio");
-      await waitFor(() => expect(lineButtons(dialog)).toEqual(["miembro de"]));
+      await waitFor(() => expect(basics(dialog)).toEqual(["miembro de"]));
       expect(within(dialog).queryByTestId("typed-notice")).toBeNull();
     });
 
@@ -532,41 +790,91 @@ describe("Typed relations in the section", () => {
   });
 
   describe("editing and removing (FR-008)", () => {
-    it("edits an attitude with the value and note read after the dialog opened", async () => {
+    it("fills the attitude of the dialog with the value and note read after it opened", async () => {
       const stub = stubApi({
         rows: [
           typedRow(typed("ATTITUDE_TOWARDS", elira, kael, { attitude: "TRUSTS", note: "viejo" })),
         ],
-        attitudes: [{ pc: kael, value: "NEUTRAL", note: "fresco" }],
       });
       open();
       const user = userEvent.setup();
       const element = await findRow("Elira — actitud hacia → Kael");
       await user.click(within(element).getByRole("button", { name: /Desplegar la relación/ }));
-      await user.click(within(element).getByRole("button", { name: "Editar actitud" }));
+      await user.click(within(element).getByRole("button", { name: "Editar" }));
       const dialog = await screen.findByRole("dialog");
-      await waitFor(() => expect(within(dialog).getByLabelText("Nota")).toHaveValue("fresco"));
-      expect(within(dialog).getByLabelText(/^Actitud/)).toHaveValue("NEUTRAL");
-      await user.selectOptions(within(dialog).getByLabelText(/^Actitud/), "HOSTILE");
-      await user.click(within(dialog).getByRole("button", { name: "Guardar" }));
+      await waitFor(() => expect(within(dialog).getByLabelText("Nota")).toHaveValue("viejo"));
+      expect(within(dialog).getByLabelText(/^Valor/)).toHaveValue("TRUSTS");
+      expect(within(dialog).getByLabelText(/^Etiqueta$/)).toHaveValue("");
+      await user.selectOptions(within(dialog).getByLabelText(/^Valor/), "HOSTILE");
+      await save(user, dialog);
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
       expect(stub.writes).toEqual([
         {
           method: "PUT",
           path: `/npcs/${elira.id}/attitudes/${kael.id}`,
-          body: { value: "HOSTILE", note: "fresco" },
+          body: { value: "HOSTILE", note: "viejo" },
         },
       ]);
     });
 
-    it("confirms 'Quitar' with the typed link as a row header and deletes it", async () => {
+    it("lets the typed-only row save without a label when its typed link is unmarked, after confirming", async () => {
       const stub = stubApi({ rows: [typedRow(typed("MEMBER_OF", elira, gremio))] });
       open();
       const user = userEvent.setup();
       const element = await findRow("Elira — miembro de → Gremio");
       await user.click(within(element).getByRole("button", { name: /Desplegar la relación/ }));
-      expect(within(element).queryByRole("button", { name: "Editar actitud" })).toBeNull();
-      await user.click(within(element).getByRole("button", { name: "Quitar" }));
+      await user.click(within(element).getByRole("button", { name: "Editar" }));
+      const dialog = await screen.findByRole("dialog");
+      await user.click(await within(dialog).findByRole("button", { name: "miembro de" }));
+      expect(within(dialog).getByRole("button", { name: "Guardar" })).toBeEnabled();
+      await save(user, dialog);
+      await user.click(
+        within((await screen.findAllByRole("dialog")).at(-1)!).getByRole("button", {
+          name: "Quitar y guardar",
+        }),
+      );
+      await waitFor(() => expect(stub.writes).toHaveLength(1));
+      expect(stub.writes[0]).toEqual({
+        method: "DELETE",
+        path: `/organizations/${gremio.id}/members/${elira.id}`,
+        body: null,
+      });
+    });
+
+    it("opens a typed-only row with an empty label and fixed ends, and a label creates a free relation", async () => {
+      const stub = stubApi({ rows: [typedRow(typed("MEMBER_OF", elira, gremio))] });
+      open();
+      const user = userEvent.setup();
+      const element = await findRow("Elira — miembro de → Gremio");
+      await user.click(within(element).getByRole("button", { name: /Desplegar la relación/ }));
+      await user.click(within(element).getByRole("button", { name: "Editar" }));
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByRole("combobox", { name: "Desde" })).toBeDisabled();
+      expect(within(dialog).getByRole("combobox", { name: "Hacia" })).toBeDisabled();
+      expect(within(dialog).getByLabelText(/^Etiqueta/)).toHaveValue("");
+      expect(await within(dialog).findByRole("button", { name: "miembro de" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await fillLabel(user, dialog, "es maestra del");
+      await save(user, dialog);
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(stub.writes).toEqual([
+        {
+          method: "POST",
+          path: "/relations",
+          body: { sourceId: elira.id, targetId: gremio.id, label: "es maestra del" },
+        },
+      ]);
+    });
+
+    it("confirms '×' on a typed-only row with its line and deletes its typed link", async () => {
+      const stub = stubApi({ rows: [typedRow(typed("MEMBER_OF", elira, gremio))] });
+      open();
+      const user = userEvent.setup();
+      const element = await findRow("Elira — miembro de → Gremio");
+      await user.click(within(element).getByRole("button", { name: /Desplegar la relación/ }));
+      await user.click(within(element).getByRole("button", { name: "×" }));
       const dialog = await screen.findByRole("dialog");
       expect(within(dialog).getByTestId("typed-removal-header")).toHaveTextContent(
         /Elira.*— miembro de →.*Gremio/,
@@ -574,7 +882,7 @@ describe("Typed relations in the section", () => {
       expect(stub.writes).toEqual([]);
       await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
       expect(stub.writes).toEqual([]);
-      await user.click(within(element).getByRole("button", { name: "Quitar" }));
+      await user.click(within(element).getByRole("button", { name: "×" }));
       await user.click(
         within(await screen.findByRole("dialog")).getByRole("button", { name: "Quitar" }),
       );
@@ -592,7 +900,7 @@ describe("Typed relations in the section", () => {
       const user = userEvent.setup();
       const element = await findRow("Faro — dentro de → Puerto Gris");
       await user.click(within(element).getByRole("button", { name: /Desplegar la relación/ }));
-      await user.click(within(element).getByRole("button", { name: "Quitar" }));
+      await user.click(within(element).getByRole("button", { name: "×" }));
       await user.click(
         within(await screen.findByRole("dialog")).getByRole("button", { name: "Quitar" }),
       );
@@ -604,7 +912,7 @@ describe("Typed relations in the section", () => {
       });
     });
 
-    it("removes the typed link of a free row without touching the free relation", async () => {
+    it("deletes only the free relation with '×' on a free row, leaving its typed link", async () => {
       const stub = stubApi({
         rows: [freeRow(elira, puerto, "vive cerca de", [typed("FREQUENTS", elira, puerto)])],
       });
@@ -612,12 +920,16 @@ describe("Typed relations in the section", () => {
       const user = userEvent.setup();
       const element = await findRow("Elira — vive cerca de → Puerto Gris");
       await user.click(within(element).getByRole("button", { name: /Desplegar la relación/ }));
-      await user.click(within(element).getByRole("button", { name: "Quitar" }));
+      await user.click(within(element).getByRole("button", { name: "×" }));
       await user.click(
-        within(await screen.findByRole("dialog")).getByRole("button", { name: "Quitar" }),
+        within(await screen.findByRole("dialog")).getByRole("button", { name: "Eliminar" }),
       );
       await waitFor(() => expect(stub.writes).toHaveLength(1));
-      expect(stub.writes[0]!.path).toBe(`/npcs/${elira.id}/frequented-locations/${puerto.id}`);
+      expect(stub.writes[0]).toEqual({
+        method: "DELETE",
+        path: "/relations/free-vive%20cerca%20de",
+        body: null,
+      });
     });
   });
 });

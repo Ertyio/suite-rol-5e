@@ -45,6 +45,12 @@ private fun insideRelation(
         changedAt = Instant.fromEpochMilliseconds(0),
     )
 
+/** A typed link belongs to its pair, not to a direction (spec 010 FR-003): the pair as a set of two ids. */
+private fun pairOf(
+    a: Uuid,
+    b: Uuid,
+): Set<Uuid> = setOf(a, b)
+
 private fun validityGroup(validity: RelationValidity): Int =
     when (validity) {
         RelationValidity.CURRENT, RelationValidity.UNSPECIFIED -> 0
@@ -99,17 +105,17 @@ class ListRelationRows(
         val matching = allFree.filter { it.passes(filter) }
         val typed = if (wantTyped) typedRelations(first, second, filter.typedKind) else emptyList()
 
-        val typedByPair = typed.groupBy { it.source.id to it.target.id }
+        val typedByPair = typed.groupBy { pairOf(it.source.id, it.target.id) }
         val withChips =
             matching.map { relation ->
-                val chips = typedByPair[relation.source.id to relation.target.id].orEmpty()
+                val chips = typedByPair[pairOf(relation.source.id, relation.target.id)].orEmpty()
                 Draft(relation.source, relation.target, relation, if (wantTyped) chips else emptyList())
             }
-        val freePairs = allFree.mapTo(mutableSetOf()) { it.source.id to it.target.id }
+        val freePairs = allFree.mapTo(mutableSetOf()) { pairOf(it.source.id, it.target.id) }
         val own =
             if (ownRowsAllowed) {
                 typed
-                    .filter { !wantFree || (it.source.id to it.target.id) !in freePairs }
+                    .filter { !wantFree || pairOf(it.source.id, it.target.id) !in freePairs }
                     .map { Draft(it.source, it.target, null, listOf(it)) }
             } else {
                 emptyList()
@@ -276,7 +282,7 @@ class RelationSearchDocuments(
 
 /**
  * Spec 010 FR-011: the relations behind the keys of search results, as rows. A free relation's key gives its row with
- * the typed links of its pair in its stored direction; a typed link's key gives a row with that link alone. A key
+ * the typed links of its pair in either direction; a typed link's key gives a row with that link alone. A key
  * that no longer exists is absent from the answer.
  */
 class RelationsByKey(
@@ -327,25 +333,32 @@ class RelationsByKey(
             val chips =
                 links
                     .typedRelations(relation.source.id)
-                    .filter { it.source.id == relation.source.id && it.target.id == relation.target.id }
-            Draft(relation.source, relation.target, relation, chips + insideChip(relation))
+                    .filter { it.involves(relation.target.id) }
+            Draft(
+                relation.source,
+                relation.target,
+                relation,
+                chips + insideChip(relation.source, relation.target) + insideChip(relation.target, relation.source),
+            )
         }
 
-    private fun insideChip(relation: FreeRelation): List<TypedRelation> {
-        val bothLocations =
-            relation.source.type == EntityType.LOCATION && relation.target.type == EntityType.LOCATION
+    private fun insideChip(
+        child: EntityRef,
+        target: EntityRef,
+    ): List<TypedRelation> {
+        val bothLocations = child.type == EntityType.LOCATION && target.type == EntityType.LOCATION
         val parent =
             if (bothLocations) {
                 tree
-                    .path(relation.source.id)
+                    .path(child.id)
                     .dropLast(1)
                     .lastOrNull()
                     ?.ref
             } else {
                 null
             }
-        return if (parent != null && parent == relation.target) {
-            listOf(insideRelation(relation.source, parent))
+        return if (parent != null && parent == target) {
+            listOf(insideRelation(child, parent))
         } else {
             emptyList()
         }

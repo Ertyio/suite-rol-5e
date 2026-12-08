@@ -199,6 +199,6 @@ test("opening a relation from the search filters the section (spec 010 FR-011)",
   expect(url.searchParams.get("other")).toBe(ids.Elira);
   await expect(page.getByTestId("relation-row")).toHaveCount(1);
   await expect(
-    page.locator('[data-testid="relation-row"][data-title="hermano de: Elira"]'),
+    page.locator('[data-testid="relation-row"][data-title="Varo — hermano de → Elira"]'),
   ).toBeVisible();
 });

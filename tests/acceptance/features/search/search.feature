@@ -1116,7 +1116,7 @@ Característica: Búsqueda directa
     Cuando leo desde el otro extremo la relación "maestra en"
     Y busco "maestra"
     Entonces los resultados incluyen la relación "Gremio — tiene como maestra → Elira"
-    Y la relación "Gremio — tiene como maestra → Elira" de los resultados lleva las relaciones de ficha "ninguna"
+    Y la relación "Gremio — tiene como maestra → Elira" de los resultados lleva las relaciones de ficha "miembro de"
     Y los resultados no incluyen la relación "Elira — maestra en → Gremio"
 
   @spec-010 @api @FR-012 @T03
@@ -1188,7 +1188,7 @@ Característica: Búsqueda directa
     Cuando busco "miembro de Gremio"
     Entonces ninguna relación está entre los resultados
 
-  @spec-010 @ui @FR-011 @T04
+  @spec-010 @ui @FR-011 @T05
   Escenario: Abrir una relación desde la búsqueda filtra la sección
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -1202,5 +1202,5 @@ Característica: Búsqueda directa
     Y no veo el resultado "Elira" ni el resultado "Varo"
     Cuando abro el resultado "Varo — hermano de → Elira" con el teclado
     Entonces la sección está filtrada por las entidades "Varo" y "Elira"
-    Y veo la fila "hermano de: Elira"
+    Y veo la fila "Varo — hermano de → Elira"
     Y veo una sola fila

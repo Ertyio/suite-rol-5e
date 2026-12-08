@@ -14,6 +14,17 @@ const TABLE = {
   ROLE: ["rol", "tiene el rol", "es rol de", "ya tiene el rol"],
 } as const;
 
+/** The notice read from "Desde" when it is the target of the typed link (assumption of spec 010 T05). */
+const ALREADY_FROM_TARGET = {
+  MEMBER_OF: "ya tiene como miembro a",
+  FREQUENTS: "ya es frecuentada por",
+  KNOWS: "ya es conocida por",
+  OPERATES_IN: "ya tiene operando a",
+  INSIDE: "ya contiene a",
+  ATTITUDE_TOWARDS: "ya recibe la actitud de",
+  ROLE: "ya es el rol de",
+} as const;
+
 describe("typed relations texts (spec 010 section 4)", () => {
   it("keeps the readings, chip names and notice sentences of the table in es.json", () => {
     expect(Object.keys(es.relations.typed).filter((key) => key === key.toUpperCase())).toEqual([
@@ -21,23 +32,32 @@ describe("typed relations texts (spec 010 section 4)", () => {
     ]);
     for (const kind of TYPED_KINDS) {
       const [chip, source, target, already] = TABLE[kind];
-      expect(es.relations.typed[kind]).toEqual({ chip, source, target, already });
+      expect(es.relations.typed[kind]).toEqual({
+        chip,
+        source,
+        target,
+        already,
+        alreadyTarget: ALREADY_FROM_TARGET[kind],
+      });
     }
   });
 
   it("has the fixed texts of the section", () => {
     expect(es.relations.list.empty).toBe("Aún no hay relaciones");
     expect(es.relations.list.noMatch).toBe("Ninguna relación cumple el filtro");
-    expect(es.relations.typedLine).toBe("Relación de ficha:");
-    expect(es.relations.filters.typedGroup).toBe("De ficha");
+    expect(es.relations).not.toHaveProperty("typedLine");
+    expect(es.relations.filters).not.toHaveProperty("typedGroup");
     expect(es.relations.kindFilter).toEqual({
       label: "Clase",
       all: "Todas",
       free: "Libres",
       typed: "De ficha",
     });
-    expect(es.relations.editAttitude).toBe("Editar actitud");
-    expect(es.relations.remove).toBe("Quitar");
+    expect(es.relations).not.toHaveProperty("editAttitude");
+    expect(es.relations.row.edit).toBe("Editar");
+    expect(es.relations.row.remove).toBe("×");
+    expect(es.relations.attitude.value).toBe("Valor");
+    expect(es.relations.attitude.note).toBe("Nota");
     expect(es.relations.alreadyTyped).toEqual({
       sentence: "{{from}} {{already}} {{to}}",
       and: " y ",

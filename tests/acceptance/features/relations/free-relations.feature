@@ -502,8 +502,8 @@ Característica: Relaciones libres
     Entonces las filas están en este orden: "conoce a", "aliada de", "rival de"
     Y la fila "Elira — aliada de → Varo" muestra la marca "Futura"
 
-  @ui @FR-008 @T04
-  Escenario: Con el filtro de entidad cada fila se lee desde ella
+  @spec-010 @ui @FR-008 @T05
+  Escenario: Con el filtro de entidad cada fila muestra la línea completa empezando por ella
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
     Y abro la campaña "La Costa Rota"
@@ -512,12 +512,12 @@ Característica: Relaciones libres
     Y existe la relación "sirve a" de "Elira" hacia "Varo" sin inversa
     Y voy a la sección "Relaciones"
     Y filtro por la entidad "Elira"
-    Entonces veo la fila "hermana de: Varo"
-    Y veo la fila "Varo → teme a"
+    Entonces veo la fila "Elira — hermana de → Varo"
+    Y veo la fila "Varo — teme a → Elira"
     Cuando filtro por la entidad "Varo"
-    Entonces veo la fila "hermano de: Elira"
-    Y veo la fila "Elira → sirve a"
-    Y veo la fila "teme a: Elira"
+    Entonces veo la fila "Varo — hermano de → Elira"
+    Y veo la fila "Elira — sirve a → Varo"
+    Y veo la fila "Varo — teme a → Elira"
 
   @ui @FR-008 @T04
   Escenario: Los filtros dejan los textos de lista vacía
@@ -529,7 +529,7 @@ Característica: Relaciones libres
     Y filtro por la vigencia "Futura"
     Entonces veo el texto "Ninguna relación cumple el filtro"
 
-  @ui @FR-008 @T04
+  @spec-010 @ui @FR-008 @T05
   Escenario: El filtro se conserva al volver atrás
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -538,7 +538,7 @@ Característica: Relaciones libres
     Y voy a la sección "Relaciones"
     Y filtro por la entidad "Varo" y por la categoría "parentesco"
     Entonces la dirección contiene la entidad, la categoría y ningún otro filtro
-    Cuando pulso el enlace "Elira" de la fila "hermano de: Elira"
+    Cuando pulso el enlace "Elira" de la fila "Varo — hermano de → Elira"
     Y vuelvo atrás
     Entonces el filtro de entidad sigue siendo "Varo"
     Y el filtro de categoría sigue siendo "parentesco"
@@ -673,8 +673,8 @@ Característica: Relaciones libres
     Cuando escribo la categoría "Corsarios" y pulso Intro
     Entonces la categoría "Corsarios" queda añadida como chip
 
-  @ui @FR-017 @T04
-  Escenario: Escribir miembro de entre un PNJ y una organización ofrece la relación de la ficha
+  @spec-010 @ui @FR-017 @T05
+  Escenario: Escribir miembro de entre un PNJ y una organización ofrece marcar la categoría básica
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
     Y abro la campaña "La Costa Rota"
@@ -682,12 +682,14 @@ Característica: Relaciones libres
     Y voy a la sección "Relaciones"
     Y pulso "Nueva relación"
     Y elijo "Elira" en "Desde", escribo "Miembro de" en "Etiqueta" y elijo "Gremio" en "Hacia"
-    Entonces veo la sugerencia "Ya existe esta relación en las fichas: ¿añadir a Elira como miembro de Gremio?"
+    Entonces veo la sugerencia "También es una relación de ficha: ¿marcar que Elira es miembro de Gremio?"
     Cuando acepto la sugerencia
-    Entonces el diálogo se cierra y la lista sigue sin relaciones libres
+    Entonces el diálogo sigue abierto, la categoría básica "miembro de" está marcada y no se ha creado nada
+    Cuando borro la etiqueta y guardo el diálogo
+    Entonces la fila "Elira — miembro de → Gremio" es solo de ficha
     Y la organización "Gremio" tiene a "Elira" como miembro
 
-  @ui @FR-017 @T04
+  @spec-010 @ui @FR-017 @T05
   Escenario: Solo se sugiere la relación de la ficha en el sentido y entre los tipos que admite
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -702,7 +704,7 @@ Característica: Relaciones libres
     Cuando elijo "Elira" en "Desde", escribo "frecuenta" en "Etiqueta" y elijo "Puerto Gris" en "Hacia"
     Entonces veo la sugerencia de la ficha para "frecuenta"
 
-  @ui @FR-017 @T04
+  @spec-010 @ui @FR-017 @T05
   Escenario: Ignorar la sugerencia permite guardar la relación libre
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
@@ -723,11 +725,11 @@ Característica: Relaciones libres
     Y abro la ficha del PNJ "Elira" y pulso "Eliminar"
     Entonces el diálogo de eliminar muestra "2 relaciones libres"
 
-  @ui @NFR-006 @T04
+  @spec-010 @ui @NFR-006 @T05
   Escenario: La sección se maneja solo con el teclado
     Dado que abro la página de inicio
     Cuando creo la campaña "La Costa Rota" desde la lista de campañas
     Y abro la campaña "La Costa Rota"
     Y existen los PNJs "Elira" y "Varo" y la relación "hermana de" de "Elira" hacia "Varo" con la inversa "hermano de"
     Y voy a la sección "Relaciones"
-    Entonces con solo el teclado puedo filtrar, desplegar la fila, destacarla, abrir "Editar" y "×", moverme por las sugerencias del diálogo y aceptar o ignorar la sugerencia de la ficha
+    Entonces con solo el teclado puedo filtrar, desplegar la fila, destacarla, abrir "Editar" y "×", moverme por las sugerencias del diálogo, aceptar o ignorar la sugerencia de la ficha y marcar y desmarcar la categoría básica
