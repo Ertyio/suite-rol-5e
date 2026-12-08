@@ -19,7 +19,7 @@ Característica: Las imágenes de la campaña
 
   # --- Subir (FR-001, FR-004) ---
 
-  @api @FR-001 @T01 @pending
+  @api @FR-001 @T01
   Esquema del escenario: Subir una imagen PNG, JPEG o WebP
     Cuando subo el fichero "<fichero>"
     Entonces la respuesta tiene el estado 201
@@ -43,14 +43,14 @@ Característica: Las imágenes de la campaña
       | elira.jpg  | JPEG    | image/jpeg |
       | elira.webp | WEBP    | image/webp |
 
-  @api @FR-001 @T01 @pending
+  @api @FR-001 @T01
   Escenario: El formato se decide por el contenido y no por el nombre
     Cuando subo el fichero "foto.dat" que en realidad es un PNG
     Entonces la respuesta tiene el estado 201
     Y el campo "image.format" de la respuesta es "PNG"
     Y el campo "image.name" de la respuesta es "foto"
 
-  @api @FR-004 @T01 @pending
+  @api @FR-004 @T01
   Esquema del escenario: El nombre sale del fichero
     Cuando subo el fichero "<fichero>"
     Entonces la respuesta tiene el estado 201
@@ -62,13 +62,13 @@ Característica: Las imágenes de la campaña
       | mapa.final.v2.jpg   | mapa.final.v2 |
       | torre vieja  .png   | torre vieja   |
 
-  @api @FR-004 @T01 @pending
+  @api @FR-004 @T01
   Escenario: El nombre se corta a 120 caracteres
     Cuando subo un fichero PNG con un nombre de 130 caracteres sin la extensión
     Entonces la respuesta tiene el estado 201
     Y el campo "image.name" de la respuesta tiene 120 caracteres
 
-  @api @FR-004 @T01 @pending
+  @api @FR-004 @T01
   Esquema del escenario: Un fichero sin nombre útil se llama Imagen
     Cuando subo el fichero "<fichero>"
     Entonces la respuesta tiene el estado 201
@@ -80,7 +80,7 @@ Característica: Las imágenes de la campaña
       | .jpg    |
       | .webp   |
 
-  @api @FR-004 @T01 @pending
+  @api @FR-004 @T01
   Escenario: Dos imágenes pueden llamarse igual
     Cuando subo el fichero "torre.png"
     Y subo el fichero "torre.jpg"
@@ -90,7 +90,7 @@ Característica: Las imágenes de la campaña
 
   # --- Rechazos (FR-002) ---
 
-  @api @FR-002 @T01 @pending
+  @api @FR-002 @T01
   Esquema del escenario: Un fichero que no es imagen se rechaza aunque se llame .png
     Cuando subo el fichero "<fichero>" que en realidad es un PDF
     Entonces la respuesta tiene el estado 415
@@ -106,7 +106,7 @@ Característica: Las imágenes de la campaña
       | foto.jpg  |
       | foto.webp |
 
-  @api @FR-002 @T01 @pending
+  @api @FR-002 @T01
   Escenario: Una imagen de más de 10 MB se rechaza
     Cuando subo el fichero "enorme.png" de 10 MiB más un byte
     Entonces la respuesta tiene el estado 413
@@ -128,7 +128,7 @@ Característica: Las imágenes de la campaña
 
   # --- Ficheros idénticos (FR-003) ---
 
-  @api @FR-003 @T01 @pending
+  @api @FR-003 @T01
   Escenario: Subir dos veces el mismo fichero no lo duplica
     Dado que existe la imagen "elira.webp"
     Y renombro la imagen "elira" como "Retrato de Elira"
@@ -141,7 +141,7 @@ Característica: Las imágenes de la campaña
     Entonces la respuesta tiene 1 elementos
     Y la carpeta de imágenes de la campaña tiene 1 ficheros
 
-  @api @FR-003 @T01 @pending
+  @api @FR-003 @T01
   Escenario: La misma imagen en otro formato es otra imagen
     Cuando subo el fichero "elira.png"
     Y subo el fichero "elira.jpg"
@@ -174,7 +174,7 @@ Característica: Las imágenes de la campaña
 
   # --- La galería (FR-010, FR-011) ---
 
-  @api @FR-010 @FR-011 @T01 @pending
+  @api @FR-010 @FR-011 @T01
   Escenario: La galería dice quién usa cada imagen
     Dado que existe la imagen "elira.webp"
     Y que existe la imagen "boceto-taberna.png"
@@ -192,7 +192,7 @@ Característica: Las imágenes de la campaña
     Y la imagen "boceto-taberna" de la galería no es usada por nadie
     Y la imagen "elira" de la galería tiene el formato "WEBP"
 
-  @api @FR-011 @T01 @pending
+  @api @FR-011 @T01
   Escenario: La galería lista primero las imágenes más nuevas
     Dado que existe la imagen "primera.png"
     Y que existe la imagen "segunda.jpg"
@@ -234,7 +234,7 @@ Característica: Las imágenes de la campaña
 
   # --- Renombrar (FR-012) ---
 
-  @api @FR-012 @T01 @pending
+  @api @FR-012 @T01
   Escenario: Renombrar una imagen
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"
@@ -245,14 +245,14 @@ Característica: Las imágenes de la campaña
     Cuando consulto la galería de imágenes
     Entonces la imagen "Retrato de Elira" de la galería es usada, en este orden, por "Elira (PNJ)"
 
-  @api @FR-012 @T01 @pending
+  @api @FR-012 @T01
   Escenario: El nombre nuevo se recorta
     Dado que existe la imagen "elira.webp"
     Cuando renombro la imagen "elira" como "Retrato final" rodeado de espacios
     Entonces la respuesta tiene el estado 200
     Y el campo "name" de la respuesta es "Retrato final"
 
-  @api @FR-012 @T01 @pending
+  @api @FR-012 @T01
   Esquema del escenario: Un nombre vacío no se acepta
     Dado que existe la imagen "elira.webp"
     Cuando <acción>
@@ -268,7 +268,7 @@ Característica: Las imágenes de la campaña
       | renombro la imagen "elira" como ""                                  |
       | intento renombrar la imagen "elira" con un nombre de 3 espacios     |
 
-  @api @FR-012 @T01 @pending
+  @api @FR-012 @T01
   Escenario: Un nombre de más de 120 caracteres no se acepta
     Dado que existe la imagen "elira.webp"
     Cuando intento renombrar la imagen "elira" con un nombre de 121 caracteres
@@ -311,7 +311,7 @@ Característica: Las imágenes de la campaña
 
   # --- Eliminar (FR-013) ---
 
-  @api @FR-013 @T01 @pending
+  @api @FR-013 @T01
   Escenario: Eliminar una imagen sin usar
     Dado que existe la imagen "boceto-taberna.png"
     Cuando elimino la imagen "boceto-taberna"
@@ -320,7 +320,7 @@ Característica: Las imágenes de la campaña
     Entonces la respuesta es una lista vacía
     Y la carpeta de imágenes de la campaña tiene 0 ficheros
 
-  @api @FR-013 @T01 @pending
+  @api @FR-013 @T01
   Escenario: Eliminar una imagen en uso deja sin retrato a quien la usaba
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"
@@ -339,7 +339,7 @@ Característica: Las imágenes de la campaña
     Entonces la respuesta tiene el estado 404
     Y la carpeta de imágenes de la campaña tiene 0 ficheros
 
-  @api @FR-013 @T01 @pending
+  @api @FR-013 @T01
   Escenario: Eliminar una imagen no toca los retratos de otras
     Dado que existe la imagen "elira.webp"
     Y que existe la imagen "varo.png"
@@ -352,7 +352,7 @@ Característica: Las imágenes de la campaña
     Entonces en la lista, "Elira" no lleva retrato
     Y en la lista, "Varo" lleva el retrato de la imagen "varo"
 
-  @api @FR-013 @FR-015 @T01 @pending
+  @api @FR-013 @FR-015 @T01
   Escenario: Una imagen desconocida da 404
     Cuando consulto el contenido de una imagen desconocida
     Entonces la respuesta tiene el estado 404
@@ -398,7 +398,7 @@ Característica: Las imágenes de la campaña
 
   # --- Lo que una imagen no es (FR-016) y los límites de la campaña (FR-015) ---
 
-  @api @FR-016 @T01 @pending
+  @api @FR-016 @T01
   Escenario: Una imagen no aparece en la búsqueda ni en el selector de entidades
     Dado que existe la imagen "elira.png"
     Cuando busco "elira"
@@ -409,7 +409,7 @@ Característica: Las imágenes de la campaña
     Cuando consulto la entidad de la imagen "elira" por su id
     Entonces la respuesta tiene el estado 404
 
-  @api @FR-015 @T01 @pending
+  @api @FR-015 @T01
   Escenario: Una imagen no se lee por otra campaña
     Dado que existe la imagen "elira.webp"
     Y que existe la campaña "Otra Campaña"
@@ -423,7 +423,7 @@ Característica: Las imágenes de la campaña
     Y consulto el contenido de la imagen "elira"
     Entonces la respuesta tiene el estado 200
 
-  @api @FR-015 @T01 @pending
+  @api @FR-015 @T01
   Escenario: Eliminar la campaña elimina sus imágenes
     Dado que existe la imagen "elira.webp"
     Cuando elimino la campaña "La Costa Rota" confirmando "La Costa Rota"

@@ -19,7 +19,7 @@ Característica: Retratos de PNJs y PJs
 
   # --- Poner, cambiar y quitar (FR-006, FR-008, FR-009, FR-010) ---
 
-  @api @FR-006 @T01 @pending
+  @api @FR-006 @T01
   Escenario: Poner un retrato a un PNJ y a un PJ
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"
@@ -33,7 +33,7 @@ Característica: Retratos de PNJs y PJs
     Cuando consulto el PJ "Kael"
     Entonces el campo "portraitImageId" de la respuesta es la imagen "elira"
 
-  @api @FR-008 @T01 @pending
+  @api @FR-008 @T01
   Escenario: Cambiar el retrato por otra imagen
     Dado que existe la imagen "elira.webp"
     Y que existe la imagen "elira-joven.png"
@@ -47,7 +47,7 @@ Característica: Retratos de PNJs y PJs
     Entonces la imagen "elira" de la galería no es usada por nadie
     Y la imagen "elira-joven" de la galería es usada, en este orden, por "Elira (PNJ)"
 
-  @api @FR-009 @FR-010 @T01 @pending
+  @api @FR-009 @FR-010 @T01
   Escenario: Quitar el retrato de uno no lo quita del otro
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"
@@ -62,7 +62,7 @@ Característica: Retratos de PNJs y PJs
     Cuando consulto la galería de imágenes
     Entonces la imagen "elira" de la galería es usada, en este orden, por "Elira (PNJ)"
 
-  @api @FR-009 @T01 @pending
+  @api @FR-009 @T01
   Escenario: Quitar un retrato que no existe no es un error
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -71,7 +71,7 @@ Característica: Retratos de PNJs y PJs
     Cuando quito el retrato del PJ "Kael"
     Entonces la respuesta tiene el estado 204
 
-  @api @FR-009 @T01 @pending
+  @api @FR-009 @T01
   Escenario: Quitar el retrato deja la imagen en la campaña
     Dado que existe la imagen "elira.webp"
     Y que existe el PJ "Kael"
@@ -83,7 +83,7 @@ Característica: Retratos de PNJs y PJs
 
   # --- Dónde viaja el retrato (FR-005, FR-010) ---
 
-  @api @FR-005 @FR-010 @T01 @pending
+  @api @FR-005 @FR-010 @T01
   Escenario: La ficha y el listado traen el retrato
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"
@@ -107,7 +107,7 @@ Característica: Retratos de PNJs y PJs
     Entonces en la lista, "Kael" lleva el retrato de la imagen "elira"
     Y en la lista, "Mara" no lleva retrato
 
-  @api @FR-005 @FR-010 @T01 @pending
+  @api @FR-005 @FR-010 @T01
   Escenario: Los grupos de las fichas traen el retrato de PNJs y PJs
     Dado que existe la imagen "elira.webp"
     Y que existe la ubicación "Puerto Gris"
@@ -137,7 +137,7 @@ Característica: Retratos de PNJs y PJs
     Cuando consulto la entidad del elemento de tipo "PNJ" "Varo" por su id
     Entonces el campo "portraitImageId" de la respuesta no existe
 
-  @api @FR-005 @FR-010 @T01 @pending
+  @api @FR-005 @FR-010 @T01
   Escenario: Los PJs de una ubicación traen su retrato
     Dado que existe la imagen "kael.png"
     Y que existe la ubicación "Puerto Gris"
@@ -149,11 +149,11 @@ Característica: Retratos de PNJs y PJs
 
   # --- Lo que no se acepta (FR-015) ---
 
-  @api @FR-015 @T01 @pending
+  @api @FR-015 @T01
   Escenario: Una imagen de otra campaña no se puede usar
     Dado que existe la campaña "Otra Campaña"
     Y que existe la imagen "intrusa.png"
-    Y que paso a la campaña "La Costa Rota"
+    Y paso a la campaña "La Costa Rota"
     Y que existe el PNJ "Elira"
     Cuando pongo la imagen "intrusa" de la campaña "Otra Campaña" como retrato del PNJ "Elira"
     Entonces la respuesta tiene el estado 404
@@ -161,7 +161,7 @@ Característica: Retratos de PNJs y PJs
     Cuando consulto el PNJ "Elira"
     Entonces el campo "portraitImageId" de la respuesta no existe
 
-  @api @FR-015 @T01 @pending
+  @api @FR-015 @T01
   Escenario: Una imagen desconocida o una entidad desconocida dan 404
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"
@@ -175,7 +175,7 @@ Característica: Retratos de PNJs y PJs
     Cuando quito el retrato de un PNJ desconocido
     Entonces la respuesta tiene el estado 404
 
-  @api @FR-006 @T01 @pending
+  @api @FR-006 @T01
   Escenario: Un identificador de imagen mal formado no se acepta
     Dado que existe el PNJ "Elira"
     Cuando pongo el identificador "no-es-un-uuid" como retrato del PNJ "Elira"
@@ -184,7 +184,7 @@ Característica: Retratos de PNJs y PJs
 
   # --- Ciclo de vida (FR-014) ---
 
-  @api @FR-014 @T01 @pending
+  @api @FR-014 @T01
   Escenario: Borrar un PNJ no borra su retrato de la galería
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"
@@ -196,7 +196,7 @@ Característica: Retratos de PNJs y PJs
     Y la imagen "elira" de la galería no es usada por nadie
     Y la carpeta de imágenes de la campaña tiene 1 ficheros
 
-  @api @FR-014 @T01 @pending
+  @api @FR-014 @T01
   Escenario: Borrar un PJ no borra su retrato de la galería
     Dado que existe la imagen "kael.png"
     Y que existe el PJ "Kael"
