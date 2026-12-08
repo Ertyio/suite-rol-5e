@@ -256,8 +256,11 @@ what exists only in the interface, plus the walkthrough's cases.
 
 ## 9. Open questions
 
-- [ ] The owner reviews the DM walkthrough (§1), then the FRs, and confirms or strikes the **New** assumptions of §8.
+- [x] The owner reviewed the DM walkthrough (§1) and confirmed the **New** assumptions of §8 as written (2026-12-08).
+  Asked about a pair with a typed "miembro de" and a free relation: kept as written (the sheet's "Relaciones" group
+  shows the free part only, without typed chips; R09-A, N01-A).
 
 ## 10. Changelog
 
 - 2026-12-08 — created (draft) from docs 34, 39 and the owner's answers to doc 41 (N01-A … N05-A)
+- 2026-12-08 — the owner reviewed the DM walkthrough and confirmed the **New** assumptions of §8; no change
