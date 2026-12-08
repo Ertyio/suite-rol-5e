@@ -108,6 +108,7 @@
 | Modo presentación | `PresentationMode` | Muestra un mapa o retrato limpio, sin secretos, a pantalla completa para la mesa. |
 | Imagen de campaña | `CampaignImage` | Imagen subida a una campaña y reutilizable entre sus entidades. |
 | Retrato | `Portrait` | Imagen de campaña que identifica a un PNJ o PJ en su ficha, en los listados y en los grupos; varias entidades pueden compartirla. |
+| Paquete de campaña | `CampaignPackage` | Fichero `.zip` en el formato de exportación (versión 1): la campaña completa en Markdown con sus imágenes; se importa como campaña nueva. |
 | Asset | `Asset` | Recurso de la futura biblioteca global (imagen, mapa, música, efecto). Fuera del MVP. |
 | Capa | `MapLayer` | Nivel de un mapa del futuro constructor de mazmorras (F21). Fuera del MVP. |
 

@@ -1,12 +1,12 @@
 ---
 id: "013"
 slug: portability
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-022, US-023]
 adrs: [ADR-0002, ADR-0004, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0015, ADR-0016]
 branch: spec/013-portability
 owner_session: m1a-012-3
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-08) # human approval is required before status: approved
 ---
 
 # Spec 013 — Portability: export a whole campaign to Markdown and import it back
@@ -157,7 +157,7 @@ criterion as `@api`; `@ui` only for what exists only in the interface, plus the 
 
 ## 7. Domain terms
 
-- **New term, added to the glossary on approval:** "Paquete de campaña" (`CampaignPackage`) — fichero `.zip` en el
+- **New term, added to the glossary on approval (done):** "Paquete de campaña" (`CampaignPackage`) — fichero `.zip` en el
   formato de exportación (versión 1): la campaña completa en Markdown con sus imágenes; se importa como campaña nueva.
 
 ## 8. Agent-introduced assumptions
@@ -197,3 +197,4 @@ criterion as `@api`; `@ui` only for what exists only in the interface, plus the 
 
 - 2026-12-08 — created (draft) from US-022, US-023, doc 45 (P01-P10) and doc 46 (Q1-Q3, ids kept)
 - 2026-12-08 — the owner reviewed the DM walkthrough and confirmed the **New** assumptions of §8; no change
+- 2026-12-08 — approved by the owner; glossary entry "Paquete de campaña" added (§7)
