@@ -7,7 +7,7 @@
 ## Owner's decisions → requirements
 
 Doc 45 was answered on 2026-12-08 with AskUserQuestion (the quoted text is the option the owner picked); doc 46 in
-chat, the same day.
+chat, the same day; G01-G03 (gaps found while writing the plan) with AskUserQuestion, the same day.
 
 | Source and answer (quoted) | FR(s) |
 |----------------------------|-------|
@@ -25,8 +25,11 @@ chat, the same day.
 | Doc 46, Q2 and follow-up: "La exportación parcial pasa a ser un hito concreto"; "Tanto la importación parcial como los grupos son deseables, pero creo que son funcionalidad Should, así que lo posponemos decidir hasta el M3" | §3 Out of scope; FR-003 (`alcance`), FR-019 |
 | Doc 46, Q3 and follow-up: "varias pestañas o ventanas del navegador"; "agrúpalo con la revisión del final de M1a" | §3 Out of scope |
 | Doc 46 follow-up: "En cuanto a conservar los IDs, estoy de acuerdo." | FR-014, FR-022 |
+| G01 (plan, 2026-12-08, AskUserQuestion): "Carpeta clases/ (Recommended)" — "One file per class (clases/Herrero.md) like the other entities, with '## Conocimiento común'. Mentions and PC copies link to it. Campaña.md keeps the classes in its index instead of its header." | FR-002, FR-003, FR-005, FR-007, FR-010 |
+| G02 (plan, 2026-12-08): "Se conserva (Recommended)" — "Written in the PC's file with the source's name at copy time and its id, without a path; imported as it is, without a warning, so the round trip (FR-022) holds." | FR-010 |
+| G03 (plan, 2026-12-08): "Aviso, se une (Recommended)" — "Warning 'imagenes/b.png es igual que imagenes/a.png; se importa una vez'. The image is imported once and portraits pointing to either use it." | FR-019 |
 
-No two answers clash. P05 (links once, in the source's header) and P03 ("al importar manda el id") fit Q1's references
+G01 replaces the part of P02 that put the classes in `Campaña.md`: the owner chose it knowing that (the option said so). No other answers clash. P05 (links once, in the source's header) and P03 ("al importar manda el id") fit Q1's references
 by path: export writes paths, which are readable and resolve to the target file's id (FR-007, FR-018). P07's "referencia
 a algo ausente → aviso" also covers doc 46's partial packages.
 
