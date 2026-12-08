@@ -460,6 +460,24 @@ class CompositionTest {
     }
 
     @Test
+    fun `a rolled back campaign transaction keeps the rebuilt relation index`() {
+        val dataDir = Files.createTempDirectory("suite-composition-rollback-test")
+        try {
+            val (campaign, file) = oldCampaign(dataDir)
+            makeLikeSpec009(file)
+
+            Composition(dataDir).use { composition ->
+                assertFailsWith<IllegalStateException> {
+                    composition.inCampaignTransaction(campaign) { error("rolled back") }
+                }
+                assertEquals(1, composition.relations(campaign, "hermana").size)
+            }
+        } finally {
+            dataDir.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
     fun `an empty campaign and a built index are not rebuilt`() {
         val dataDir = Files.createTempDirectory("suite-composition-norebuild-test")
         try {

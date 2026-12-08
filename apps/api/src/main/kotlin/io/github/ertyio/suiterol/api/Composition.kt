@@ -296,7 +296,10 @@ class Composition(
     ): T {
         catalog.find(campaignId) ?: throw CampaignNotFound(campaignId)
         return databases.withCampaign(campaignId) { connection ->
-            SqliteTransactionRunner(connection.database).inTransaction { block(wiringOf(connection)) }
+            // The relation index check commits before the outer transaction: a rollback of [block] must not undo a
+            // rebuild that `checkedFor` already remembers (review F7).
+            val wiring = wiringOf(connection)
+            SqliteTransactionRunner(connection.database).inTransaction { block(wiring) }
         }
     }
 

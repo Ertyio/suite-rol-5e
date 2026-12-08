@@ -1,6 +1,6 @@
 ---
 spec: "010"
-status: in-progress     # draft | approved | in-progress | done
+status: done            # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 010 Relations section
@@ -162,6 +162,6 @@ status: in-progress     # draft | approved | in-progress | done
   - `apps/api/src/`, `features/search/src/`, `features/links/src/`
   - `adapters/persistence-sqlite/src/main/kotlin/`, `adapters/persistence-sqlite/src/test/`, `adapters/persistence-sqlite/src/main/sqldelight/**/{search,relationIndex}.sq`
 - **Done when:**
-  - [ ] `scripts/test.sh features/search`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0
-  - [ ] The report lists every rewritten test (old → new) and the local medians of the performance test
-- **Status:** in-progress
+  - [x] `scripts/test.sh features/search`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0
+  - [x] The report lists every rewritten test (old → new) and the local medians of the performance test
+- **Status:** done

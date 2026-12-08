@@ -73,3 +73,34 @@ date: 2026-12-08
 
 - F1, F2: task T06.
 - F3, F4, F5, F6: fixed by the orchestrator.
+
+## Re-review after T06 (cp/010-relations-section/build-done..648f1a8)
+
+> Reviewer agent, read-only; saved by the orchestrator. **Verdict: approved.** F1 and F2 are fixed.
+
+- F2: the first use of each connection checks the data (`wiringOf`, `RelationIndexing.buildIfMissing`); `checkedFor`
+  is set only after success; every path (open, details, switch, restart, failed rebuild) builds the index on the next
+  use; one `SELECT EXISTS` per connection; `wiringOf` runs under the `withCampaign` lock.
+- F1: the rebuild removes the `relations` field in the same transaction; spec 009 wrote it only with a free relation,
+  so every campaign that has it also rebuilds.
+- Tests: each new test fails without its behaviour; the deleted `Migration8Test` test covered the removed
+  `migratedFrom`; the `SearchEntitiesTest` rewrite was required by FR-011.
+
+| # | Severity | File:line | Finding | Suggested fix |
+|---|----------|-----------|---------|---------------|
+| F7 | minor | `apps/api/src/main/kotlin/io/github/ertyio/suiterol/api/Composition.kt:299` | In `inCampaignTransaction` the rebuild joins the outer transaction while `checkedFor` is set before `block`: a rollback empties the index for good (test-only path) | Check before the outer transaction |
+| F8 | minor | `Composition.kt:283-285` | A rebuild that keeps failing makes every request of the campaign fail; the owner never decided it | Ask the owner |
+| F9 | minor | `CompositionTest.kt:470`; `SearchEntitiesTest.kt:364` | The empty-campaign half of the "not rebuilt" test also passes with a rebuild; the `SearchEntitiesTest` rewrite exercises the fake store (the real removal is in `SqliteSearchIndexStoreTest`) | Optional |
+
+Reviewer's assumptions: spec 010 builds before T06 exist only in development, so their campaigns need no old-field
+cleanup; `inCampaignTransaction` is test-only; spec 009 removed the field with an entity's last free relation
+(inferred).
+
+### Resolution (orchestrator)
+
+- F1, F2: fixed by T06 (a7d0216, merged in 648f1a8); fast, `acceptance` and `e2e` exit 0 after the merge.
+- F7: fixed by the orchestrator: the check runs before the outer transaction; new test "a rolled back campaign
+  transaction keeps the rebuilt relation index" fails without the fix (1 of 16) and passes with it; `apps/api` and
+  fast exit 0.
+- F8: owner (2026-12-08): keep failing; the request returns an error and the next one retries. No change.
+- F9: accepted as is: the built-index half and `SqliteSearchIndexStoreTest` cover the behaviour.
