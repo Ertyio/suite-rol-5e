@@ -12,6 +12,7 @@ import kotlin.uuid.Uuid
  * [PcRepository] over the `player_character` table of a campaign database (plan 005 section 3).
  * Writes join the transaction opened by the use case; instants are epoch millis.
  */
+@Suppress("TooManyFunctions")
 class SqlitePcRepository(
     database: SuiteDatabase,
 ) : PcRepository {
@@ -62,6 +63,20 @@ class SqlitePcRepository(
 
     override fun all(): List<PlayerCharacter> = withRoles(queries.selectAll(::row).executeAsList())
 
+    override fun setPortrait(
+        id: Uuid,
+        imageId: Uuid?,
+    ) {
+        queries.setPortrait(imageId?.toString(), id.toString())
+    }
+
+    override fun clearPortrait(imageId: Uuid) {
+        queries.clearPortrait(imageId.toString())
+    }
+
+    // The roles are not read: the portraits of the gallery need only the name and the portrait.
+    override fun withPortrait(): List<PlayerCharacter> = queries.selectWithPortrait(::row).executeAsList()
+
     override fun allRoles(): List<String> = queries.distinctRoles().executeAsList()
 
     // Foreign keys are not enforced in this app, so the roles are removed here, as the NPC repository does.
@@ -101,6 +116,7 @@ private fun row(
     active: Long,
     createdAt: Long,
     updatedAt: Long,
+    portraitImageId: String?,
 ) = PlayerCharacter(
     id = Uuid.parse(id),
     name = name,
@@ -111,4 +127,5 @@ private fun row(
     active = active != 0L,
     createdAt = Instant.fromEpochMilliseconds(createdAt),
     updatedAt = Instant.fromEpochMilliseconds(updatedAt),
+    portraitImageId = portraitImageId?.let { Uuid.parse(it) },
 )

@@ -1,0 +1,18 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Schema changes of spec 012 (plan 012 section 3): the images of a campaign and the portrait of NPCs and PCs. The
+-- files live in `<campaign folder>/images/<id>.<ext>`. 1.sqm-8.sqm stay untouched.
+CREATE TABLE image (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    format TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    content_hash TEXT NOT NULL UNIQUE,
+    uploaded_at INTEGER NOT NULL
+);
+CREATE INDEX image_uploaded_at ON image(uploaded_at);
+
+-- No foreign key to image: the use cases keep the portrait of an NPC or a PC consistent through ports (ADR-0002).
+ALTER TABLE npc ADD COLUMN portrait_image_id TEXT;
+ALTER TABLE player_character ADD COLUMN portrait_image_id TEXT;
+CREATE INDEX npc_portrait_image_id ON npc(portrait_image_id);
+CREATE INDEX player_character_portrait_image_id ON player_character(portrait_image_id);

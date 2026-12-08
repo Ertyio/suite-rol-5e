@@ -23,6 +23,8 @@ class PcUseCases(
     val roleSuggestions: SuggestPcRoles,
     val delete: DeletePc,
     val deletionImpact: PcDeletionImpact,
+    val setPortrait: SetPcPortrait,
+    val removePortrait: RemovePcPortrait,
 )
 
 /** Values of a new PC; text values are validated and trimmed by [CreatePc]. */
@@ -260,3 +262,39 @@ class SuggestPcRoles(
 
 /** The suggestion limit of roles (plan 004 section 2.6). */
 const val MAX_SUGGESTIONS = 20
+
+/**
+ * Spec 012 FR-006, FR-008: sets or replaces the portrait of a PC with an image of the campaign. It does not change
+ * `updatedAt` and does not reindex: the portrait is no text of the PC.
+ */
+class SetPcPortrait(
+    private val repository: PcRepository,
+    private val images: PortraitImages,
+    private val transactions: TransactionRunner,
+) {
+    /** Throws [PcNotFound] or [PortraitImageNotFound]; nothing changes then. */
+    operator fun invoke(
+        id: Uuid,
+        imageId: Uuid,
+    ) {
+        transactions.inTransaction {
+            repository.requirePc(id)
+            if (!images.exists(imageId)) throw PortraitImageNotFound(imageId)
+            repository.setPortrait(id, imageId)
+        }
+    }
+}
+
+/** Spec 012 FR-009: removes the portrait of a PC; a PC without one is not an error. */
+class RemovePcPortrait(
+    private val repository: PcRepository,
+    private val transactions: TransactionRunner,
+) {
+    /** Throws [PcNotFound]. */
+    operator fun invoke(id: Uuid) {
+        transactions.inTransaction {
+            repository.requirePc(id)
+            repository.setPortrait(id, null)
+        }
+    }
+}

@@ -50,6 +50,8 @@ data class MentionSourceDto(
     val draft: Boolean,
     /** Information items only: a belief that may be false. False for every other type. */
     val rumor: Boolean,
+    /** The image of the portrait of an NPC or a PC; absent when there is none or the entity is of another type. */
+    val portraitImageId: String? = null,
 )
 
 /** A long text that mentions an entity. */
@@ -63,14 +65,24 @@ data class MentionedInDto(
 )
 
 private fun EntitySummary.toMentionSourceDto() =
-    MentionSourceDto(ref.type.name, ref.id.toString(), name, disambiguator, draft, rumor)
+    MentionSourceDto(
+        ref.type.name,
+        ref.id.toString(),
+        name,
+        disambiguator,
+        draft,
+        rumor,
+        portraitImageId?.toString(),
+    )
 
 private fun MentionedInEntry.toDto() =
     MentionedInDto(source.toMentionSourceDto(), field.stored, source.updatedAt?.toString())
 
-internal fun EntitySummary.toEntityRefDto() = EntityRefDto(ref.id.toString(), name, disambiguator)
+internal fun EntitySummary.toEntityRefDto() =
+    EntityRefDto(ref.id.toString(), name, disambiguator, portraitImageId?.toString())
 
-private fun EntitySummary.toNpcRefDto() = NpcRefDto(ref.id.toString(), name, disambiguator)
+private fun EntitySummary.toNpcRefDto() =
+    NpcRefDto(ref.id.toString(), name, disambiguator, portraitImageId = portraitImageId?.toString())
 
 private fun List<EntitySummary>.toLocationRefs() = map { it.toEntityRefDto() }
 

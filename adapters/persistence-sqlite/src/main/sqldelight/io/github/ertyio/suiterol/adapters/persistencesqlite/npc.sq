@@ -35,3 +35,12 @@ SELECT DISTINCT role FROM npc_role;
 
 deleteNpc:
 DELETE FROM npc WHERE id = ?;
+
+setPortrait:
+UPDATE npc SET portrait_image_id = ? WHERE id = ?;
+
+clearPortrait:
+UPDATE npc SET portrait_image_id = NULL WHERE portrait_image_id = ?;
+
+selectWithPortrait:
+SELECT * FROM npc WHERE portrait_image_id IS NOT NULL;

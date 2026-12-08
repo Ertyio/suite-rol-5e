@@ -107,6 +107,7 @@
 | Chincheta | `MapPin` | Punto de un mapa que abre una ubicación, otro mapa o una escena. |
 | Modo presentación | `PresentationMode` | Muestra un mapa o retrato limpio, sin secretos, a pantalla completa para la mesa. |
 | Imagen de campaña | `CampaignImage` | Imagen subida a una campaña y reutilizable entre sus entidades. |
+| Retrato | `Portrait` | Imagen de campaña que identifica a un PNJ o PJ en su ficha, en los listados y en los grupos; varias entidades pueden compartirla. |
 | Asset | `Asset` | Recurso de la futura biblioteca global (imagen, mapa, música, efecto). Fuera del MVP. |
 | Capa | `MapLayer` | Nivel de un mapa del futuro constructor de mazmorras (F21). Fuera del MVP. |
 

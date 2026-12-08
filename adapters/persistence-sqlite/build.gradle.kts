@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":features:information"))
     implementation(project(":features:character-classes"))
     implementation(project(":features:knowledge"))
+    implementation(project(":features:images"))
     api(libs.sqldelight.sqlite.driver)
     implementation(libs.sqlite.jdbc)
 }

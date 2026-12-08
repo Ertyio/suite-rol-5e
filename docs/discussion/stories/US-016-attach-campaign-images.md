@@ -1,14 +1,14 @@
 ---
 id: US-016
 title: poner imágenes a mis PNJs y PJs y reutilizarlas
-status: ready            # draft | ready | in-spec | done | discarded
+status: done             # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F08]
 milestone: M1a
-spec: null
+spec: "012"
 features: []
 created: 2026-12-02
 ---

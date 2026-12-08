@@ -95,4 +95,32 @@ class SqlitePcRepositoryTest {
                     .executeAsList()
             assertEquals(listOf(mira.id.toString()), rows.map { it.pc_id })
         }
+
+    @Test
+    fun `sets, changes and removes a portrait, and the general update keeps it`() =
+        withRepository { repository ->
+            val kael = pc("Kael").also(repository::insert)
+            val portrait = Uuid.generateV7()
+            repository.setPortrait(kael.id, portrait)
+            assertEquals(kael.copy(portraitImageId = portrait), repository.find(kael.id))
+            repository.update(kael.copy(name = "Kaël", portraitImageId = null))
+            assertEquals(portrait, repository.find(kael.id)?.portraitImageId)
+            repository.setPortrait(kael.id, null)
+            assertNull(repository.find(kael.id)?.portraitImageId)
+        }
+
+    @Test
+    fun `lists the PCs with a portrait and clears one image from all of them`() =
+        withRepository { repository ->
+            val shared = Uuid.generateV7()
+            val kael = pc("Kael").also(repository::insert)
+            val lyra = pc("Lyra", active = false).also(repository::insert)
+            val mira = pc("Mira").also(repository::insert)
+            repository.setPortrait(kael.id, shared)
+            repository.setPortrait(lyra.id, shared)
+            assertEquals(setOf(kael.id, lyra.id), repository.withPortrait().map { it.id }.toSet())
+            repository.clearPortrait(shared)
+            assertEquals(emptyList(), repository.withPortrait())
+            assertNull(repository.find(mira.id)?.portraitImageId)
+        }
 }

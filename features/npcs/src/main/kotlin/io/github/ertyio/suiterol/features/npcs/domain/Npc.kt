@@ -3,6 +3,7 @@ package io.github.ertyio.suiterol.features.npcs.domain
 
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.SearchField
@@ -25,9 +26,21 @@ data class Npc(
     val narrativeStatus: NarrativeStatus? = null,
     /** The secret part, stored apart from the description (FR-017). */
     val secret: String? = null,
+    /** The image of the NPC's portrait, if any (spec 012); the general update never changes it. */
+    val portraitImageId: Uuid? = null,
 ) {
     /** The reference shown in lists and in `duplicate-name` problems (FR-014). */
-    fun toRef(): NpcRef = NpcRef(id, name, disambiguator, partyStance, narrativeStatus)
+    fun toRef(): NpcRef = NpcRef(id, name, disambiguator, partyStance, narrativeStatus, portraitImageId)
+
+    /** What lists and the rows of sheet groups show about the NPC, with its portrait (spec 012 FR-005). */
+    fun toSummary(): EntitySummary =
+        EntitySummary(
+            EntityRef(EntityType.NPC, id),
+            name,
+            disambiguator,
+            updatedAt = updatedAt,
+            portraitImageId = portraitImageId,
+        )
 
     /** The search document: the texts of the sheet, its locations and organizations and the secret part. */
     fun toSearchDocument(
@@ -60,6 +73,7 @@ data class NpcRef(
     val disambiguator: String?,
     val partyStance: PartyStance? = null,
     val narrativeStatus: NarrativeStatus? = null,
+    val portraitImageId: Uuid? = null,
 )
 
 /** The party stance of an NPC (FR-007): Desconocido, Aliado, Acompañante, Ex-acompañante, Enemigo. */

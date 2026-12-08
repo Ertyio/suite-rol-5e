@@ -7,6 +7,7 @@ import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import { EntitySelect, refLabel } from "../../components/EntitySelect";
 import { InactiveMark } from "../../components/InactiveMark";
+import { Portrait } from "../../components/Portrait";
 import { SheetGroup } from "../../components/SheetGroup";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 
@@ -102,6 +103,7 @@ export function OrgMembers({ campaignId, organizationId }: Props) {
       }
       items={(data ?? []).map(({ linkId, member }) => (
         <Group gap="xs" wrap="nowrap" key={linkId}>
+          <Portrait campaignId={campaignId} imageId={member.portraitImageId} size={20} />
           {member.type === "PC" ? (
             <Link
               to="/campaigns/$campaignId/player-characters/{-$pcId}"

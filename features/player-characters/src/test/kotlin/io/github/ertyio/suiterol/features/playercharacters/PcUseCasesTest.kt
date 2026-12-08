@@ -66,6 +66,19 @@ private class FakeRepository : PcRepository {
     }
 
     override fun count(): Int = rows.size
+
+    override fun setPortrait(
+        id: Uuid,
+        imageId: Uuid?,
+    ) {
+        rows[id] = rows.getValue(id).copy(portraitImageId = imageId)
+    }
+
+    override fun clearPortrait(imageId: Uuid) {
+        rows.replaceAll { _, pc -> if (pc.portraitImageId == imageId) pc.copy(portraitImageId = null) else pc }
+    }
+
+    override fun withPortrait(): List<PlayerCharacter> = rows.values.filter { it.portraitImageId != null }
 }
 
 private class RecordingIndexer : PcSearchIndexer {

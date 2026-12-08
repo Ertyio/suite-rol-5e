@@ -23,6 +23,7 @@ import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { EntitySelect, refLabel } from "../../components/EntitySelect";
 import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
+import { RowPortrait } from "../../components/Portrait";
 import { SheetGroup } from "../../components/SheetGroup";
 import { InformationMarks } from "../../components/InformationMarks";
 import { RichTextEditor } from "../../components/RichTextEditor";
@@ -301,6 +302,11 @@ function InformationForm({
                 <Badge size="sm" variant="light">
                   {t(`entitySelect.types.${entity.type}`)}
                 </Badge>
+                <RowPortrait
+                  campaignId={campaignId}
+                  type={entity.type}
+                  imageId={entity.portraitImageId}
+                />
                 <EntityLink campaignId={campaignId} entity={entity} />
                 <ActionIcon
                   variant="subtle"

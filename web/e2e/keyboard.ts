@@ -42,3 +42,18 @@ export async function pickWithKeys(
   await expect(listbox).toHaveCount(0);
   if (keepsValue) await expect(box).toHaveValue(new RegExp(text));
 }
+
+/**
+ * Moves the focus to `target` with Tab presses only (Shift+Tab if it lies before the focus), checking after each press;
+ * bounded, so an unreachable control fails the test.
+ */
+export async function tabTo(page: Page, target: Locator, max = 80) {
+  const focused = () => target.evaluate((node) => node === document.activeElement);
+  for (const key of ["Tab", "Shift+Tab"]) {
+    for (let i = 0; i < max; i++) {
+      if (await focused()) return expect(target).toBeFocused();
+      await page.keyboard.press(key);
+    }
+  }
+  await expect(target).toBeFocused();
+}

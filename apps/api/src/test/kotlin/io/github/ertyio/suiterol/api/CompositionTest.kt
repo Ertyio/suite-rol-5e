@@ -374,9 +374,22 @@ class CompositionTest {
             id to dataDir.resolve("campaigns").resolve(id.toString()).resolve("campaign.db")
         }
 
-    /** What a campaign of 7.sqm looks like: user_version 8 and no relation tables. */
+    /**
+     * What a campaign of 7.sqm looks like: user_version 8, no relation tables and (spec 012, 9.sqm) no images and no
+     * portrait columns, so that opening it runs 8.sqm and 9.sqm again.
+     */
     private fun makeLikeSpec009(file: Path) =
-        sql(file, "PRAGMA user_version = 8", "DROP TABLE relation_search", "DROP TABLE relation_document")
+        sql(
+            file,
+            "PRAGMA user_version = 8",
+            "DROP TABLE relation_search",
+            "DROP TABLE relation_document",
+            "DROP TABLE image",
+            "DROP INDEX npc_portrait_image_id",
+            "DROP INDEX player_character_portrait_image_id",
+            "ALTER TABLE npc DROP COLUMN portrait_image_id",
+            "ALTER TABLE player_character DROP COLUMN portrait_image_id",
+        )
 
     @Test
     fun `a campaign migrated from before the relation index finds its relations, and the rebuild runs once`() {

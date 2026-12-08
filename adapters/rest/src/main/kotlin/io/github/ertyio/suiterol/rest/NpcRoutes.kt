@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.rest
 import io.github.ertyio.suiterol.features.npcs.application.DuplicateNpcName
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
 import io.github.ertyio.suiterol.features.npcs.application.NpcNotFound
+import io.github.ertyio.suiterol.features.npcs.application.PortraitImageNotFound
 import io.github.ertyio.suiterol.features.npcs.domain.NarrativeStatus
 import io.github.ertyio.suiterol.features.npcs.domain.Npc
 import io.github.ertyio.suiterol.features.npcs.domain.NpcRef
@@ -14,9 +15,11 @@ import io.ktor.server.plugins.statuspages.StatusPagesConfig
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
+import io.ktor.server.routing.put
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -35,6 +38,8 @@ data class NpcRefDto(
     val partyStance: String? = null,
     /** `ALIVE`, `WOUNDED`, `MISSING` or `DEAD`; absent when not set. */
     val narrativeStatus: String? = null,
+    /** The image of the portrait; absent when there is none (spec 012). */
+    val portraitImageId: String? = null,
 )
 
 /** An NPC with its whole sheet. */
@@ -53,6 +58,8 @@ data class NpcDto(
     val narrativeStatus: String? = null,
     /** The secret part, stored apart from the description; at most 10,000 characters. */
     val secret: String? = null,
+    /** The image of the portrait; absent when there is none (spec 012). */
+    val portraitImageId: String? = null,
 )
 
 /** Body of `POST /api/campaigns/{campaignId}/npcs`. */
@@ -70,7 +77,8 @@ data class CreateNpcRequest(
     val roles: List<String>? = null,
 )
 
-internal fun NpcRef.toDto() = NpcRefDto(id.toString(), name, disambiguator, partyStance?.name, narrativeStatus?.name)
+internal fun NpcRef.toDto() =
+    NpcRefDto(id.toString(), name, disambiguator, partyStance?.name, narrativeStatus?.name, portraitImageId?.toString())
 
 internal fun Npc.toDto() =
     NpcDto(
@@ -83,6 +91,7 @@ internal fun Npc.toDto() =
         partyStance?.name,
         narrativeStatus?.name,
         secret,
+        portraitImageId?.toString(),
     )
 
 internal suspend inline fun <reified T : Any> ApplicationCall.receiveNpcBody(): T =
@@ -100,6 +109,9 @@ internal fun ApplicationCall.npcIdOrNotFound(): Uuid =
 /** Maps the errors of the NPCs to problems (FR-009, FR-013); called by [installProblemDetails]. */
 internal fun StatusPagesConfig.npcProblems() {
     exception<NpcNotFound> { call, _ ->
+        call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
+    }
+    exception<PortraitImageNotFound> { call, _ ->
         call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
     }
     exception<DuplicateNpcName> { call, cause ->
@@ -214,5 +226,42 @@ fun Route.npcRoutes(gateway: CampaignGateway) {
         val id = call.campaignIdOrNotFound()
         val prefix = call.request.queryParameters["prefix"].orEmpty()
         call.respond(gateway.inCampaign(id) { it.npcs.roleSuggestions(prefix) })
+    }
+
+    /*
+     * Set or replace the portrait of an NPC with an image of the campaign. It changes neither the NPC's last change
+     * nor its search document.
+     *
+     * Tag: NPCs
+     *
+     * Responses:
+     *  - 204 The image is the NPC's portrait.
+     *  - 400 application/problem+json [ValidationProblem] `validation-failed`: the body has no valid `imageId`.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign, NPC or image of the campaign.
+     */
+    put("/api/campaigns/{campaignId}/npcs/{npcId}/portrait") {
+        val id = call.campaignIdOrNotFound()
+        val npcId = call.npcIdOrNotFound()
+        val body = call.receiveNpcBody<PortraitRequest>()
+        val imageId = body.imageId?.asBodyId() ?: throw MalformedBody()
+        gateway.inCampaign(id) { it.npcs.setPortrait(npcId, imageId) }
+        call.respond(HttpStatusCode.NoContent)
+    }
+
+    /*
+     * Remove the portrait of an NPC; the image stays in the campaign. Removing one the NPC does not have changes
+     * nothing.
+     *
+     * Tag: NPCs
+     *
+     * Responses:
+     *  - 204 The NPC has no portrait.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or NPC.
+     */
+    delete("/api/campaigns/{campaignId}/npcs/{npcId}/portrait") {
+        val id = call.campaignIdOrNotFound()
+        val npcId = call.npcIdOrNotFound()
+        gateway.inCampaign(id) { it.npcs.removePortrait(npcId) }
+        call.respond(HttpStatusCode.NoContent)
     }
 }

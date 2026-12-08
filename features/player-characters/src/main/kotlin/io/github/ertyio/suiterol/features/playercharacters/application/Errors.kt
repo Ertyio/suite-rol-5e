@@ -17,3 +17,8 @@ class PcNotFound(
 class DuplicatePcName(
     val matches: List<PcRef>,
 ) : PcError("A player character with the same name already exists")
+
+/** Spec 012 FR-015: the image chosen as a portrait does not exist in the campaign. */
+class PortraitImageNotFound(
+    val imageId: Uuid,
+) : PcError("Image $imageId not found")
