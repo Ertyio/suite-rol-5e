@@ -299,6 +299,8 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
 | FR-003 (2026-12-08) the whole line in every row, from the filtered entity | `@ui` "Con el filtro la línea completa empieza por la entidad filtrada"; the spec 009 `@ui` scenarios that check "hermana de: Varo" | T05 | `tests/acceptance/features/relations/relations-section.feature`, `tests/acceptance/features/relations/free-relations.feature` | "Varo — hermano de → Elira" from Varo |
 | FR-007 (2026-12-08) basic categories in "Categorías"; label optional with one; attitude value and note in the dialog; unmarking deletes after confirming | `@ui` "Marcar una categoría básica crea la relación de ficha junto a la libre"; `@ui` "Una categoría básica sin etiqueta crea solo la relación de ficha"; `@ui` "Marcar actitud hacia pide su valor en el diálogo"; `@ui` "Desmarcar una categoría básica quita la relación de ficha" | T05 | `tests/acceptance/features/relations/relations-section.feature` | "Valor", "Nota"; "Elira — es maestra del → Gremio" with "miembro de" |
 | FR-008 (2026-12-08) "Editar" and "×" on every row | `@ui` "Editar una fila solo de ficha y darle etiqueta"; journey | T05 | `tests/acceptance/features/relations/relations-section.feature`, `tests/acceptance/features/journeys/relations-section.feature` | — |
+| FR-003 (2026-12-08) a typed link is a chip on the free rows of its pair in either direction; after "Leer desde el otro extremo" it stays | "Sin relación libre, la de ficha tiene su fila" and the search scenarios that checked the stored direction, adapted by T05 | T05 | `tests/acceptance/features/relations/relations-section.feature`, `tests/acceptance/features/search/search.feature` | "Gremio — tiene como maestra → Elira" with "tiene como miembro" |
+| FR-004 (2026-12-08) the category filter follows "Clase" | `@ui` "El filtro de clase se conserva al volver atrás" (extended by T05) | T05 | `tests/acceptance/features/relations/relations-section.feature` | — |
 | FR-009 (2026-12-08) existing typed links show marked | `@ui` "Dos extremos con relación de ficha lo avisan" | T05 | `tests/acceptance/features/relations/relations-section.feature` | — |
 
 ## 9. Agent-introduced assumptions
@@ -347,5 +349,10 @@ T01 runs `scripts/test.sh e2e`, because it changes persistence.
     when one is marked and the attitude's value and note in the dialog; the "Relación de ficha:" buttons,
     `AttitudeDialog` as a separate flow and the row actions "Editar actitud" and "Quitar" go away; every row has
     "Editar" and "×";
-  - the save of one dialog is several requests (free relation, then each typed link), as the spec 009 hint already
-    does; no new route.
+  - the save of one dialog is several requests (the free relation and the corresponding typed link, if any), as the
+    spec 009 hint already does; no new route;
+  - the category filter offers only the typed kinds with "De ficha" and only the free categories with "Libres";
+  - backend (corrected by the owner, 2026-12-08): `ListRelationRows` joins a typed link to the free rows of its pair in
+    either stored direction (it replaces "same source and target" of §2.1), and a free relation's search result
+    carries the typed link of its pair whatever the direction (it replaces "in its stored direction" of §2.6). The web
+    reads the chip from the row's first entity.

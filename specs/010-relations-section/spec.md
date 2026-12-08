@@ -120,8 +120,8 @@ Typed chips read the same way as their line.
 |----|-------------|-------|
 | FR-001 | The section shall list, besides free relations, every typed link of the seven kinds above. Mentions and "Sobre" links are not listed. | US-034-1 (R01-A) |
 | FR-002 | A typed kind shall show as a **typed chip**: filled, with its kind's icon, set apart from and before the free categories. An attitude's chip adds its value ("actitud hacia · Confía"). A row whose only content is typed links shows no star, no validity and no draft mark; its body shows the attitude's note, when there is one. | US-034-1 (R02-A) |
-| FR-003 | Rows shall be one per pair and direction. When a pair, in the direction of a typed link, has free relations, the typed link shows as a typed chip on each of those rows and has no row of its own. When it has none, the typed link has its own row: "Elira — miembro de → Gremio", with its typed chip. With an entity filter, each row reads from that entity as "Line of a row" says, typed chips included. | US-034-5 (R04-A; owner, manual test 2026-12-08) |
-| FR-004 | The category filter shall offer the seven typed kinds first, in a group "De ficha", and then the free categories. A new filter "Clase" offers "Todas" (default), "Libres" and "De ficha", and goes in the URL with the others. "Libres" lists only free relations, without typed chips; "De ficha" lists only typed links, each in its own row. | US-034-2 (R02-A) |
+| FR-003 | Each free relation shall be a row. A typed link belongs to its pair, not to a direction (a pair admits at most one typed link): when the pair has free relations, in either stored direction, the typed link shows as a typed chip on each of those rows, read from the row's first entity ("Gremio — tiene como maestra → Elira" carries "tiene como miembro"), and has no row of its own. When it has none, the typed link has its own row: "Elira — miembro de → Gremio", with its typed chip. With an entity filter, each row reads from that entity as "Line of a row" says, typed chips included. | US-034-5 (R04-A; owner, manual test 2026-12-08) |
+| FR-004 | The category filter shall offer the seven typed kinds first, in a group "De ficha", and then the free categories. A new filter "Clase" offers "Todas" (default), "Libres" and "De ficha", and goes in the URL with the others. With "De ficha" the category filter offers only the typed kinds; with "Libres", only the free categories (owner, manual test 2026-12-08). "Libres" lists only free relations, without typed chips; "De ficha" lists only typed links, each in its own row. | US-034-2 (R02-A) |
 | FR-005 | A row with only typed links shall count as "Sin indicar" for the validity filter and the order (spec 009 FR-010); its time of change is the creation time of its newest typed link. | (assumption **New**) |
 | FR-006 | With no relation at all, the section shall say "Aún no hay relaciones". | (assumption **New**) |
 
@@ -129,9 +129,9 @@ Typed chips read the same way as their line.
 
 | ID | Requirement | Story |
 |----|-------------|-------|
-| FR-007 | When "Desde" and "Hacia" are both chosen, the "Categorías" field of the relation dialog (create and edit) shall offer first, as **basic categories** with the typed chip style, the typed kinds that the two ends admit in that direction, then the free categories. "Dentro de" is offered only when the source location has no parent other than the target and the target is not inside the source. A typed link that already exists between the ends in that direction shows as a marked basic category. Saving creates the free relation (when it has a label) and every newly marked typed link; unmarking an existing one deletes that typed link on saving, after a confirmation that names it. With a basic category marked, the label is optional: without a label, only the typed links are saved. Without one, the label stays required. Marking "actitud hacia" shows in the dialog the fields "Valor" (required) and "Nota" (optional), filled with the attitude's values when it exists. | US-034-3, -4 (R02-A, R03-C; owner, manual test 2026-12-08) |
+| FR-007 | When "Desde" and "Hacia" are both chosen, the "Categorías" field of the relation dialog (create and edit) shall offer first, as **basic categories** with the typed chip style, the typed kind that the two ends admit (in either direction), named with its reading from "Desde" ("miembro de" from Elira, "tiene como miembro" from Gremio), then the free categories. "Dentro de" ("contiene") is offered only when the location that would be inside has no parent other than the other end, and the other end is not inside it. A typed link that already exists between the ends shows as a marked basic category. Saving creates the free relation (when it has a label) and every newly marked typed link; unmarking an existing one deletes that typed link on saving, after a confirmation that names it. With a basic category marked, the label is optional: without a label, only the typed links are saved. Without one, the label stays required. Marking "actitud hacia" shows in the dialog the fields "Valor" (required) and "Nota" (optional), filled with the attitude's values when it exists. | US-034-3, -4 (R02-A, R03-C; owner, manual test 2026-12-08) |
 | FR-008 | Every row's body shall offer "Editar", which opens the dialog of FR-007 with the row's values: a typed-only row opens it with an empty label, and giving it a label creates a free relation. "×" on a free row deletes the free relation, as in spec 009; its typed links stay, in a row of their own when no other free relation of that pair and direction remains. "×" on a typed-only row asks for confirmation in a small dialog that shows the row's line ("Elira — miembro de → Gremio") and then deletes its typed links. | US-034-3, -4, -5 (R03-C, R04-A; owner, manual test 2026-12-08) |
-| FR-009 | When the dialog of "Nueva relación" has both ends and they already have typed links in that direction, it shall say so, without preventing anything: "Elira ya es miembro de Gremio. Añade lo que esta relación tiene de propio." With several typed links, it names them all. The typed links it names show as marked basic categories (FR-007). | US-034-6 (R05-A) |
+| FR-009 | When the dialog of "Nueva relación" has both ends and they already have a typed link, it shall say so, read from "Desde", without preventing anything: "Elira ya es miembro de Gremio. Añade lo que esta relación tiene de propio." With several typed links, it names them all. The typed links it names show as marked basic categories (FR-007). | US-034-6 (R05-A) |
 
 ### Search (US-034-7, -8)
 
@@ -197,8 +197,8 @@ what exists only in the interface, plus one short journey.
 - **New:** the readings from the other end of the table in §4 (S2-A). "es rol de" replaces "la tienen", proposed in
   the chat, because it reads better in a row ("Herrero — es rol de → Elira"); "tiene el rol" is the reading from the
   source.
-- **New:** "same direction" in FR-003 is the stored direction of the free relation; a free relation stored the other
-  way round ("Gremio — tiene como maestra → Elira") has its own row, and the typed link keeps its own row too.
+- ~~**New:** "same direction" in FR-003 is the stored direction of the free relation.~~ Replaced after the manual test
+  (owner, 2026-12-08): a typed link belongs to its pair and shows on the free rows of either direction (FR-003).
 - **New:** typed-only rows count as "Sin indicar" and are dated by their newest typed link (FR-005); a typed link of
   `dentro de` is dated by the location's last change, as the hierarchy has no link of its own.
 - **New:** "De ficha" lists every typed link in its own row, without merging (FR-004).
@@ -212,22 +212,23 @@ what exists only in the interface, plus one short journey.
 - After the manual test (owner, 2026-12-08): the whole line in every row (L-A), basic categories in "Categorías"
   instead of the buttons "Relación de ficha:" (C-A), the label optional with a basic category (E-A), the attitude's
   value and note in the same dialog (A-A).
-- **New:** with a typed-only row's "Editar", the ends stay fixed, as in spec 009 FR-012. A free relation's label stays
+- With a typed-only row's "Editar", the ends stay fixed, as in spec 009 FR-012. A free relation's label stays
   required when editing it; to keep only the typed link, the free relation is deleted with "×".
-- **New:** the spec 009 FR-017 hint (typing a typed kind's name as the label) now marks that basic category in
+- The spec 009 FR-017 hint (typing a typed kind's name as the label) now marks that basic category in
   "Categorías" instead of creating the typed link at once; the label can then be cleared or kept.
-- **New:** "Leer desde el otro extremo" (spec 009 FR-012) does not move typed links: after it, the dialog offers the
-  basic categories of the new direction, and the typed links of the old one stay where they are.
-- **New:** the free relation and the typed links of one save are separate requests, as with the spec 009 hint; if
-  one fails, the dialog shows the error and keeps what was not saved.
-- **New:** "Dentro de" is also offered as a marked basic category when the source's parent is the target (FR-007,
+- "Leer desde el otro extremo" (spec 009 FR-012) swaps the ends and the labels; the typed link stays a chip of that
+  row, now read from the new first entity ("tiene como miembro"), since basic categories have both readings predefined
+  (owner, 2026-12-08).
+- The free relation and the corresponding typed link, if any, of one save are separate requests, as with the spec 009
+  hint; if one fails, the dialog shows the error and keeps what was not saved (owner, 2026-12-08).
+- "Dentro de" is also offered as a marked basic category when the source's parent is the target (FR-007,
   "other than the target").
 - **New:** performance: 2,000 rows in the section and a rename with 200 relations under 300 ms (NFR-003).
 
 ## 9. Open questions
 
 - [x] None. The owner accepted the **New** assumptions of §8 as written (2026-12-07).
-- [ ] The **New** assumptions of §8 added after the manual test (2026-12-08) await the owner's confirmation.
+- [x] The assumptions of §8 added after the manual test were confirmed or corrected by the owner (2026-12-08).
 
 ## 10. Changelog
 
@@ -236,4 +237,5 @@ what exists only in the interface, plus one short journey.
 - 2026-12-07 — approved by the owner, with the **New** assumptions of §8 as written
 - 2026-12-08 — changed after the owner's manual test (doc 40): the whole line in every row ("Line of a row", FR-003),
   typed kinds as basic categories in the dialog with an optional label (FR-007, FR-009), "Editar" and "×" on every
-  row instead of "Editar actitud" and "Quitar" (FR-008); task T05
+  row instead of "Editar actitud" and "Quitar" (FR-008), a typed link shown on the free rows of its pair in either
+  direction (FR-003), the category filter following "Clase" (FR-004); task T05
