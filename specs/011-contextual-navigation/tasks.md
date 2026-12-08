@@ -1,6 +1,6 @@
 ---
 spec: "011"
-status: draft            # draft | approved | in-progress | done
+status: approved         # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 011 Contextual navigation

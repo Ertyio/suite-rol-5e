@@ -1,6 +1,6 @@
 ---
 spec: "011"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 011 Contextual navigation
@@ -233,3 +233,4 @@ Feature files: **CN** = `tests/acceptance/features/navigation/contextual-navigat
 - **New:** NFR-005 is checked by two keyboard `@ui` scenarios not titled in spec §6: one in T03 (groups, "Ver todos",
   "Añadir…", "×", the tab, the links) and one in T04 (← →).
 - **New:** the "Incluir contenidas" part of FR-010 in the web is covered by Vitest, not by an extra `@ui` scenario.
+- The owner approved the plan and tasks, with the **New** items above, on 2026-12-08.
