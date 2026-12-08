@@ -204,3 +204,5 @@ what exists only in the interface, plus the walkthrough's cases.
 - 2026-12-08 — created (draft) from US-016 and the owner's answers to doc 43 (I01-A … I09-A)
 - 2026-12-08 — the owner reviewed the DM walkthrough and confirmed the **New** assumptions of §8; no change
 - 2026-12-08 — approved by the owner; glossary entry "Retrato" added, roadmap row 9 resized to M (§7, §8)
+- 2026-12-08 — plan and tasks approved by the owner; the portrait is a column of the NPC and the PC (plan §1, the
+  open choice of §8)
