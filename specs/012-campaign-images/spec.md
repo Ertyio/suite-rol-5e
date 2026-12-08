@@ -1,12 +1,12 @@
 ---
 id: "012"
 slug: campaign-images
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-016]
 adrs: [ADR-0002, ADR-0004, ADR-0007, ADR-0008, ADR-0009, ADR-0010]
 branch: spec/012-campaign-images
 owner_session: m1a-012
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-08) # human approval is required before status: approved
 ---
 
 # Spec 012 — Campaign images: portraits for NPCs and PCs, reused from the campaign's gallery
@@ -160,7 +160,7 @@ what exists only in the interface, plus the walkthrough's cases.
 ## 7. Domain terms
 
 - "Imagen de campaña" (glossary) already exists.
-- **New term, added to the glossary on approval:** "Retrato" (`Portrait`) — imagen de campaña que identifica a un PNJ
+- **New term, added to the glossary on approval (done):** "Retrato" (`Portrait`) — imagen de campaña que identifica a un PNJ
   o PJ en su ficha, en los listados y en los grupos; varias entidades pueden compartirla.
 
 ## 8. Agent-introduced assumptions
@@ -203,3 +203,4 @@ what exists only in the interface, plus the walkthrough's cases.
 
 - 2026-12-08 — created (draft) from US-016 and the owner's answers to doc 43 (I01-A … I09-A)
 - 2026-12-08 — the owner reviewed the DM walkthrough and confirmed the **New** assumptions of §8; no change
+- 2026-12-08 — approved by the owner; glossary entry "Retrato" added, roadmap row 9 resized to M (§7, §8)

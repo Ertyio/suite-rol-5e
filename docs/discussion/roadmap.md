@@ -44,9 +44,9 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 4 | `mentions-and-deletion` (**hecha**) | US-017, US-021, US-013-5 | M |
 | 5 | `common-knowledge` (**hecha**; ADR-0015, ADR-0016) | US-027 | L |
 | 6 | `free-relations` (**hecha**) | US-018 (sección global "Relaciones", categorías, vigencia) | M |
-| 7 | `relations-section` (doc 39: relaciones de ficha en la sección "Relaciones", solo en la interfaz; las relaciones como resultado de la búsqueda) | US-034 | M |
-| 8 | `contextual-navigation` | US-020 | M |
-| 9 | `campaign-images` | US-016 | S |
+| 7 | `relations-section` (**hecha**; doc 39: relaciones de ficha en la sección "Relaciones", solo en la interfaz; las relaciones como resultado de la búsqueda) | US-034 | M |
+| 8 | `contextual-navigation` (**hecha**) | US-020 | M |
+| 9 | `campaign-images` (talla S → M al escribir la spec: dos módulos nuevos, migración, diálogo y sección) | US-016 | M |
 | 10 | `portability` | US-022, US-023 | L |
 | 11 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
 | 12 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
