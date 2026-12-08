@@ -214,9 +214,14 @@ test("Roles y Dentro de no llevan icono (FR-001)", async ({ page, request }) => 
 
   await page.goto(sheet(c, "locations", faro));
   await expect(page.getByRole("combobox", { name: "Dentro de" })).toBeVisible();
-  // Every icon of the sheet sits in a group: the field "Dentro de" has none.
-  const inGroups = await page.locator("section[data-group] [data-testid=kind-icon]").count();
-  await expect(page.getByTestId("kind-icon")).toHaveCount(inGroups);
+  // Every icon of the sheet sits in a group: the field "Dentro de" has none. Groups draw as their data arrives, so the
+  // check waits for the last group ("Relaciones") and then looks for an icon outside every group.
+  await expect(
+    page.locator('section[data-group][aria-label="Relaciones"]').getByTestId("kind-icon"),
+  ).toBeVisible();
+  await expect(
+    page.locator("[data-testid=kind-icon]:not(section[data-group] [data-testid=kind-icon])"),
+  ).toHaveCount(0);
 
   await page.goto(sheet(c, "locations", puerto));
   const block = page.getByRole("region", { name: "Conocimiento común" });
