@@ -98,6 +98,8 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - Verification after each merge into the session branch: backend → fast + `acceptance`; web → fast + `web` + `e2e`;
   `acceptance` and `e2e` again before `build-done`; `mutation` only with `all`.
 - An intermittent test failure is fixed at once (a small task, before the next feature task), not deferred.
+- A small change that only affects the interface (e.g. from the owner's manual test): the orchestrator asks the owner
+  whether to note it for the end-of-M1a review (`docs/initial-drafts/33-m1a-review/owner-notes.md`) or fix it now.
 - After every push, watch CI on that commit (e.g. a background Monitor on `gh run list --branch …`); a PR is
   marked ready only with CI green on its last commit.
 - A sub-agent receives one task block from `tasks.md` plus the files it links, and works only in its worktree.
