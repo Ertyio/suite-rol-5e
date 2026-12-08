@@ -237,3 +237,6 @@ Feature files: **CN** = `tests/acceptance/features/navigation/contextual-navigat
 - After the owner's manual test (2026-12-08): the checkbox "Incluir las ubicaciones contenidas" moves out of the
   title line of "PNJs que la frecuentan" to its own line above both groups (spec FR-010); a Vitest test of
   `LocationPeople` checks it. Done by the orchestrator.
+- After the review (2026-12-08, `docs/reports/011-contextual-navigation/2026-12-08-all-review.md`): F1-F5 and F7-F10
+  go to task T05. F6 (the order of "Relaciones" on the information item and the class) is noted for the end-of-M1a
+  review (owner). F11 and F12 are acknowledged in the pull request.

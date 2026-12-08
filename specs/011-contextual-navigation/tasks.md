@@ -1,6 +1,6 @@
 ---
 spec: "011"
-status: done             # draft | approved | in-progress | done
+status: in-progress      # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 011 Contextual navigation
@@ -99,3 +99,28 @@ status: done             # draft | approved | in-progress | done
   - [x] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
   - [x] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-011` scenario
 - **Status:** done
+
+## T05 — Review fixes: icon names in PC tabs, stronger e2e checks, performance seed, small web fixes
+
+- **Branch / worktree:** `task/011-contextual-navigation/05-review-fixes` (create with `scripts/branch.sh task 011-contextual-navigation 05-review-fixes`)
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** T01-T04
+- **Read first:** `docs/reports/011-contextual-navigation/2026-12-08-all-review.md` (findings F1-F5, F7-F10); spec 011 FR-002, FR-003, FR-011, FR-014, NFR-003, NFR-005; plan 011 §4, §9 (to the end); the T03 and T04 reports; `web/src/features/player-characters/PcSheet.tsx`, `web/src/components/` (`KindIcon.tsx`, `SheetGroup.tsx`, `RelationItem.tsx`), `web/src/app/` (`useEntryState.ts`, `useScrollFollow.ts`, `HistoryButtons.tsx`), `web/src/features/locations/LocationPeople.tsx`; `web/e2e/contextual-navigation.spec.ts`, `web/e2e/keyboard.ts`; `tests/acceptance/features/navigation/contextual-navigation.feature`, `tests/acceptance/features/journeys/contextual-navigation.feature`; `apps/api/src/test/kotlin/io/github/ertyio/suiterol/api/SheetReadsPerformanceTest.kt`
+- **Scope:**
+  - F1 (FR-002, NFR-005): the kind of each PC tab that holds a group reaches assistive tech (e.g. `aria-describedby` to the kind's name) and the icon's tooltip is reachable without a mouse; Vitest and e2e assert the accessible name or description, not only `data-kind`
+  - F2: walkthrough 1's test checks that every group title carries its icon and the three tooltip texts, and scrolls to Elira as the scenario says
+  - F3: walkthrough 2's test presses "Atrás" in the header, as the scenario says
+  - F4: the Alt+← / Alt+→ steps of the two `@T04` scenarios are reworded to what the test does (the browser's back and forward); Alt+← / Alt+→ stay in the owner's manual test
+  - F5 (NFR-005): the keyboard scenarios reach the icon, "Ver todos", "Añadir…", "×" and ← → with Tab presses, not `locator.focus()` or `page.goto`
+  - F7 (NFR-003): the seed of `SheetReadsPerformanceTest` includes mentions and information inside the 200 links; report the new medians
+  - F8: `useEntryState` prunes old `entry-state:*` keys (keep a bounded number of entries) and `useScrollFollow` bounds its `positions` map; following also stops on a user scroll far from the target
+  - F9: `RelationItem`'s `stateId` is required
+  - F10: a failed write in "PJs que la conocen" shows its message in that group; the "×" confirmation keeps the name while it closes
+- **Out of scope:** F6 (order of "Relaciones" on the information item and the class: noted for the end-of-M1a review by the owner); F11, F12 (orchestrator); any other behaviour change; backend production code.
+- **Allowed files:**
+  - `web/src/`, `web/e2e/`, `apps/api/src/test/`
+  - `tests/acceptance/features/navigation/contextual-navigation.feature`, `tests/acceptance/features/journeys/contextual-navigation.feature`
+- **Done when:**
+  - [ ] `scripts/test.sh web`, `scripts/test.sh apps/api`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0
+  - [ ] The report maps every finding F1-F5, F7-F10 to its change and test
+- **Status:** todo
