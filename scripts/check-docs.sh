@@ -28,11 +28,15 @@ for dir in "$ROOT"/specs/*/; do
   [[ -f "${dir}spec.md" ]] && for h in "## 2. Scope" "## 3. Out of scope" "## 6. Acceptance"; do
     grep -qF "$h" "${dir}spec.md" || err "$name/spec.md: missing section '$h'"
   done
-  # From spec 011 on (owner, 2026-12-08): the decisions table and the DM walkthrough.
-  if [[ -f "${dir}spec.md" && "$name" =~ ^([0-9]{3})- ]] && (( 10#${BASH_REMATCH[1]} >= 11 )); then
-    for h in "### Owner's decisions → requirements" "### DM walkthrough"; do
-      grep -qF "$h" "${dir}spec.md" || err "$name/spec.md: missing section '$h'"
-    done
+  # From spec 011 on (owner, 2026-12-08): the decisions table and the DM walkthrough, in decisions.md.
+  if [[ "$name" =~ ^([0-9]{3})- ]] && (( 10#${BASH_REMATCH[1]} >= 11 )); then
+    if [[ -f "${dir}decisions.md" ]]; then
+      for h in "## Owner's decisions → requirements" "## DM walkthrough"; do
+        grep -qF "$h" "${dir}decisions.md" || err "$name/decisions.md: missing section '$h'"
+      done
+    else
+      err "$name: missing decisions.md"
+    fi
   fi
 done
 

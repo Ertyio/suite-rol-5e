@@ -17,10 +17,12 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `Out of scope` sections are binding. Note anything outside scope in your report; do not act on it.
 - Never delete, skip or weaken a test to make a suite pass. Report it instead.
 - Performance tests: the spec's limits apply locally; on CI (`CI=true`) the test allows 3× those limits (owner).
-- Every spec (from 011 on) has, in §1, "Owner's decisions → requirements" (each owner answer quoted, with its FRs;
-  clashes between answers go to "Open questions", never resolved silently; an agent-written option text is not a
-  decision about the mechanism) and a "DM walkthrough" (2-4 cases from the owner's examples, screen by screen, each
-  a `@ui` scenario). The owner reviews the walkthrough before the FRs. `check-docs.sh` enforces both sections.
+- Every spec (from 011 on) has a `decisions.md` next to `spec.md` with "Owner's decisions → requirements" (each owner
+  answer quoted, with its FRs; clashes between answers go to "Open questions", never resolved silently; an
+  agent-written option text is not a decision about the mechanism) and a "DM walkthrough" (2-4 cases from the owner's
+  examples, screen by screen, each a `@ui` scenario). The owner reviews the walkthrough before the FRs.
+  `check-docs.sh` enforces both sections. Briefs link `decisions.md` for the reviewer and for the test-writer of
+  walkthrough scenarios, not for implementers.
 - Every story, ADR, spec, report and question document you write lists the details you
   introduced without the owner deciding them, under "Supuestos introducidos por el agente" /
   "Agent-introduced assumptions". Never present an invented value as decided.

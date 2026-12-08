@@ -9,7 +9,7 @@ date: YYYY-MM-DD
 
 # Review — Spec 000 / T00
 
-> The reviewer sees: spec, plan, tasks, feature files and the diff. It does NOT
+> The reviewer sees: spec, `decisions.md` (from spec 011), plan, tasks, feature files and the diff. It does NOT
 > see the implementer's report until after writing sections 1-3.
 
 ## 1. Spec conformance
@@ -17,6 +17,9 @@ date: YYYY-MM-DD
 | Requirement | Covered by scenario | Implemented | Notes |
 |-------------|---------------------|-------------|-------|
 | FR-001      | yes / no            | yes / no    |       |
+
+- [ ] Every owner answer in `decisions.md` is fulfilled by its FRs and the code, as the owner meant it
+- [ ] Every case of the DM walkthrough runs as a `@ui` scenario
 
 ## 2. Test quality
 
