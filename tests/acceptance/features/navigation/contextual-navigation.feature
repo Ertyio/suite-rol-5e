@@ -19,7 +19,7 @@ Característica: Navegación contextual
 
   # --- Las relaciones libres, leídas desde una entidad (FR-005) ---
 
-  @api @FR-005 @T01 @pending
+  @api @FR-005 @T01
   Escenario: Las relaciones libres de una entidad, leídas desde ella
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"

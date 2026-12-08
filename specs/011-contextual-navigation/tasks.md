@@ -1,6 +1,6 @@
 ---
 spec: "011"
-status: approved         # draft | approved | in-progress | done
+status: in-progress      # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 011 Contextual navigation
@@ -37,9 +37,9 @@ status: approved         # draft | approved | in-progress | done
 - **Allowed files:**
   - `features/links/src/`, `adapters/rest/src/`, `apps/api/src/`, `openapi/openapi.json`, `web/src/api/schema.d.ts`
 - **Done when:**
-  - [ ] `scripts/test.sh features/links`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0
-  - [ ] The report lists the reads measured and their local medians
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+  - [x] `scripts/test.sh features/links`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0
+  - [x] The report lists the reads measured and their local medians
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Feature files and Cucumber step definitions
 
@@ -57,9 +57,9 @@ status: approved         # draft | approved | in-progress | done
   - `tests/acceptance/features/navigation/contextual-navigation.feature`, `tests/acceptance/features/journeys/contextual-navigation.feature`, `tests/acceptance/features/locations/locations.feature`
   - `tests/acceptance/src/test/kotlin/`
 - **Done when:**
-  - [ ] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; the others still run)
-  - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on the missing route (say so in the report)
-- **Status:** todo
+  - [x] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; the others still run)
+  - [x] Temporarily running without the `@pending` filter compiles every step and fails only on the missing route (say so in the report)
+- **Status:** done
 
 ## T03 — Web: groups on every sheet, the "Relaciones" group, the location's gaps
 

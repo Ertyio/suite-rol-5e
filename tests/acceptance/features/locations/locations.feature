@@ -298,7 +298,7 @@ Característica: Ubicaciones
 
   # --- Spec 011: los PJs que conocen una ubicación y añadir PNJs y PJs existentes desde ella ---
 
-  @spec-011 @api @FR-010 @T01 @pending
+  @spec-011 @api @FR-010 @T01
   Escenario: Los PJs que conocen una ubicación
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Bahía del Faro"
@@ -319,7 +319,7 @@ Característica: Ubicaciones
     Y la lista no incluye al PJ "Borin"
     Y la lista no incluye al PJ "Elira"
 
-  @spec-011 @api @FR-010 @T01 @pending
+  @spec-011 @api @FR-010 @T01
   Escenario: Incluir contenidas también lista los PJs
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "La Sirena Varada" dentro de "Puerto Gris"
@@ -346,7 +346,7 @@ Característica: Ubicaciones
     Y la lista incluye al PJ "Mira" en la ubicación "Faro" con la ruta relativa "Faro"
     Y la lista no incluye al PJ "Borin"
 
-  @spec-011 @api @FR-011 @T01 @pending
+  @spec-011 @api @FR-011 @T01
   Escenario: Añadir un PNJ existente a una ubicación
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Varo"
@@ -364,7 +364,7 @@ Característica: Ubicaciones
     Cuando consulto los PNJs de la ubicación "Puerto Gris"
     Entonces la respuesta tiene 1 elementos
 
-  @spec-011 @api @FR-011 @T01 @pending
+  @spec-011 @api @FR-011 @T01
   Escenario: Añadir un PJ existente a una ubicación
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PJ "Kael"
@@ -385,7 +385,7 @@ Característica: Ubicaciones
     Cuando consulto los PJs de la ubicación "Puerto Gris"
     Entonces la respuesta tiene 1 elementos
 
-  @spec-011 @api @FR-011 @T01 @pending
+  @spec-011 @api @FR-011 @T01
   Escenario: Quitar un PJ desde la ubicación
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PJ "Kael"
