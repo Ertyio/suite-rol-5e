@@ -120,3 +120,24 @@ status: in-progress            # draft | approved | in-progress | done
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
   - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-010` scenario
 - **Status:** done
+
+## T05 — Changes after the manual test: the whole line, basic categories in the dialog
+
+- **Branch / worktree:** `task/010-relations-section/05-manual-test-changes` (create with `scripts/branch.sh task 010-relations-section 05-manual-test-changes`)
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** T04
+- **Read first:** spec 010 §4 ("Line of a row", FR-002-FR-009), §8 (the items after the manual test), §10 (last entry); plan 010 §2.7 (as changed for T05), §8 (rows FR-003, FR-007, FR-008, FR-009), §9; `web/src/features/relations/` (all); `web/e2e/relations-section.spec.ts`, `web/e2e/relations.spec.ts`, `web/e2e/search.spec.ts`; `tests/acceptance/features/relations/relations-section.feature`, `tests/acceptance/features/relations/free-relations.feature`, `tests/acceptance/features/journeys/relations-section.feature`, `tests/acceptance/features/journeys/free-relations.feature`
+- **Scope:**
+  - Rows: the whole line in every row, both ends as links, starting with the filtered entity and using its reading ("Line of a row"); typed chips read the same way. This replaces the spec 009 forms "hermana de: Varo" and "Elira → hermana de" in the section; rewrite the tests that check them for the new line (list each in the report)
+  - Dialog (FR-007, FR-009): the "Categorías" field offers first the admitted typed kinds as basic categories (typed chip style), then the free ones; existing typed links between the ends in that direction show marked; saving creates the free relation (with a label) and the newly marked typed links through their existing routes, and deletes the unmarked existing ones after a confirmation that names them; the label is optional when a basic category is marked; "actitud hacia" shows "Valor" (required) and "Nota" in the dialog; the "Dentro de" rule of FR-007; the FR-009 notice stays
+  - Remove the "Relación de ficha:" buttons, the separate `AttitudeDialog` flow and the row actions "Editar actitud" and "Quitar" (FR-008); every row has "Editar" and "×": a typed-only row's "Editar" opens the dialog with an empty label, and "×" on it confirms showing the row's line and deletes its typed links
+  - The spec 009 FR-017 hint marks the basic category instead of creating the typed link at once (spec §8)
+  - Update the `@ui` scenarios of spec 010 to the new behaviour (titles of spec §6), with their Playwright specs; Vitest tests for each rule above and each fixed text; keyboard only (NFR-005); remove `@pending` from every `@T05` scenario
+- **Out of scope:** backend changes (report any gap); typed links on the sheets (spec 011); search results (already show the whole line).
+- **Allowed files:**
+  - `web/src/`, `web/e2e/`
+  - `tests/acceptance/features/relations/relations-section.feature`, `tests/acceptance/features/relations/free-relations.feature`, `tests/acceptance/features/journeys/relations-section.feature`, `tests/acceptance/features/journeys/free-relations.feature`, `tests/acceptance/features/deletion/deletion.feature`
+- **Done when:**
+  - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T05` scenario is `@pending`
+  - [ ] The report lists every spec 009 or spec 010 test rewritten for the new line or the new dialog (old → new)
+- **Status:** todo

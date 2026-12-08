@@ -107,8 +107,12 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 | actitud hacia | NPC → PC | actitud hacia | actitud de |
 | rol | NPC or PC → class or trade | tiene el rol | es rol de |
 
-A typed link read from an end uses the same pattern as a free relation (spec 009, "Text of a relation as read from
-an end"): "Gremio — tiene como miembro → Elira".
+**Line of a row** (changed after the manual test, 2026-12-08; it replaces, in the section, the forms of spec 009
+"Text of a relation as read from an end"): a row always shows the whole line, both ends as links. Without an entity
+filter it reads in the stored direction: "Elira — hermana de → Varo". With an entity filter it starts with that entity
+and uses its reading: "Varo — hermano de → Elira" from Varo, "Gremio — tiene como miembro → Elira" from Gremio. A free
+relation without an inverse label, filtered by its target, keeps its stored direction: "Elira — hermana de → Varo".
+Typed chips read the same way as their line.
 
 ### The section with typed links (US-034-1, -2, -5)
 
@@ -116,7 +120,7 @@ an end"): "Gremio — tiene como miembro → Elira".
 |----|-------------|-------|
 | FR-001 | The section shall list, besides free relations, every typed link of the seven kinds above. Mentions and "Sobre" links are not listed. | US-034-1 (R01-A) |
 | FR-002 | A typed kind shall show as a **typed chip**: filled, with its kind's icon, set apart from and before the free categories. An attitude's chip adds its value ("actitud hacia · Confía"). A row whose only content is typed links shows no star, no validity and no draft mark; its body shows the attitude's note, when there is one. | US-034-1 (R02-A) |
-| FR-003 | Rows shall be one per pair and direction. When a pair, in the direction of a typed link, has free relations, the typed link shows as a typed chip on each of those rows and has no row of its own. When it has none, the typed link has its own row: "Elira — miembro de → Gremio", with its typed chip. With an entity filter, each row reads from that entity (spec 009 FR-008), typed chips included. | US-034-5 (R04-A) |
+| FR-003 | Rows shall be one per pair and direction. When a pair, in the direction of a typed link, has free relations, the typed link shows as a typed chip on each of those rows and has no row of its own. When it has none, the typed link has its own row: "Elira — miembro de → Gremio", with its typed chip. With an entity filter, each row reads from that entity as "Line of a row" says, typed chips included. | US-034-5 (R04-A; owner, manual test 2026-12-08) |
 | FR-004 | The category filter shall offer the seven typed kinds first, in a group "De ficha", and then the free categories. A new filter "Clase" offers "Todas" (default), "Libres" and "De ficha", and goes in the URL with the others. "Libres" lists only free relations, without typed chips; "De ficha" lists only typed links, each in its own row. | US-034-2 (R02-A) |
 | FR-005 | A row with only typed links shall count as "Sin indicar" for the validity filter and the order (spec 009 FR-010); its time of change is the creation time of its newest typed link. | (assumption **New**) |
 | FR-006 | With no relation at all, the section shall say "Aún no hay relaciones". | (assumption **New**) |
@@ -125,9 +129,9 @@ an end"): "Gremio — tiene como miembro → Elira".
 
 | ID | Requirement | Story |
 |----|-------------|-------|
-| FR-007 | When "Desde" and "Hacia" are both chosen, the dialog of "Nueva relación" shall show, under "Etiqueta", a line "Relación de ficha:" with one button per typed kind that the two ends admit in that direction and that does not exist yet between them. "Dentro de" is offered only when the source location has no parent and the target is not inside the source. Pressing a button creates that typed link and closes the dialog; for "actitud hacia" it first asks for the value (required) and the note (optional). | US-034-3, -4 (R03-C) |
-| FR-008 | A row's body shall offer, for each of its typed links: "Editar actitud" for an attitude, which opens a dialog with its value and note; and "Quitar" for every kind, which asks for confirmation in a small dialog that shows the typed link as a row header ("Elira — miembro de → Gremio") and then deletes it. Deleting the last free relation of a pair leaves its typed links in a row of their own. | US-034-3, -4, -5 (R03-C, R04-A) |
-| FR-009 | When the dialog of "Nueva relación" has both ends and they already have typed links in that direction, it shall say so, without preventing anything: "Elira ya es miembro de Gremio. Añade lo que esta relación tiene de propio." With several typed links, it names them all. | US-034-6 (R05-A) |
+| FR-007 | When "Desde" and "Hacia" are both chosen, the "Categorías" field of the relation dialog (create and edit) shall offer first, as **basic categories** with the typed chip style, the typed kinds that the two ends admit in that direction, then the free categories. "Dentro de" is offered only when the source location has no parent other than the target and the target is not inside the source. A typed link that already exists between the ends in that direction shows as a marked basic category. Saving creates the free relation (when it has a label) and every newly marked typed link; unmarking an existing one deletes that typed link on saving, after a confirmation that names it. With a basic category marked, the label is optional: without a label, only the typed links are saved. Without one, the label stays required. Marking "actitud hacia" shows in the dialog the fields "Valor" (required) and "Nota" (optional), filled with the attitude's values when it exists. | US-034-3, -4 (R02-A, R03-C; owner, manual test 2026-12-08) |
+| FR-008 | Every row's body shall offer "Editar", which opens the dialog of FR-007 with the row's values: a typed-only row opens it with an empty label, and giving it a label creates a free relation. "×" on a free row deletes the free relation, as in spec 009; its typed links stay, in a row of their own when no other free relation of that pair and direction remains. "×" on a typed-only row asks for confirmation in a small dialog that shows the row's line ("Elira — miembro de → Gremio") and then deletes its typed links. | US-034-3, -4, -5 (R03-C, R04-A; owner, manual test 2026-12-08) |
+| FR-009 | When the dialog of "Nueva relación" has both ends and they already have typed links in that direction, it shall say so, without preventing anything: "Elira ya es miembro de Gremio. Añade lo que esta relación tiene de propio." With several typed links, it names them all. The typed links it names show as marked basic categories (FR-007). | US-034-6 (R05-A) |
 
 ### Search (US-034-7, -8)
 
@@ -164,11 +168,11 @@ what exists only in the interface, plus one short journey.
 | Requirement | Scenario(s) (titles may be refined when the `.feature` files are written) |
 |-------------|------------------------------------------------------------------------------|
 | FR-001, FR-002 | "La sección muestra las relaciones de ficha"; "Las menciones no son relaciones"; `@ui` "La relación de ficha es un chip aparte" |
-| FR-003 | "Una relación libre lleva el chip de la relación de ficha del mismo par"; "Sin relación libre, la de ficha tiene su fila"; "Filtrar por el otro extremo lee la relación de ficha desde él" |
+| FR-003 | "Una relación libre lleva el chip de la relación de ficha del mismo par"; "Sin relación libre, la de ficha tiene su fila"; "Filtrar por el otro extremo lee la relación de ficha desde él"; `@ui` "Con el filtro la línea completa empieza por la entidad filtrada" |
 | FR-004 | "Filtrar por una relación de ficha"; "Filtrar solo libres o solo de ficha"; `@ui` "El filtro de clase se conserva al volver atrás" |
 | FR-005, FR-006 | "Las relaciones de ficha cuentan como sin indicar"; `@ui` "La sección vacía" |
-| FR-007 | `@ui` "Crear una relación de ficha desde Nueva relación"; `@ui` "Crear una actitud pide su valor"; "No se ofrece dentro de a una ubicación con padre" |
-| FR-008 | "Editar una actitud desde la sección"; "Quitar una relación de ficha"; "Al borrar la libre queda la de ficha" |
+| FR-007 | `@ui` "Marcar una categoría básica crea la relación de ficha junto a la libre"; `@ui` "Una categoría básica sin etiqueta crea solo la relación de ficha"; `@ui` "Marcar actitud hacia pide su valor en el diálogo"; `@ui` "Desmarcar una categoría básica quita la relación de ficha"; "No se ofrece dentro de a una ubicación con padre" |
+| FR-008 | "Editar una actitud desde la sección"; "Quitar una relación de ficha"; "Al borrar la libre queda la de ficha"; `@ui` "Editar una fila solo de ficha y darle etiqueta" |
 | FR-009 | `@ui` "Dos extremos con relación de ficha lo avisan" |
 | FR-010 | "Buscar una relación por su etiqueta y un extremo"; "Buscar una relación de ficha"; "El nombre solo no encuentra relaciones" |
 | FR-011 | "La entidad ya no se encuentra por la etiqueta"; `@ui` "Abrir una relación desde la búsqueda filtra la sección" |
@@ -203,16 +207,33 @@ what exists only in the interface, plus one short journey.
 - **New:** a relation result needs one word in its texts; names alone do not find relations, so that searching an
   entity's name is not flooded with its relations (FR-010).
 - **New:** the result reads from the matched end; the type filter gains "Relaciones" (FR-011).
-- **New:** texts: "De ficha", "Clase", "Todas", "Libres", "Relación de ficha:", "Editar actitud", "Quitar", the
-  sentence of FR-009, "Aún no hay relaciones", the "Relación" badge.
+- **New:** texts: "De ficha", "Clase", "Todas", "Libres", the sentence of FR-009, "Aún no hay relaciones", the
+  "Relación" badge. ("Relación de ficha:", "Editar actitud" and "Quitar" were dropped after the manual test.)
+- After the manual test (owner, 2026-12-08): the whole line in every row (L-A), basic categories in "Categorías"
+  instead of the buttons "Relación de ficha:" (C-A), the label optional with a basic category (E-A), the attitude's
+  value and note in the same dialog (A-A).
+- **New:** with a typed-only row's "Editar", the ends stay fixed, as in spec 009 FR-012. A free relation's label stays
+  required when editing it; to keep only the typed link, the free relation is deleted with "×".
+- **New:** the spec 009 FR-017 hint (typing a typed kind's name as the label) now marks that basic category in
+  "Categorías" instead of creating the typed link at once; the label can then be cleared or kept.
+- **New:** "Leer desde el otro extremo" (spec 009 FR-012) does not move typed links: after it, the dialog offers the
+  basic categories of the new direction, and the typed links of the old one stay where they are.
+- **New:** the free relation and the typed links of one save are separate requests, as with the spec 009 hint; if
+  one fails, the dialog shows the error and keeps what was not saved.
+- **New:** "Dentro de" is also offered as a marked basic category when the source's parent is the target (FR-007,
+  "other than the target").
 - **New:** performance: 2,000 rows in the section and a rename with 200 relations under 300 ms (NFR-003).
 
 ## 9. Open questions
 
 - [x] None. The owner accepted the **New** assumptions of §8 as written (2026-12-07).
+- [ ] The **New** assumptions of §8 added after the manual test (2026-12-08) await the owner's confirmation.
 
 ## 10. Changelog
 
 - 2026-12-07 — created (draft) from the owner's answers to doc 39 and its follow-up in the chat (S1-A, S2-A, two
   specs)
 - 2026-12-07 — approved by the owner, with the **New** assumptions of §8 as written
+- 2026-12-08 — changed after the owner's manual test (doc 40): the whole line in every row ("Line of a row", FR-003),
+  typed kinds as basic categories in the dialog with an optional label (FR-007, FR-009), "Editar" and "×" on every
+  row instead of "Editar actitud" and "Quitar" (FR-008); task T05
