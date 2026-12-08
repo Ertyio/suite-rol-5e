@@ -132,6 +132,9 @@ describe("PlayerCharactersPage", () => {
       });
       expect(tab).toHaveAccessibleDescription(kind);
     }
+    // The tab list owns only tabs: the kind descriptions live outside it (review N1).
+    const tablist = screen.getByRole("tablist", { name: "Secciones de la ficha del PJ" });
+    expect(tablist).not.toHaveTextContent(/Relación del mundo|Relación libre|Referencia/);
     expect(screen.getByRole("tab", { name: /^Relaciones/ })).toHaveAccessibleDescription(
       "Relación libre",
     );

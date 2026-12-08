@@ -50,33 +50,54 @@ interface Props {
   onOpenPc: (pcId: string) => void;
 }
 
-/** Loads the sheet; the form below is keyed by id so its state restarts when another PC is selected. */
 /** A tab that holds a group: its label plus the kind of link, as description and as a tooltip on focus (FR-002). */
-function KindTab({ value, kind, label }: { value: string; kind: GroupKind; label: string }) {
-  const { t } = useTranslation();
+function KindTab({
+  value,
+  kind,
+  label,
+  kindIds,
+}: {
+  value: string;
+  kind: GroupKind;
+  label: string;
+  /** Prefix of the ids of the kind descriptions that `KindDescriptions` renders outside the tab list. */
+  kindIds: string;
+}) {
   const [focused, setFocused] = useState(false);
-  const describedBy = useId();
+  const describedBy = `${kindIds}-${kind}`;
+  return (
+    <Tabs.Tab
+      value={value}
+      aria-label={label}
+      aria-describedby={describedBy}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      leftSection={<KindIcon kind={kind} focusable={false} tooltipOpened={focused || undefined} />}
+    >
+      {label}
+    </Tabs.Tab>
+  );
+}
+
+/**
+ * The kind names the tabs point at with `aria-describedby`: outside the tab list, which owns only tabs, and outside
+ * the tabs, whose text stays the label. A hidden element still serves as a description.
+ */
+function KindDescriptions({ kindIds }: { kindIds: string }) {
+  const { t } = useTranslation();
+  const kinds: GroupKind[] = ["world", "free", "reference"];
   return (
     <>
-      <Tabs.Tab
-        value={value}
-        aria-label={label}
-        aria-describedby={describedBy}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        leftSection={
-          <KindIcon kind={kind} focusable={false} tooltipOpened={focused || undefined} />
-        }
-      >
-        {label}
-      </Tabs.Tab>
-      {/* Outside the tab so its text stays the label; a hidden element still serves as a description. */}
-      <span id={describedBy} hidden>
-        {t(`groups.kinds.${kind}`)}
-      </span>
+      {kinds.map((kind) => (
+        <span key={kind} id={`${kindIds}-${kind}`} hidden>
+          {t(`groups.kinds.${kind}`)}
+        </span>
+      ))}
     </>
   );
 }
+
+/** Loads the sheet; the form below is keyed by id so its state restarts when another PC is selected. */
 
 export function PcSheet({ campaignId, pcId, openOnSheet, tab, onTab, onOpenPc }: Props) {
   const { t } = useTranslation();
@@ -128,6 +149,7 @@ function PcForm({
   onOpenPc: (id: string) => void;
 }) {
   const { t } = useTranslation();
+  const kindIds = useId();
   const patch = $api.useMutation("patch", "/api/campaigns/{campaignId}/player-characters/{pcId}");
   const invalidate = useInvalidateWorld();
   const { state, fail, reset } = useEntityWrite();
@@ -288,33 +310,44 @@ function PcForm({
             <Tabs.List aria-label={t("pcs.tabs.label")}>
               <Tabs.Tab value="highlights">{t("pcs.tabs.highlights")}</Tabs.Tab>
               <Tabs.Tab value="sheet">{t("pcs.tabs.sheet")}</Tabs.Tab>
-              <KindTab value="npcs" kind="world" label={t("pcs.tabs.npcs", { count: npcCount })} />
               <KindTab
+                kindIds={kindIds}
+                value="npcs"
+                kind="world"
+                label={t("pcs.tabs.npcs", { count: npcCount })}
+              />
+              <KindTab
+                kindIds={kindIds}
                 value="relations"
                 kind="free"
                 label={t("pcs.tabs.relations", { count: relationCount })}
               />
               <KindTab
+                kindIds={kindIds}
                 value="organizations"
                 kind="world"
                 label={t("pcs.tabs.organizations", { count: organizationCount })}
               />
               <KindTab
+                kindIds={kindIds}
                 value="locations"
                 kind="world"
                 label={t("pcs.tabs.locations", { count: locationCount })}
               />
               <KindTab
+                kindIds={kindIds}
                 value="information"
                 kind="reference"
                 label={t("pcs.tabs.information", { count: informationCount })}
               />
               <KindTab
+                kindIds={kindIds}
                 value="mentioned"
                 kind="reference"
                 label={t("pcs.tabs.mentionedIn", { count: mentionedCount })}
               />
             </Tabs.List>
+            <KindDescriptions kindIds={kindIds} />
             <Tabs.Panel value="highlights" pt="md">
               <HighlightsTab campaignId={campaignId} pcId={pc.id} relations={relations} />
             </Tabs.Panel>
