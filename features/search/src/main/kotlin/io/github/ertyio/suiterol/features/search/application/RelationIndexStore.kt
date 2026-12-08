@@ -26,6 +26,9 @@ interface RelationIndexStore {
     /** Replaces every document of the campaign by [documents]. */
     fun replaceAll(documents: List<RelationDocument>)
 
+    /** True when the index holds no document (one indexed query). */
+    fun isEmpty(): Boolean
+
     /**
      * The relations in which every word of [words] (one of its alternatives) matches one of the four texts of the
      * document **and** at least one word matches the reading from the source or from the target (FR-010). Ranked by
@@ -59,6 +62,9 @@ class IndexRelations(
 
     /** Removes the documents of the entity [entityId] (it was deleted). */
     fun remove(entityId: Uuid) = store.removeInvolving(entityId)
+
+    /** True when no relation is indexed. */
+    fun isEmpty() = store.isEmpty()
 
     /** Rebuilds the whole index from [documents]. */
     fun rebuild(documents: List<RelationDocument>) = store.replaceAll(documents)

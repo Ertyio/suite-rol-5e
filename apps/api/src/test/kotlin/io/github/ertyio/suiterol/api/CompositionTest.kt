@@ -28,6 +28,7 @@ import java.nio.file.Path
 import java.sql.DriverManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /** The entities found by [query], as the searches of this test were before relations became results too. */
 private fun SearchEntities.entities(query: String): List<EntityResult> = invoke(query).filterIsInstance<EntityResult>()
@@ -362,30 +363,124 @@ class CompositionTest {
         }
     }
 
+    private fun oldCampaign(dataDir: Path): Pair<CampaignId, Path> =
+        Composition(dataDir).use { composition ->
+            val id = composition.campaigns.create("La Costa Rota", null).id
+            val npc = composition.inCampaign(id) { it.npcs.create(NewNpc("Elira")) }.id
+            val pc = composition.inCampaign(id) { it.playerCharacters.create(NewPc("Kael")) }.id
+            val guild = composition.inCampaign(id) { it.organizations.create(NewOrganization("Gremio")) }.id
+            composition.inCampaign(id) { it.freeRelations.create(NewFreeRelation(npc, pc, "hermana de")) }
+            composition.inCampaign(id) { it.links.addMember(guild, npc) }
+            id to dataDir.resolve("campaigns").resolve(id.toString()).resolve("campaign.db")
+        }
+
+    /** What a campaign of 7.sqm looks like: user_version 8 and no relation tables. */
+    private fun makeLikeSpec009(file: Path) =
+        sql(file, "PRAGMA user_version = 8", "DROP TABLE relation_search", "DROP TABLE relation_document")
+
     @Test
     fun `a campaign migrated from before the relation index finds its relations, and the rebuild runs once`() {
         val dataDir = Files.createTempDirectory("suite-composition-migrated-test")
         try {
-            val (campaign, file) =
-                Composition(dataDir).use { composition ->
-                    val id = composition.campaigns.create("La Costa Rota", null).id
-                    val npc = composition.inCampaign(id) { it.npcs.create(NewNpc("Elira")) }.id
-                    val pc = composition.inCampaign(id) { it.playerCharacters.create(NewPc("Kael")) }.id
-                    val guild = composition.inCampaign(id) { it.organizations.create(NewOrganization("Gremio")) }.id
-                    composition.inCampaign(id) { it.freeRelations.create(NewFreeRelation(npc, pc, "hermana de")) }
-                    composition.inCampaign(id) { it.links.addMember(guild, npc) }
-                    id to dataDir.resolve("campaigns").resolve(id.toString()).resolve("campaign.db")
-                }
-            // What a campaign of 7.sqm looks like: user_version 8 and no relation tables.
-            sql(file, "PRAGMA user_version = 8", "DROP TABLE relation_search", "DROP TABLE relation_document")
+            val (campaign, file) = oldCampaign(dataDir)
+            makeLikeSpec009(file)
 
             Composition(dataDir).use { composition ->
                 assertEquals(1, composition.relations(campaign, "hermana").size)
                 assertEquals(1, composition.relations(campaign, "miembro").size)
+            }
+        } finally {
+            dataDir.toFile().deleteRecursively()
+        }
+    }
 
-                // A later use does not rebuild: what was taken out of the index stays out.
-                sql(file, "DELETE FROM relation_search", "DELETE FROM relation_document")
-                assertEquals(0, composition.relations(campaign, "hermana").size)
+    @Test
+    fun `a campaign migrated by opening or reading it, then another one used, still finds its relations`() {
+        val dataDir = Files.createTempDirectory("suite-composition-switch-test")
+        try {
+            val (campaign, file) = oldCampaign(dataDir)
+            makeLikeSpec009(file)
+
+            Composition(dataDir).use { composition ->
+                val other = composition.campaigns.create("Otra", null).id
+                composition.campaigns.open(campaign)
+                composition.campaigns.get(campaign)
+                composition.inCampaign(other) { it.npcs.create(NewNpc("Ajeno")) }
+                assertEquals(1, composition.relations(campaign, "hermana").size)
+                assertEquals(1, composition.relations(campaign, "miembro").size)
+            }
+        } finally {
+            dataDir.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `a rebuild that fails runs again on the next use`() {
+        val dataDir = Files.createTempDirectory("suite-composition-retry-test")
+        try {
+            val (campaign, file) = oldCampaign(dataDir)
+            // The index table is missing, so the rebuild fails when it writes: nothing may be remembered.
+            sql(file, "DELETE FROM relation_document", "DROP TABLE relation_search")
+
+            Composition(dataDir).use { composition ->
+                assertFailsWith<Exception> { composition.relations(campaign, "hermana") }
+                sql(
+                    file,
+                    "CREATE VIRTUAL TABLE relation_search USING fts5(source_reading, target_reading, " +
+                        "source_name, target_name, tokenize = 'unicode61 remove_diacritics 2')",
+                )
+                assertEquals(1, composition.relations(campaign, "hermana").size)
+            }
+        } finally {
+            dataDir.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `the rebuild of a spec 009 campaign drops the old relations field from the entities`() {
+        val dataDir = Files.createTempDirectory("suite-composition-oldfield-test")
+        try {
+            val (campaign, file) = oldCampaign(dataDir)
+            makeLikeSpec009(file)
+            sql(
+                file,
+                "INSERT INTO search_entry(entity_type, entity_id, field, text) " +
+                    "SELECT entity_type, entity_id, 'relations', 'hermana de' FROM search_entry " +
+                    "WHERE field = 'name' AND text = 'Elira'",
+            )
+
+            Composition(dataDir).use { composition ->
+                assertEquals(1, composition.relations(campaign, "hermana").size)
+                val entities = composition.inCampaign(campaign) { it.search("hermana", relations = false) }
+                assertEquals(emptyList(), entities)
+            }
+        } finally {
+            dataDir.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `an empty campaign and a built index are not rebuilt`() {
+        val dataDir = Files.createTempDirectory("suite-composition-norebuild-test")
+        try {
+            val (campaign, file) = oldCampaign(dataDir)
+            val empty =
+                Composition(dataDir).use { composition ->
+                    val id = composition.campaigns.create("Vacia", null).id
+                    assertEquals(0, composition.relations(id, "hermana").size)
+                    id
+                }
+            // One relation of the built index is lost: an index with documents is trusted and not rebuilt.
+            sql(
+                file,
+                "DELETE FROM relation_search WHERE rowid = (SELECT MIN(id) FROM relation_document)",
+                "DELETE FROM relation_document WHERE id = (SELECT MIN(id) FROM relation_document)",
+            )
+            Composition(dataDir).use { composition ->
+                val found =
+                    composition.relations(campaign, "hermana").size + composition.relations(campaign, "miembro").size
+                assertEquals(1, found)
+                assertEquals(0, composition.relations(empty, "hermana").size)
             }
         } finally {
             dataDir.toFile().deleteRecursively()

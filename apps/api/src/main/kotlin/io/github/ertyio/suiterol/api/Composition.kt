@@ -268,18 +268,21 @@ class Composition(
         return databases.withCampaign(campaignId) { connection -> block(wiringOf(connection)) }
     }
 
-    /** The connection whose relation index was already rebuilt after a migration (NFR-002); compared by identity. */
-    private var rebuiltFor: CampaignConnection? = null
+    /** The connection whose relation index was already checked (NFR-002); compared by identity. */
+    private var checkedFor: CampaignConnection? = null
 
     /**
-     * The services over [connection]. The first time a connection that migrated its database is used, the relation
-     * index, which a migration only creates empty, is built from the relations, once (NFR-002).
+     * The services over [connection]. The first time a connection is used, whatever path opened or migrated its
+     * database, the data decides: an empty relation index of a campaign that has relations is built from them (a
+     * migration only creates it empty), and the `relations` field of spec 009 leaves the entity documents (FR-011).
+     * The connection is remembered only after that succeeded, so an interrupted or failed rebuild runs again on the
+     * next use (NFR-002).
      */
     private fun wiringOf(connection: CampaignConnection): CampaignWiring =
         CampaignWiring(connection, clock).also {
-            if (connection.migratedFrom != null && rebuiltFor !== connection) {
-                rebuiltFor = connection
-                it.relationIndexing.rebuild()
+            if (checkedFor !== connection) {
+                it.relationIndexing.buildIfMissing()
+                checkedFor = connection
             }
         }
 
@@ -320,6 +323,7 @@ private class RelationIndexing(
     private val index: IndexRelations,
     private val documents: RelationSearchDocuments,
     private val transactions: TransactionRunner,
+    private val dropOldField: () -> Unit,
 ) {
     /** Replaces the documents between [a] and [b] with the current ones. */
     fun between(
@@ -330,8 +334,20 @@ private class RelationIndexing(
     /** Replaces every document of [entityId]: a rename, a new disambiguator or a move changes their text. */
     fun involving(entityId: Uuid) = index.involving(entityId, documents.involving(entityId).map { it.toDocument() })
 
-    /** Builds every document of the campaign again (NFR-002), in one transaction. */
-    fun rebuild() = transactions.inTransaction { index.rebuild(documents.all().map { it.toDocument() }) }
+    /**
+     * When the index is empty but the campaign has relations, builds every document and removes the old `relations`
+     * field of the entities, all in one transaction (NFR-002, FR-011). An index with documents costs one query.
+     */
+    fun buildIfMissing() =
+        transactions.inTransaction {
+            if (index.isEmpty()) {
+                val all = documents.all()
+                if (all.isNotEmpty()) {
+                    index.rebuild(all.map { it.toDocument() })
+                    dropOldField()
+                }
+            }
+        }
 }
 
 /** The `links` view of the location hierarchy, over the locations use cases (ADR-0002: no feature imports another). */
@@ -544,7 +560,8 @@ private class CampaignWiring(
         }
     private val relationDocuments =
         RelationSearchDocuments(freeRelationRepository, linkRepository, tree, relationSummaries)
-    val relationIndexing = RelationIndexing(indexRelations, relationDocuments, transactions)
+    val relationIndexing =
+        RelationIndexing(indexRelations, relationDocuments, transactions) { searchStore.removeField("relations") }
     private val relationsChanged = RelationsChanged { a, b -> relationIndexing.between(a, b) }
 
     private val deletion = { type: EntityType -> EntityDeletion(type, linkCounts, removeEntityLinks) }

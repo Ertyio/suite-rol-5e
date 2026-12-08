@@ -39,3 +39,6 @@ DELETE FROM relation_document;
 
 selectKeysOfIds:
 SELECT id, relation_key FROM relation_document WHERE id IN ?;
+
+hasDocuments:
+SELECT EXISTS(SELECT 1 FROM relation_document);

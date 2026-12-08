@@ -51,6 +51,8 @@ internal class FakeRelationStore : RelationIndexStore {
         this.documents += documents
     }
 
+    override fun isEmpty() = documents.isEmpty()
+
     private fun matches(
         alternatives: List<TermAlternative>,
         text: String?,

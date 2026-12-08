@@ -18,15 +18,6 @@ class NewerSchemaVersion(
     val supported: Long,
 ) : RuntimeException("Database schema version $found is newer than the supported version $supported")
 
-/**
- * A database opened by [SqliteDatabases.openMigrating]. [migratedFrom] is the `user_version` the file had before this
- * opening migrated it, or null when it was created or already up to date (spec 010 plan 2.4).
- */
-class OpenedDatabase(
-    val driver: SqlDriver,
-    val migratedFrom: Long?,
-)
-
 /** Opens SQLite database files, creating them and applying pending migrations. */
 object SqliteDatabases {
     /** Schema of the campaign database (`1.sqm` and `2.sqm`). */
@@ -43,28 +34,19 @@ object SqliteDatabases {
         folder: Path,
         fileName: String,
         schema: SqlSchema<QueryResult.Value<Unit>> = campaignSchema,
-    ): SqlDriver = openMigrating(folder, fileName, schema).driver
-
-    /** As [open], and also tells the version the file was migrated from ([OpenedDatabase.migratedFrom]). */
-    fun openMigrating(
-        folder: Path,
-        fileName: String,
-        schema: SqlSchema<QueryResult.Value<Unit>> = campaignSchema,
-    ): OpenedDatabase {
+    ): SqlDriver {
         Files.createDirectories(folder)
         val driver = JdbcSqliteDriver("jdbc:sqlite:${folder.resolve(fileName)}")
         var ready = false
-        var migratedFrom: Long? = null
         try {
             val current = userVersion(driver)
             if (current > schema.version) throw NewerSchemaVersion(current, schema.version)
             if (current != schema.version) upgrade(driver, schema, current)
-            if (current != 0L && current != schema.version) migratedFrom = current
             ready = true
         } finally {
             if (!ready) driver.close()
         }
-        return OpenedDatabase(driver, migratedFrom)
+        return driver
     }
 
     /**

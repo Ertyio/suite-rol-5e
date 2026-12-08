@@ -241,4 +241,15 @@ class SqliteSearchIndexStoreTest {
             assertEquals(setOf(note, trade), hits.map { it.ref }.toSet())
             assertEquals(listOf(true, true), hits.map { it.weak })
         }
+
+    @Test
+    fun `removing a field leaves no row of it and keeps the other fields`() =
+        withStore { store ->
+            val sister = index(store, EntityType.NPC, "name" to "Elira", "relations" to "hermana de")
+            val other = index(store, EntityType.NPC, "name" to "Varo", "description" to "una hermana lejana")
+            assertEquals(setOf(sister, other), store.find(prefix("hermana"), setOf("name"), 50).map { it.ref }.toSet())
+            store.removeField("relations")
+            assertEquals(listOf(other), store.find(prefix("hermana"), setOf("name"), 50).map { it.ref })
+            assertEquals(listOf(sister), store.find(prefix("elira"), setOf("name"), 50).map { it.ref })
+        }
 }
