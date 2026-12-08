@@ -15,6 +15,7 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
+import { Portrait } from "../../components/Portrait";
 import { NpcCreateModal } from "./NpcCreateModal";
 import { NpcSheet } from "./NpcSheet";
 import { npcLabel } from "./npcLabel";
@@ -97,23 +98,26 @@ export function NpcsPage() {
               <li key={npc.id}>
                 <NavLink
                   label={
-                    <Group gap={4} wrap="wrap">
-                      <span>{npcLabel(npc)}</span>
-                      {isKnown(PARTY_STANCES, npc.partyStance) && (
-                        <Badge size="xs" variant="light" data-testid="npc-stance-badge">
-                          {t(`npcs.stance.${npc.partyStance}`)}
-                        </Badge>
-                      )}
-                      {isKnown(NARRATIVE_STATUSES, npc.narrativeStatus) && (
-                        <Badge
-                          size="xs"
-                          variant="light"
-                          color="orange"
-                          data-testid="npc-status-badge"
-                        >
-                          {t(`npcs.status.${npc.narrativeStatus}`)}
-                        </Badge>
-                      )}
+                    <Group gap="xs" wrap="nowrap" align="flex-start">
+                      <Portrait campaignId={campaignId} imageId={npc.portraitImageId} size={28} />
+                      <Group gap={4} wrap="wrap">
+                        <span>{npcLabel(npc)}</span>
+                        {isKnown(PARTY_STANCES, npc.partyStance) && (
+                          <Badge size="xs" variant="light" data-testid="npc-stance-badge">
+                            {t(`npcs.stance.${npc.partyStance}`)}
+                          </Badge>
+                        )}
+                        {isKnown(NARRATIVE_STATUSES, npc.narrativeStatus) && (
+                          <Badge
+                            size="xs"
+                            variant="light"
+                            color="orange"
+                            data-testid="npc-status-badge"
+                          >
+                            {t(`npcs.status.${npc.narrativeStatus}`)}
+                          </Badge>
+                        )}
+                      </Group>
                     </Group>
                   }
                   active={npc.id === npcId}

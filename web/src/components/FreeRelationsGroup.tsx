@@ -55,11 +55,12 @@ export function FreeRelationText({
       {fromEntity ? (
         <>
           {reading.label} {"→ "}
-          <EntityLink campaignId={campaignId} entity={reading.second} badge={false} />
+          <EntityLink campaignId={campaignId} entity={reading.second} badge={false} portrait />
         </>
       ) : (
         <>
-          <EntityLink campaignId={campaignId} entity={reading.first} badge={false} /> {"→ "}
+          <EntityLink campaignId={campaignId} entity={reading.first} badge={false} portrait />{" "}
+          {"→ "}
           {reading.label}
         </>
       )}

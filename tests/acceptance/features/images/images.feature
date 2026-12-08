@@ -115,7 +115,7 @@ Característica: Las imágenes de la campaña
     Entonces la respuesta es una lista vacía
     Y la carpeta de imágenes de la campaña tiene 0 ficheros
 
-  @ui @FR-002 @FR-006 @T03 @pending
+  @ui @FR-002 @FR-006 @T03
   Escenario: El error de formato se muestra en el diálogo
     Dado que existe el PNJ "Elira"
     Cuando abro la campaña "La Costa Rota"
@@ -149,7 +149,7 @@ Característica: Las imágenes de la campaña
     Cuando consulto la galería de imágenes
     Entonces la respuesta tiene 2 elementos
 
-  @ui @FR-003 @T03 @pending
+  @ui @FR-003 @T03
   Escenario: Esta imagen ya estaba en la campaña
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"

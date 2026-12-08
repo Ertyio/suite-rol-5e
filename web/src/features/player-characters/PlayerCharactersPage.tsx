@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import type { components } from "../../api/schema";
 import { refLabel } from "../../components/EntitySelect";
-import { PortraitSlot } from "../../components/PortraitSlot";
+import { Portrait } from "../../components/Portrait";
 import { PcCreateModal } from "./PcCreateModal";
 import { UI_KEY, useEntryKey } from "../../app/useEntryState";
 import { PcSheet } from "./PcSheet";
@@ -66,7 +66,7 @@ export function PlayerCharactersPage() {
       <NavLink
         label={
           <Group gap="xs" wrap="nowrap">
-            <PortraitSlot />
+            <Portrait campaignId={campaignId} imageId={pc.portraitImageId} size={28} />
             <Stack gap={0}>
               <span>{refLabel(pc)}</span>
               {pc.player && (

@@ -18,6 +18,7 @@ import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { InactiveMark } from "../../components/InactiveMark";
+import { Portrait } from "../../components/Portrait";
 import { SheetGroup } from "../../components/SheetGroup";
 import { useSaveQueue } from "../../components/useAutosaveField";
 import { npcLabel } from "./npcLabel";
@@ -162,6 +163,7 @@ function AttitudeRow({
     <Stack gap={4} data-testid="attitude-row">
       <Group gap="xs" align="flex-end" wrap="nowrap">
         <Group gap="xs" w={180} miw={120} wrap="nowrap" style={{ alignSelf: "center" }}>
+          <Portrait campaignId={campaignId} imageId={pc.portraitImageId} size={20} />
           <Text fw={500} data-testid="attitude-pc">
             <Link
               to="/campaigns/$campaignId/player-characters/{-$pcId}"
