@@ -196,8 +196,10 @@ what exists only in the interface, plus the walkthrough's cases.
 
 ## 9. Open questions
 
-- [ ] The owner reviews the DM walkthrough (`decisions.md`) and confirms or strikes the **New** assumptions of §8.
+- [x] None left. The owner reviewed the DM walkthrough (`decisions.md`) and confirmed the **New** assumptions of §8
+  as written (2026-12-08).
 
 ## 10. Changelog
 
 - 2026-12-08 — created (draft) from US-016 and the owner's answers to doc 43 (I01-A … I09-A)
+- 2026-12-08 — the owner reviewed the DM walkthrough and confirmed the **New** assumptions of §8; no change
