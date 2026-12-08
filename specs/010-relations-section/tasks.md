@@ -1,6 +1,6 @@
 ---
 spec: "010"
-status: done            # draft | approved | in-progress | done
+status: in-progress     # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 010 Relations section
@@ -47,8 +47,8 @@ status: done            # draft | approved | in-progress | done
   - `adapters/persistence-sqlite/src/main/kotlin/`, `adapters/persistence-sqlite/src/test/`
   - `tests/architecture/`, `adapters/rest/src/main/kotlin/**/*.kt`, `apps/api/src/main/kotlin/**/*.kt`, `apps/api/src/test/kotlin/**/*.kt`
 - **Done when:**
-  - [ ] `scripts/test.sh features/links`, `scripts/test.sh features/locations`, `scripts/test.sh features/search`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0 (earlier scenarios unchanged and passing)
-  - [ ] The report lists every typed-link writer and the port it calls, and every placeholder wiring outside the features and the persistence adapter
+  - [x] `scripts/test.sh features/links`, `scripts/test.sh features/locations`, `scripts/test.sh features/search`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0 (earlier scenarios unchanged and passing)
+  - [x] The report lists every typed-link writer and the port it calls, and every placeholder wiring outside the features and the persistence adapter
 - **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Feature files and Cucumber step definitions
@@ -69,8 +69,8 @@ status: done            # draft | approved | in-progress | done
   - `tests/acceptance/features/relations/relations-section.feature`, `tests/acceptance/features/journeys/relations-section.feature`, `tests/acceptance/features/search/search.feature`
   - `tests/acceptance/src/test/kotlin/`
 - **Done when:**
-  - [ ] `scripts/test.sh acceptance` exits 0 (new and rewritten scenarios are pending; the others still run)
-  - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on missing endpoints or fields (say so in the report)
+  - [x] `scripts/test.sh acceptance` exits 0 (new and rewritten scenarios are pending; the others still run)
+  - [x] Temporarily running without the `@pending` filter compiles every step and fails only on missing endpoints or fields (say so in the report)
 - **Status:** done
 
 ## T03 — Backend wiring: relation index, rows and search routes, performance
@@ -95,8 +95,8 @@ status: done            # draft | approved | in-progress | done
   - `web/src/features/relations/`, `web/src/features/search/`
   - `tests/acceptance/features/relations/relations-section.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/features/relations/free-relations.feature`, `tests/acceptance/src/test/kotlin/`
 - **Done when:**
-  - [ ] `scripts/test.sh features/links`, `scripts/test.sh features/search`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh web`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T03` scenario is `@pending`
-  - [ ] The report lists the local medians of the performance test and every rewritten spec 009 test
+  - [x] `scripts/test.sh features/links`, `scripts/test.sh features/search`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh web`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T03` scenario is `@pending`
+  - [x] The report lists the local medians of the performance test and every rewritten spec 009 test
 - **Status:** done
 
 ## T04 — Web: typed chips, filters, typed links in the dialog, relations in search, journey
@@ -117,8 +117,8 @@ status: done            # draft | approved | in-progress | done
   - `web/src/`, `web/e2e/`
   - `tests/acceptance/features/relations/relations-section.feature`, `tests/acceptance/features/journeys/relations-section.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/features/relations/free-relations.feature`, `tests/acceptance/features/deletion/deletion.feature`
 - **Done when:**
-  - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
-  - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-010` scenario
+  - [x] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
+  - [x] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-010` scenario
 - **Status:** done
 
 ## T05 — Changes after the manual test: the whole line, basic categories, typed links by pair
@@ -142,6 +142,26 @@ status: done            # draft | approved | in-progress | done
   - `tests/acceptance/src/test/kotlin/`
   - `tests/acceptance/features/relations/relations-section.feature`, `tests/acceptance/features/search/search.feature`, `tests/acceptance/features/relations/free-relations.feature`, `tests/acceptance/features/journeys/relations-section.feature`, `tests/acceptance/features/journeys/free-relations.feature`, `tests/acceptance/features/deletion/deletion.feature`
 - **Done when:**
-  - [ ] `scripts/test.sh features/links`, `scripts/test.sh web`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T05` scenario is `@pending`
-  - [ ] The report lists every spec 009 or spec 010 test rewritten for the new rules (old → new)
+  - [x] `scripts/test.sh features/links`, `scripts/test.sh web`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T05` scenario is `@pending`
+  - [x] The report lists every spec 009 or spec 010 test rewritten for the new rules (old → new)
 - **Status:** done
+
+## T06 — Review fixes: a durable relation index rebuild, and no old "relations" field
+
+- **Branch / worktree:** `task/010-relations-section/06-review-fixes` (create with `scripts/branch.sh task 010-relations-section 06-review-fixes`)
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** T05
+- **Read first:** `docs/reports/010-relations-section/2026-12-08-all-review.md` (F1, F2); spec 010 FR-011, NFR-002; plan 010 §2.4, §2.5, §9; `apps/api/src/main/kotlin/io/github/ertyio/suiterol/api/Composition.kt` (`wiringOf`, `rebuiltFor`, `relationIndexing`); `apps/api/src/test/kotlin/io/github/ertyio/suiterol/api/CompositionTest.kt` (the migrated-campaign test); `features/search/src/main/` (`SearchIndexStore`, `RelationIndexStore`, `IndexRelations`); `adapters/persistence-sqlite/src/main/kotlin/` (`SqliteSearchIndexStore`, `SqliteRelationIndexStore`, `CampaignDatabases`); `features/search/src/test/kotlin/io/github/ertyio/suiterol/features/search/SearchEntitiesTest.kt` (around line 360)
+- **Scope:**
+  - F2: the rebuild no longer depends on the in-memory connection. On the first use of each connection by `apps/api`, whatever path opened or migrated the database, check the data: when the relation index is empty and the campaign has relations (free relations, typed links or a location with a parent), rebuild it in one transaction. Remember the check per connection only after it succeeded, so an interrupted or failed rebuild runs again on the next use. The check must stay cheap for an empty campaign and for one whose index is built (one indexed query; no full read of the relations unless the index is empty)
+  - F1: the same rebuild removes every `relations` field row left in `search_entry` by spec 009 (a new `SearchIndexStore` method, raw SQL in the adapter), so FR-011 holds for old campaigns. Rewrite the test that asserts the old field is still searchable (`SearchEntitiesTest.kt` around line 360) for the new behaviour, and list it
+  - Tests: a campaign migrated through `OpenCampaign` or the campaign details (`GetCampaign`), then another campaign used, then back: its relations are found; a rebuild that throws is retried on the next use; after the rebuild of a spec 009 campaign, searching a relation label finds the relation and no entity through the old field; an empty campaign and a built index do not rebuild
+  - Remove `migratedFrom` and `rebuiltFor` if nothing needs them any more, with their tests rewritten
+- **Out of scope:** schema changes (no `9.sqm`); web; anything outside F1 and F2.
+- **Allowed files:**
+  - `apps/api/src/`, `features/search/src/`, `features/links/src/`
+  - `adapters/persistence-sqlite/src/main/kotlin/`, `adapters/persistence-sqlite/src/test/`, `adapters/persistence-sqlite/src/main/sqldelight/**/{search,relationIndex}.sq`
+- **Done when:**
+  - [ ] `scripts/test.sh features/search`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0
+  - [ ] The report lists every rewritten test (old → new) and the local medians of the performance test
+- **Status:** in-progress

@@ -471,7 +471,8 @@ Característica: Relaciones de ficha en la sección Relaciones
     Entonces veo el texto "Aún no hay relaciones"
     Y la organización "Gremio" no tiene a "Elira" como miembro
 
-  @api @FR-007 @T03
+  # Checks the hierarchy rule behind the FR-007 offer; the offer itself is covered by Vitest (review F4).
+  @api @FR-007 @FR-012 @T03
   Escenario: No se ofrece dentro de a una ubicación con padre
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Faro" dentro de "Puerto Gris"
