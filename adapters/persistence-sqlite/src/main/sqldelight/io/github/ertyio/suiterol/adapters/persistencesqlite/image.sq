@@ -1,0 +1,20 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+insertImage:
+INSERT INTO image(id, name, format, size_bytes, content_hash, uploaded_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+selectById:
+SELECT * FROM image WHERE id = ?;
+
+selectByHash:
+SELECT * FROM image WHERE content_hash = ?;
+
+selectAll:
+SELECT * FROM image ORDER BY uploaded_at DESC, rowid DESC;
+
+renameImage:
+UPDATE image SET name = ? WHERE id = ?;
+
+deleteImage:
+DELETE FROM image WHERE id = ?;

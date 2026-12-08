@@ -125,4 +125,44 @@ class SqliteNpcRepositoryTest {
             repository.delete(Uuid.random())
             assertEquals(1, repository.count())
         }
+
+    @Test
+    fun `sets, changes and removes a portrait without touching the other values`() =
+        withRepository { repository ->
+            val elira = npc("Elira", roles = listOf("mercader")).also(repository::insert)
+            val portrait = Uuid.generateV7()
+            repository.setPortrait(elira.id, portrait)
+            assertEquals(elira.copy(portraitImageId = portrait), repository.find(elira.id))
+            repository.setPortrait(elira.id, null)
+            assertEquals(elira, repository.find(elira.id))
+        }
+
+    @Test
+    fun `the general update keeps the portrait`() =
+        withRepository { repository ->
+            val elira = npc("Elira").also(repository::insert)
+            val portrait = Uuid.generateV7()
+            repository.setPortrait(elira.id, portrait)
+            repository.update(elira.copy(name = "Elira la Roja", portraitImageId = null))
+            assertEquals(portrait, repository.find(elira.id)?.portraitImageId)
+        }
+
+    @Test
+    fun `lists the NPCs with a portrait and clears one image from all of them`() =
+        withRepository { repository ->
+            val shared = Uuid.generateV7()
+            val other = Uuid.generateV7()
+            val a = npc("Elira").also(repository::insert)
+            val b = npc("Varo").also(repository::insert)
+            val c = npc("Sin retrato").also(repository::insert)
+            val d = npc("Otra imagen").also(repository::insert)
+            repository.setPortrait(a.id, shared)
+            repository.setPortrait(b.id, shared)
+            repository.setPortrait(d.id, other)
+            assertEquals(setOf(a.id, b.id, d.id), repository.withPortrait().map { it.id }.toSet())
+            repository.clearPortrait(shared)
+            assertEquals(listOf(d.id), repository.withPortrait().map { it.id })
+            assertNull(repository.find(a.id)?.portraitImageId)
+            assertNull(repository.find(c.id)?.portraitImageId)
+        }
 }

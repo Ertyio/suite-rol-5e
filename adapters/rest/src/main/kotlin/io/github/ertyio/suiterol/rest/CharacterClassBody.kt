@@ -44,6 +44,8 @@ data class ClassHolderDto(
     val type: String,
     val name: String,
     val disambiguator: String? = null,
+    /** The image of the portrait of an NPC or a PC; absent when there is none or the entity is of another type. */
+    val portraitImageId: String? = null,
 )
 
 /** Body of `POST /api/campaigns/{campaignId}/character-classes`. */
@@ -53,7 +55,8 @@ data class CreateCharacterClassRequest(
     val name: String = "",
 )
 
-internal fun EntitySummary.toHolderDto() = ClassHolderDto(ref.id.toString(), ref.type.name, name, disambiguator)
+internal fun EntitySummary.toHolderDto() =
+    ClassHolderDto(ref.id.toString(), ref.type.name, name, disambiguator, portraitImageId?.toString())
 
 internal fun EntitySummary.toClassRefDto() = CharacterClassRefDto(ref.id.toString(), name)
 

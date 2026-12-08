@@ -46,6 +46,19 @@ class FakeRepository : NpcRepository {
     }
 
     override fun count(): Int = rows.size
+
+    override fun setPortrait(
+        id: Uuid,
+        imageId: Uuid?,
+    ) {
+        rows[id] = rows.getValue(id).copy(portraitImageId = imageId)
+    }
+
+    override fun clearPortrait(imageId: Uuid) {
+        rows.replaceAll { _, npc -> if (npc.portraitImageId == imageId) npc.copy(portraitImageId = null) else npc }
+    }
+
+    override fun withPortrait(): List<Npc> = rows.values.filter { it.portraitImageId != null }
 }
 
 class RecordingIndexer : NpcSearchIndexer {

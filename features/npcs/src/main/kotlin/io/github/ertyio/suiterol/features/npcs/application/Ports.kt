@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.features.npcs.domain.Npc
 import kotlin.uuid.Uuid
 
 /** Persistence of the NPCs of the open campaign. Implemented by the persistence adapter. */
+@Suppress("TooManyFunctions")
 interface NpcRepository {
     /** Stores a new NPC with its roles. */
     fun insert(npc: Npc)
@@ -28,6 +29,18 @@ interface NpcRepository {
 
     /** Removes the NPC and its roles; its links and search document are removed by the caller. */
     fun delete(id: Uuid)
+
+    /** Sets (or with null removes) the portrait of the NPC; nothing else of the NPC changes, `updatedAt` included. */
+    fun setPortrait(
+        id: Uuid,
+        imageId: Uuid?,
+    )
+
+    /** Removes [imageId] as the portrait of every NPC that has it. */
+    fun clearPortrait(imageId: Uuid)
+
+    /** The NPCs that have a portrait; their roles are not read. */
+    fun withPortrait(): List<Npc>
 
     fun count(): Int
 }
@@ -89,4 +102,9 @@ fun interface TextMentions {
  */
 fun interface EntityRenamed {
     fun renamed(entityId: Uuid)
+}
+
+/** Whether an image of the campaign exists; wired to the `images` feature in `apps/api` (spec 012 FR-006, FR-015). */
+fun interface PortraitImages {
+    fun exists(imageId: Uuid): Boolean
 }

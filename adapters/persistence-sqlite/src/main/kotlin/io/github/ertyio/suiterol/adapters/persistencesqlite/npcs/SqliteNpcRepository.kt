@@ -14,6 +14,7 @@ import kotlin.uuid.Uuid
  * [NpcRepository] over the `npc` and `npc_role` tables of a campaign database (plan 004 section 3).
  * Writes join the transaction opened by the use case; instants are epoch millis.
  */
+@Suppress("TooManyFunctions")
 class SqliteNpcRepository(
     database: SuiteDatabase,
 ) : NpcRepository {
@@ -73,6 +74,20 @@ class SqliteNpcRepository(
 
     override fun all(): List<Npc> = withRoles(queries.selectAll(::row).executeAsList())
 
+    override fun setPortrait(
+        id: Uuid,
+        imageId: Uuid?,
+    ) {
+        queries.setPortrait(imageId?.toString(), id.toString())
+    }
+
+    override fun clearPortrait(imageId: Uuid) {
+        queries.clearPortrait(imageId.toString())
+    }
+
+    // The roles are not read: the portraits of the gallery need only the name and the portrait.
+    override fun withPortrait(): List<Npc> = queries.selectWithPortrait(::row).executeAsList()
+
     override fun allRoles(): List<String> = queries.distinctRoles().executeAsList()
 
     override fun count(): Int = queries.countAll().executeAsOne().toInt()
@@ -107,6 +122,7 @@ private fun row(
     partyStance: String?,
     narrativeStatus: String?,
     secret: String?,
+    portraitImageId: String?,
 ) = Npc(
     id = Uuid.parse(id),
     name = name,
@@ -119,4 +135,5 @@ private fun row(
     partyStance = partyStance?.let { PartyStance.valueOf(it) },
     narrativeStatus = narrativeStatus?.let { NarrativeStatus.valueOf(it) },
     secret = secret,
+    portraitImageId = portraitImageId?.let { Uuid.parse(it) },
 )

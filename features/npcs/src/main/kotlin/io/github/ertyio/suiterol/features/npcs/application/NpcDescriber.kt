@@ -2,7 +2,6 @@
 package io.github.ertyio.suiterol.features.npcs.application
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
-import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
@@ -16,15 +15,7 @@ class NpcDescriber(
 ) : EntityDescriber {
     override val type: EntityType = EntityType.NPC
 
-    override fun summary(id: Uuid): EntitySummary? =
-        repository.find(id)?.let {
-            EntitySummary(
-                EntityRef(EntityType.NPC, it.id),
-                it.name,
-                it.disambiguator,
-                updatedAt = it.updatedAt,
-            )
-        }
+    override fun summary(id: Uuid): EntitySummary? = repository.find(id)?.toSummary()
 
     override fun searchDocument(id: Uuid): SearchDocument? =
         repository.find(id)?.toSearchDocument(locationNames.of(id), organizationNames.of(id))

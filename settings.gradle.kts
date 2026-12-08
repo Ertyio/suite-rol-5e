@@ -30,10 +30,12 @@ include(
     ":features:information",
     ":features:character-classes",
     ":features:knowledge",
+    ":features:images",
     ":apps:api",
     ":adapters:rest",
     ":adapters:persistence-sqlite",
     ":adapters:markdown",
+    ":adapters:files",
     ":tests:acceptance",
     ":tests:architecture",
 )

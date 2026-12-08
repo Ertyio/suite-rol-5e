@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.features.playercharacters.domain.PlayerCharacte
 import kotlin.uuid.Uuid
 
 /** Persistence of the PCs of the open campaign. Implemented by the persistence adapter. */
+@Suppress("TooManyFunctions")
 interface PcRepository {
     fun insert(pc: PlayerCharacter)
 
@@ -27,6 +28,18 @@ interface PcRepository {
 
     /** Removes the PC and its roles; its links and search document are removed by the caller. */
     fun delete(id: Uuid)
+
+    /** Sets (or with null removes) the portrait of the PC; nothing else of the PC changes, `updatedAt` included. */
+    fun setPortrait(
+        id: Uuid,
+        imageId: Uuid?,
+    )
+
+    /** Removes [imageId] as the portrait of every PC that has it. */
+    fun clearPortrait(imageId: Uuid)
+
+    /** The PCs that have a portrait; their roles are not read. */
+    fun withPortrait(): List<PlayerCharacter>
 
     fun count(): Int
 }
@@ -79,4 +92,9 @@ fun interface TextMentions {
  */
 fun interface EntityRenamed {
     fun renamed(entityId: Uuid)
+}
+
+/** Whether an image of the campaign exists; wired to the `images` feature in `apps/api` (spec 012 FR-006, FR-015). */
+fun interface PortraitImages {
+    fun exists(imageId: Uuid): Boolean
 }

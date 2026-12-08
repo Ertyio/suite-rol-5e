@@ -17,3 +17,8 @@ class NpcNotFound(
 class DuplicateNpcName(
     val matches: List<NpcRef>,
 ) : NpcError("An NPC with the same name already exists")
+
+/** Spec 012 FR-015: the image chosen as a portrait does not exist in the campaign. */
+class PortraitImageNotFound(
+    val imageId: Uuid,
+) : NpcError("Image $imageId not found")

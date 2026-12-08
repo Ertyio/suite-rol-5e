@@ -21,6 +21,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlin.uuid.Uuid
+import io.github.ertyio.suiterol.features.playercharacters.application.PortraitImageNotFound as PcPortraitImageNotFound
 
 /** A player character as it appears in the list of PCs. */
 @Serializable
@@ -31,6 +32,8 @@ data class PlayerCharacterRefDto(
     val player: String? = null,
     /** Inactive PCs stay listed; the web shows them in their own group. */
     val active: Boolean,
+    /** The image of the portrait; absent when there is none (spec 012). */
+    val portraitImageId: String? = null,
 )
 
 /** A player character with its whole sheet. */
@@ -45,6 +48,8 @@ data class PlayerCharacterDto(
     /** Free role tags, trimmed and without repeats; the classes and trades are links, not roles. */
     val roles: List<String>,
     val active: Boolean,
+    /** The image of the portrait; absent when there is none (spec 012). */
+    val portraitImageId: String? = null,
 )
 
 /** Body of `POST /api/campaigns/{campaignId}/player-characters`. */
@@ -64,12 +69,21 @@ data class CreatePlayerCharacterRequest(
     val roles: List<String>? = null,
 )
 
-internal fun PcRef.toDto() = PlayerCharacterRefDto(id.toString(), name, disambiguator, player, active)
+internal fun PcRef.toDto() =
+    PlayerCharacterRefDto(id.toString(), name, disambiguator, player, active, portraitImageId?.toString())
 
-internal fun PlayerCharacter.toDto(): PlayerCharacterDto {
-    val sheet = PlayerCharacterDto(id.toString(), name, disambiguator, player, description, bonds, roles, active)
-    return sheet
-}
+internal fun PlayerCharacter.toDto(): PlayerCharacterDto =
+    PlayerCharacterDto(
+        id.toString(),
+        name,
+        disambiguator,
+        player,
+        description,
+        bonds,
+        roles,
+        active,
+        portraitImageId?.toString(),
+    )
 
 /** Reads a JSON request body; anything that is not valid for [T] throws [MalformedBody]. */
 internal suspend inline fun <reified T : Any> ApplicationCall.receiveEntityBody(): T =
@@ -128,6 +142,9 @@ internal fun JsonObject.toPcChanges(): PcChanges =
 /** Maps the errors of the PCs to problems; called by [installProblemDetails]. */
 internal fun StatusPagesConfig.pcProblems() {
     exception<PcNotFound> { call, _ ->
+        call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
+    }
+    exception<PcPortraitImageNotFound> { call, _ ->
         call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
     }
     exception<DuplicatePcName> { call, cause ->

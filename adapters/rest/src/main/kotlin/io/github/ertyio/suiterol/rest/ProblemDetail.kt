@@ -93,6 +93,7 @@ fun Application.installProblemDetails() {
         characterClassProblems()
         knowledgeProblems()
         freeRelationProblems()
+        imageProblems()
         exception<Throwable> { call, cause ->
             call.application.environment.log
                 .error("Unhandled exception", cause)
@@ -114,6 +115,8 @@ object ProblemSlug {
     const val SAME_ENTITY = "same-entity"
     const val DUPLICATE_RELATION = "duplicate-relation"
     const val NO_INVERSE_LABEL = "no-inverse-label"
+    const val UNSUPPORTED_MEDIA_TYPE = "unsupported-media-type"
+    const val PAYLOAD_TOO_LARGE = "payload-too-large"
 }
 
 private suspend fun ApplicationCall.respondValidationFailed(errors: JsonElement) =
