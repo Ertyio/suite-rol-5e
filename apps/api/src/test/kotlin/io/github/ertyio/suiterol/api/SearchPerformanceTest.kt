@@ -362,17 +362,14 @@ class SearchPerformanceTest {
                 return response.bodyAsText().length
             }
 
-            suspend fun median(
-                name: String,
-                call: suspend () -> Int,
-            ) {
-                assertTrue(call() > 2, "the query '$name' should find something")
-                repeat(WARM_UP_RUNS - 1) { call() }
-                val times = List(RUNS) { measureTime { call() }.inWholeMilliseconds }.sorted()
-                medians[name] = (times[RUNS / 2 - 1] + times[RUNS / 2]) / 2
-            }
-            queries.forEach { query -> median("search '${query.name}'") { run(query) } }
-            views.forEach { view -> median(view.name) { runView(view) } }
+            queries.forEach { query -> medians.median("search '${query.name}'") { run(query) } }
+            views.forEach { view -> medians.median(view.name) { runView(view) } }
+        }
+        // Each application block runs inside a coroutine test with a time limit (60 s), which the slower CI runners
+        // passed when every measurement shared one block: the renames and the knowledge and relation reads get their
+        // own blocks.
+        testApplication {
+            application { apiModule(AppInfo("suite-rol-5e", "0"), gateway = composition) }
 
             // The rename rewrites the 200 texts that mention the first NPC; each run gives it a new name.
             suspend fun rename(round: Int): Int {
@@ -385,7 +382,7 @@ class SearchPerformanceTest {
                 return response.bodyAsText().length
             }
             var round = 0
-            median(RENAME) { rename(round++) }
+            medians.median(RENAME) { rename(round++) }
 
             // The rename of the entity with 200 relations rebuilds their search documents.
             suspend fun renameHub(round: Int): Int {
@@ -398,7 +395,10 @@ class SearchPerformanceTest {
                 return response.bodyAsText().length
             }
             var hubRound = 0
-            median(RENAME_RELATIONS) { renameHub(hubRound++) }
+            medians.median(RENAME_RELATIONS) { renameHub(hubRound++) }
+        }
+        testApplication {
+            application { apiModule(AppInfo("suite-rol-5e", "0"), gateway = composition) }
 
             medians += knowledgeMedians(client, composition, campaign)
             medians += relationMedians(client, campaign)
@@ -415,6 +415,17 @@ class SearchPerformanceTest {
             val limit = limitOf(name)
             assertTrue(millis.milliseconds < limit, "the query '$name' took a median of $millis ms (limit $limit)")
         }
+    }
+
+    /** Calls [call] once to check it finds something, warms it up, then stores the median of [RUNS] timed runs. */
+    private suspend fun MutableMap<String, Long>.median(
+        name: String,
+        call: suspend () -> Int,
+    ) {
+        assertTrue(call() > 2, "the query '$name' should find something")
+        repeat(WARM_UP_RUNS - 1) { call() }
+        val times = List(RUNS) { measureTime { call() }.inWholeMilliseconds }.sorted()
+        this[name] = (times[RUNS / 2 - 1] + times[RUNS / 2]) / 2
     }
 
     private fun limitOf(name: String) =
