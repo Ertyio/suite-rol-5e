@@ -405,7 +405,7 @@ Característica: Ubicaciones
     Cuando consulto los PNJs de la ubicación "Puerto Gris"
     Entonces la lista incluye al PNJ "Varo" en la ubicación "Puerto Gris"
 
-  @spec-011 @ui @FR-011 @T03 @pending
+  @spec-011 @ui @FR-011 @T03
   Escenario: El selector no ofrece los ya vinculados
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la organización "Gremio"

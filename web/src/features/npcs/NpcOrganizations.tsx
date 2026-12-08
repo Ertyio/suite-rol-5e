@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { ActionIcon, Alert, Button, Group, List, Stack, Text, Title } from "@mantine/core";
+import { ActionIcon, Alert, Button, Group, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import { EntitySelect, refLabel } from "../../components/EntitySelect";
+import { SheetGroup } from "../../components/SheetGroup";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 
 interface Props {
@@ -50,73 +51,68 @@ export function NpcOrganizations({ campaignId, npcId }: Props) {
   });
 
   return (
-    <Stack gap="xs" component="section" aria-label={t("npcs.organizations.title")}>
-      <Group justify="space-between">
-        <Title order={3} size="h5">
-          {t("npcs.organizations.title")}
-        </Title>
-        {!adding && (
+    <SheetGroup
+      id={`${npcId}:organizations`}
+      title={t("npcs.organizations.title")}
+      kind="world"
+      editable
+      listTestId="npc-organizations"
+      actions={
+        !adding && (
           <Button size="xs" variant="default" onClick={() => setAdding(true)}>
             {t("npcs.organizations.add")}
           </Button>
-        )}
-      </Group>
-      {message && <Alert color="red">{message}</Alert>}
-      {adding && (
-        <Group align="flex-end" wrap="nowrap">
-          <div style={{ flex: 1 }}>
-            <EntitySelect
-              campaignId={campaignId}
-              kind="organization"
-              creatable={["organization"]}
-              label={t("npcs.organizations.select")}
-              placeholder={t("npcs.organizations.placeholder")}
-              excludeIds={(data ?? []).map((entry) => entry.organization.id)}
-              focusOnMount
-              onChange={(organizationId) => {
-                if (!organizationId) return;
-                setAdding(false);
-                void write(() => add.mutateAsync(params(organizationId)));
-              }}
-            />
-          </div>
-          <Button variant="subtle" onClick={() => setAdding(false)}>
-            {t("npcs.organizations.cancel")}
-          </Button>
+        )
+      }
+      top={
+        <>
+          {message && <Alert color="red">{message}</Alert>}
+          {adding && (
+            <Group align="flex-end" wrap="nowrap">
+              <div style={{ flex: 1 }}>
+                <EntitySelect
+                  campaignId={campaignId}
+                  kind="organization"
+                  creatable={["organization"]}
+                  label={t("npcs.organizations.select")}
+                  placeholder={t("npcs.organizations.placeholder")}
+                  excludeIds={(data ?? []).map((entry) => entry.organization.id)}
+                  focusOnMount
+                  onChange={(organizationId) => {
+                    if (!organizationId) return;
+                    setAdding(false);
+                    void write(() => add.mutateAsync(params(organizationId)));
+                  }}
+                />
+              </div>
+              <Button variant="subtle" onClick={() => setAdding(false)}>
+                {t("npcs.organizations.cancel")}
+              </Button>
+            </Group>
+          )}
+          {isPending && <Text c="dimmed">{t("npcs.organizations.loading")}</Text>}
+          {isError && <Alert color="red">{t("npcs.organizations.error")}</Alert>}
+        </>
+      }
+      items={(data ?? []).map((entry) => (
+        <Group gap="xs" wrap="nowrap" key={entry.linkId}>
+          <Link
+            to="/campaigns/$campaignId/organizations/{-$organizationId}"
+            params={{ campaignId, organizationId: entry.organization.id }}
+          >
+            {refLabel(entry.organization)}
+          </Link>
+          <ActionIcon
+            variant="subtle"
+            color="red"
+            size="sm"
+            aria-label={t("npcs.organizations.remove", { name: refLabel(entry.organization) })}
+            onClick={() => void write(() => remove.mutateAsync(params(entry.organization.id)))}
+          >
+            {"×"}
+          </ActionIcon>
         </Group>
-      )}
-      {isPending && <Text c="dimmed">{t("npcs.organizations.loading")}</Text>}
-      {isError && <Alert color="red">{t("npcs.organizations.error")}</Alert>}
-      {data && data.length === 0 && <Text c="dimmed">{t("npcs.organizations.empty")}</Text>}
-      {data && data.length > 0 && (
-        <List listStyleType="none" spacing={4} data-testid="npc-organizations">
-          {data.map((entry) => (
-            <List.Item key={entry.linkId}>
-              <Group gap="xs" wrap="nowrap">
-                <Link
-                  to="/campaigns/$campaignId/organizations/{-$organizationId}"
-                  params={{ campaignId, organizationId: entry.organization.id }}
-                >
-                  {refLabel(entry.organization)}
-                </Link>
-                <ActionIcon
-                  variant="subtle"
-                  color="red"
-                  size="sm"
-                  aria-label={t("npcs.organizations.remove", {
-                    name: refLabel(entry.organization),
-                  })}
-                  onClick={() =>
-                    void write(() => remove.mutateAsync(params(entry.organization.id)))
-                  }
-                >
-                  {"×"}
-                </ActionIcon>
-              </Group>
-            </List.Item>
-          ))}
-        </List>
-      )}
-    </Stack>
+      ))}
+    />
   );
 }

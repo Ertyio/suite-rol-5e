@@ -38,7 +38,7 @@ Característica: Un viaje por la navegación contextual
     Y "PNJs que la frecuentan" muestra "Ansel", "Brunilda", "Cora", "Dora" y "Edgar", en ese orden
     Y "PNJs que la frecuentan" tiene el botón "Ver todos (7)"
     Y "PJs que la conocen" muestra "Kael"
-    Y "Organizaciones que operan" muestra "Gremio"
+    Y "Organizaciones que operan aquí" muestra "Gremio"
     Y "Relaciones" muestra "rival de → Faro"
     Y "Información" muestra "Rumores del puerto"
     Y cada grupo lleva junto a su título el icono de su tipo
@@ -61,7 +61,7 @@ Característica: Un viaje por la navegación contextual
     Cuando pulso "→" en la cabecera
     Entonces se abre la ficha de "Elira"
 
-  @ui @FR-005 @FR-007 @FR-008 @FR-009 @T03 @pending
+  @ui @FR-005 @FR-007 @FR-008 @FR-009 @T03
   Escenario: Las relaciones de Elira
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -94,7 +94,7 @@ Característica: Un viaje por la navegación contextual
     Cuando abro la pestaña "Destacadas"
     Entonces "Destacadas" no lista ninguna relación libre
 
-  @ui @FR-010 @FR-011 @T03 @pending
+  @ui @FR-010 @FR-011 @T03
   Escenario: Varo y Kael pasan a frecuentar Puerto Gris
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Elira"
@@ -123,7 +123,7 @@ Característica: Un viaje por la navegación contextual
     Entonces "PNJs que la frecuentan" muestra "Elira" y no muestra a "Varo"
     Y "PJs que la conocen" sigue mostrando "Kael"
 
-  @ui @FR-004 @FR-006 @T03 @pending
+  @ui @FR-004 @FR-006 @T03
   Escenario: Faro no tiene relaciones todavía
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Faro" dentro de "Puerto Gris"

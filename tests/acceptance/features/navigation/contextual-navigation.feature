@@ -76,7 +76,7 @@ Característica: Navegación contextual
 
   # --- Grupos: tipo, recorte y vacíos (FR-001 a FR-004) ---
 
-  @ui @FR-001 @FR-002 @FR-010 @T03 @pending
+  @ui @FR-001 @FR-002 @FR-010 @T03
   Escenario: Cada grupo indica su tipo de vínculo
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Faro" dentro de "Puerto Gris"
@@ -102,7 +102,7 @@ Característica: Navegación contextual
       | Contiene                  | Relación del mundo |
       | PNJs que la frecuentan    | Relación del mundo |
       | PJs que la conocen        | Relación del mundo |
-      | Organizaciones que operan | Relación del mundo |
+      | Organizaciones que operan aquí | Relación del mundo |
       | Relaciones                | Relación libre     |
       | Información               | Referencia         |
     Cuando paso el ratón por el icono del grupo "Relaciones"
@@ -126,7 +126,7 @@ Característica: Navegación contextual
       | Mencionada en (0)         | Referencia         |
     Y las pestañas "Destacadas" y "Ficha" no llevan icono
 
-  @ui @FR-001 @T03 @pending
+  @ui @FR-001 @T03
   Escenario: Roles y Dentro de no llevan icono
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Faro" dentro de "Puerto Gris"
@@ -140,7 +140,7 @@ Característica: Navegación contextual
     Cuando abro la ficha de "Puerto Gris"
     Entonces el bloque "Conocimiento común" no lleva icono de tipo de vínculo
 
-  @ui @FR-003 @T03 @pending
+  @ui @FR-003 @T03
   Escenario: Un grupo largo muestra los cinco primeros
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Astillero" dentro de "Puerto Gris"
@@ -163,7 +163,7 @@ Característica: Navegación contextual
     Entonces "PNJs que la frecuentan" muestra otra vez solo "Ansel", "Brunilda", "Cora", "Dora" y "Edgar"
     Y "PNJs que la frecuentan" tiene el botón "Ver todos (7)"
 
-  @ui @FR-003 @T03 @pending
+  @ui @FR-003 @T03
   Escenario: Las pestañas del PJ no se recortan
     Dado que existe el PJ "Kael"
     Y que existen los PNJs "Ansel", "Brunilda", "Cora", "Dora", "Edgar", "Elira" y "Tomás"
@@ -188,7 +188,7 @@ Característica: Navegación contextual
     Cuando abro la pestaña "Destacadas"
     Entonces la pestaña muestra 6 relaciones destacadas y no tiene el botón "Ver todos"
 
-  @ui @FR-004 @T03 @pending
+  @ui @FR-004 @T03
   Escenario: Un grupo de solo lectura vacío no se muestra
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -203,11 +203,11 @@ Característica: Navegación contextual
     Cuando abro la ficha de "Varo"
     Entonces la ficha muestra el grupo "Mencionada en" con "Aviso"
     Cuando abro la ficha de "Herrero"
-    Entonces la ficha no muestra el grupo "PJs y PNJs que la tienen"
+    Entonces la ficha no muestra el grupo "La tienen"
     Cuando abro la ficha de "Carpintero"
-    Entonces la ficha muestra el grupo "PJs y PNJs que la tienen" con "Kael"
+    Entonces la ficha muestra el grupo "La tienen" con "Kael"
 
-  @ui @FR-004 @T03 @pending
+  @ui @FR-004 @T03
   Escenario: Un grupo editable vacío queda en una línea
     Dado que existe la ubicación "Faro"
     Y que existe el PJ "Mira"
@@ -223,7 +223,7 @@ Característica: Navegación contextual
 
   # --- El grupo Relaciones (FR-005 a FR-008) ---
 
-  @ui @FR-005 @T03 @pending
+  @ui @FR-005 @T03
   Escenario: La fila se lee desde la ficha
     Dado que existen los PNJs "Elira" y "Varo"
     Y que existe el PJ "Kael"
@@ -262,7 +262,7 @@ Característica: Navegación contextual
     Entonces la pestaña muestra estas filas, en este orden:
       | Elira → rival de · Pasada |
 
-  @ui @FR-005 @T03 @pending
+  @ui @FR-005 @T03
   Escenario: Las destacadas van primero en la ficha
     Dado que existen los PNJs "Elira" y "Varo"
     Y que existe el PJ "Kael"
@@ -287,7 +287,7 @@ Característica: Navegación contextual
       | aliada de → Gremio · Futura |
       | maestra de → Faro · Pasada  |
 
-  @ui @FR-005 @T03 @pending
+  @ui @FR-005 @T03
   Escenario: Gestionar en Relaciones filtra la sección
     Dado que existen los PNJs "Elira" y "Varo"
     Y que existe la organización "Gremio"
@@ -300,7 +300,7 @@ Característica: Navegación contextual
     Y veo la fila "Elira — hermana de → Varo"
     Y no veo la fila "Varo — socio de → Gremio"
 
-  @ui @FR-006 @T03 @pending
+  @ui @FR-006 @T03
   Escenario: Añadir en Relaciones abre el diálogo con Desde puesto
     Dado que existe el PJ "Mira"
     Cuando abro la campaña "La Costa Rota"
@@ -315,7 +315,7 @@ Característica: Navegación contextual
     Entonces la sección "Relaciones" sigue filtrada por "Mira"
     Y el diálogo "Nueva relación" está cerrado
 
-  @ui @FR-007 @T03 @pending
+  @ui @FR-007 @T03
   Escenario: La pestaña Relaciones del PJ
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -333,7 +333,7 @@ Característica: Navegación contextual
     Cuando pulso "Gestionar en Relaciones"
     Entonces se abre la sección "Relaciones" filtrada por "Kael"
 
-  @ui @FR-008 @T03 @pending
+  @ui @FR-008 @T03
   Escenario: Una relación libre destacada sale en Destacadas del PJ
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -355,7 +355,7 @@ Característica: Navegación contextual
 
   # --- Los enlaces y los gaps de ambos lados (FR-009, FR-012) ---
 
-  @ui @FR-009 @T03 @pending
+  @ui @FR-009 @T03
   Escenario: Pulsar un relacionado abre su ficha
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Faro" dentro de "Puerto Gris"
@@ -382,9 +382,9 @@ Característica: Navegación contextual
     Cuando abro la ficha de "Puerto Gris"
     Y pulso "Rumores del puerto" en "Información"
     Entonces se abre la ficha de "Rumores del puerto"
-    Y "Sobre" muestra "Puerto Gris"
+    Y "Vinculada a" muestra "Puerto Gris"
 
-  @ui @FR-012 @T03 @pending
+  @ui @FR-012 @T03
   Escenario: La información muestra dónde se menciona
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la información "Rumores del puerto"
@@ -393,8 +393,8 @@ Característica: Navegación contextual
     Y que existe la información con el título "Aviso del muelle" y el texto con menciones "Revisa @[Rumores del puerto] antes de zarpar"
     Cuando abro la campaña "La Costa Rota"
     Y abro la ficha de "Rumores del puerto"
-    Entonces la ficha muestra los grupos "Sobre" y "Mencionada en", en ese orden
-    Y "Sobre" muestra "Puerto Gris"
+    Entonces la ficha muestra los grupos "Vinculada a" y "Mencionada en", en ese orden
+    Y "Vinculada a" muestra "Puerto Gris"
     Y "Mencionada en" muestra "Aviso del muelle" con el icono "Referencia"
     Cuando pulso "Aviso del muelle" en "Mencionada en"
     Entonces se abre la ficha de "Aviso del muelle"
@@ -512,7 +512,7 @@ Característica: Navegación contextual
 
   # --- Solo con el teclado (NFR-005) ---
 
-  @ui @NFR-005 @FR-003 @FR-011 @T03 @pending
+  @ui @NFR-005 @FR-003 @FR-011 @T03
   Escenario: Las fichas se manejan solo con el teclado
     Dado que existe la ubicación "Puerto Gris"
     Y que existen los PNJs "Ansel", "Brunilda", "Cora", "Dora", "Edgar", "Elira", "Tomás" y "Varo"

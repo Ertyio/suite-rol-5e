@@ -10,19 +10,27 @@ export function EntityLink({
   campaignId,
   entity,
   link = true,
+  badge = true,
 }: {
   campaignId: string;
   entity: RelationEnd;
   link?: boolean;
+  /** Shows the type badge after the name (not in the compact rows of a sheet's group, spec 011 FR-005). */
+  badge?: boolean;
 }) {
   const { t } = useTranslation();
   const name = refLabel(entity);
   return (
     <>
-      {link ? sheetLink(campaignId, entity, name) : <span>{name}</span>}{" "}
-      <Badge size="xs" variant="light" component="span">
-        {t(`entitySelect.types.${entity.type}`)}
-      </Badge>
+      {link ? sheetLink(campaignId, entity, name) : <span>{name}</span>}
+      {badge && (
+        <>
+          {" "}
+          <Badge size="xs" variant="light" component="span">
+            {t(`entitySelect.types.${entity.type}`)}
+          </Badge>
+        </>
+      )}
     </>
   );
 }

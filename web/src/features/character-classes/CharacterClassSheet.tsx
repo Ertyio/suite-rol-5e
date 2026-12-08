@@ -7,6 +7,7 @@ import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { CommonKnowledgeBlock } from "../../components/CommonKnowledgeBlock";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
+import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { useEntityWrite } from "../../components/useEntityWrite";
@@ -123,6 +124,7 @@ function ClassForm({
           />
           <CommonKnowledgeBlock campaignId={campaignId} sourceId={item.id} />
           <ClassHolders campaignId={campaignId} classId={item.id} />
+          <FreeRelationsGroup campaignId={campaignId} entityId={item.id} />
           <MentionedInBlock campaignId={campaignId} entityId={item.id} />
         </Stack>
       </Box>

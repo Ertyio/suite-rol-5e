@@ -1,22 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import {
-  ActionIcon,
-  Alert,
-  Button,
-  Checkbox,
-  Group,
-  List,
-  Loader,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
+import { ActionIcon, Alert, Button, Checkbox, Group, Loader, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
+import { SheetGroup } from "../../components/SheetGroup";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 
 interface Props {
@@ -71,90 +61,89 @@ export function LocationOrganizations({ campaignId, locationId }: Props) {
     .map((entry) => entry.organization.id);
 
   return (
-    <Stack gap="xs" component="section" aria-label={t("locations.organizations.title")}>
-      <Group justify="space-between">
-        <Title order={3} size="h5">
-          {t("locations.organizations.title")}
-        </Title>
-        {!adding && (
+    <SheetGroup
+      id={`${locationId}:organizations`}
+      title={t("locations.organizations.title")}
+      kind="world"
+      editable
+      listTestId="location-organizations"
+      extra={
+        <Checkbox
+          label={t("locations.organizations.includeContained")}
+          checked={includeContained}
+          onChange={(event) => setIncludeContained(event.currentTarget.checked)}
+        />
+      }
+      actions={
+        !adding && (
           <Button size="xs" variant="default" onClick={() => setAdding(true)}>
             {t("locations.organizations.add")}
           </Button>
-        )}
-      </Group>
-      <Checkbox
-        label={t("locations.organizations.includeContained")}
-        checked={includeContained}
-        onChange={(event) => setIncludeContained(event.currentTarget.checked)}
-      />
-      {message && <Alert color="red">{message}</Alert>}
-      {adding && (
-        <Group align="flex-end" wrap="nowrap">
-          <div style={{ flex: 1 }}>
-            <EntitySelect
-              campaignId={campaignId}
-              kind="organization"
-              creatable={["organization"]}
-              label={t("locations.organizations.select")}
-              placeholder={t("locations.organizations.placeholder")}
-              excludeIds={direct}
-              focusOnMount
-              onChange={(organizationId) => {
-                if (!organizationId) return;
-                setAdding(false);
-                void write(() => add.mutateAsync(params(organizationId, locationId)));
-              }}
-            />
-          </div>
-          <Button variant="subtle" onClick={() => setAdding(false)}>
-            {t("locations.organizations.cancel")}
-          </Button>
+        )
+      }
+      top={
+        <>
+          {message && <Alert color="red">{message}</Alert>}
+          {adding && (
+            <Group align="flex-end" wrap="nowrap">
+              <div style={{ flex: 1 }}>
+                <EntitySelect
+                  campaignId={campaignId}
+                  kind="organization"
+                  creatable={["organization"]}
+                  label={t("locations.organizations.select")}
+                  placeholder={t("locations.organizations.placeholder")}
+                  excludeIds={direct}
+                  focusOnMount
+                  onChange={(organizationId) => {
+                    if (!organizationId) return;
+                    setAdding(false);
+                    void write(() => add.mutateAsync(params(organizationId, locationId)));
+                  }}
+                />
+              </div>
+              <Button variant="subtle" onClick={() => setAdding(false)}>
+                {t("locations.organizations.cancel")}
+              </Button>
+            </Group>
+          )}
+          {isPending && (
+            <Group role="status">
+              <Loader size="sm" />
+              <Text>{t("locations.organizations.loading")}</Text>
+            </Group>
+          )}
+          {isError && <Alert color="red">{t("locations.organizations.error")}</Alert>}
+        </>
+      }
+      items={(data ?? []).map((entry) => (
+        <Group gap="xs" wrap="nowrap" key={entry.linkId}>
+          <Link
+            to="/campaigns/$campaignId/organizations/{-$organizationId}"
+            params={{ campaignId, organizationId: entry.organization.id }}
+          >
+            {refLabel(entry.organization)}
+          </Link>
+          {entry.relativePath.length > 0 && (
+            <Text span c="dimmed" size="sm">
+              {t("locations.organizations.in", { path: pathLabel(entry.relativePath) })}
+            </Text>
+          )}
+          <ActionIcon
+            variant="subtle"
+            color="red"
+            size="sm"
+            aria-label={t("locations.organizations.remove", {
+              name: refLabel(entry.organization),
+            })}
+            onClick={() =>
+              void write(() => remove.mutateAsync(params(entry.organization.id, entry.location.id)))
+            }
+          >
+            {"×"}
+          </ActionIcon>
         </Group>
-      )}
-      {isPending && (
-        <Group role="status">
-          <Loader size="sm" />
-          <Text>{t("locations.organizations.loading")}</Text>
-        </Group>
-      )}
-      {isError && <Alert color="red">{t("locations.organizations.error")}</Alert>}
-      {data && data.length === 0 && <Text c="dimmed">{t("locations.organizations.empty")}</Text>}
-      {data && data.length > 0 && (
-        <List listStyleType="none" spacing={4} data-testid="location-organizations">
-          {data.map((entry) => (
-            <List.Item key={entry.linkId}>
-              <Group gap="xs" wrap="nowrap">
-                <Link
-                  to="/campaigns/$campaignId/organizations/{-$organizationId}"
-                  params={{ campaignId, organizationId: entry.organization.id }}
-                >
-                  {refLabel(entry.organization)}
-                </Link>
-                {entry.relativePath.length > 0 && (
-                  <Text span c="dimmed" size="sm">
-                    {t("locations.organizations.in", { path: pathLabel(entry.relativePath) })}
-                  </Text>
-                )}
-                <ActionIcon
-                  variant="subtle"
-                  color="red"
-                  size="sm"
-                  aria-label={t("locations.organizations.remove", {
-                    name: refLabel(entry.organization),
-                  })}
-                  onClick={() =>
-                    void write(() =>
-                      remove.mutateAsync(params(entry.organization.id, entry.location.id)),
-                    )
-                  }
-                >
-                  {"×"}
-                </ActionIcon>
-              </Group>
-            </List.Item>
-          ))}
-        </List>
-      )}
-    </Stack>
+      ))}
+    />
   );
 }

@@ -173,7 +173,10 @@ test("a location sheet lists its NPCs, with the contained ones on request, and c
   expect(npc.status()).toBe(201);
 
   await page.goto(`/campaigns/${campaignId}/locations/${puerto}`);
-  await expect(page.getByText("Ningún PNJ frecuenta esta ubicación.")).toBeVisible();
+  // An editable group without items is one line, with no empty-state text (spec 011 FR-004).
+  await expect(page.getByRole("heading", { name: "PNJs que la frecuentan" })).toBeVisible();
+  await expect(page.getByTestId("location-npcs")).toHaveCount(0);
+  await expect(page.getByText("Ningún PNJ frecuenta esta ubicación.")).toHaveCount(0);
   // The organizations block has a control with the same name (spec 005 FR-015): pick the one of the NPCs.
   await page
     .getByRole("region", { name: "PNJs que la frecuentan" })
