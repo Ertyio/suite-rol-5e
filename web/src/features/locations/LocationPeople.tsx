@@ -48,7 +48,17 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
   const [creating, setCreating] = useState(false);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<Removing | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  // The last row asked about: the confirmation keeps its name while it closes.
+  const [lastRemoving, setLastRemoving] = useState<Removing | null>(null);
+  // A failed write shows its message in the group it belongs to.
+  const [messages, setMessages] = useState<{ npcs: string | null; pcs: string | null }>({
+    npcs: null,
+    pcs: null,
+  });
+  function ask(target: Removing) {
+    setLastRemoving(target);
+    setRemoving(target);
+  }
   const query = {
     params: {
       path: { campaignId, locationId },
@@ -82,13 +92,14 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
     "/api/campaigns/{campaignId}/player-characters/{pcId}/frequented-locations/{locationId}",
   );
 
-  async function write(action: () => Promise<unknown>) {
-    setMessage(null);
+  async function write(group: "npcs" | "pcs", action: () => Promise<unknown>) {
+    setMessages({ npcs: null, pcs: null });
     try {
       await action();
       await invalidate();
     } catch (error) {
-      setMessage(t(problemMessageKey(parseProblem(error).slug)));
+      const text = t(problemMessageKey(parseProblem(error).slug));
+      setMessages((current) => ({ ...current, [group]: text }));
     }
   }
 
@@ -106,7 +117,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
   function add(id: string) {
     setAdding(false);
     const isPc = (pcList.data ?? []).some((pc) => pc.id === id);
-    void write(() =>
+    void write(isPc ? "pcs" : "npcs", () =>
       isPc
         ? addPc.mutateAsync({ params: { path: { campaignId, pcId: id, locationId } } })
         : addNpc.mutateAsync({ params: { path: { campaignId, npcId: id, locationId } } }),
@@ -117,7 +128,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
     if (!removing) return;
     const target = removing;
     setRemoving(null);
-    void write(() =>
+    void write(target.kind === "pc" ? "pcs" : "npcs", () =>
       target.kind === "pc"
         ? removePc.mutateAsync({ params: { path: { campaignId, pcId: target.id, locationId } } })
         : removeNpc.mutateAsync({ params: { path: { campaignId, npcId: target.id, locationId } } }),
@@ -159,7 +170,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
         }
         top={
           <>
-            {message && <Alert color="red">{message}</Alert>}
+            {messages.npcs && <Alert color="red">{messages.npcs}</Alert>}
             {adding && (
               <Group align="flex-end" wrap="nowrap">
                 <div style={{ flex: 1 }}>
@@ -204,9 +215,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
                 color="red"
                 size="sm"
                 aria-label={t("locations.npcs.remove", { name: refLabel(entry.npc) })}
-                onClick={() =>
-                  setRemoving({ kind: "npc", id: entry.npc.id, name: refLabel(entry.npc) })
-                }
+                onClick={() => ask({ kind: "npc", id: entry.npc.id, name: refLabel(entry.npc) })}
               >
                 {"×"}
               </ActionIcon>
@@ -222,6 +231,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
         listTestId="location-pcs"
         top={
           <>
+            {messages.pcs && <Alert color="red">{messages.pcs}</Alert>}
             {pcs.isPending && loading(t("locations.pcs.loading"))}
             {pcs.isError && <Alert color="red">{t("locations.pcs.error")}</Alert>}
           </>
@@ -246,9 +256,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
                 color="red"
                 size="sm"
                 aria-label={t("locations.pcs.remove", { name: refLabel(entry.pc) })}
-                onClick={() =>
-                  setRemoving({ kind: "pc", id: entry.pc.id, name: refLabel(entry.pc) })
-                }
+                onClick={() => ask({ kind: "pc", id: entry.pc.id, name: refLabel(entry.pc) })}
               >
                 {"×"}
               </ActionIcon>
@@ -267,7 +275,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
         opened={removing !== null}
         onClose={() => setRemoving(null)}
         title={t("locations.confirmRemove.title", {
-          name: removing?.name ?? "",
+          name: (removing ?? lastRemoving)?.name ?? "",
           location: locationName,
         })}
       >

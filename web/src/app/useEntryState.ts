@@ -19,6 +19,22 @@ export function entryKeyOf(location: EntryLocation): string {
 
 const NO_ROUTER = "no-router";
 const prefix = "entry-state:";
+const orderKey = "entry-state-order";
+/** How many history entries keep their state; the least recently written are dropped (spec 011 review F8). */
+export const MAX_ENTRIES = 50;
+
+function prune(entryKey: string) {
+  try {
+    const order = (JSON.parse(sessionStorage.getItem(orderKey) ?? "[]") as string[]).filter(
+      (key) => key !== entryKey,
+    );
+    order.push(entryKey);
+    while (order.length > MAX_ENTRIES) sessionStorage.removeItem(prefix + (order.shift() ?? ""));
+    sessionStorage.setItem(orderKey, JSON.stringify(order));
+  } catch {
+    // Storage blocked: nothing to prune.
+  }
+}
 
 function read(entryKey: string): Record<string, unknown> {
   try {
@@ -31,6 +47,7 @@ function read(entryKey: string): Record<string, unknown> {
 function write(entryKey: string, id: string, value: unknown) {
   try {
     sessionStorage.setItem(prefix + entryKey, JSON.stringify({ ...read(entryKey), [id]: value }));
+    prune(entryKey);
   } catch {
     // Storage full or blocked: the state is then kept only until the page is left.
   }

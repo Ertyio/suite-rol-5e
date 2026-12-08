@@ -115,6 +115,31 @@ describe("PlayerCharactersPage", () => {
     expect(await screen.findByTestId("highlights-empty")).toHaveTextContent("estrella");
   });
 
+  it("gives each tab that holds a group its kind as accessible description, and a tooltip on keyboard focus (spec 011 FR-002, NFR-005)", async () => {
+    const user = userEvent.setup();
+    stubApi();
+    renderAt(`/campaigns/${campaignId}/player-characters/${kael.id}`);
+
+    const kinds: [string, string][] = [
+      ["PNJs (1)", "Relación del mundo"],
+      ["Organizaciones (1)", "Relación del mundo"],
+      ["Información (0)", "Referencia"],
+    ];
+    expect(await screen.findByRole("tab", { name: "PNJs (1)" })).toBeInTheDocument();
+    for (const [name, kind] of kinds) {
+      const tab = screen.getByRole("tab", {
+        name: new RegExp(`^${name.replace(/[()]/g, "\\$&")}`),
+      });
+      expect(tab).toHaveAccessibleDescription(kind);
+    }
+    expect(screen.getByRole("tab", { name: /^Relaciones/ })).toHaveAccessibleDescription(
+      "Relación libre",
+    );
+    await user.tab();
+    screen.getByRole("tab", { name: "PNJs (1)" }).focus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Relación del mundo");
+  });
+
   it("shows the relations folded, highlights one from the tab and never shows a secret part", async () => {
     const user = userEvent.setup();
     const calls = stubApi();

@@ -12,7 +12,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem } from "../../api/problems";
@@ -26,7 +26,7 @@ import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
-import { KindIcon } from "../../components/KindIcon";
+import { KindIcon, type GroupKind } from "../../components/KindIcon";
 import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { useMentionedIn } from "../../components/useMentionedIn";
@@ -51,6 +51,33 @@ interface Props {
 }
 
 /** Loads the sheet; the form below is keyed by id so its state restarts when another PC is selected. */
+/** A tab that holds a group: its label plus the kind of link, as description and as a tooltip on focus (FR-002). */
+function KindTab({ value, kind, label }: { value: string; kind: GroupKind; label: string }) {
+  const { t } = useTranslation();
+  const [focused, setFocused] = useState(false);
+  const describedBy = useId();
+  return (
+    <>
+      <Tabs.Tab
+        value={value}
+        aria-label={label}
+        aria-describedby={describedBy}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        leftSection={
+          <KindIcon kind={kind} focusable={false} tooltipOpened={focused || undefined} />
+        }
+      >
+        {label}
+      </Tabs.Tab>
+      {/* Outside the tab so its text stays the label; a hidden element still serves as a description. */}
+      <span id={describedBy} hidden>
+        {t(`groups.kinds.${kind}`)}
+      </span>
+    </>
+  );
+}
+
 export function PcSheet({ campaignId, pcId, openOnSheet, tab, onTab, onOpenPc }: Props) {
   const { t } = useTranslation();
   const { data, isPending, isFetchedAfterMount, error } = $api.useQuery(
@@ -261,48 +288,32 @@ function PcForm({
             <Tabs.List aria-label={t("pcs.tabs.label")}>
               <Tabs.Tab value="highlights">{t("pcs.tabs.highlights")}</Tabs.Tab>
               <Tabs.Tab value="sheet">{t("pcs.tabs.sheet")}</Tabs.Tab>
-              <Tabs.Tab
-                value="npcs"
-                aria-label={t("pcs.tabs.npcs", { count: npcCount })}
-                leftSection={<KindIcon kind="world" focusable={false} />}
-              >
-                {t("pcs.tabs.npcs", { count: npcCount })}
-              </Tabs.Tab>
-              <Tabs.Tab
+              <KindTab value="npcs" kind="world" label={t("pcs.tabs.npcs", { count: npcCount })} />
+              <KindTab
                 value="relations"
-                aria-label={t("pcs.tabs.relations", { count: relationCount })}
-                leftSection={<KindIcon kind="free" focusable={false} />}
-              >
-                {t("pcs.tabs.relations", { count: relationCount })}
-              </Tabs.Tab>
-              <Tabs.Tab
-                aria-label={t("pcs.tabs.organizations", { count: organizationCount })}
+                kind="free"
+                label={t("pcs.tabs.relations", { count: relationCount })}
+              />
+              <KindTab
                 value="organizations"
-                leftSection={<KindIcon kind="world" focusable={false} />}
-              >
-                {t("pcs.tabs.organizations", { count: organizationCount })}
-              </Tabs.Tab>
-              <Tabs.Tab
+                kind="world"
+                label={t("pcs.tabs.organizations", { count: organizationCount })}
+              />
+              <KindTab
                 value="locations"
-                aria-label={t("pcs.tabs.locations", { count: locationCount })}
-                leftSection={<KindIcon kind="world" focusable={false} />}
-              >
-                {t("pcs.tabs.locations", { count: locationCount })}
-              </Tabs.Tab>
-              <Tabs.Tab
-                aria-label={t("pcs.tabs.information", { count: informationCount })}
+                kind="world"
+                label={t("pcs.tabs.locations", { count: locationCount })}
+              />
+              <KindTab
                 value="information"
-                leftSection={<KindIcon kind="reference" focusable={false} />}
-              >
-                {t("pcs.tabs.information", { count: informationCount })}
-              </Tabs.Tab>
-              <Tabs.Tab
-                aria-label={t("pcs.tabs.mentionedIn", { count: mentionedCount })}
+                kind="reference"
+                label={t("pcs.tabs.information", { count: informationCount })}
+              />
+              <KindTab
                 value="mentioned"
-                leftSection={<KindIcon kind="reference" focusable={false} />}
-              >
-                {t("pcs.tabs.mentionedIn", { count: mentionedCount })}
-              </Tabs.Tab>
+                kind="reference"
+                label={t("pcs.tabs.mentionedIn", { count: mentionedCount })}
+              />
             </Tabs.List>
             <Tabs.Panel value="highlights" pt="md">
               <HighlightsTab campaignId={campaignId} pcId={pc.id} relations={relations} />

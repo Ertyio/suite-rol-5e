@@ -479,7 +479,7 @@ Característica: Navegación contextual
     Y en la cabecera "Atrás" está activado y "Adelante" está activado
     Cuando pulso "Adelante" en la cabecera
     Entonces se abre la ficha de "Elira"
-    Cuando pulso Alt+← y pulso Alt+→
+    Cuando vuelvo atrás y adelante con los botones del navegador
     Entonces se abre la ficha de "Elira"
     Cuando vuelvo atrás con el botón del navegador
     Entonces veo la lista de PNJs
@@ -532,6 +532,8 @@ Característica: Navegación contextual
     Y abro la ficha de "Puerto Gris"
     Entonces el icono del grupo "PNJs que la frecuentan" tiene el nombre accesible "Relación del mundo"
     Y el icono del grupo "Relaciones" tiene el nombre accesible "Relación libre"
+    Cuando llevo el foco con el teclado al icono del grupo "PNJs que la frecuentan"
+    Entonces veo la ayuda "Relación del mundo"
     Cuando llevo el foco con el teclado a "Ver todos (7)" y pulso Enter
     Entonces "PNJs que la frecuentan" muestra los 7 PNJs y el botón "Ver menos"
     Cuando llevo el foco con el teclado a "Añadir…" y pulso Enter
@@ -548,8 +550,10 @@ Característica: Navegación contextual
     Cuando llevo el foco con el teclado a "Gestionar en Relaciones" y pulso Enter
     Entonces se abre la sección "Relaciones" filtrada por "Elira"
     Cuando abro con el teclado la ficha del PJ "Kael"
+    Y llevo el foco con el teclado a la primera pestaña
     Y muevo el foco con las flechas hasta la pestaña "Relaciones (1)" y pulso Enter
-    Entonces la pestaña muestra estas filas, en este orden:
+    Entonces la pestaña "Relaciones (1)" tiene la descripción accesible "Relación libre"
+    Y la pestaña muestra estas filas, en este orden:
       | Elira → rival de |
 
   @ui @NFR-005 @FR-014 @T04
@@ -563,7 +567,7 @@ Característica: Navegación contextual
     Y "Atrás" tiene el nombre accesible "Atrás" y "Adelante" tiene el nombre accesible "Adelante"
     Cuando llevo el foco con el teclado a "Adelante" y pulso Enter
     Entonces se abre la ficha de "Elira"
-    Cuando pulso Alt+←
+    Cuando vuelvo atrás con el botón del navegador
     Entonces veo la lista de PNJs
-    Cuando pulso Alt+→
+    Cuando voy adelante con el botón del navegador
     Entonces se abre la ficha de "Elira"

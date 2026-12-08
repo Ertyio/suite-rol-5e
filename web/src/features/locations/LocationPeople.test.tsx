@@ -21,11 +21,11 @@ interface Call {
   query: string;
 }
 
-function stub() {
+function stub(options: { pcs?: string[]; failDelete?: boolean } = {}) {
   const calls: Call[] = [];
   // Elira frequents Puerto Gris; Mira knows the Faro, inside it; Kael is not linked.
   let npcsHere = [elira.id];
-  let pcsHere: string[] = [];
+  let pcsHere: string[] = options.pcs ?? [];
   vi.stubGlobal("fetch", async (request: Request) => {
     const url = new URL(request.url);
     calls.push({ method: request.method, path: url.pathname, query: url.search });
@@ -77,6 +77,11 @@ function stub() {
       else pcsHere = [...pcsHere, put[2] ?? ""];
       return new Response(null, { status: 204 });
     }
+    if (put && request.method === "DELETE" && options.failDelete)
+      return Response.json(
+        { type: "about:blank", title: "boom", status: 500 },
+        { status: 500, headers: { "Content-Type": "application/problem+json" } },
+      );
     if (put && request.method === "DELETE") {
       npcsHere = npcsHere.filter((id) => id !== put[2]);
       pcsHere = pcsHere.filter((id) => id !== put[2]);
@@ -232,5 +237,19 @@ describe("The people of a location (spec 011 FR-010, FR-011)", () => {
       within(await screen.findByRole("dialog")).getByRole("button", { name: "Quitar" }),
     );
     await waitFor(() => expect(calls.some((c) => c.method === "DELETE")).toBe(true));
+  });
+
+  it("shows a failed write of 'PJs que la conocen' in that group, and keeps the name while the confirmation closes", async () => {
+    const user = userEvent.setup();
+    stub({ pcs: [kael.id], failDelete: true });
+    open();
+    const pcs = await group("PJs que la conocen");
+    await user.click(await within(pcs).findByRole("button", { name: "Quitar Kael" }));
+    const dialog = await screen.findByRole("dialog", { name: "¿Quitar a Kael de Puerto Gris?" });
+    await user.click(within(dialog).getByRole("button", { name: "Quitar" }));
+    expect(await within(pcs).findByText(/Ocurrió un error inesperado/)).toBeInTheDocument();
+    const npcs = await group("PNJs que la frecuentan");
+    expect(within(npcs).queryByText(/Ocurrió un error inesperado/)).not.toBeInTheDocument();
+    expect(screen.queryByText("¿Quitar a  de Puerto Gris?")).not.toBeInTheDocument();
   });
 });
