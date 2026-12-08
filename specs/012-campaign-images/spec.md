@@ -1,7 +1,7 @@
 ---
 id: "012"
 slug: campaign-images
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: [US-016]
 adrs: [ADR-0002, ADR-0004, ADR-0007, ADR-0008, ADR-0009, ADR-0010]
 branch: spec/012-campaign-images
@@ -207,3 +207,5 @@ what exists only in the interface, plus the walkthrough's cases.
 - 2026-12-08 — plan and tasks approved by the owner; the portrait is a column of the NPC and the PC (plan §1, the
   open choice of §8)
 - 2026-12-08 — owner's manual test (NFR-009): passes; the steps not run go to the end-of-M1a review
+- 2026-12-08 — review approved (`docs/reports/012-campaign-images/2026-12-08-all-review.md`); F1, F2, F5-F7 fixed, F3
+  and F4 noted for the end-of-M1a review (owner); status implemented

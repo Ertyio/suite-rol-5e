@@ -1,6 +1,6 @@
 ---
 spec: "012"
-status: in-progress      # draft | approved | in-progress | done
+status: done             # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 012 Campaign images
