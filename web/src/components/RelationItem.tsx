@@ -22,7 +22,7 @@ interface Props {
   actions?: ReactNode;
   testId?: string;
   /** Stable and unique within a page: keeps the row unfolded on back and forward (spec 011 FR-015). */
-  stateId?: string;
+  stateId: string;
 }
 
 /** A collapsible relation: a header with a star toggle (and "×"), and a body that unfolds (FR-024, FR-025). */
@@ -36,7 +36,7 @@ export function RelationItem({
   onRemove,
   actions,
   testId = "relation-item",
-  stateId = `${testId}:${name}`,
+  stateId,
 }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useEntryState(`row:${stateId}`, defaultOpen);

@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.api
 
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.features.information.application.NewInfoItem
 import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
 import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
@@ -48,8 +49,10 @@ class SheetReadsPerformanceTest {
     }
 
     /**
-     * An NPC with 200 links (60 known places, 60 attitudes, 40 memberships, 40 free relations) and a location with 200
-     * links (100 contained locations, each known by a PC, plus 50 NPCs there and 50 organizations operating there).
+     * An NPC with 200 links (50 known places, 50 attitudes, 30 memberships, 30 free relations, 20 information items
+     * about it and 20 items whose text mentions it) and a location with 200 links (100 contained locations, each known
+     * by a PC, plus 40 NPCs there, 30 organizations operating there, 15 information items about it and 15 items whose
+     * text mentions it).
      */
     private fun seed(
         composition: Composition,
@@ -71,22 +74,38 @@ class SheetReadsPerformanceTest {
                         .create(NewLocation("Sitio $i", parentId = location))
                         .location.id
             }
-            repeat(KNOWN_PLACES) { i -> services.links.addFrequents(npc, places[i]) }
-            repeat(ATTITUDES) { i -> services.links.setAttitude(npc, pcs[i], AttitudeValue.entries[i % 4], "Nota $i") }
-            repeat(MEMBERSHIPS) { i ->
+            repeat(NPC_PLACES) { i -> services.links.addFrequents(npc, places[i]) }
+            repeat(NPC_ATTITUDES) { i ->
+                services.links.setAttitude(npc, pcs[i], AttitudeValue.entries[i % 4], "Nota $i")
+            }
+            repeat(ORGANIZATIONS) { i ->
                 val org = services.organizations.create(NewOrganization("Gremio $i")).id
                 services.links.addMember(org, npc)
                 services.links.addOperatesIn(org, location)
             }
-            repeat(FREE_RELATIONS) { i -> services.freeRelations.create(NewFreeRelation(npc, pcs[i], "vínculo $i de")) }
+            repeat(NPC_FREE_RELATIONS) { i ->
+                services.freeRelations.create(NewFreeRelation(npc, pcs[i], "vínculo $i de"))
+            }
             repeat(NPCS_AT_LOCATION) { i ->
                 val other = services.npcs.create(NewNpc("Vecino $i")).id
                 services.links.addFrequents(other, location)
             }
             repeat(CONTAINED) { i -> services.links.addPcFrequents(pcs[i % pcs.size], places[i]) }
-            repeat(PER_KIND - MEMBERSHIPS) { i ->
-                val org = services.organizations.create(NewOrganization("Orden $i")).id
-                services.links.addOperatesIn(org, location)
+            repeat(NPC_INFO) { i ->
+                services.information.create(NewInfoItem("Dato $i", "Dato del PNJ $i", npc))
+            }
+            repeat(NPC_INFO) { i ->
+                services.information.create(
+                    NewInfoItem("Rumor $i sobre @[Elira](entity:$npc)", "Rumor del PNJ $i"),
+                )
+            }
+            repeat(LOCATION_INFO) { i ->
+                services.information.create(NewInfoItem("Dato $i", "Dato del sitio $i", location))
+            }
+            repeat(LOCATION_INFO) { i ->
+                services.information.create(
+                    NewInfoItem("Rumor $i sobre @[Puerto Gris](entity:$location)", "Rumor del sitio $i"),
+                )
             }
         }
     }
@@ -151,10 +170,12 @@ class SheetReadsPerformanceTest {
         val LIMIT = 300.milliseconds * (if (System.getenv("CI") == "true") CI_FACTOR else 1)
         const val PER_KIND = 60
         const val CONTAINED = 100
-        const val KNOWN_PLACES = 60
-        const val ATTITUDES = 60
-        const val MEMBERSHIPS = 40
-        const val FREE_RELATIONS = 40
-        const val NPCS_AT_LOCATION = 50
+        const val NPC_PLACES = 50
+        const val NPC_ATTITUDES = 50
+        const val ORGANIZATIONS = 30
+        const val NPC_FREE_RELATIONS = 30
+        const val NPC_INFO = 20
+        const val LOCATION_INFO = 15
+        const val NPCS_AT_LOCATION = 40
     }
 }

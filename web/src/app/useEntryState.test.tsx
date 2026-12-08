@@ -15,7 +15,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { HistoryButtons } from "./HistoryButtons";
 import { trackHistory } from "./historyPosition";
 import { i18n } from "./i18n";
-import { UI_KEY, useEntryState } from "./useEntryState";
+import { MAX_ENTRIES, UI_KEY, useEntryState } from "./useEntryState";
 
 function Toggle() {
   const [open, setOpen] = useEntryState("row", false);
@@ -70,6 +70,24 @@ describe("useEntryState (spec 011 FR-015)", () => {
     await act(async () => router.history.push("/b"));
     await act(async () => router.history.push("/a"));
     expect(await screen.findByRole("button", { name: "cerrada" })).toBeInTheDocument();
+  });
+
+  it("prunes the oldest entries beyond the bound and keeps the newest", async () => {
+    const user = userEvent.setup();
+    const router = setup();
+    for (let index = 0; index < MAX_ENTRIES; index++) {
+      sessionStorage.setItem(`entry-state:old-${index}`, '{"row":true}');
+    }
+    sessionStorage.setItem(
+      "entry-state-order",
+      JSON.stringify(Array.from({ length: MAX_ENTRIES }, (_, index) => `old-${index}`)),
+    );
+    await user.click(await screen.findByRole("button", { name: "cerrada" }));
+    const stateKeys = Object.keys(sessionStorage).filter((key) => key.startsWith("entry-state:"));
+    expect(stateKeys).toHaveLength(MAX_ENTRIES);
+    expect(sessionStorage.getItem("entry-state:old-0")).toBeNull();
+    expect(sessionStorage.getItem("entry-state:old-1")).not.toBeNull();
+    expect(stateKeys).toContain(`entry-state:${router.history.location.state.__TSR_key}`);
   });
 
   it("keeps the state when the entry is replaced with its UI key (a PC tab change)", async () => {

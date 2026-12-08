@@ -19,10 +19,12 @@ interface Props {
   kind: GroupKind;
   /** Reachable with the keyboard so the tooltip shows on focus (not inside another button, like a tab). */
   focusable?: boolean;
+  /** Forces the tooltip open (for instance while the tab that holds the icon has the keyboard focus). */
+  tooltipOpened?: boolean;
 }
 
 /** A small icon with the name of the kind as tooltip and accessible name: the kind of link of a group (FR-002). */
-export function KindIcon({ kind, focusable = true }: Props) {
+export function KindIcon({ kind, focusable = true, tooltipOpened }: Props) {
   const { t } = useTranslation();
   const name = t(`groups.kinds.${kind}`);
   const svg = (
@@ -46,7 +48,13 @@ export function KindIcon({ kind, focusable = true }: Props) {
     color: "var(--mantine-color-dimmed)",
   } as const;
   return (
-    <Tooltip label={name} withArrow openDelay={150}>
+    <Tooltip
+      label={name}
+      withArrow
+      openDelay={150}
+      opened={tooltipOpened}
+      events={{ hover: true, focus: true, touch: false }}
+    >
       {focusable ? (
         <UnstyledButton
           type="button"

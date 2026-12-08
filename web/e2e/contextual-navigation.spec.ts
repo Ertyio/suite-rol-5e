@@ -102,6 +102,27 @@ async function highlightAttitude(
 const sheet = (campaignId: string, kind: string, id: string) =>
   `/campaigns/${campaignId}/${kind}/${id}`;
 
+/**
+ * Moves the focus to `target` with Tab presses only (Shift+Tab if it lies before the focus), checking after each press;
+ * bounded, so an unreachable control fails the test.
+ */
+async function tabTo(page: Page, target: Locator, max = 80) {
+  const focused = () => target.evaluate((node) => node === document.activeElement);
+  for (const key of ["Tab", "Shift+Tab"]) {
+    for (let i = 0; i < max; i++) {
+      if (await focused()) return expect(target).toBeFocused();
+      await page.keyboard.press(key);
+    }
+  }
+  await expect(target).toBeFocused();
+}
+
+/** The tooltip of the focused control: the ones of the controls left behind have faded out by then. */
+async function expectOnlyTooltip(page: Page, text: string) {
+  await expect(page.getByRole("tooltip")).toHaveCount(1);
+  await expect(page.getByRole("tooltip")).toHaveText(text);
+}
+
 const group = (page: Page, title: string): Locator =>
   page.getByRole("region", { name: title, exact: true });
 
@@ -186,11 +207,22 @@ test("Cada grupo indica su tipo de vínculo (FR-001, FR-002, FR-010)", async ({ 
     "Ficha",
     ...expected.map(([name]) => name),
   ]);
-  for (const [name, kind] of expected)
-    await expect(tabs.getByRole("tab", { name }).getByTestId("kind-icon")).toHaveAttribute(
-      "data-kind",
-      kind,
-    );
+  const kindNames: Record<string, string> = {
+    world: "Relación del mundo",
+    free: "Relación libre",
+    reference: "Referencia",
+  };
+  for (const [name, kind] of expected) {
+    const tab = tabs.getByRole("tab", { name });
+    await expect(tab.getByTestId("kind-icon")).toHaveAttribute("data-kind", kind);
+    // The kind reaches assistive tech as the tab's description, and the tooltip shows on keyboard focus.
+    await expect(tab).toHaveAccessibleDescription(kindNames[kind]!);
+  }
+  // Only the selected tab is in the Tab order; the arrows reach the others.
+  await tabTo(page, tabs.getByRole("tab", { name: "Destacadas" }));
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  await expect(tabs.getByRole("tab", { name: "Relaciones (1)" })).toBeFocused();
+  await expectOnlyTooltip(page, "Relación libre");
   await expect(tabs.getByRole("tab", { name: "Destacadas" }).getByTestId("kind-icon")).toHaveCount(
     0,
   );
@@ -630,7 +662,7 @@ test("Las relaciones de Elira (walkthrough 2)", async ({ page, request }) => {
   await g.getByRole("link", { name: "Varo" }).click();
   await expect(page.getByTestId("npc-heading")).toHaveText("Varo");
   await expect(rows(group(page, "Relaciones"))).toHaveText(["★ hermano de → Elira"]);
-  await page.goBack();
+  await headerBack(page).click();
   await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
   await group(page, "Relaciones").getByRole("link", { name: "Gestionar en Relaciones" }).click();
   await expectSectionFilteredBy(page, "Elira");
@@ -718,10 +750,9 @@ test("Las fichas se manejan solo con el teclado (NFR-005)", async ({ page, reque
   const kael = await pc(request, c, "Kael");
   await relate(request, c, ids.Elira!, kael, "rival de");
 
-  /** Moves the focus to `target` with the keyboard (no mouse) and presses Enter. */
+  /** Moves the focus to `target` with Tab presses (no mouse, no `focus()`) and presses Enter. */
   async function activate(target: Locator) {
-    await target.focus();
-    await expect(target).toBeFocused();
+    await tabTo(page, target);
     await page.keyboard.press("Enter");
   }
 
@@ -732,6 +763,8 @@ test("Las fichas se manejan solo con el teclado (NFR-005)", async ({ page, reque
     "aria-label",
     "Relación libre",
   );
+  await tabTo(page, people.getByTestId("kind-icon"));
+  await expectOnlyTooltip(page, "Relación del mundo");
   await activate(people.getByRole("button", { name: "Ver todos (7)" }));
   await expect(people.locator("li")).toHaveCount(7);
   await expect(people.getByRole("button", { name: "Ver menos" })).toBeVisible();
@@ -760,11 +793,16 @@ test("Las fichas se manejan solo con el teclado (NFR-005)", async ({ page, reque
   await activate(group(page, "Relaciones").getByRole("link", { name: "Gestionar en Relaciones" }));
   await expectSectionFilteredBy(page, "Elira");
 
-  await page.goto(sheet(c, "player-characters", kael));
-  const first = page.getByRole("tab", { name: "Destacadas" });
-  await first.focus();
+  await activate(page.getByRole("link", { name: "PJs", exact: true }));
+  await activate(page.getByRole("link", { name: "Kael" }));
+  await expect(page.getByTestId("pc-heading")).toHaveText("Kael");
+  await tabTo(page, page.getByRole("tab", { name: "Destacadas" }));
   for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Relaciones (1)" })).toBeFocused();
+  await expect(page.getByRole("tab", { name: "Relaciones (1)" })).toHaveAccessibleDescription(
+    "Relación libre",
+  );
+  await expectOnlyTooltip(page, "Relación libre");
   await page.keyboard.press("Enter");
   await expect(rows(page.getByRole("tabpanel"))).toHaveText(["Elira → rival de"]);
 });
@@ -792,13 +830,13 @@ async function puertoGrisWithSevenNpcs(page: Page, request: APIRequestContext) {
 }
 
 /** "Ver todos (7)", then scrolls down to "Rumores del puerto"; returns the position. */
-async function openAllAndScroll(page: Page): Promise<number> {
+async function openAllAndScroll(page: Page, scrollTo?: Locator): Promise<number> {
   const people = group(page, "PNJs que la frecuentan");
   await people.getByRole("button", { name: "Ver todos (7)" }).click();
   await expect(people.locator("li")).toHaveCount(7);
-  await group(page, "Información")
-    .getByRole("link", { name: "Rumores del puerto" })
-    .scrollIntoViewIfNeeded();
+  await (
+    scrollTo ?? group(page, "Información").getByRole("link", { name: "Rumores del puerto" })
+  ).scrollIntoViewIfNeeded();
   await expect.poll(() => scrollY(page)).toBeGreaterThan(0);
   // The scroll event of the router's restoration is read on the next frame.
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve(null))));
@@ -948,9 +986,9 @@ test("Los botones de la cabecera (FR-014)", async ({ page, request }) => {
   await headerForward(page).click();
   await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
 
-  await page.goBack(); // Alt+← is the browser's own shortcut: Playwright cannot press it, goBack does the same
+  await page.goBack(); // the browser's back button; Alt+← stays in the owner's manual test
   await expect(page.getByTestId("npc-heading")).toHaveCount(0);
-  await page.goForward();
+  await page.goForward(); // the browser's forward button; Alt+→ stays in the owner's manual test
   await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
 
   await page.goBack();
@@ -1024,21 +1062,19 @@ test("Los botones de la cabecera se manejan con el teclado (NFR-005, FR-014)", a
   await page.getByRole("link", { name: "Elira" }).click();
   await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
 
-  await headerBack(page).focus();
-  await expect(headerBack(page)).toBeFocused();
+  await tabTo(page, headerBack(page));
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("npc-heading")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "PNJs", level: 2 })).toBeVisible();
   await expect(headerBack(page)).toHaveAccessibleName("Atrás");
   await expect(headerForward(page)).toHaveAccessibleName("Adelante");
 
-  await headerForward(page).focus();
-  await expect(headerForward(page)).toBeFocused();
+  await tabTo(page, headerForward(page));
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
-  await page.goBack(); // Alt+← is the browser's own shortcut: Playwright cannot press it, goBack does the same
+  await page.goBack(); // the browser's back button; Alt+← stays in the owner's manual test
   await expect(page.getByTestId("npc-heading")).toHaveCount(0);
-  await page.goForward();
+  await page.goForward(); // the browser's forward button; Alt+→ stays in the owner's manual test
   await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
 });
 
@@ -1072,7 +1108,27 @@ test("Desde Puerto Gris llego a Elira y vuelvo (walkthrough 1)", async ({ page, 
   await expect(rows(group(page, "Relaciones"))).toHaveText(["rival de → Faro"]);
   await expect(group(page, "Información")).toContainText("Rumores del puerto");
 
-  const saved = await openAllAndScroll(page);
+  await expectKinds(page, [
+    ["Contiene", "Relación del mundo"],
+    ["PNJs que la frecuentan", "Relación del mundo"],
+    ["PJs que la conocen", "Relación del mundo"],
+    ["Organizaciones que operan aquí", "Relación del mundo"],
+    ["Relaciones", "Relación libre"],
+    ["Información", "Referencia"],
+  ]);
+  for (const [title, tip] of [
+    ["PNJs que la frecuentan", "Relación del mundo"],
+    ["Relaciones", "Relación libre"],
+    ["Información", "Referencia"],
+  ] as const) {
+    await group(page, title).getByTestId("kind-icon").hover();
+    await expect(page.getByRole("tooltip")).toHaveText(tip);
+  }
+
+  const saved = await openAllAndScroll(
+    page,
+    group(page, "PNJs que la frecuentan").getByRole("link", { name: "Elira" }),
+  );
   await openFromLink(group(page, "PNJs que la frecuentan").getByRole("link", { name: "Elira" }));
   await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
   await expect(group(page, "Ubicaciones que frecuenta")).toContainText("Puerto Gris");

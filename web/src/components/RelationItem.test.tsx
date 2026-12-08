@@ -51,7 +51,7 @@ describe("RelationItem", () => {
     const user = userEvent.setup();
     renderItem(
       <ul>
-        <RelationItem name="Elira" header={<span>Elira Desconfía</span>}>
+        <RelationItem name="Elira" stateId="elira" header={<span>Elira Desconfía</span>}>
           <p>Le debe dinero</p>
         </RelationItem>
       </ul>,
@@ -78,6 +78,7 @@ describe("RelationItem", () => {
       <ul>
         <RelationItem
           name="Elira"
+          stateId="elira"
           header={<span>Elira</span>}
           defaultOpen
           starred
