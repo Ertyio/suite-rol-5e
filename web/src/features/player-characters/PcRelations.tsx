@@ -9,6 +9,7 @@ import type { components } from "../../api/schema";
 import { CommonKnowledgeRowButton } from "../../components/CommonKnowledgeRowButton";
 import { FreeRelationText, useFreeRelations } from "../../components/FreeRelationsGroup";
 import { EntitySelect, refLabel } from "../../components/EntitySelect";
+import { Portrait } from "../../components/Portrait";
 import { RelationItem } from "../../components/RelationItem";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 
@@ -82,6 +83,7 @@ function AttitudeItem({
       stateId={`attitude:${attitude.linkId}${defaultOpen ? ":highlights" : ""}`}
       header={
         <>
+          <Portrait campaignId={campaignId} imageId={attitude.npc.portraitImageId} size={20} />
           <Text fw={500}>{name}</Text>
           <Badge variant="light" color="grape">
             {t(`npcs.attitudes.values.${attitude.value}`, { defaultValue: attitude.value })}

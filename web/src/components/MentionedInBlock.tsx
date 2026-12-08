@@ -7,6 +7,7 @@ import { $api } from "../api/client";
 import { parseProblem, problemMessageKey } from "../api/problems";
 import type { components } from "../api/schema";
 import { InformationMarks } from "./InformationMarks";
+import { RowPortrait } from "./Portrait";
 import { SheetGroup } from "./SheetGroup";
 import { useInvalidateWorld } from "./useInvalidateWorld";
 import { useMentionedIn } from "./useMentionedIn";
@@ -141,6 +142,11 @@ export function MentionedInBlock({
           <Badge size="sm" variant="light">
             {t(`search.types.${row.source.type.toLowerCase()}`)}
           </Badge>
+          <RowPortrait
+            campaignId={campaignId}
+            type={row.source.type}
+            imageId={row.source.portraitImageId}
+          />
           <SourceLink campaignId={campaignId} source={row.source} />
           {row.source.type !== "INFORMATION" && (
             <Text span size="sm" c="dimmed">

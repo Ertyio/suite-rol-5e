@@ -19,7 +19,7 @@ Característica: Un viaje por los retratos de la campaña
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @ui @FR-001 @FR-005 @FR-006 @FR-007 @FR-010 @T03 @pending
+  @ui @FR-001 @FR-005 @FR-006 @FR-007 @FR-010 @T03
   Escenario: Elira recibe su retrato
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Elira"

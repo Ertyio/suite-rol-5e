@@ -19,7 +19,7 @@ import { parseProblem } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { DuplicateNameDialog } from "../../components/DuplicateNameDialog";
 import { refLabel } from "../../components/EntitySelect";
-import { PortraitSlot } from "../../components/PortraitSlot";
+import { SheetPortrait } from "../../components/SheetPortrait";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { useEntityWrite } from "../../components/useEntityWrite";
@@ -263,7 +263,13 @@ function PcForm({
         <Stack>
           <Stack gap="xs" component="header" data-testid="pc-header">
             <Group align="flex-start" wrap="nowrap">
-              <PortraitSlot size={64} />
+              <SheetPortrait
+                campaignId={campaignId}
+                kind="player-characters"
+                id={pc.id}
+                name={heading}
+                portraitImageId={pc.portraitImageId}
+              />
               <Stack gap="xs" style={{ flex: 1 }}>
                 <Group justify="space-between" align="flex-start" wrap="nowrap">
                   <Title order={2} data-testid="pc-heading">

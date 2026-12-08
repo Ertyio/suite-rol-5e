@@ -210,7 +210,7 @@ Característica: Retratos de PNJs y PJs
 
   # --- En la ficha, el listado y los grupos (FR-005, FR-006, FR-007, FR-008) ---
 
-  @ui @FR-005 @FR-010 @T03 @pending
+  @ui @FR-005 @FR-010 @T03
   Escenario: El retrato en la ficha, el listado y los grupos
     Dado que existe la imagen "elira.webp"
     Y que existe la ubicación "Puerto Gris"
@@ -231,7 +231,7 @@ Característica: Retratos de PNJs y PJs
     Entonces en "PNJs que la frecuentan" la fila "Elira" lleva su retrato de 20 px antes del nombre
     Y en "PJs que la conocen" la fila "Kael" lleva su retrato de 20 px antes del nombre
 
-  @ui @FR-005 @T03 @pending
+  @ui @FR-005 @T03
   Escenario: Una imagen que no es cuadrada se ve centrada y recortada
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"
@@ -240,7 +240,7 @@ Característica: Retratos de PNJs y PJs
     Y abro la ficha de "Elira"
     Entonces el retrato de la ficha se recorta centrado en un cuadrado, sin deformarse
 
-  @ui @FR-005 @T03 @pending
+  @ui @FR-005 @T03
   Escenario: Sin retrato se ve el hueco, también en PNJs
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -256,7 +256,7 @@ Característica: Retratos de PNJs y PJs
     Cuando abro la ficha de "Puerto Gris"
     Entonces en "PNJs que la frecuentan" la fila "Elira" muestra el hueco vacío antes del nombre
 
-  @ui @FR-006 @T03 @pending
+  @ui @FR-006 @T03
   Escenario: Elegir un retrato de las imágenes de la campaña
     Dado que existe la imagen "elira.webp"
     Y que existe la imagen "boceto-taberna.png"
@@ -271,7 +271,7 @@ Característica: Retratos de PNJs y PJs
     Entonces el diálogo se cierra
     Y la ficha de "Varo" muestra el retrato de la imagen "elira"
 
-  @ui @FR-006 @T03 @pending
+  @ui @FR-006 @T03
   Escenario: Filtrar por nombre ignora mayúsculas y tildes
     Dado que existe la imagen "cafe.png"
     Y renombro la imagen "cafe" como "Café del Puerto"
@@ -285,7 +285,7 @@ Característica: Retratos de PNJs y PJs
     Cuando escribo "ÉLI" en "Filtrar por nombre"
     Entonces "Imágenes de la campaña" muestra "elira" y no muestra "Café del Puerto"
 
-  @ui @FR-008 @FR-009 @T03 @pending
+  @ui @FR-008 @FR-009 @T03
   Escenario: Con retrato, el diálogo ofrece Quitar retrato
     Dado que existe la imagen "elira.webp"
     Y que existe la imagen "boceto-taberna.png"
@@ -305,7 +305,7 @@ Característica: Retratos de PNJs y PJs
     Y la ficha muestra el hueco vacío del retrato
     Y la imagen "boceto-taberna" sigue en "Imágenes de la campaña"
 
-  @ui @FR-007 @T03 @pending
+  @ui @FR-007 @T03
   Esquema del escenario: Ver el retrato en grande y cerrarlo con Esc
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"
@@ -325,7 +325,7 @@ Característica: Retratos de PNJs y PJs
       | pulso fuera de la imagen            |
 
   # Forms seeded from server data: closing while a save is pending and reopening (the portrait dialog).
-  @ui @FR-006 @FR-008 @FR-010 @T03 @pending
+  @ui @FR-006 @FR-008 @FR-010 @T03
   Escenario: Cerrar el diálogo mientras se guarda el retrato y volver a abrirlo
     Dado que existe la imagen "elira.webp"
     Y que existe la imagen "boceto-taberna.png"
@@ -343,7 +343,7 @@ Característica: Retratos de PNJs y PJs
     Entonces la petición de guardado lleva la imagen "boceto-taberna" y no la de "elira"
     Y la ficha de "Varo" muestra el retrato de la imagen "boceto-taberna"
 
-  @ui @FR-006 @FR-007 @NFR-006 @T03 @pending
+  @ui @FR-006 @FR-007 @NFR-006 @T03
   Escenario: Poner y ver un retrato solo con el teclado
     Dado que existe la imagen "elira.webp"
     Y que existe el PNJ "Elira"

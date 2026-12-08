@@ -17,6 +17,7 @@ import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 import { InactiveMark } from "../../components/InactiveMark";
+import { Portrait } from "../../components/Portrait";
 import { SheetGroup } from "../../components/SheetGroup";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 import { LocationNpcCreateModal } from "./LocationNpcCreateModal";
@@ -198,6 +199,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
         }
         items={(npcs.data ?? []).map((entry) => (
           <Group gap="xs" wrap="nowrap" key={`${entry.npc.id}-${entry.location.id}`}>
+            <Portrait campaignId={campaignId} imageId={entry.npc.portraitImageId} size={20} />
             <Link
               to="/campaigns/$campaignId/npcs/{-$npcId}"
               params={{ campaignId, npcId: entry.npc.id }}
@@ -238,6 +240,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
         }
         items={(pcs.data ?? []).map((entry) => (
           <Group gap="xs" wrap="nowrap" key={`${entry.pc.id}-${entry.location.id}`}>
+            <Portrait campaignId={campaignId} imageId={entry.pc.portraitImageId} size={20} />
             <Link
               to="/campaigns/$campaignId/player-characters/{-$pcId}"
               params={{ campaignId, pcId: entry.pc.id }}

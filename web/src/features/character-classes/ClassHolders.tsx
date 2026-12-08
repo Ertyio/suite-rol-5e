@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { refLabel } from "../../components/EntitySelect";
+import { Portrait } from "../../components/Portrait";
 import { SheetGroup } from "../../components/SheetGroup";
 
 interface Props {
@@ -35,6 +36,7 @@ export function ClassHolders({ campaignId, classId }: Props) {
       }
       items={(data ?? []).map((holder) => (
         <Group gap="xs" wrap="nowrap" key={holder.id}>
+          <Portrait campaignId={campaignId} imageId={holder.portraitImageId} size={20} />
           <Badge size="sm" variant="light" color={holder.type === "PC" ? "grape" : "blue"}>
             {t(`search.types.${holder.type.toLowerCase()}`)}
           </Badge>

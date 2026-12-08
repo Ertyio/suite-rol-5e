@@ -24,6 +24,7 @@ import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
 import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
+import { SheetPortrait } from "../../components/SheetPortrait";
 import { AttitudeBlock } from "./AttitudeBlock";
 import { NARRATIVE_STATUSES, PARTY_STANCES } from "./npcDimensions";
 import { FrequentedLocations } from "./FrequentedLocations";
@@ -197,29 +198,40 @@ function NpcForm({
     <>
       <Box component="section" aria-label={t("npcs.sheet.label", { name: heading })}>
         <Stack>
-          <Group justify="space-between" align="flex-start" wrap="nowrap">
-            <Title order={2} data-testid="npc-heading">
-              {heading}
-            </Title>
-            <Group gap="xs" wrap="nowrap">
-              {/* Always mounted so screen readers announce the text when it appears. */}
-              <Text size="sm" c="green.9" role="status" aria-live="polite">
-                {justSaved ? t("npcs.sheet.saved") : ""}
-              </Text>
-              <DeleteEntityMenu campaignId={campaignId} kind="npcs" id={npc.id} />
-            </Group>
+          <Group align="flex-start" wrap="nowrap">
+            <SheetPortrait
+              campaignId={campaignId}
+              kind="npcs"
+              id={npc.id}
+              name={heading}
+              portraitImageId={npc.portraitImageId}
+            />
+            <Stack gap="sm" style={{ flex: 1, minWidth: 0 }}>
+              <Group justify="space-between" align="flex-start" wrap="nowrap">
+                <Title order={2} data-testid="npc-heading">
+                  {heading}
+                </Title>
+                <Group gap="xs" wrap="nowrap">
+                  {/* Always mounted so screen readers announce the text when it appears. */}
+                  <Text size="sm" c="green.9" role="status" aria-live="polite">
+                    {justSaved ? t("npcs.sheet.saved") : ""}
+                  </Text>
+                  <DeleteEntityMenu campaignId={campaignId} kind="npcs" id={npc.id} />
+                </Group>
+              </Group>
+              {state.message && <Alert color="red">{state.message}</Alert>}
+              <TextInput
+                label={t("npcs.fields.name")}
+                {...name.inputProps}
+                error={state.fieldErrors.name}
+              />
+              <TextInput
+                label={t("npcs.fields.disambiguator")}
+                {...disambiguator.inputProps}
+                error={state.fieldErrors.disambiguator}
+              />
+            </Stack>
           </Group>
-          {state.message && <Alert color="red">{state.message}</Alert>}
-          <TextInput
-            label={t("npcs.fields.name")}
-            {...name.inputProps}
-            error={state.fieldErrors.name}
-          />
-          <TextInput
-            label={t("npcs.fields.disambiguator")}
-            {...disambiguator.inputProps}
-            error={state.fieldErrors.disambiguator}
-          />
           <RichTextEditor
             label={t("npcs.fields.description")}
             campaignId={campaignId}
