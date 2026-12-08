@@ -1,14 +1,14 @@
 ---
 id: US-020
 title: navegar desde una ficha a todo lo relacionado
-status: ready            # draft | ready | in-spec | done | discarded
+status: done             # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F09, F11]
 milestone: M1a
-spec: null
+spec: "011"
 features: []
 created: 2026-12-02
 ---

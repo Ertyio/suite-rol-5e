@@ -10,6 +10,7 @@ import { CommonKnowledgeBlock } from "../../components/CommonKnowledgeBlock";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { DuplicateNameDialog } from "../../components/DuplicateNameDialog";
 import { refLabel } from "../../components/EntitySelect";
+import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
 import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
@@ -221,6 +222,7 @@ function OrgForm({
           />
           <OrgMembers campaignId={campaignId} organizationId={organization.id} />
           <OrgLocations campaignId={campaignId} organizationId={organization.id} />
+          <FreeRelationsGroup campaignId={campaignId} entityId={organization.id} />
           <InformationBlock campaignId={campaignId} entityId={organization.id} />
           <MentionedInBlock campaignId={campaignId} entityId={organization.id} />
           <SecretPart>

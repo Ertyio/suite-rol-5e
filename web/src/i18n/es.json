@@ -70,6 +70,8 @@
   },
   "shell": {
     "backToCampaigns": "Campañas",
+    "back": "Atrás",
+    "forward": "Adelante",
     "search": "Buscar",
     "searchPlaceholder": "Buscar en la campaña…",
     "sideBar": "Secciones de la campaña",
@@ -240,7 +242,12 @@
       "loading": "Cargando los PNJs…",
       "error": "No se pudieron cargar los PNJs.",
       "empty": "Ningún PNJ frecuenta esta ubicación.",
-      "in": "en {{path}}"
+      "in": "en {{path}}",
+      "add": "Añadir…",
+      "select": "PNJ o PJ",
+      "placeholder": "Busca un PNJ o un PJ…",
+      "cancel": "Cancelar",
+      "remove": "Quitar {{name}}"
     },
     "duplicate": {
       "title": "Ya existe una ubicación con ese nombre",
@@ -264,6 +271,18 @@
       "loading": "Cargando las organizaciones…",
       "error": "No se pudieron cargar las organizaciones.",
       "in": "en {{path}}"
+    },
+    "pcs": {
+      "title": "PJs que la conocen",
+      "loading": "Cargando los PJs…",
+      "error": "No se pudieron cargar los PJs.",
+      "in": "en {{path}}",
+      "remove": "Quitar {{name}}"
+    },
+    "confirmRemove": {
+      "title": "¿Quitar a {{name}} de {{location}}?",
+      "confirm": "Quitar",
+      "cancel": "Cancelar"
     }
   },
   "relations": {
@@ -562,7 +581,8 @@
       "organizations": "Organizaciones ({{count}})",
       "information": "Información ({{count}})",
       "mentionedIn": "Mencionada en ({{count}})",
-      "locations": "Ubicaciones conocidas ({{count}})"
+      "locations": "Ubicaciones conocidas ({{count}})",
+      "relations": "Relaciones ({{count}})"
     },
     "highlights": {
       "empty": "Todavía no hay relaciones destacadas. En las pestañas «PNJs» y «Organizaciones», pulsa la estrella de una relación para verla aquí."
@@ -916,6 +936,22 @@
       "removeSubmit": "Quitar",
       "removeCancel": "Cancelar",
       "classesButton": "Actualizar conocimiento común"
+    }
+  },
+  "groups": {
+    "kinds": {
+      "world": "Relación del mundo",
+      "free": "Relación libre",
+      "reference": "Referencia"
+    },
+    "showAll": "Ver todos ({{count}})",
+    "showLess": "Ver menos",
+    "free": {
+      "title": "Relaciones",
+      "manage": "Gestionar en Relaciones",
+      "add": "Añadir en Relaciones",
+      "error": "No se pudieron cargar las relaciones.",
+      "highlighted": "Destacada"
     }
   }
 }

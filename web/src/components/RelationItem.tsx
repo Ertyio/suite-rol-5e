@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ActionIcon, Box, Group, UnstyledButton } from "@mantine/core";
-import { useId, useState, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useEntryState } from "../app/useEntryState";
 
 interface Props {
   /** Accessible name of the relation, for instance the name of the NPC. */
@@ -20,6 +21,8 @@ interface Props {
   /** Extra controls beside the header, outside the toggle (for instance a row button). */
   actions?: ReactNode;
   testId?: string;
+  /** Stable and unique within a page: keeps the row unfolded on back and forward (spec 011 FR-015). */
+  stateId: string;
 }
 
 /** A collapsible relation: a header with a star toggle (and "×"), and a body that unfolds (FR-024, FR-025). */
@@ -33,9 +36,10 @@ export function RelationItem({
   onRemove,
   actions,
   testId = "relation-item",
+  stateId,
 }: Props) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useEntryState(`row:${stateId}`, defaultOpen);
   const bodyId = useId();
   return (
     <Box
@@ -46,7 +50,7 @@ export function RelationItem({
     >
       <Group gap="xs" wrap="nowrap" justify="space-between">
         <UnstyledButton
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-controls={bodyId}
           style={{ flex: 1 }}

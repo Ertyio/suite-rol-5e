@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { pickWithKeys } from "./keyboard";
 
 // @T04 and @T05 @ui scenarios of spec 009, run on the production build:
 // - relations/free-relations.feature: every `@ui` scenario (FR-006 to FR-017, FR-019, NFR-006)
@@ -518,11 +519,7 @@ test("the section works with the keyboard alone (NFR-006)", async ({ page, reque
   await openSection(page, campaignId);
   // Filter: type in the selector, choose with the arrows and Enter.
   const entity = page.getByRole("combobox", { name: "Entidad", exact: true });
-  await entity.focus();
-  await page.keyboard.type("Varo");
-  await expect(page.getByRole("option", { name: /Varo/ }).first()).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  await pickWithKeys(page, entity, "Varo");
   await expect(page).toHaveURL(new RegExp(`entity=${varo}`));
   const reading = "Varo — hermano de → Elira";
 
@@ -563,20 +560,11 @@ test("the section works with the keyboard alone (NFR-006)", async ({ page, reque
   await expect(label).toHaveValue("hermana de");
   await label.fill("miembro de");
   const from = dialog.getByRole("combobox", { name: "Desde", exact: true });
-  await from.focus();
   // FR-009: with the "Varo" filter the dialog starts with Varo in "Desde"; replace it.
   await expect(from).toHaveValue(/Varo/);
-  await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.type("Elira");
-  await expect(page.getByRole("option", { name: /Elira/ }).first()).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  await pickWithKeys(page, from, "Elira", { replace: true });
   const to = dialog.getByRole("combobox", { name: "Hacia", exact: true });
-  await to.focus();
-  await page.keyboard.type("Gremio");
-  await expect(page.getByRole("option", { name: /Gremio/ }).first()).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  await pickWithKeys(page, to, "Gremio");
   const accept = dialog.getByRole("button", { name: "Marcar la categoría" });
   await expect(accept).toBeVisible();
   await accept.focus();

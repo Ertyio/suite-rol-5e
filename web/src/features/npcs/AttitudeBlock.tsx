@@ -9,15 +9,16 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
 } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useRef, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { InactiveMark } from "../../components/InactiveMark";
+import { SheetGroup } from "../../components/SheetGroup";
 import { useSaveQueue } from "../../components/useAutosaveField";
 import { npcLabel } from "./npcLabel";
 import { ATTITUDES } from "./npcDimensions";
@@ -46,47 +47,45 @@ export function AttitudeBlock({ campaignId, npcId }: Props) {
   });
 
   const title = t("npcs.attitudes.title");
-  let body;
+  let top;
+  let items: ReactElement[] = [];
   // The rows copy the attitudes once, so they wait for a list read after opening the sheet: a cached one may
   // predate a save that ended after the sheet was closed.
   if (pcs.isPending || attitudes.isPending || !attitudes.isFetchedAfterMount) {
-    body = (
+    top = (
       <Group role="status">
         <Loader size="sm" />
         <Text>{t("npcs.attitudes.loading")}</Text>
       </Group>
     );
   } else if (pcs.isError || attitudes.isError || !pcs.data || !attitudes.data) {
-    body = <Alert color="red">{t("npcs.attitudes.error")}</Alert>;
-  } else if (pcs.data.length === 0) {
-    body = <Text c="dimmed">{t("npcs.attitudes.empty")}</Text>;
+    top = <Alert color="red">{t("npcs.attitudes.error")}</Alert>;
   } else {
+    // Without PCs the group is one line: no empty-state text (spec 011 FR-004).
     const byPc = new Map(attitudes.data.map((attitude) => [attitude.pc.id, attitude]));
     const ordered = [...pcs.data.filter((pc) => pc.active), ...pcs.data.filter((pc) => !pc.active)];
-    body = (
-      <Stack gap="sm" component="ul" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-        {ordered.map((pc) => (
-          <li key={pc.id}>
-            <AttitudeRow
-              campaignId={campaignId}
-              npcId={npcId}
-              pc={pc}
-              value={byPc.get(pc.id)?.value ?? ""}
-              note={byPc.get(pc.id)?.note ?? ""}
-            />
-          </li>
-        ))}
-      </Stack>
-    );
+    items = ordered.map((pc) => (
+      <AttitudeRow
+        key={pc.id}
+        campaignId={campaignId}
+        npcId={npcId}
+        pc={pc}
+        value={byPc.get(pc.id)?.value ?? ""}
+        note={byPc.get(pc.id)?.note ?? ""}
+      />
+    ));
   }
 
   return (
-    <Stack gap="xs" component="section" aria-label={title} data-testid="attitude-block">
-      <Title order={3} size="h5">
-        {title}
-      </Title>
-      {body}
-    </Stack>
+    <SheetGroup
+      id={`${npcId}:attitudes`}
+      title={title}
+      kind="world"
+      editable
+      top={top}
+      items={items}
+      testId="attitude-block"
+    />
   );
 }
 
@@ -164,7 +163,12 @@ function AttitudeRow({
       <Group gap="xs" align="flex-end" wrap="nowrap">
         <Group gap="xs" w={180} miw={120} wrap="nowrap" style={{ alignSelf: "center" }}>
           <Text fw={500} data-testid="attitude-pc">
-            {name}
+            <Link
+              to="/campaigns/$campaignId/player-characters/{-$pcId}"
+              params={{ campaignId, pcId: pc.id }}
+            >
+              {name}
+            </Link>
           </Text>
           {!pc.active && <InactiveMark />}
         </Group>

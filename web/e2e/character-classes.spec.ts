@@ -45,7 +45,9 @@ test("the section lists the classes and trades alphabetically and creating one o
   await expect(page.getByTestId("class-heading")).toHaveText("Alquimista");
   await expect(list.getByRole("link")).toHaveText(["Alquimista", "Bardo", "Pícaro"]);
   await expect(page.getByTestId("class-holders")).toHaveCount(0);
-  await expect(page.getByText("Nadie la tiene todavía.")).toBeVisible();
+  // A read-only group without items is not shown (spec 011 FR-004): no empty-state text either.
+  await expect(page.getByRole("region", { name: "La tienen" })).toHaveCount(0);
+  await expect(page.getByText("Nadie la tiene todavía.")).toHaveCount(0);
 });
 
 test("a class created from the roles field is a chip with its badge before the free roles and opens its sheet (FR-006)", async ({

@@ -57,7 +57,7 @@ case "$kind" in
     compgen -G "$base/[0-9][0-9][0-9]-$slug" >/dev/null && die "a spec with slug '$slug' already exists"
     n="$(next_number "$base" "" 3)"; dir="$base/$n-$slug"
     mkdir -p "$dir"
-    for f in spec plan tasks; do
+    for f in spec decisions plan tasks; do
       render "$TPL/$f.md" "$dir/$f.md" "s/<slug>/$slug/g" "s/\\b000\\b/$n/g"
     done
     mkdir -p "$ROOT/docs/reports/$n-$slug"

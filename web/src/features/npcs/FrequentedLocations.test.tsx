@@ -133,6 +133,9 @@ describe("FrequentedLocations", () => {
     await user.click(await screen.findByLabelText("Quitar La Sirena Varada"));
 
     await waitFor(() => expect(calls.some((c) => c.method === "DELETE")).toBe(true));
-    expect(await screen.findByText("No frecuenta ninguna ubicación.")).toBeInTheDocument();
+    // An editable group without items is one line, with no empty-state text (spec 011 FR-004).
+    await waitFor(() => expect(screen.queryByTestId("npc-locations")).not.toBeInTheDocument());
+    expect(screen.queryByText("No frecuenta ninguna ubicación.")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Añadir ubicación" })).toBeInTheDocument();
   });
 });

@@ -75,7 +75,7 @@
 | Diario del PJ | `CharacterJournal` | Vista cronológica de las revelaciones de un PJ, por la sesión en que ocurrieron (M1b). Tiene versión del DM y versión del jugador. |
 | Recuerdos recientes | `RecentMemories` | Vista del diario por cuándo le llegó algo al PJ, no por cuándo ocurrió: lo entregado al empezar la sesión y lo que el DM destaca (M1b). |
 | Búsqueda directa | `Search` | Búsqueda de texto con filtros por tipo; solo coincidencias directas. |
-| Navegación contextual | `ContextualNavigation` | Elementos relacionados de una ficha, agrupados por tipo de vínculo. |
+| Navegación contextual | `ContextualNavigation` | Elementos relacionados de una ficha, agrupados por tipo de vínculo: los grupos son las secciones de la ficha, más el grupo "Relaciones" de solo lectura con sus relaciones libres. Incluye volver atrás y adelante con la ficha en el mismo estado. |
 | Grafo de relaciones | `RelationGraph` | Vista de solo lectura, solo del DM, de relaciones del mundo y libres, centrada en una entidad. |
 
 ## Sesiones, crónica y planificación

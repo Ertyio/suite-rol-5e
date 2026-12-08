@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MantineProvider } from "@mantine/core";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
@@ -16,12 +16,42 @@ function renderItem(ui: ReactNode) {
   );
 }
 
+beforeEach(() => sessionStorage.clear());
+
 describe("RelationItem", () => {
+  it("stays unfolded when drawn again in the same entry, and each stateId is its own row", async () => {
+    const user = userEvent.setup();
+    const item = (stateId: string) => (
+      <ul>
+        <RelationItem name="Elira" stateId={stateId} header={<span>Elira Desconfía</span>}>
+          <p>Le debe dinero</p>
+        </RelationItem>
+      </ul>
+    );
+    const view = render(
+      <MantineProvider>
+        <I18nextProvider i18n={i18n}>{item("a")}</I18nextProvider>
+      </MantineProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: /Elira Desconfía/ }));
+    view.unmount();
+
+    const utils = render(
+      <MantineProvider>
+        <I18nextProvider i18n={i18n}>{item("a")}</I18nextProvider>
+      </MantineProvider>,
+    );
+    expect(screen.getByText("Le debe dinero")).toBeVisible();
+    utils.unmount();
+    renderItem(item("b"));
+    expect(screen.queryByText("Le debe dinero")).not.toBeInTheDocument();
+  });
+
   it("is folded by default, unfolds with the keyboard and never hides its header", async () => {
     const user = userEvent.setup();
     renderItem(
       <ul>
-        <RelationItem name="Elira" header={<span>Elira Desconfía</span>}>
+        <RelationItem name="Elira" stateId="elira" header={<span>Elira Desconfía</span>}>
           <p>Le debe dinero</p>
         </RelationItem>
       </ul>,
@@ -48,6 +78,7 @@ describe("RelationItem", () => {
       <ul>
         <RelationItem
           name="Elira"
+          stateId="elira"
           header={<span>Elira</span>}
           defaultOpen
           starred

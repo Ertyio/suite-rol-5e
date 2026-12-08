@@ -20,6 +20,8 @@ import {
 } from "./search";
 import { isTypedKind, TYPED_KINDS, type SectionRow } from "./typedKinds";
 
+const NEW_DIALOG: { relationId?: string; typedEnds?: { sourceId: string; targetId: string } } = {};
+
 /**
  * The "Relaciones" section (spec 009 FR-006 to FR-014, spec 010 FR-001 to FR-008): the free relations of the campaign
  * and the typed links of the sheets, in rows, filtered by entity (one or a pair), class, category and validity.
@@ -30,10 +32,12 @@ export function RelationsPage() {
   const { campaignId = "" } = useParams({ strict: false });
   const search = useSearch({ strict: false }) as RelationsSearch;
   const navigate = useNavigate();
-  const [dialog, setDialog] = useState<{
+  const [dialogState, setDialog] = useState<{
     relationId?: string;
     typedEnds?: { sourceId: string; targetId: string };
   } | null>(null);
+  // "Añadir en Relaciones" of a sheet arrives with `new=true`: the dialog opens until it is closed (spec 011 FR-006).
+  const dialog = dialogState ?? (search.new ? NEW_DIALOG : null);
   const [removing, setRemoving] = useState<Relation | null>(null);
   const [removingTyped, setRemovingTyped] = useState<{ row: SectionRow; reading: Reading } | null>(
     null,
@@ -265,7 +269,11 @@ export function RelationsPage() {
           relationId={dialog.relationId}
           typedEnds={dialog.typedEnds}
           initialSourceId={search.entity}
-          onClose={() => setDialog(null)}
+          onClose={() => {
+            setDialog(null);
+            // `new` goes away with a replace navigation, so going back never opens the dialog again.
+            if (search.new) setFilters({ ...search, new: undefined });
+          }}
         />
       )}
       {removingTyped && (

@@ -17,10 +17,12 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `Out of scope` sections are binding. Note anything outside scope in your report; do not act on it.
 - Never delete, skip or weaken a test to make a suite pass. Report it instead.
 - Performance tests: the spec's limits apply locally; on CI (`CI=true`) the test allows 3× those limits (owner).
-- Every spec (from 011 on) has, in §1, "Owner's decisions → requirements" (each owner answer quoted, with its FRs;
-  clashes between answers go to "Open questions", never resolved silently; an agent-written option text is not a
-  decision about the mechanism) and a "DM walkthrough" (2-4 cases from the owner's examples, screen by screen, each
-  a `@ui` scenario). The owner reviews the walkthrough before the FRs. `check-docs.sh` enforces both sections.
+- Every spec (from 011 on) has a `decisions.md` next to `spec.md` with "Owner's decisions → requirements" (each owner
+  answer quoted, with its FRs; clashes between answers go to "Open questions", never resolved silently; an
+  agent-written option text is not a decision about the mechanism) and a "DM walkthrough" (2-4 cases from the owner's
+  examples, screen by screen, each a `@ui` scenario). The owner reviews the walkthrough before the FRs.
+  `check-docs.sh` enforces both sections. Briefs link `decisions.md` for the reviewer and for the test-writer of
+  walkthrough scenarios, not for implementers.
 - Every story, ADR, spec, report and question document you write lists the details you
   introduced without the owner deciding them, under "Supuestos introducidos por el agente" /
   "Agent-introduced assumptions". Never present an invented value as decided.
@@ -96,6 +98,8 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - Verification after each merge into the session branch: backend → fast + `acceptance`; web → fast + `web` + `e2e`;
   `acceptance` and `e2e` again before `build-done`; `mutation` only with `all`.
 - An intermittent test failure is fixed at once (a small task, before the next feature task), not deferred.
+- A small change that only affects the interface (e.g. from the owner's manual test): the orchestrator asks the owner
+  whether to note it for the end-of-M1a review (`docs/initial-drafts/33-m1a-review/owner-notes.md`) or fix it now.
 - After every push, watch CI on that commit (e.g. a background Monitor on `gh run list --branch …`); a PR is
   marked ready only with CI green on its last commit.
 - A sub-agent receives one task block from `tasks.md` plus the files it links, and works only in its worktree.

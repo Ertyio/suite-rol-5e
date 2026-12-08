@@ -12,7 +12,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem } from "../../api/problems";
@@ -25,6 +25,8 @@ import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveFiel
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
+import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
+import { KindIcon, type GroupKind } from "../../components/KindIcon";
 import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { useMentionedIn } from "../../components/useMentionedIn";
@@ -32,6 +34,7 @@ import { useEntityInformation } from "../../components/useEntityInformation";
 import { RolesInput } from "../../components/RolesInput";
 import { FrequentedLocations } from "../npcs/FrequentedLocations";
 import { PcClassesKnowledgeButton, PcCommonKnowledge } from "./PcCommonKnowledge";
+import { isPcTab, type PcTab } from "./pcSearch";
 import { HighlightsTab, NpcsTab, OrganizationsTab, usePcRelations } from "./PcRelations";
 
 type Pc = components["schemas"]["PlayerCharacterDto"];
@@ -41,11 +44,62 @@ interface Props {
   pcId: string;
   /** Opens on "Ficha" instead of "Destacadas": right after creating the PC (FR-025). */
   openOnSheet: boolean;
+  /** The tab in the address (FR-013); absent keeps the default. */
+  tab?: PcTab;
+  onTab: (tab: PcTab) => void;
   onOpenPc: (pcId: string) => void;
 }
 
+/** A tab that holds a group: its label plus the kind of link, as description and as a tooltip on focus (FR-002). */
+function KindTab({
+  value,
+  kind,
+  label,
+  kindIds,
+}: {
+  value: string;
+  kind: GroupKind;
+  label: string;
+  /** Prefix of the ids of the kind descriptions that `KindDescriptions` renders outside the tab list. */
+  kindIds: string;
+}) {
+  const [focused, setFocused] = useState(false);
+  const describedBy = `${kindIds}-${kind}`;
+  return (
+    <Tabs.Tab
+      value={value}
+      aria-label={label}
+      aria-describedby={describedBy}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      leftSection={<KindIcon kind={kind} focusable={false} tooltipOpened={focused || undefined} />}
+    >
+      {label}
+    </Tabs.Tab>
+  );
+}
+
+/**
+ * The kind names the tabs point at with `aria-describedby`: outside the tab list, which owns only tabs, and outside
+ * the tabs, whose text stays the label. A hidden element still serves as a description.
+ */
+function KindDescriptions({ kindIds }: { kindIds: string }) {
+  const { t } = useTranslation();
+  const kinds: GroupKind[] = ["world", "free", "reference"];
+  return (
+    <>
+      {kinds.map((kind) => (
+        <span key={kind} id={`${kindIds}-${kind}`} hidden>
+          {t(`groups.kinds.${kind}`)}
+        </span>
+      ))}
+    </>
+  );
+}
+
 /** Loads the sheet; the form below is keyed by id so its state restarts when another PC is selected. */
-export function PcSheet({ campaignId, pcId, openOnSheet, onOpenPc }: Props) {
+
+export function PcSheet({ campaignId, pcId, openOnSheet, tab, onTab, onOpenPc }: Props) {
   const { t } = useTranslation();
   const { data, isPending, isFetchedAfterMount, error } = $api.useQuery(
     "get",
@@ -72,6 +126,8 @@ export function PcSheet({ campaignId, pcId, openOnSheet, onOpenPc }: Props) {
       campaignId={campaignId}
       pc={data}
       openOnSheet={openOnSheet}
+      tab={tab}
+      onTab={onTab}
       onOpenPc={onOpenPc}
     />
   );
@@ -81,14 +137,19 @@ function PcForm({
   campaignId,
   pc,
   openOnSheet,
+  tab: tabInAddress,
+  onTab,
   onOpenPc,
 }: {
   campaignId: string;
   pc: Pc;
   openOnSheet: boolean;
+  tab?: PcTab;
+  onTab: (tab: PcTab) => void;
   onOpenPc: (id: string) => void;
 }) {
   const { t } = useTranslation();
+  const kindIds = useId();
   const patch = $api.useMutation("patch", "/api/campaigns/{campaignId}/player-characters/{pcId}");
   const invalidate = useInvalidateWorld();
   const { state, fail, reset } = useEntityWrite();
@@ -97,7 +158,7 @@ function PcForm({
   const [justSaved, setJustSaved] = useState(false);
   // Shown at once; goes back to the saved value if the save fails.
   const [active, setActive] = useState(pc.active);
-  const [tab, setTab] = useState<string | null>(openOnSheet ? "sheet" : "highlights");
+  const tab: PcTab = tabInAddress ?? (openOnSheet ? "sheet" : "highlights");
   const relations = usePcRelations(campaignId, pc.id);
   const [roles, setRoles] = useState(pc.roles ?? []);
   const rolesRef = useRef(pc.roles ?? []);
@@ -193,6 +254,7 @@ function PcForm({
   const organizationCount = relations.organizations.data?.length ?? 0;
   const mentionedCount = useMentionedIn(campaignId, pc.id).data?.length ?? 0;
   const locationCount = knownLocations.data?.length ?? 0;
+  const relationCount = relations.free.relations.length;
   const informationCount = useEntityInformation(campaignId, pc.id).data?.length ?? 0;
 
   return (
@@ -244,24 +306,48 @@ function PcForm({
               </Stack>
             </Group>
           </Stack>
-          <Tabs value={tab} onChange={setTab} keepMounted={false}>
+          <Tabs value={tab} onChange={(next) => isPcTab(next) && onTab(next)} keepMounted={false}>
             <Tabs.List aria-label={t("pcs.tabs.label")}>
               <Tabs.Tab value="highlights">{t("pcs.tabs.highlights")}</Tabs.Tab>
               <Tabs.Tab value="sheet">{t("pcs.tabs.sheet")}</Tabs.Tab>
-              <Tabs.Tab value="npcs">{t("pcs.tabs.npcs", { count: npcCount })}</Tabs.Tab>
-              <Tabs.Tab value="organizations">
-                {t("pcs.tabs.organizations", { count: organizationCount })}
-              </Tabs.Tab>
-              <Tabs.Tab value="locations">
-                {t("pcs.tabs.locations", { count: locationCount })}
-              </Tabs.Tab>
-              <Tabs.Tab value="information">
-                {t("pcs.tabs.information", { count: informationCount })}
-              </Tabs.Tab>
-              <Tabs.Tab value="mentioned">
-                {t("pcs.tabs.mentionedIn", { count: mentionedCount })}
-              </Tabs.Tab>
+              <KindTab
+                kindIds={kindIds}
+                value="npcs"
+                kind="world"
+                label={t("pcs.tabs.npcs", { count: npcCount })}
+              />
+              <KindTab
+                kindIds={kindIds}
+                value="relations"
+                kind="free"
+                label={t("pcs.tabs.relations", { count: relationCount })}
+              />
+              <KindTab
+                kindIds={kindIds}
+                value="organizations"
+                kind="world"
+                label={t("pcs.tabs.organizations", { count: organizationCount })}
+              />
+              <KindTab
+                kindIds={kindIds}
+                value="locations"
+                kind="world"
+                label={t("pcs.tabs.locations", { count: locationCount })}
+              />
+              <KindTab
+                kindIds={kindIds}
+                value="information"
+                kind="reference"
+                label={t("pcs.tabs.information", { count: informationCount })}
+              />
+              <KindTab
+                kindIds={kindIds}
+                value="mentioned"
+                kind="reference"
+                label={t("pcs.tabs.mentionedIn", { count: mentionedCount })}
+              />
             </Tabs.List>
+            <KindDescriptions kindIds={kindIds} />
             <Tabs.Panel value="highlights" pt="md">
               <HighlightsTab campaignId={campaignId} pcId={pc.id} relations={relations} />
             </Tabs.Panel>
@@ -303,6 +389,9 @@ function PcForm({
             </Tabs.Panel>
             <Tabs.Panel value="npcs" pt="md">
               <NpcsTab campaignId={campaignId} pcId={pc.id} relations={relations} />
+            </Tabs.Panel>
+            <Tabs.Panel value="relations" pt="md">
+              <FreeRelationsGroup campaignId={campaignId} entityId={pc.id} tab />
             </Tabs.Panel>
             <Tabs.Panel value="organizations" pt="md">
               <OrganizationsTab campaignId={campaignId} pcId={pc.id} relations={relations} />

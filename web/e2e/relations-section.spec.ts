@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { pickWithKeys } from "./keyboard";
 
 // @T04 and @T05 @ui scenarios of spec 010, run on the production build:
 // - relations/relations-section.feature: "La relación de ficha es un chip aparte" (FR-002, FR-003), "Con el filtro
@@ -583,17 +584,9 @@ test("the section with typed relations works with the keyboard alone (NFR-005)",
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog");
   const from = dialog.getByRole("combobox", { name: "Desde", exact: true });
-  await from.focus();
-  await page.keyboard.type("Elira");
-  await expect(page.getByRole("option", { name: /Elira/ }).first()).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  await pickWithKeys(page, from, "Elira");
   const to = dialog.getByRole("combobox", { name: "Hacia", exact: true });
-  await to.focus();
-  await page.keyboard.type("Gremio");
-  await expect(page.getByRole("option", { name: /Gremio/ }).first()).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  await pickWithKeys(page, to, "Gremio");
   const notice = dialog.getByTestId("typed-notice");
   await notice.focus();
   await expect(notice).toBeFocused();

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Alert, Button, Group, Loader, NavLink, Stack, Text, Title } from "@mantine/core";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
@@ -8,7 +8,9 @@ import type { components } from "../../api/schema";
 import { refLabel } from "../../components/EntitySelect";
 import { PortraitSlot } from "../../components/PortraitSlot";
 import { PcCreateModal } from "./PcCreateModal";
+import { UI_KEY, useEntryKey } from "../../app/useEntryState";
 import { PcSheet } from "./PcSheet";
+import { parsePcSearch, type PcTab } from "./pcSearch";
 
 type Pc = components["schemas"]["PlayerCharacterRefDto"];
 
@@ -20,6 +22,8 @@ export function PlayerCharactersPage() {
   const { t } = useTranslation();
   const { campaignId = "", pcId } = useParams({ strict: false });
   const navigate = useNavigate();
+  const { tab } = parsePcSearch(useSearch({ strict: false }) as Record<string, unknown>);
+  const entryKey = useEntryKey();
   const { data, isPending, isError } = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/player-characters",
@@ -39,6 +43,17 @@ export function PlayerCharactersPage() {
     void navigate({
       to: "/campaigns/$campaignId/player-characters/{-$pcId}",
       params: { campaignId, pcId: id },
+    });
+
+  // A tab change replaces the entry (no history step of its own) and keeps the entry's UI state (FR-013, FR-015).
+  const changeTab = (next: PcTab) =>
+    void navigate({
+      to: "/campaigns/$campaignId/player-characters/{-$pcId}",
+      params: { campaignId, pcId },
+      search: { tab: next },
+      replace: true,
+      resetScroll: false,
+      state: (previous) => ({ ...previous, [UI_KEY]: entryKey }),
     });
 
   const active = (data ?? []).filter((pc) => pc.active);
@@ -130,6 +145,8 @@ export function PlayerCharactersPage() {
             campaignId={campaignId}
             pcId={pcId}
             openOnSheet={justCreated === pcId}
+            tab={tab}
+            onTab={changeTab}
             onOpenPc={openPc}
           />
         ) : (

@@ -1,16 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import {
-  Alert,
-  Box,
-  Button,
-  Group,
-  List,
-  Loader,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { Alert, Box, Button, Group, Loader, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -22,13 +11,15 @@ import { CommonKnowledgeBlock } from "../../components/CommonKnowledgeBlock";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
+import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
+import { SheetGroup } from "../../components/SheetGroup";
 import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
 import { LocationCreateModal } from "./LocationCreateModal";
-import { LocationNpcs } from "./LocationNpcs";
+import { LocationPeople } from "./LocationPeople";
 import { LocationOrganizations } from "./LocationOrganizations";
 import { TypesInput } from "./TypesInput";
 import { useInvalidateLocations } from "./useInvalidateLocations";
@@ -261,34 +252,34 @@ function LocationForm({
             suggestions={suggestions.data ?? []}
             error={state.fieldErrors.types}
           />
-          <Stack gap="xs" component="section" aria-label={t("locations.fields.children")}>
-            <Group justify="space-between">
-              <Title order={3} size="h5">
-                {t("locations.fields.children")}
-              </Title>
+          <SheetGroup
+            id={`${location.id}:children`}
+            title={t("locations.fields.children")}
+            kind="world"
+            editable
+            listTestId="location-children"
+            actions={
               <Button size="xs" variant="default" onClick={() => setCreatingInside(true)}>
                 {t("locations.create.inside")}
               </Button>
-            </Group>
-            {location.children.length === 0 ? (
-              <Text c="dimmed">{t("locations.fields.childrenEmpty")}</Text>
-            ) : (
-              <List listStyleType="none" spacing={4} data-testid="location-children">
-                {location.children.map((child) => (
-                  <List.Item key={child.id}>
-                    <Link
-                      to="/campaigns/$campaignId/locations/{-$locationId}"
-                      params={{ campaignId, locationId: child.id }}
-                    >
-                      {refLabel(child)}
-                    </Link>
-                  </List.Item>
-                ))}
-              </List>
-            )}
-          </Stack>
-          <LocationNpcs campaignId={campaignId} locationId={location.id} />
+            }
+            items={location.children.map((child) => (
+              <Link
+                key={child.id}
+                to="/campaigns/$campaignId/locations/{-$locationId}"
+                params={{ campaignId, locationId: child.id }}
+              >
+                {refLabel(child)}
+              </Link>
+            ))}
+          />
+          <LocationPeople
+            campaignId={campaignId}
+            locationId={location.id}
+            locationName={refLabel(saved)}
+          />
           <LocationOrganizations campaignId={campaignId} locationId={location.id} />
+          <FreeRelationsGroup campaignId={campaignId} entityId={location.id} />
           <InformationBlock campaignId={campaignId} entityId={location.id} />
           <MentionedInBlock campaignId={campaignId} entityId={location.id} />
           <SecretPart>

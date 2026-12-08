@@ -8,6 +8,9 @@
 
 <Paste the full task block from `tasks.md`, unchanged.>
 
+From spec 011 on, link `specs/<NNN-slug>/decisions.md` only in a reviewer's brief or a test-writer's brief whose
+task writes the DM walkthrough's `@ui` scenarios; an implementer's brief does not link it.
+
 ## Where to work
 
 - Worktree: `<repo>-worktrees/task-<NNN-slug>-<nn-slug>`; work only there. Do not read or list files outside it,
