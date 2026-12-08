@@ -54,7 +54,7 @@ Paths follow ADR-0009 §7. Payload details are fixed in the plan and the generat
 |-------------------------------------------------------|---------|----|
 | `GET /locations/{locationId}/player-characters?includeContained=` (new) | PCs who know a location (or its contained locations) | FR-010 |
 | `PUT`/`DELETE …/npcs/{npcId}/frequented-locations/{locationId}` · `PUT`/`DELETE …/player-characters/{pcId}/frequented-locations/{locationId}` (existing) | Add or remove NPCs and PCs from the location | FR-011 |
-| `GET /relations?entityId=&kind=…` (spec 010, existing) | Free relations of one entity, for the group and "Destacadas" | FR-005, FR-007, FR-008 |
+| `GET /relations?entityId=&kind=free` (spec 010, existing) | Free relations of one entity, for the group and "Destacadas" | FR-005, FR-007, FR-008 |
 | `GET /entities/{entityId}/mentioned-in` (existing) | "Mencionada en" of an information item | FR-012 |
 
 ## 3. Out of scope
