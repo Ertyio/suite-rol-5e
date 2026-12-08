@@ -1,6 +1,6 @@
 ---
 spec: "012"
-status: approved         # draft | approved | in-progress | done
+status: in-progress      # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 012 Campaign images
@@ -46,9 +46,9 @@ status: approved         # draft | approved | in-progress | done
   - `apps/api/src/`, `apps/api/build.gradle.kts`
   - `openapi/openapi.json`, `web/src/api/schema.d.ts`
 - **Done when:**
-  - [ ] `scripts/test.sh features/images`, `scripts/test.sh adapters/files`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0
-  - [ ] The report lists the DTOs that gained `portraitImageId` and the local medians of NFR-004
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+  - [x] `scripts/test.sh features/images`, `scripts/test.sh adapters/files`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0
+  - [x] The report lists the DTOs that gained `portraitImageId` and the local medians of NFR-004
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Feature files and Cucumber step definitions
 
@@ -66,9 +66,9 @@ status: approved         # draft | approved | in-progress | done
   - `tests/acceptance/features/images/`, `tests/acceptance/features/journeys/campaign-images.feature`
   - `tests/acceptance/src/test/kotlin/`
 - **Done when:**
-  - [ ] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; the others still run)
-  - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on the missing routes (say so in the report)
-- **Status:** todo
+  - [x] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; the others still run)
+  - [x] Temporarily running without the `@pending` filter compiles every step and fails only on the missing routes (say so in the report)
+- **Status:** done
 
 ## T03 — Web: portraits on sheets, lists and groups; the portrait dialog; the enlarged view
 
@@ -87,8 +87,8 @@ status: approved         # draft | approved | in-progress | done
   - `web/src/`, `web/e2e/`
   - `tests/acceptance/features/images/`, `tests/acceptance/features/journeys/campaign-images.feature`
 - **Done when:**
-  - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T03` scenario is `@pending`
-- **Status:** todo
+  - [x] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T03` scenario is `@pending`
+- **Status:** done
 
 ## T04 — Web: the "Imágenes" section
 
@@ -106,6 +106,6 @@ status: approved         # draft | approved | in-progress | done
   - `web/src/`, `web/e2e/`
   - `tests/acceptance/features/images/`, `tests/acceptance/features/journeys/campaign-images.feature`
 - **Done when:**
-  - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
-  - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-012` scenario
-- **Status:** todo
+  - [x] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
+  - [x] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-012` scenario
+- **Status:** done
