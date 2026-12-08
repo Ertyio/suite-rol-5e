@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { runPendingTimers } from "./keyboard";
 
 // @T07 @ui scenarios of spec 005, run on the production build:
 // - player-characters/player-characters.feature "El grupo de inactivos aparece plegado" (FR-002, FR-003),
@@ -233,7 +234,9 @@ test("a member is added with the searchable selector, inactive PCs are marked an
   const options = page.getByRole("option");
   // The create entries (FR-027) follow the matching entities.
   await expect(options).toHaveText(["Elira", /^Crear PNJ/, /^Crear PJ/]);
+  await runPendingTimers(page);
   await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("listbox").locator("[data-combobox-selected]")).toHaveText("Elira");
   await page.keyboard.press("Enter");
   const members = page.getByTestId("organization-members");
   await expect(members.getByRole("link", { name: "Elira" })).toBeVisible();

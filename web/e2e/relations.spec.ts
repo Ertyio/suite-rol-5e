@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { pickWithKeys } from "./keyboard";
 
 // @T04 and @T05 @ui scenarios of spec 009, run on the production build:
 // - relations/free-relations.feature: every `@ui` scenario (FR-006 to FR-017, FR-019, NFR-006)
@@ -68,26 +69,6 @@ async function unfold(page: Page, title: string) {
 async function openSection(page: Page, campaignId: string, search = "") {
   await page.goto(`/campaigns/${campaignId}/relations${search}`);
   await expect(page.getByRole("heading", { name: "Relaciones", level: 2 })).toBeVisible();
-}
-
-/**
- * Types `text` into a selector and picks its first option with ArrowDown + Enter (NFR-006). It waits until no other list
- * is open (a closing list still shows every option). Mantine resets the highlighted option in a zero-delay timer when
- * its list opens; a key pressed before that timer runs is lost, so the pending zero-delay timers run first.
- */
-async function pickWithKeys(page: Page, box: Locator, text: string, replace = false) {
-  await expect(page.getByRole("listbox")).toHaveCount(0);
-  await box.focus();
-  if (replace) await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.type(text);
-  const listbox = page.getByRole("listbox");
-  await expect(listbox.getByRole("option").first()).toContainText(text);
-  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)));
-  await page.keyboard.press("ArrowDown");
-  await expect(listbox.locator("[data-combobox-selected]")).toContainText(text);
-  await page.keyboard.press("Enter");
-  await expect(listbox).toHaveCount(0);
-  await expect(box).toHaveValue(new RegExp(text));
 }
 
 /** Opens a selector (`Entidad`, `Desde`...) and picks the option that starts with `name`. */
