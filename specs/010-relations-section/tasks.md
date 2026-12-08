@@ -1,6 +1,6 @@
 ---
 spec: "010"
-status: in-progress            # draft | approved | in-progress | done
+status: done            # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 010 Relations section

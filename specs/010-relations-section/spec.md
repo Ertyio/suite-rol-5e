@@ -1,7 +1,7 @@
 ---
 id: "010"
 slug: relations-section
-status: in-progress      # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: [US-034]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015]
 branch: spec/010-relations-section
@@ -152,7 +152,7 @@ Typed chips read the same way as their line.
 | NFR-005 | Everything is usable with the keyboard only: the new filter, the typed chips and their actions, the "Relación de ficha" buttons, the attitude dialog and relation results in search. |
 | NFR-006 | Works offline (ADR-0004). Every new dependency, its licence and whether it ships with the app are named in the plan and the task reports, and pass the licence check (ADR-0008). |
 | NFR-007 | `scripts/test.sh all` and `scripts/test.sh e2e` pass locally and in CI. |
-| NFR-008 | Before the review, the owner runs a manual test that covers every FR of this spec in the web app, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. |
+| NFR-008 | Before the review, the owner runs a manual test that covers every FR of this spec in the web app, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. **Result (owner, 2026-12-08): passed** in a second round, after the changes of T05 (the whole line in every row, typed kinds as basic categories in the dialog, typed links by pair, the category filter following "Clase"). |
 
 ## 6. Acceptance
 
@@ -239,3 +239,4 @@ what exists only in the interface, plus one short journey.
   typed kinds as basic categories in the dialog with an optional label (FR-007, FR-009), "Editar" and "×" on every
   row instead of "Editar actitud" and "Quitar" (FR-008), a typed link shown on the free rows of its pair in either
   direction (FR-003), the category filter following "Clase" and without the heading "De ficha" (FR-004); task T05
+- 2026-12-08 — manual test passed (NFR-008) in a second round, recorded by the orchestrator from the owner's answer
