@@ -1301,6 +1301,105 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/npcs/{npcId}/portrait": {
+      "put": {
+        "tags": [
+          "NPCs"
+        ],
+        "summary": "Set or replace the portrait of an NPC with an image of the campaign. It changes neither the NPC's last change\nnor its search document.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortraitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The image is the NPC's portrait."
+          },
+          "400": {
+            "description": "`validation-failed`: the body has no valid `imageId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign, NPC or image of the campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "NPCs"
+        ],
+        "summary": "Remove the portrait of an NPC; the image stays in the campaign. Removing one the NPC does not have changes\nnothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The NPC has no portrait."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or NPC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/npcs/{npcId}/classes/{classId}": {
       "put": {
         "tags": [
@@ -2185,6 +2284,105 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/portrait": {
+      "put": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Set or replace the portrait of a player character with an image of the campaign. It changes neither the PC's\nlast change nor its search document.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortraitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The image is the PC's portrait."
+          },
+          "400": {
+            "description": "`validation-failed`: the body has no valid `imageId`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign, PC or image of the campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Remove the portrait of a player character; the image stays in the campaign. Removing one the PC does not have\nchanges nothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The PC has no portrait."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -5232,6 +5430,366 @@
           }
         }
       }
+    },
+    "/api/campaigns/{campaignId}/images": {
+      "post": {
+        "tags": [
+          "Images"
+        ],
+        "summary": "Upload a PNG, JPEG or WebP image (at most 10 MiB) as the part `file` of a `multipart/form-data` body.\nThe format is told by the content and not by the file name, which only gives the image its name (without the\nextension; `Imagen` when nothing is left). A file with the same content as an image of the campaign is not",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "One part `file` with the image; any other part is ignored.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadImageForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The new image.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedImageDto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The same content was already in the campaign: the existing image.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedImageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: the body has no part `file`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`payload-too-large`: the file is larger than 10 MiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "`unsupported-media-type`: it is not a PNG, JPEG or WebP image.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Images"
+        ],
+        "summary": "The images of the campaign, the most recently uploaded first, each with the NPCs and PCs that use it as a\nportrait.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The images.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImageDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/images/{imageId}/content": {
+      "get": {
+        "tags": [
+          "Images"
+        ],
+        "summary": "The bytes of an image, with its own media type (`image/png`, `image/jpeg` or `image/webp`).\nServed with `X-Content-Type-Options: nosniff` and a year of private caching, since an id never changes its\nbytes. The `ETag` is the content digest; an `If-None-Match` with it answers `304`.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "imageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The image, in the media type of its format.",
+            "headers": {
+              "ETag": {
+                "content": {
+                  "text/plain": {}
+                }
+              },
+              "Cache-Control": {
+                "content": {
+                  "text/plain": {}
+                }
+              },
+              "X-Content-Type-Options": {
+                "content": {
+                  "text/plain": {}
+                }
+              }
+            },
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The image has not changed.",
+            "headers": {
+              "ETag": {
+                "content": {
+                  "text/plain": {}
+                }
+              },
+              "Cache-Control": {
+                "content": {
+                  "text/plain": {}
+                }
+              },
+              "X-Content-Type-Options": {
+                "content": {
+                  "text/plain": {}
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or image, or another campaign's.",
+            "headers": {
+              "ETag": {
+                "content": {
+                  "text/plain": {}
+                }
+              },
+              "Cache-Control": {
+                "content": {
+                  "text/plain": {}
+                }
+              },
+              "X-Content-Type-Options": {
+                "content": {
+                  "text/plain": {}
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/images/{imageId}": {
+      "delete": {
+        "tags": [
+          "Images"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "imageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The image is deleted."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or image.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Images"
+        ],
+        "summary": "Rename an image. The name is trimmed and has 1 to 120 characters; names may repeat.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "imageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameImageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The renamed image.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: the name is empty or too long.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or image.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5520,6 +6078,12 @@
               "string",
               "null"
             ]
+          },
+          "portraitImageId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -5640,6 +6204,12 @@
           },
           "active": {
             "type": "boolean"
+          },
+          "portraitImageId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -5693,6 +6263,12 @@
             ]
           },
           "narrativeStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "portraitImageId": {
             "type": [
               "string",
               "null"
@@ -5815,6 +6391,12 @@
               "string",
               "null"
             ]
+          },
+          "portraitImageId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -5915,6 +6497,18 @@
           }
         }
       },
+      "PortraitRequest": {
+        "type": "object",
+        "title": "PortraitRequest",
+        "properties": {
+          "imageId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "CharacterClassRefDto": {
         "type": "object",
         "title": "CharacterClassRefDto",
@@ -5991,6 +6585,12 @@
           },
           "inactive": {
             "type": "boolean"
+          },
+          "portraitImageId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -6126,6 +6726,12 @@
           },
           "active": {
             "type": "boolean"
+          },
+          "portraitImageId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -6408,6 +7014,12 @@
           },
           "inactive": {
             "type": "boolean"
+          },
+          "portraitImageId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -6502,6 +7114,12 @@
             "type": "string"
           },
           "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "portraitImageId": {
             "type": [
               "string",
               "null"
@@ -6626,6 +7244,12 @@
             "type": "string"
           },
           "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "portraitImageId": {
             "type": [
               "string",
               "null"
@@ -6765,6 +7389,12 @@
           },
           "rumor": {
             "type": "boolean"
+          },
+          "portraitImageId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -6809,6 +7439,12 @@
             "type": "string"
           },
           "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "portraitImageId": {
             "type": [
               "string",
               "null"
@@ -7213,6 +7849,105 @@
             "items": {
               "$ref": "#/components/schemas/SearchResultDto"
             }
+          }
+        }
+      },
+      "UploadImageForm": {
+        "type": "object",
+        "title": "UploadImageForm",
+        "required": [
+          "file"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        }
+      },
+      "ImageUserDto": {
+        "type": "object",
+        "title": "ImageUserDto",
+        "required": [
+          "id",
+          "type",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ImageDto": {
+        "type": "object",
+        "title": "ImageDto",
+        "required": [
+          "id",
+          "name",
+          "format",
+          "sizeBytes",
+          "uploadedAt",
+          "usedBy"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer"
+          },
+          "uploadedAt": {
+            "type": "string"
+          },
+          "usedBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageUserDto"
+            }
+          }
+        }
+      },
+      "UploadedImageDto": {
+        "type": "object",
+        "title": "UploadedImageDto",
+        "required": [
+          "image",
+          "existing"
+        ],
+        "properties": {
+          "image": {
+            "$ref": "#/components/schemas/ImageDto"
+          },
+          "existing": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RenameImageRequest": {
+        "type": "object",
+        "title": "RenameImageRequest",
+        "properties": {
+          "name": {
+            "type": "string"
           }
         }
       }

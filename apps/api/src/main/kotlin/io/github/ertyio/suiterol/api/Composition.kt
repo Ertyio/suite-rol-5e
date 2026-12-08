@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.api
 
+import io.github.ertyio.suiterol.adapters.files.CampaignImageFiles
 import io.github.ertyio.suiterol.adapters.markdown.MarkdownPlainText
 import io.github.ertyio.suiterol.adapters.persistencesqlite.CampaignConnection
 import io.github.ertyio.suiterol.adapters.persistencesqlite.CampaignDatabases
@@ -9,6 +10,7 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignCatalo
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorage
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRunner
 import io.github.ertyio.suiterol.adapters.persistencesqlite.characterclasses.SqliteCharacterClassRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.images.SqliteImageStore
 import io.github.ertyio.suiterol.adapters.persistencesqlite.information.SqliteInfoItemRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.knowledge.SqliteKnowledgeRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.links.SqliteFreeRelationRepository
@@ -40,6 +42,14 @@ import io.github.ertyio.suiterol.features.characterclasses.application.Character
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDocumentRemover
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassSearchIndexer
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassUseCases
+import io.github.ertyio.suiterol.features.images.application.DeleteImage
+import io.github.ertyio.suiterol.features.images.application.ImageContent
+import io.github.ertyio.suiterol.features.images.application.ImageExists
+import io.github.ertyio.suiterol.features.images.application.ImageFiles
+import io.github.ertyio.suiterol.features.images.application.ImageUseCases
+import io.github.ertyio.suiterol.features.images.application.ListImages
+import io.github.ertyio.suiterol.features.images.application.RenameImage
+import io.github.ertyio.suiterol.features.images.application.UploadImage
 import io.github.ertyio.suiterol.features.information.application.AboutLinks
 import io.github.ertyio.suiterol.features.information.application.CreateInfoItem
 import io.github.ertyio.suiterol.features.information.application.DeleteInfoItem
@@ -160,7 +170,9 @@ import io.github.ertyio.suiterol.features.npcs.application.NpcLinkTies
 import io.github.ertyio.suiterol.features.npcs.application.NpcLocationLinker
 import io.github.ertyio.suiterol.features.npcs.application.NpcSearchIndexer
 import io.github.ertyio.suiterol.features.npcs.application.NpcUseCases
+import io.github.ertyio.suiterol.features.npcs.application.RemoveNpcPortrait
 import io.github.ertyio.suiterol.features.npcs.application.RewriteNpcText
+import io.github.ertyio.suiterol.features.npcs.application.SetNpcPortrait
 import io.github.ertyio.suiterol.features.npcs.application.SuggestNpcRoles
 import io.github.ertyio.suiterol.features.npcs.application.UpdateNpc
 import io.github.ertyio.suiterol.features.organizations.application.CreateOrganization
@@ -191,7 +203,9 @@ import io.github.ertyio.suiterol.features.playercharacters.application.PcLocatio
 import io.github.ertyio.suiterol.features.playercharacters.application.PcOrganizationNames
 import io.github.ertyio.suiterol.features.playercharacters.application.PcSearchIndexer
 import io.github.ertyio.suiterol.features.playercharacters.application.PcUseCases
+import io.github.ertyio.suiterol.features.playercharacters.application.RemovePcPortrait
 import io.github.ertyio.suiterol.features.playercharacters.application.RewritePcText
+import io.github.ertyio.suiterol.features.playercharacters.application.SetPcPortrait
 import io.github.ertyio.suiterol.features.playercharacters.application.SuggestPcRoles
 import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
 import io.github.ertyio.suiterol.features.search.application.IndexDocument
@@ -214,11 +228,13 @@ import io.github.ertyio.suiterol.features.locations.application.LocationTree as 
 import io.github.ertyio.suiterol.features.locations.application.TextMentions as LocationTextMentions
 import io.github.ertyio.suiterol.features.npcs.application.CampaignRoles as NpcCampaignRoles
 import io.github.ertyio.suiterol.features.npcs.application.EntityRenamed as NpcEntityRenamed
+import io.github.ertyio.suiterol.features.npcs.application.PortraitImages as NpcPortraitImages
 import io.github.ertyio.suiterol.features.npcs.application.TextMentions as NpcTextMentions
 import io.github.ertyio.suiterol.features.organizations.application.EntityRenamed as OrganizationEntityRenamed
 import io.github.ertyio.suiterol.features.organizations.application.TextMentions as OrganizationTextMentions
 import io.github.ertyio.suiterol.features.playercharacters.application.CampaignRoles as PcCampaignRoles
 import io.github.ertyio.suiterol.features.playercharacters.application.EntityRenamed as PcEntityRenamed
+import io.github.ertyio.suiterol.features.playercharacters.application.PortraitImages as PcPortraitImages
 import io.github.ertyio.suiterol.features.playercharacters.application.TextMentions as PcTextMentions
 
 /**
@@ -266,7 +282,7 @@ class Composition(
         block: (CampaignServices) -> T,
     ): T {
         catalog.find(campaignId) ?: throw CampaignNotFound(campaignId)
-        return databases.withCampaign(campaignId) { connection -> block(wiringOf(connection)) }
+        return databases.withCampaign(campaignId) { connection -> block(wiringOf(connection, campaignId)) }
     }
 
     /** The connection whose relation index was already checked (NFR-002); compared by identity. */
@@ -279,8 +295,11 @@ class Composition(
      * The connection is remembered only after that succeeded, so an interrupted or failed rebuild runs again on the
      * next use (NFR-002).
      */
-    private fun wiringOf(connection: CampaignConnection): CampaignWiring =
-        CampaignWiring(connection, clock).also {
+    private fun wiringOf(
+        connection: CampaignConnection,
+        campaignId: CampaignId,
+    ): CampaignWiring =
+        CampaignWiring(connection, clock, CampaignImageFiles(databases.folderOf(campaignId))).also {
             if (checkedFor !== connection) {
                 it.relationIndexing.buildIfMissing()
                 checkedFor = connection
@@ -299,7 +318,7 @@ class Composition(
         return databases.withCampaign(campaignId) { connection ->
             // The relation index check commits before the outer transaction: a rollback of [block] must not undo a
             // rebuild that `checkedFor` already remembers (review F7).
-            val wiring = wiringOf(connection)
+            val wiring = wiringOf(connection, campaignId)
             SqliteTransactionRunner(connection.database).inTransaction { block(wiring) }
         }
     }
@@ -311,7 +330,7 @@ class Composition(
     internal fun <T> withDescribers(
         campaignId: CampaignId,
         block: (Map<EntityType, EntityDescriber>) -> T,
-    ): T = databases.withCampaign(campaignId) { connection -> block(wiringOf(connection).describers) }
+    ): T = databases.withCampaign(campaignId) { connection -> block(wiringOf(connection, campaignId).describers) }
 
     override fun close() {
         databases.close()
@@ -481,6 +500,7 @@ private fun organizationNames(
 private class CampaignWiring(
     connection: CampaignConnection,
     clock: Clock,
+    imageFiles: ImageFiles,
 ) : CampaignServices {
     private val plainText = MarkdownPlainText()
     private val searchStore = SqliteSearchIndexStore(connection.database, connection.driver)
@@ -494,6 +514,9 @@ private class CampaignWiring(
     private val organizationRepository = SqliteOrganizationRepository(connection.database)
     private val infoItemRepository = SqliteInfoItemRepository(connection.database)
     private val characterClassRepository = SqliteCharacterClassRepository(connection.database)
+    private val imageRepository = ImageRepositoryOverStore(SqliteImageStore(connection.database))
+    private val portraitUses = PortraitUsesOverRepositories(npcRepository, pcRepository)
+    private val imageExists = ImageExists(imageRepository)
     private val linkRepository = SqliteLinkRepository(connection.database)
     private val knowledgeRepository = SqliteKnowledgeRepository(connection.database)
     private val blockText = BlockSearchText(knowledgeRepository, plainText)
@@ -658,6 +681,15 @@ private class CampaignWiring(
                 relationsByKey = RelationsByKey(freeRelationRepository, linkRepository, tree, summaries),
             )
         }
+    override val images: ImageUseCases =
+        ImageUseCases(
+            upload = UploadImage(imageRepository, imageFiles, transactions, clock),
+            list = ListImages(imageRepository, portraitUses),
+            content = ImageContent(imageRepository, imageFiles),
+            rename = RenameImage(imageRepository, transactions),
+            delete = DeleteImage(imageRepository, imageFiles, portraitUses, transactions),
+            exists = imageExists,
+        )
     override val mentionedIn = MentionedIn(linkRepository, directory)
     override val findEntity = FindEntity(directory)
 
@@ -817,6 +849,8 @@ private class CampaignWiring(
             rewriteText = RewriteNpcText(npcRepository, indexer, frequentedNames, npcOrganizationNames, transactions),
             delete = DeleteNpc(npcRepository, deletionLinks, NpcDocumentRemover(remover(EntityType.NPC)), transactions),
             deletionImpact = NpcDeletionImpact(npcRepository, deletionLinks),
+            setPortrait = SetNpcPortrait(npcRepository, NpcPortraitImages { imageExists(it) }, transactions),
+            removePortrait = RemoveNpcPortrait(npcRepository, transactions),
         )
     }
 
@@ -859,6 +893,8 @@ private class CampaignWiring(
                     transactions,
                 ),
             deletionImpact = PcDeletionImpact(pcRepository, deletionLinks, pcCopies),
+            setPortrait = SetPcPortrait(pcRepository, PcPortraitImages { imageExists(it) }, transactions),
+            removePortrait = RemovePcPortrait(pcRepository, transactions),
         )
     }
 

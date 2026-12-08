@@ -35,6 +35,8 @@ data class EntityRefDto(
     val id: String,
     val name: String,
     val disambiguator: String? = null,
+    /** The image of the portrait of an NPC or a PC; absent when there is none or the entity is of another type. */
+    val portraitImageId: String? = null,
 )
 
 /** A node of the location tree. */

@@ -1201,6 +1201,101 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/npcs/{npcId}/portrait": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set or replace the portrait of an NPC with an image of the campaign. It changes neither the NPC's last change
+         *     nor its search document.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    npcId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PortraitRequest"];
+                };
+            };
+            responses: {
+                /** @description The image is the NPC's portrait. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `validation-failed`: the body has no valid `imageId`. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign, NPC or image of the campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Remove the portrait of an NPC; the image stays in the campaign. Removing one the NPC does not have changes
+         *     nothing.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    npcId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The NPC has no portrait. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign or NPC. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{campaignId}/npcs/{npcId}/classes/{classId}": {
         parameters: {
             query?: never;
@@ -1982,6 +2077,101 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/portrait": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set or replace the portrait of a player character with an image of the campaign. It changes neither the PC's
+         *     last change nor its search document.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    pcId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PortraitRequest"];
+                };
+            };
+            responses: {
+                /** @description The image is the PC's portrait. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `validation-failed`: the body has no valid `imageId`. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign, PC or image of the campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Remove the portrait of a player character; the image stays in the campaign. Removing one the PC does not have
+         *     changes nothing.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    pcId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The PC has no portrait. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign or PC. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/campaigns/{campaignId}/player-characters/{pcId}/frequented-locations/{locationId}": {
@@ -4702,6 +4892,312 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The images of the campaign, the most recently uploaded first, each with the NPCs and PCs that use it as a
+         *     portrait.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The images. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImageDto"][];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Upload a PNG, JPEG or WebP image (at most 10 MiB) as the part `file` of a `multipart/form-data` body.
+         *     The format is told by the content and not by the file name, which only gives the image its name (without the
+         *     extension; `Imagen` when nothing is left). A file with the same content as an image of the campaign is not
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            /** @description One part `file` with the image; any other part is ignored. */
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["UploadImageForm"];
+                };
+            };
+            responses: {
+                /** @description The same content was already in the campaign: the existing image. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UploadedImageDto"];
+                    };
+                };
+                /** @description The new image. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UploadedImageDto"];
+                    };
+                };
+                /** @description `validation-failed`: the body has no part `file`. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `payload-too-large`: the file is larger than 10 MiB. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `unsupported-media-type`: it is not a PNG, JPEG or WebP image. */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/images/{imageId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The bytes of an image, with its own media type (`image/png`, `image/jpeg` or `image/webp`).
+         *     Served with `X-Content-Type-Options: nosniff` and a year of private caching, since an id never changes its
+         *     bytes. The `ETag` is the content digest; an `If-None-Match` with it answers `304`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "If-None-Match"?: string;
+                };
+                path: {
+                    campaignId: string;
+                    imageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The image, in the media type of its format. */
+                200: {
+                    headers: {
+                        ETag?: {
+                            "text/plain": unknown;
+                        };
+                        "Cache-Control"?: {
+                            "text/plain": unknown;
+                        };
+                        "X-Content-Type-Options"?: {
+                            "text/plain": unknown;
+                        };
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                        "image/jpeg": string;
+                        "image/webp": string;
+                    };
+                };
+                /** @description The image has not changed. */
+                304: {
+                    headers: {
+                        ETag?: {
+                            "text/plain": unknown;
+                        };
+                        "Cache-Control"?: {
+                            "text/plain": unknown;
+                        };
+                        "X-Content-Type-Options"?: {
+                            "text/plain": unknown;
+                        };
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign or image, or another campaign's. */
+                404: {
+                    headers: {
+                        ETag?: {
+                            "text/plain": unknown;
+                        };
+                        "Cache-Control"?: {
+                            "text/plain": unknown;
+                        };
+                        "X-Content-Type-Options"?: {
+                            "text/plain": unknown;
+                        };
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/images/{imageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    imageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The image is deleted. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign or image. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Rename an image. The name is trimmed and has 1 to 120 characters; names may repeat. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    imageId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RenameImageRequest"];
+                };
+            };
+            responses: {
+                /** @description The renamed image. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImageDto"];
+                    };
+                };
+                /** @description `validation-failed`: the name is empty or too long. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or image. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4783,6 +5279,7 @@ export interface components {
             id: string;
             name: string;
             disambiguator?: string | null;
+            portraitImageId?: string | null;
         };
         /** LocationDto */
         LocationDto: {
@@ -4810,6 +5307,7 @@ export interface components {
             disambiguator?: string | null;
             player?: string | null;
             active: boolean;
+            portraitImageId?: string | null;
         };
         /** PcAtLocationDto */
         PcAtLocationDto: {
@@ -4824,6 +5322,7 @@ export interface components {
             disambiguator?: string | null;
             partyStance?: string | null;
             narrativeStatus?: string | null;
+            portraitImageId?: string | null;
         };
         /** NpcAtLocationDto */
         NpcAtLocationDto: {
@@ -4850,6 +5349,7 @@ export interface components {
             partyStance?: string | null;
             narrativeStatus?: string | null;
             secret?: string | null;
+            portraitImageId?: string | null;
         };
         /** OrganizationAtLocationDto */
         OrganizationAtLocationDto: {
@@ -4877,6 +5377,10 @@ export interface components {
             commonKnowledgeCopies: number;
             contained?: number | null;
         };
+        /** PortraitRequest */
+        PortraitRequest: {
+            imageId?: string | null;
+        };
         /** CharacterClassRefDto */
         CharacterClassRefDto: {
             id: string;
@@ -4898,6 +5402,7 @@ export interface components {
             name: string;
             disambiguator?: string | null;
             inactive: boolean;
+            portraitImageId?: string | null;
         };
         /** AttitudeOfNpcDto */
         AttitudeOfNpcDto: {
@@ -4930,6 +5435,7 @@ export interface components {
             bonds?: string | null;
             roles: string[];
             active: boolean;
+            portraitImageId?: string | null;
         };
         /** CopySourceDto */
         CopySourceDto: {
@@ -5002,6 +5508,7 @@ export interface components {
             name: string;
             disambiguator?: string | null;
             inactive: boolean;
+            portraitImageId?: string | null;
         };
         /** OrganizationMemberDto */
         OrganizationMemberDto: {
@@ -5031,6 +5538,7 @@ export interface components {
             type: string;
             name: string;
             disambiguator?: string | null;
+            portraitImageId?: string | null;
         };
         /** BlockSourceDto */
         BlockSourceDto: {
@@ -5066,6 +5574,7 @@ export interface components {
             type: string;
             name: string;
             disambiguator?: string | null;
+            portraitImageId?: string | null;
         };
         /** InfoItemRowDto */
         InfoItemRowDto: {
@@ -5101,6 +5610,7 @@ export interface components {
             disambiguator?: string | null;
             draft: boolean;
             rumor: boolean;
+            portraitImageId?: string | null;
         };
         /** MentionedInDto */
         MentionedInDto: {
@@ -5114,6 +5624,7 @@ export interface components {
             type: string;
             name: string;
             disambiguator?: string | null;
+            portraitImageId?: string | null;
         };
         /** FreeRelationDto */
         FreeRelationDto: {
@@ -5210,6 +5721,36 @@ export interface components {
         /** SearchResponse */
         SearchResponse: {
             results: components["schemas"]["SearchResultDto"][];
+        };
+        /** UploadImageForm */
+        UploadImageForm: {
+            /** Format: binary */
+            file: string;
+        };
+        /** ImageUserDto */
+        ImageUserDto: {
+            id: string;
+            type: string;
+            name: string;
+            disambiguator?: string | null;
+        };
+        /** ImageDto */
+        ImageDto: {
+            id: string;
+            name: string;
+            format: string;
+            sizeBytes: number;
+            uploadedAt: string;
+            usedBy: components["schemas"]["ImageUserDto"][];
+        };
+        /** UploadedImageDto */
+        UploadedImageDto: {
+            image: components["schemas"]["ImageDto"];
+            existing: boolean;
+        };
+        /** RenameImageRequest */
+        RenameImageRequest: {
+            name?: string;
         };
     };
     responses: never;

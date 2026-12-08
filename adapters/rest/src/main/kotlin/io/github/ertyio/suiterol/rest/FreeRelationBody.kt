@@ -17,6 +17,8 @@ data class RelationEndDto(
     val type: String,
     val name: String,
     val disambiguator: String? = null,
+    /** The image of the portrait of an NPC or a PC; absent when there is none or the entity is of another type. */
+    val portraitImageId: String? = null,
 )
 
 /** A free relation between two entities. */
@@ -72,7 +74,8 @@ data class CreateFreeRelationRequest(
     val highlighted: Boolean? = null,
 )
 
-internal fun EntitySummary.toEndDto() = RelationEndDto(ref.id.toString(), ref.type.name, name, disambiguator)
+internal fun EntitySummary.toEndDto() =
+    RelationEndDto(ref.id.toString(), ref.type.name, name, disambiguator, portraitImageId?.toString())
 
 internal fun FreeRelationView.toDto() =
     FreeRelationDto(

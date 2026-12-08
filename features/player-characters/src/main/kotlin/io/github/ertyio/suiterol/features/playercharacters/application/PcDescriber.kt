@@ -2,7 +2,6 @@
 package io.github.ertyio.suiterol.features.playercharacters.application
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
-import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
@@ -16,16 +15,7 @@ class PcDescriber(
 ) : EntityDescriber {
     override val type: EntityType = EntityType.PC
 
-    override fun summary(id: Uuid): EntitySummary? =
-        repository.find(id)?.let {
-            EntitySummary(
-                EntityRef(EntityType.PC, it.id),
-                it.name,
-                it.disambiguator,
-                inactive = !it.active,
-                updatedAt = it.updatedAt,
-            )
-        }
+    override fun summary(id: Uuid): EntitySummary? = repository.find(id)?.toSummary()
 
     override fun searchDocument(id: Uuid): SearchDocument? {
         val pc = repository.find(id) ?: return null

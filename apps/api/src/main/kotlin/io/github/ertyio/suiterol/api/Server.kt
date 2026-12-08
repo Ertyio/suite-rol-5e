@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.rest.characterClassRoutes
 import io.github.ertyio.suiterol.rest.characterRoutes
 import io.github.ertyio.suiterol.rest.deletionRoutes
 import io.github.ertyio.suiterol.rest.freeRelationRoutes
+import io.github.ertyio.suiterol.rest.imageRoutes
 import io.github.ertyio.suiterol.rest.informationRoutes
 import io.github.ertyio.suiterol.rest.installProblemDetails
 import io.github.ertyio.suiterol.rest.knowledgeRoutes
@@ -58,6 +59,7 @@ fun Application.apiModule(
             freeRelationRoutes(it)
             searchRoutes(it)
             deletionRoutes(it)
+            imageRoutes(it)
         }
         web?.let { staticWebRoutes(it) }
     }

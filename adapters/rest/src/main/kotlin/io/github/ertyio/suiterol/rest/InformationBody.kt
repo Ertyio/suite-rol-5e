@@ -24,6 +24,8 @@ data class AboutEntityDto(
     val type: String,
     val name: String,
     val disambiguator: String? = null,
+    /** The image of the portrait of an NPC or a PC; absent when there is none or the entity is of another type. */
+    val portraitImageId: String? = null,
 )
 
 /** An information item with its whole text. */
@@ -68,7 +70,8 @@ data class CreateInfoItemRequest(
     val aboutEntityId: String? = null,
 )
 
-private fun EntitySummary.toAboutDto() = AboutEntityDto(ref.id.toString(), ref.type.name, name, disambiguator)
+private fun EntitySummary.toAboutDto() =
+    AboutEntityDto(ref.id.toString(), ref.type.name, name, disambiguator, portraitImageId?.toString())
 
 internal fun InfoItemView.toDto() =
     InfoItemDto(

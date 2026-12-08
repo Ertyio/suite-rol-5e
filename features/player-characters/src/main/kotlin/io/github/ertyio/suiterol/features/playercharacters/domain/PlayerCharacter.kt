@@ -3,6 +3,7 @@ package io.github.ertyio.suiterol.features.playercharacters.domain
 
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.core.entitygraph.SearchField
@@ -22,9 +23,22 @@ data class PlayerCharacter(
     val updatedAt: Instant,
     /** Free tags such as "mercenario" (spec 008 FR-005); the classes and trades are links, not roles. */
     val roles: List<String> = emptyList(),
+    /** The image of the PC's portrait, if any (spec 012); the general update never changes it. */
+    val portraitImageId: Uuid? = null,
 ) {
     /** The reference shown in lists and in `duplicate-name` problems. */
-    fun toRef(): PcRef = PcRef(id, name, disambiguator, player, active)
+    fun toRef(): PcRef = PcRef(id, name, disambiguator, player, active, portraitImageId)
+
+    /** What lists and the rows of sheet groups show about the PC, with its portrait (spec 012 FR-005). */
+    fun toSummary(): EntitySummary =
+        EntitySummary(
+            EntityRef(EntityType.PC, id),
+            name,
+            disambiguator,
+            inactive = !active,
+            updatedAt = updatedAt,
+            portraitImageId = portraitImageId,
+        )
 
     /**
      * The search document: name, disambiguator, player, description, bonds, roles, known locations and organizations
@@ -60,6 +74,7 @@ data class PcRef(
     val disambiguator: String?,
     val player: String?,
     val active: Boolean,
+    val portraitImageId: Uuid? = null,
 )
 
 /** Orders PCs alphabetically ignoring case and accents, then by disambiguator (FR-002); the web groups by `active`. */

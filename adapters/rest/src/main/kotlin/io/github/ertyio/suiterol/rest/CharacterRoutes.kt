@@ -17,7 +17,14 @@ import kotlin.uuid.Uuid
 
 private fun PcAtLocation.toDto() =
     PcAtLocationDto(
-        PlayerCharacterRefDto(pc.ref.id.toString(), pc.name, pc.disambiguator, null, !pc.inactive),
+        PlayerCharacterRefDto(
+            pc.ref.id.toString(),
+            pc.name,
+            pc.disambiguator,
+            null,
+            !pc.inactive,
+            pc.portraitImageId?.toString(),
+        ),
         location.toEntityRefDto(),
         relativePath.map { it.toEntityRefDto() },
     )

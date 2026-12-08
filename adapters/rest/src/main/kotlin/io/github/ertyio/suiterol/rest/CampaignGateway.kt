@@ -9,6 +9,7 @@ import io.github.ertyio.suiterol.core.campaign.application.OpenCampaign
 import io.github.ertyio.suiterol.core.campaign.application.UpdateCampaign
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassUseCases
+import io.github.ertyio.suiterol.features.images.application.ImageUseCases
 import io.github.ertyio.suiterol.features.information.application.InformationUseCases
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeUseCases
 import io.github.ertyio.suiterol.features.links.application.FindEntity
@@ -65,6 +66,9 @@ interface CampaignServices {
 
     /** The free relations between entities of the campaign (spec 009). */
     val freeRelations: FreeRelationUseCases
+
+    /** The images of the campaign (spec 012). */
+    val images: ImageUseCases
 
     /** The texts that mention an entity (spec 007 FR-006). */
     val mentionedIn: MentionedIn

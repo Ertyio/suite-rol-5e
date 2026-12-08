@@ -28,6 +28,8 @@ class NpcUseCases(
     val rewriteText: RewriteNpcText,
     val delete: DeleteNpc,
     val deletionImpact: NpcDeletionImpact,
+    val setPortrait: SetNpcPortrait,
+    val removePortrait: RemoveNpcPortrait,
 )
 
 /** Values of a new NPC; text values are validated and trimmed by [CreateNpc]. */
@@ -291,5 +293,41 @@ class SuggestNpcRoles(
             .sortedBy { it.first }
             .map { it.second }
             .take(MAX_SUGGESTIONS)
+    }
+}
+
+/**
+ * Spec 012 FR-006, FR-008: sets or replaces the portrait of an NPC with an image of the campaign. It does not change
+ * `updatedAt` and does not reindex: the portrait is no text of the NPC.
+ */
+class SetNpcPortrait(
+    private val repository: NpcRepository,
+    private val images: PortraitImages,
+    private val transactions: TransactionRunner,
+) {
+    /** Throws [NpcNotFound] or [PortraitImageNotFound]; nothing changes then. */
+    operator fun invoke(
+        id: Uuid,
+        imageId: Uuid,
+    ) {
+        transactions.inTransaction {
+            repository.requireNpc(id)
+            if (!images.exists(imageId)) throw PortraitImageNotFound(imageId)
+            repository.setPortrait(id, imageId)
+        }
+    }
+}
+
+/** Spec 012 FR-009: removes the portrait of an NPC; an NPC without one is not an error. */
+class RemoveNpcPortrait(
+    private val repository: NpcRepository,
+    private val transactions: TransactionRunner,
+) {
+    /** Throws [NpcNotFound]. */
+    operator fun invoke(id: Uuid) {
+        transactions.inTransaction {
+            repository.requireNpc(id)
+            repository.setPortrait(id, null)
+        }
     }
 }

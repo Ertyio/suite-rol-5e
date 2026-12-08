@@ -38,3 +38,12 @@ SELECT pc_id, role FROM pc_role ORDER BY rowid;
 
 distinctRoles:
 SELECT DISTINCT role FROM pc_role;
+
+setPortrait:
+UPDATE player_character SET portrait_image_id = ? WHERE id = ?;
+
+clearPortrait:
+UPDATE player_character SET portrait_image_id = NULL WHERE portrait_image_id = ?;
+
+selectWithPortrait:
+SELECT * FROM player_character WHERE portrait_image_id IS NOT NULL;

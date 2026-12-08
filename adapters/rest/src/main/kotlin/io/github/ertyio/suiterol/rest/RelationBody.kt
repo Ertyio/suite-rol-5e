@@ -21,6 +21,8 @@ data class PcRefDto(
     val disambiguator: String? = null,
     /** True for an inactive PC, which the web marks "Inactivo" (FR-005). */
     val inactive: Boolean,
+    /** The image of the portrait of an NPC or a PC; absent when there is none or the entity is of another type. */
+    val portraitImageId: String? = null,
 )
 
 /** Body of `PUT /npcs/{npcId}/attitudes/{pcId}`. */
@@ -64,6 +66,8 @@ data class MemberDto(
     val disambiguator: String? = null,
     /** True for an inactive PC. */
     val inactive: Boolean,
+    /** The image of the portrait of an NPC or a PC; absent when there is none or the entity is of another type. */
+    val portraitImageId: String? = null,
 )
 
 /** A membership as the organization's sheet lists it. */
@@ -111,7 +115,8 @@ data class OrganizationAtLocationDto(
     val relativePath: List<EntityRefDto>,
 )
 
-internal fun EntitySummary.toPcRefDto() = PcRefDto(ref.id.toString(), name, disambiguator, inactive)
+internal fun EntitySummary.toPcRefDto() =
+    PcRefDto(ref.id.toString(), name, disambiguator, inactive, portraitImageId?.toString())
 
 internal fun AttitudeOfNpc.toDto() = AttitudeOfNpcDto(linkId.toString(), pc.toPcRefDto(), value.name, note)
 
@@ -123,7 +128,14 @@ internal fun AttitudeTowardsPc.toDto(): AttitudeTowardsPcDto {
 internal fun OrganizationMember.toDto() =
     OrganizationMemberDto(
         linkId.toString(),
-        MemberDto(member.ref.type.name, member.ref.id.toString(), member.name, member.disambiguator, member.inactive),
+        MemberDto(
+            member.ref.type.name,
+            member.ref.id.toString(),
+            member.name,
+            member.disambiguator,
+            member.inactive,
+            member.portraitImageId?.toString(),
+        ),
     )
 
 internal fun OrganizationOfNpc.toDto() = OrganizationOfNpcDto(linkId.toString(), organization.toEntityRefDto())
