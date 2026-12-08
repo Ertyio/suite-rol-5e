@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { pickWithKeys } from "./keyboard";
 
 // @T03 @ui scenarios of spec 011, run on the production build:
 // - navigation/contextual-navigation.feature: the groups, "Relaciones" group and tab, "Destacadas", links,
@@ -118,24 +119,6 @@ async function expectKinds(page: Page, expected: [string, string][]) {
 }
 
 const rows = (scope: Locator) => scope.getByTestId("free-relation");
-
-/**
- * Types `text` into a selector and picks its first option with ArrowDown + Enter (NFR-005). Mantine resets the
- * highlighted option in a zero-delay timer when its list opens; a key pressed before that timer runs is lost, so the
- * pending zero-delay timers run first. (Local copy of the helper of `relations.spec.ts`; the selector of the location
- * closes on the pick, so the value of the box is not checked afterwards.)
- */
-async function pickWithKeys(page: Page, box: Locator, text: string) {
-  await box.focus();
-  await page.keyboard.type(text);
-  const listbox = page.getByRole("listbox");
-  await expect(listbox.getByRole("option").first()).toContainText(text);
-  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)));
-  await page.keyboard.press("ArrowDown");
-  await expect(listbox.locator("[data-combobox-selected]")).toContainText(text);
-  await page.keyboard.press("Enter");
-  await expect(listbox).toHaveCount(0);
-}
 
 const option = (page: Page, name: string, type: string) =>
   page.getByRole("option", { name: new RegExp(`^${name}\\s*${type}$`) });
@@ -749,10 +732,16 @@ test("Las fichas se manejan solo con el teclado (NFR-005)", async ({ page, reque
   await expect(people.getByRole("button", { name: "Ver menos" })).toBeVisible();
 
   await activate(people.getByRole("button", { name: "Añadir…" }));
-  await pickWithKeys(page, page.getByRole("combobox", { name: "PNJ o PJ" }), "Va");
+  await pickWithKeys(page, page.getByRole("combobox", { name: "PNJ o PJ" }), "Va", {
+    alreadyOpen: true,
+    keepsValue: false,
+  });
   await expect(people.getByRole("link", { name: "Varo" })).toBeVisible();
   await activate(people.getByRole("button", { name: "Añadir…" }));
-  await pickWithKeys(page, page.getByRole("combobox", { name: "PNJ o PJ" }), "Ka");
+  await pickWithKeys(page, page.getByRole("combobox", { name: "PNJ o PJ" }), "Ka", {
+    alreadyOpen: true,
+    keepsValue: false,
+  });
   await expect(group(page, "PJs que la conocen").getByRole("link", { name: "Kael" })).toBeVisible();
 
   await activate(people.getByRole("button", { name: "Quitar Varo" }));

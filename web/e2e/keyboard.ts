@@ -9,13 +9,27 @@ export async function runPendingTimers(page: Page) {
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)));
 }
 
+interface PickOptions {
+  /** Select the box's current text first, so the typed text replaces it. */
+  replace?: boolean;
+  /** The selector opened by itself (focused on mount), so its own list is already open. */
+  alreadyOpen?: boolean;
+  /** The selector keeps the chosen option as its value; false for one that closes after picking (an "Añadir…"). */
+  keepsValue?: boolean;
+}
+
 /**
  * Types `text` into a Mantine selector and picks its first option with ArrowDown + Enter. It waits until no other list
  * is open (a closing list still shows every option), runs the pending timers, checks the highlighted option and checks
  * that Enter closed the list.
  */
-export async function pickWithKeys(page: Page, box: Locator, text: string, replace = false) {
-  await expect(page.getByRole("listbox")).toHaveCount(0);
+export async function pickWithKeys(
+  page: Page,
+  box: Locator,
+  text: string,
+  { replace = false, alreadyOpen = false, keepsValue = true }: PickOptions = {},
+) {
+  if (!alreadyOpen) await expect(page.getByRole("listbox")).toHaveCount(0);
   await box.focus();
   if (replace) await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type(text);
@@ -26,5 +40,5 @@ export async function pickWithKeys(page: Page, box: Locator, text: string, repla
   await expect(listbox.locator("[data-combobox-selected]")).toContainText(text);
   await page.keyboard.press("Enter");
   await expect(listbox).toHaveCount(0);
-  await expect(box).toHaveValue(new RegExp(text));
+  if (keepsValue) await expect(box).toHaveValue(new RegExp(text));
 }

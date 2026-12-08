@@ -78,8 +78,8 @@ status: in-progress      # draft | approved | in-progress | done
   - `web/src/`, `web/e2e/`
   - `tests/acceptance/features/navigation/contextual-navigation.feature`, `tests/acceptance/features/journeys/contextual-navigation.feature`, `tests/acceptance/features/locations/locations.feature`
 - **Done when:**
-  - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T03` scenario is `@pending`
-- **Status:** todo
+  - [x] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T03` scenario is `@pending`
+- **Status:** done
 
 ## T04 — Web: history buttons and the same state on back and forward
 

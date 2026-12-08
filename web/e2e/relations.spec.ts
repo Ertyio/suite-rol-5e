@@ -562,7 +562,7 @@ test("the section works with the keyboard alone (NFR-006)", async ({ page, reque
   const from = dialog.getByRole("combobox", { name: "Desde", exact: true });
   // FR-009: with the "Varo" filter the dialog starts with Varo in "Desde"; replace it.
   await expect(from).toHaveValue(/Varo/);
-  await pickWithKeys(page, from, "Elira", true);
+  await pickWithKeys(page, from, "Elira", { replace: true });
   const to = dialog.getByRole("combobox", { name: "Hacia", exact: true });
   await pickWithKeys(page, to, "Gremio");
   const accept = dialog.getByRole("button", { name: "Marcar la categoría" });
