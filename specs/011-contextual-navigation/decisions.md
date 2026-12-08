@@ -25,6 +25,7 @@
 | Doc 41, N03: "A no en pestañas" — "Las pestañas no se recortan: la pestaña es el 'Ver todos'" | FR-003, FR-007 |
 | Doc 41, N04: "A sí, en los dos grupos" — "Incluir contenidas" also lists the PCs who know contained locations | FR-010 |
 | Doc 41, N05: "A siguen como campos" — Roles and "Dentro de": no icon, no cut | FR-001 |
+| Manual test, doc 42 block 5 (owner, 2026-12-08): the checkbox "no aparece" in "PJs que la conocen" although it applies to both groups; answer to the follow-up question: "Above both groups" | FR-010 |
 | US-020 "Alcance" (owner, 2026-12-07): "las secciones actuales de cada ficha son sus grupos […] la reorganización visual es de la revisión de M1a" | FR-001 |
 
 No two answers clash. Doc 41 N03-A also says "Sí se recortan los grupos de 'Destacadas'", but "Destacadas" is one

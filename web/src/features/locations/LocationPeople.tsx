@@ -133,19 +133,18 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
 
   return (
     <>
+      {/* One checkbox for both groups, above them (FR-010; placed after the owner's manual test, 2026-12-08). */}
+      <Checkbox
+        label={t("locations.npcs.includeContained")}
+        checked={includeContained}
+        onChange={(event) => setIncludeContained(event.currentTarget.checked)}
+      />
       <SheetGroup
         id={`${locationId}:npcs`}
         title={t("locations.npcs.title")}
         kind="world"
         editable
         listTestId="location-npcs"
-        extra={
-          <Checkbox
-            label={t("locations.npcs.includeContained")}
-            checked={includeContained}
-            onChange={(event) => setIncludeContained(event.currentTarget.checked)}
-          />
-        }
         actions={
           <>
             {!adding && (

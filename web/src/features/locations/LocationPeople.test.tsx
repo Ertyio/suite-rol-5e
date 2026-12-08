@@ -98,6 +98,19 @@ function open() {
 
 const group = async (name: string) => await screen.findByRole("region", { name });
 
+/** The people's "Incluir las ubicaciones contenidas": the organizations' group has a checkbox with the same name. */
+async function containedBox() {
+  const organizations = await screen.findByRole("region", {
+    name: "Organizaciones que operan aquí",
+  });
+  const boxes = await screen.findAllByRole("checkbox", {
+    name: "Incluir las ubicaciones contenidas",
+  });
+  const people = boxes.filter((box) => !organizations.contains(box));
+  expect(people).toHaveLength(1);
+  return people[0]!;
+}
+
 describe("The people of a location (spec 011 FR-010, FR-011)", () => {
   it("puts 'PJs que la conocen' after 'PNJs que la frecuentan'", async () => {
     stub();
@@ -107,14 +120,23 @@ describe("The people of a location (spec 011 FR-010, FR-011)", () => {
     expect(npcs.compareDocumentPosition(pcs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it("puts 'Incluir las ubicaciones contenidas' above both groups, outside them (manual test, 2026-12-08)", async () => {
+    stub();
+    open();
+    const npcs = await screen.findByRole("region", { name: "PNJs que la frecuentan" });
+    const pcs = await screen.findByRole("region", { name: "PJs que la conocen" });
+    const box = await containedBox();
+    expect(npcs).not.toContainElement(box);
+    expect(pcs).not.toContainElement(box);
+    expect(box.compareDocumentPosition(npcs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("applies one 'Incluir las ubicaciones contenidas' checkbox to both groups, showing 'en Faro'", async () => {
     const user = userEvent.setup();
     const calls = stub();
     open();
     const npcs = await group("PNJs que la frecuentan");
-    await user.click(
-      await within(npcs).findByRole("checkbox", { name: "Incluir las ubicaciones contenidas" }),
-    );
+    await user.click(await containedBox());
     const pcs = await group("PJs que la conocen");
     expect(await within(pcs).findByText("en Faro")).toBeInTheDocument();
     expect(await within(npcs).findByText("en Faro")).toBeInTheDocument();
@@ -130,9 +152,7 @@ describe("The people of a location (spec 011 FR-010, FR-011)", () => {
     stub();
     open();
     const npcs = await group("PNJs que la frecuentan");
-    await user.click(
-      await within(npcs).findByRole("checkbox", { name: "Incluir las ubicaciones contenidas" }),
-    );
+    await user.click(await containedBox());
     await within(npcs).findByText("en Faro");
     expect(within(npcs).getByRole("button", { name: "Quitar Elira" })).toBeInTheDocument();
     expect(within(npcs).queryByRole("button", { name: "Quitar Varo" })).not.toBeInTheDocument();

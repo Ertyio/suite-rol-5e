@@ -177,10 +177,11 @@ test("a location sheet lists its NPCs, with the contained ones on request, and c
   await expect(page.getByRole("heading", { name: "PNJs que la frecuentan" })).toBeVisible();
   await expect(page.getByTestId("location-npcs")).toHaveCount(0);
   await expect(page.getByText("Ningún PNJ frecuenta esta ubicación.")).toHaveCount(0);
-  // The organizations block has a control with the same name (spec 005 FR-015): pick the one of the NPCs.
+  // The organizations block has a control with the same name (spec 005 FR-015): pick the people's one, which sits
+  // above "PNJs que la frecuentan" and "PJs que la conocen" (spec 011 FR-010), outside the organizations' group.
   await page
-    .getByRole("region", { name: "PNJs que la frecuentan" })
     .getByLabel("Incluir las ubicaciones contenidas")
+    .and(page.locator(':not([aria-label="Organizaciones que operan aquí"] *)'))
     .check();
   await expect(page.getByTestId("location-npcs")).toContainText("Elira");
   await expect(page.getByTestId("location-npcs")).toContainText("en La Sirena Varada");

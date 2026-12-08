@@ -118,7 +118,7 @@ its dialog (specs 009 and 010).
 | ID | Requirement | Story |
 |----|-------------|-------|
 | FR-009 | Every item of every group shall be a link that opens its sheet, which shows its own groups. | US-020-2 |
-| FR-010 | The location's sheet shall have a group "PJs que la conocen", after "PNJs que la frecuentan", with the PCs who know it. The checkbox "Incluir las ubicaciones contenidas" applies to both groups: with it, PCs who know a contained location are listed too, with that location shown as for NPCs ("en Faro"). | US-020-1 (Q05-C, N04-A) |
+| FR-010 | The location's sheet shall have a group "PJs que la conocen", after "PNJs que la frecuentan", with the PCs who know it. The checkbox "Incluir las ubicaciones contenidas", on its own line above both groups, applies to both: with it, PCs who know a contained location are listed too, with that location shown as for NPCs ("en Faro"). | US-020-1 (Q05-C, N04-A) |
 | FR-011 | Under "PNJs que la frecuentan", next to "Crear PNJ aquí", "Añadir…" shall open one entity selector with NPCs and PCs, without those already linked to this location. Picking an NPC makes it frequent the location; picking a PC makes the PC know it, with the effects it has from the PC's sheet (spec 008). Each row of the location itself, in both groups, has "×", which removes that link after a confirmation that names it; rows of contained locations have none. PC rows have no common knowledge button. | US-020-8 (Q05-C, M05-A) |
 | FR-012 | The information item's sheet shall have the group "Mencionada en", after "Sobre", as on the other sheets. | US-020-1 (Q05-C) |
 
@@ -141,7 +141,7 @@ its dialog (specs 009 and 010).
 | NFR-005 | Everything is usable with the keyboard only: "Ver todos" / "Ver menos", the type icons' accessible names, "Añadir…" and "×" on the location, the "Relaciones" tab, "Gestionar en Relaciones", "Añadir en Relaciones" and the header's ← →. |
 | NFR-006 | Works offline (ADR-0004). Every new dependency, its licence and whether it ships with the app are named in the plan and the task reports, and pass the licence check (ADR-0008). |
 | NFR-007 | `scripts/test.sh all` and `scripts/test.sh e2e` pass locally and in CI. |
-| NFR-008 | Before the review, the owner runs a manual test that covers every FR of this spec in the web app, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. |
+| NFR-008 | Before the review, the owner runs a manual test that covers every FR of this spec in the web app, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. **Result (2026-12-08):** every block passes; the owner moved the checkbox of FR-010 above both groups (it was in the title line of "PNJs que la frecuentan"). |
 
 ## 6. Acceptance
 
@@ -219,3 +219,5 @@ what exists only in the interface, plus the walkthrough's cases.
 - 2026-12-08 — `main` merged (spec 010); the owner's decisions and the DM walkthrough moved from §1 to `decisions.md`
   (owner)
 - 2026-12-08 — approved by the owner; glossary entry "Navegación contextual" refined (§7)
+- 2026-12-08 — owner's manual test (NFR-008): passes; FR-010 places the checkbox "Incluir las ubicaciones contenidas"
+  on its own line above both groups (owner)

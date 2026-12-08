@@ -234,3 +234,6 @@ Feature files: **CN** = `tests/acceptance/features/navigation/contextual-navigat
   "Añadir…", "×", the tab, the links) and one in T04 (← →).
 - **New:** the "Incluir contenidas" part of FR-010 in the web is covered by Vitest, not by an extra `@ui` scenario.
 - The owner approved the plan and tasks, with the **New** items above, on 2026-12-08.
+- After the owner's manual test (2026-12-08): the checkbox "Incluir las ubicaciones contenidas" moves out of the
+  title line of "PNJs que la frecuentan" to its own line above both groups (spec FR-010); a Vitest test of
+  `LocationPeople` checks it. Done by the orchestrator.
