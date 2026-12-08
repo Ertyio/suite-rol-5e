@@ -130,7 +130,7 @@ status: in-progress            # draft | approved | in-progress | done
 - **Scope:**
   - Backend (FR-003, FR-011): a typed link joins, as a chip, every free row of its pair in either stored direction, and has its own row only when the pair has no free relation; a free relation's search result carries the typed link of its pair whatever the direction. Unit tests; adapt the `@api` scenarios and steps that check the old "stored direction" rule (spec §8, the struck item) and list them; regenerate the contract only if it changes
   - Rows: the whole line in every row, both ends as links, starting with the filtered entity and using its reading ("Line of a row"); typed chips read from the row's first entity. This replaces the spec 009 forms "hermana de: Varo" and "Elira → hermana de" in the section; rewrite the tests that check them (list each in the report)
-  - Filters (FR-004): with "Clase" = "De ficha" the category filter offers only the typed kinds; with "Libres", only the free categories
+  - Filters (FR-004): with "Clase" = "De ficha" the category filter offers only the typed kinds; with "Libres", only the free categories; remove the group heading "De ficha" from the category dropdown (the typed kinds stay first, with their icon)
   - Dialog (FR-007, FR-009): the "Categorías" field offers first the typed kind the pair admits (either direction) as a basic category named with its reading from "Desde", then the free ones; an existing typed link of the pair shows marked; saving creates the free relation (with a label) and the newly marked typed link through its existing route (in the right direction), and deletes an unmarked existing one after a confirmation that names it; the label is optional when a basic category is marked; "actitud hacia" shows "Valor" (required) and "Nota" in the dialog; the "Dentro de" rule of FR-007; the FR-009 notice stays, read from "Desde"; after "Leer desde el otro extremo" the typed chip stays, read from the new first entity
   - Remove the "Relación de ficha:" buttons, the separate `AttitudeDialog` flow and the row actions "Editar actitud" and "Quitar" (FR-008); every row has "Editar" and "×": a typed-only row's "Editar" opens the dialog with an empty label, and "×" on it confirms showing the row's line and deletes its typed link
   - The spec 009 FR-017 hint marks the basic category instead of creating the typed link at once (spec §8)
@@ -144,4 +144,4 @@ status: in-progress            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh web`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T05` scenario is `@pending`
   - [ ] The report lists every spec 009 or spec 010 test rewritten for the new rules (old → new)
-- **Status:** todo
+- **Status:** in-progress
