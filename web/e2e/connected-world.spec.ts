@@ -61,6 +61,7 @@ test("register Kael, see Elira's distrust and find the Gremio de la Marea", asyn
     "Clases y oficios",
     "Información",
     "Relaciones",
+    "Imágenes",
   ]);
 
   await sideBar.getByRole("link", { name: "PJs", exact: true }).click();

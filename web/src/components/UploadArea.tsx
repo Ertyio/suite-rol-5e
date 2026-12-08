@@ -14,6 +14,8 @@ interface Props {
   multiple?: boolean;
   /** Called once per uploaded file, with the image and whether it already was in the campaign (FR-003). */
   onUploaded: (result: Uploaded) => void;
+  /** Called when a new pick or drop starts, before its files are sent (clears the caller's notices). */
+  onStart?: () => void;
 }
 
 interface Failure {
@@ -22,7 +24,7 @@ interface Failure {
 }
 
 /** "Subir imagen" and the area where files can be dropped (FR-002, FR-006); the messages are by status. */
-export function UploadArea({ campaignId, multiple = false, onUploaded }: Props) {
+export function UploadArea({ campaignId, multiple = false, onUploaded, onStart }: Props) {
   const { t } = useTranslation();
   const upload = useUploadImage(campaignId);
   const [failures, setFailures] = useState<Failure[]>([]);
@@ -30,6 +32,7 @@ export function UploadArea({ campaignId, multiple = false, onUploaded }: Props) 
 
   async function send(files: File[]) {
     setFailures([]);
+    onStart?.();
     const chosen = multiple ? files : files.slice(0, 1);
     const failed: Failure[] = [];
     for (const file of chosen) {

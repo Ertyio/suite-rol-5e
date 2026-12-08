@@ -163,7 +163,7 @@ Característica: Las imágenes de la campaña
     Y la ficha de "Varo" muestra el retrato de la imagen "elira"
     Y bajo el retrato se lee "Esta imagen ya estaba en la campaña"
 
-  @ui @FR-003 @FR-011 @T04 @pending
+  @ui @FR-003 @FR-011 @T04
   Escenario: Esta imagen ya estaba en la campaña, subida desde la galería
     Dado que existe la imagen "elira.webp"
     Cuando abro la campaña "La Costa Rota"
@@ -203,7 +203,7 @@ Característica: Las imágenes de la campaña
       | segunda |
       | primera |
 
-  @ui @FR-011 @T04 @pending
+  @ui @FR-011 @T04
   Escenario: Una galería vacía
     Cuando abro la campaña "La Costa Rota"
     Entonces la navegación de la campaña muestra "Imágenes" después de "Relaciones"
@@ -212,7 +212,7 @@ Característica: Las imágenes de la campaña
     Y veo "Subir imagen"
     Y bajo "Subir imagen" se lee "Aún no hay imágenes en la campaña"
 
-  @ui @FR-011 @T04 @pending
+  @ui @FR-011 @T04
   Escenario: Subir varias imágenes a la vez desde la galería
     Cuando abro la campaña "La Costa Rota"
     Y abro la sección "Imágenes"
@@ -221,7 +221,7 @@ Característica: Las imágenes de la campaña
     Y la galería no muestra "mapa"
     Y veo el nombre "mapa.pdf" junto a "Formato no admitido: usa PNG, JPEG o WebP"
 
-  @ui @FR-011 @T04 @pending
+  @ui @FR-011 @T04
   Escenario: Ver una imagen de la galería en grande
     Dado que existe la imagen "elira.webp"
     Cuando abro la campaña "La Costa Rota"
@@ -276,7 +276,7 @@ Característica: Las imágenes de la campaña
     Y el problema es "validation-failed"
     Y el problema indica el campo "name" como "too-long"
 
-  @ui @FR-012 @T04 @pending
+  @ui @FR-012 @T04
   Escenario: Renombrar en el sitio: Enter guarda y Esc cancela
     Dado que existe la imagen "elira.webp"
     Cuando abro la campaña "La Costa Rota"
@@ -295,7 +295,7 @@ Característica: Las imágenes de la campaña
     Entonces la galería muestra "Elira vieja"
 
   # Forms seeded from server data: closing while a save is pending and reopening (the rename field).
-  @ui @FR-012 @T04 @pending
+  @ui @FR-012 @T04
   Escenario: Renombrar con el guardado pendiente y volver a abrir el campo
     Dado que existe la imagen "elira.webp"
     Cuando abro la campaña "La Costa Rota"
@@ -360,7 +360,7 @@ Característica: Las imágenes de la campaña
     Cuando elimino una imagen desconocida
     Entonces la respuesta tiene el estado 404
 
-  @ui @FR-013 @T04 @pending
+  @ui @FR-013 @T04
   Escenario: El diálogo nombra a quien la usa
     Dado que existe la imagen "elira.webp"
     Y que existe la imagen "boceto-taberna.png"
@@ -379,7 +379,7 @@ Característica: Las imágenes de la campaña
     Cuando pulso "Cancelar"
     Entonces la galería sigue mostrando "elira"
 
-  @ui @FR-011 @FR-012 @FR-013 @T04 @pending
+  @ui @FR-011 @FR-012 @FR-013 @T04
   Escenario: Gestionar la galería solo con el teclado
     Dado que existe la imagen "elira.webp"
     Cuando abro la campaña "La Costa Rota"
