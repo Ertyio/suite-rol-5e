@@ -4,6 +4,8 @@ package io.github.ertyio.suiterol.adapters.persistencesqlite.images
 import io.github.ertyio.suiterol.adapters.persistencesqlite.CampaignDatabases
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorage
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.features.images.domain.Image
+import io.github.ertyio.suiterol.features.images.domain.ImageFormat
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -13,21 +15,21 @@ import kotlin.test.assertNull
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-class SqliteImageStoreTest {
+class SqliteImageRepositoryTest {
     private val databases = CampaignDatabases(Files.createTempDirectory("suite-image-test"))
     private val campaign = CampaignId.generate().also { SqliteCampaignStorage(databases).create(it) }
 
     @AfterTest
     fun closeAll() = databases.close()
 
-    private fun <T> withStore(block: (SqliteImageStore) -> T): T =
-        databases.withCampaign(campaign) { block(SqliteImageStore(it.database)) }
+    private fun <T> withStore(block: (SqliteImageRepository) -> T): T =
+        databases.withCampaign(campaign) { block(SqliteImageRepository(it.database)) }
 
     private fun image(
         name: String,
         hash: String,
         uploadedAt: Long,
-    ) = StoredImage(Uuid.generateV7(), name, "PNG", 42, hash, Instant.fromEpochMilliseconds(uploadedAt))
+    ) = Image(Uuid.generateV7(), name, ImageFormat.PNG, 42, hash, Instant.fromEpochMilliseconds(uploadedAt))
 
     @Test
     fun `stores and reads back an image by id and by hash`() =

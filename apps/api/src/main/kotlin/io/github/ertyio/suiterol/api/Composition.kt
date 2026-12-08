@@ -10,7 +10,7 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignCatalo
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorage
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRunner
 import io.github.ertyio.suiterol.adapters.persistencesqlite.characterclasses.SqliteCharacterClassRepository
-import io.github.ertyio.suiterol.adapters.persistencesqlite.images.SqliteImageStore
+import io.github.ertyio.suiterol.adapters.persistencesqlite.images.SqliteImageRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.information.SqliteInfoItemRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.knowledge.SqliteKnowledgeRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.links.SqliteFreeRelationRepository
@@ -514,7 +514,7 @@ private class CampaignWiring(
     private val organizationRepository = SqliteOrganizationRepository(connection.database)
     private val infoItemRepository = SqliteInfoItemRepository(connection.database)
     private val characterClassRepository = SqliteCharacterClassRepository(connection.database)
-    private val imageRepository = ImageRepositoryOverStore(SqliteImageStore(connection.database))
+    private val imageRepository = SqliteImageRepository(connection.database)
     private val portraitUses = PortraitUsesOverRepositories(npcRepository, pcRepository)
     private val imageExists = ImageExists(imageRepository)
     private val linkRepository = SqliteLinkRepository(connection.database)
