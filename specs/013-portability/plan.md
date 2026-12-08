@@ -1,6 +1,6 @@
 ---
 spec: "013"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 013 Portability
@@ -386,6 +386,9 @@ Feature files: **EXP** = `tests/acceptance/features/portability/export.feature`;
 | Walkthrough 2, 3 | `@ui` "La restauro en otro ordenador"; `@ui` "La edito a mano y me equivoco" | T05 | JN | — |
 
 ## 9. Agent-introduced assumptions
+
+> Approved by the owner on 2026-12-08 as written, including the format v1 key list of §3 and the **New**
+> assumptions below ("Apruebo el plan y las claves tal como están").
 
 - Spec gaps G01-G03 found while planning; the owner answered them and the spec was amended (`decisions.md`).
 - The contract of §2.1: contributors per feature plus `links` and `knowledge`; `EntityDescriber.porting` without
