@@ -295,3 +295,133 @@ Característica: Ubicaciones
     Y que existe la campaña "Tumbas de Sal"
     Cuando consulto el árbol de ubicaciones
     Entonces la respuesta es una lista vacía
+
+  # --- Spec 011: los PJs que conocen una ubicación y añadir PNJs y PJs existentes desde ella ---
+
+  @spec-011 @api @FR-010 @T01 @pending
+  Escenario: Los PJs que conocen una ubicación
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe la ubicación "Bahía del Faro"
+    Y que existe el PJ "Mira" inactivo
+    Y que existe el PJ "Kael"
+    Y que existe el PJ "Borin"
+    Y que existe el PNJ "Elira"
+    Y que el PJ "Mira" frecuenta la ubicación "Puerto Gris"
+    Y que el PJ "Kael" frecuenta la ubicación "Puerto Gris"
+    Y que el PJ "Borin" frecuenta la ubicación "Bahía del Faro"
+    Y que el PNJ "Elira" frecuenta la ubicación "Puerto Gris"
+    Cuando consulto los PJs de la ubicación "Puerto Gris"
+    Entonces la respuesta tiene el estado 200
+    Y los PJs de la lista están, en este orden:
+      | Kael — Puerto Gris |
+      | Mira — Puerto Gris |
+    Y el PJ "Mira" figura como inactivo en la lista de la ubicación
+    Y la lista no incluye al PJ "Borin"
+    Y la lista no incluye al PJ "Elira"
+
+  @spec-011 @api @FR-010 @T01 @pending
+  Escenario: Incluir contenidas también lista los PJs
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe la ubicación "La Sirena Varada" dentro de "Puerto Gris"
+    Y que existe la ubicación "Bodega" dentro de "La Sirena Varada"
+    Y que existe la ubicación "Faro" dentro de "Puerto Gris"
+    Y que existe la ubicación "Bahía del Faro"
+    Y que existe el PJ "Kael"
+    Y que existe el PJ "Mira"
+    Y que existe el PJ "Borin"
+    Y que el PJ "Kael" frecuenta la ubicación "Puerto Gris"
+    Y que el PJ "Mira" frecuenta la ubicación "Bodega"
+    Y que el PJ "Mira" frecuenta la ubicación "Faro"
+    Y que el PJ "Borin" frecuenta la ubicación "Bahía del Faro"
+    Cuando consulto los PJs de la ubicación "Puerto Gris"
+    Entonces la respuesta tiene el estado 200
+    Y la respuesta tiene 1 elementos
+    Y la lista incluye al PJ "Kael" en la ubicación "Puerto Gris"
+    Y la lista no incluye al PJ "Mira"
+    Cuando consulto los PJs de la ubicación "Puerto Gris" incluyendo las contenidas
+    Entonces la respuesta tiene el estado 200
+    Y la respuesta tiene 3 elementos
+    Y la lista incluye al PJ "Kael" en la ubicación "Puerto Gris"
+    Y la lista incluye al PJ "Mira" en la ubicación "Bodega" con la ruta relativa "La Sirena Varada › Bodega"
+    Y la lista incluye al PJ "Mira" en la ubicación "Faro" con la ruta relativa "Faro"
+    Y la lista no incluye al PJ "Borin"
+
+  @spec-011 @api @FR-011 @T01 @pending
+  Escenario: Añadir un PNJ existente a una ubicación
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe el PNJ "Varo"
+    Cuando indico que el PNJ "Varo" frecuenta la ubicación "Puerto Gris"
+    Entonces la respuesta tiene el estado 204
+    Cuando consulto los PNJs de la ubicación "Puerto Gris"
+    Entonces la lista incluye al PNJ "Varo" en la ubicación "Puerto Gris"
+    Y la respuesta tiene 1 elementos
+    Cuando consulto los PJs de la ubicación "Puerto Gris"
+    Entonces la respuesta es una lista vacía
+    Cuando consulto las ubicaciones que frecuenta el PNJ "Varo"
+    Entonces la lista de ubicaciones del PNJ incluye "Puerto Gris" con la ruta "Puerto Gris"
+    Cuando indico que el PNJ "Varo" frecuenta la ubicación "Puerto Gris"
+    Entonces la respuesta tiene el estado 204
+    Cuando consulto los PNJs de la ubicación "Puerto Gris"
+    Entonces la respuesta tiene 1 elementos
+
+  @spec-011 @api @FR-011 @T01 @pending
+  Escenario: Añadir un PJ existente a una ubicación
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe el PJ "Kael"
+    Y que el conocimiento común del elemento de tipo "ubicación" "Puerto Gris" es "Todos saben que el faro lleva años apagado"
+    Cuando indico que el PJ "Kael" conoce la ubicación "Puerto Gris"
+    Entonces la respuesta tiene el estado 204
+    Cuando consulto los PJs de la ubicación "Puerto Gris"
+    Entonces la lista incluye al PJ "Kael" en la ubicación "Puerto Gris"
+    Y la respuesta tiene 1 elementos
+    Cuando consulto las ubicaciones conocidas del PJ "Kael"
+    Entonces la lista de ubicaciones del PJ incluye "Puerto Gris"
+    Cuando consulto los PNJs de la ubicación "Puerto Gris"
+    Entonces la respuesta es una lista vacía
+    Cuando consulto el conocimiento común del PJ "Kael"
+    Entonces la fuente del elemento de tipo "ubicación" "Puerto Gris" figura como "Sin copia"
+    Cuando indico que el PJ "Kael" conoce la ubicación "Puerto Gris"
+    Entonces la respuesta tiene el estado 204
+    Cuando consulto los PJs de la ubicación "Puerto Gris"
+    Entonces la respuesta tiene 1 elementos
+
+  @spec-011 @api @FR-011 @T01 @pending
+  Escenario: Quitar un PJ desde la ubicación
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe el PJ "Kael"
+    Y que existe el PNJ "Varo"
+    Y que el PJ "Kael" frecuenta la ubicación "Puerto Gris"
+    Y que el PNJ "Varo" frecuenta la ubicación "Puerto Gris"
+    Y que el conocimiento común del elemento de tipo "ubicación" "Puerto Gris" es "Todos saben que el faro lleva años apagado"
+    Y que el PJ "Kael" tiene la copia del conocimiento común del elemento de tipo "ubicación" "Puerto Gris"
+    Cuando quito la ubicación "Puerto Gris" al PJ "Kael"
+    Entonces la respuesta tiene el estado 204
+    Cuando consulto los PJs de la ubicación "Puerto Gris"
+    Entonces la respuesta es una lista vacía
+    Cuando consulto las ubicaciones conocidas del PJ "Kael"
+    Entonces la lista de ubicaciones del PJ no incluye "Puerto Gris"
+    Cuando consulto el conocimiento común del PJ "Kael"
+    Entonces la copia del elemento de tipo "ubicación" "Puerto Gris" está al día
+    Cuando consulto los PNJs de la ubicación "Puerto Gris"
+    Entonces la lista incluye al PNJ "Varo" en la ubicación "Puerto Gris"
+
+  @spec-011 @ui @FR-011 @T03 @pending
+  Escenario: El selector no ofrece los ya vinculados
+    Dado que existe la ubicación "Puerto Gris"
+    Y que existe la organización "Gremio"
+    Y que existen los PNJs "Elira" y "Varo"
+    Y que existen los PJs "Kael" y "Mira"
+    Y que el PNJ "Elira" frecuenta la ubicación "Puerto Gris"
+    Y que el PJ "Kael" frecuenta la ubicación "Puerto Gris"
+    Cuando abro la campaña "La Costa Rota"
+    Y abro la ficha de "Puerto Gris"
+    Entonces "PNJs que la frecuentan" muestra "Elira" y los botones "Añadir…" y "Crear PNJ aquí"
+    Cuando pulso "Añadir…" en "PNJs que la frecuentan"
+    Entonces el selector ofrece "Varo (PNJ)" y "Mira (PJ)"
+    Y el selector no ofrece "Elira (PNJ)", "Kael (PJ)" ni "Gremio"
+    Cuando elijo "Mira (PJ)"
+    Entonces "PJs que la conocen" muestra "Kael" y "Mira"
+    Y la fila "Mira" de "PJs que la conocen" no tiene el botón de conocimiento común
+    Cuando pulso "Añadir…" en "PNJs que la frecuentan"
+    Entonces el selector ofrece "Varo (PNJ)"
+    Y el selector no ofrece "Mira (PJ)"
