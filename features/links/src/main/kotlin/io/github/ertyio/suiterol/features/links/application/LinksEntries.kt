@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package io.github.ertyio.suiterol.features.links.application
+
+import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.LinkKind
+import io.github.ertyio.suiterol.core.entitygraph.PortableValue
+import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
+import io.github.ertyio.suiterol.features.links.domain.FreeRelation
+import io.github.ertyio.suiterol.features.links.domain.Link
+import kotlin.uuid.Uuid
+
+/** The header values of the links of an entity, built from what is stored (spec 013 plan 2.2). */
+internal object LinksEntries {
+    fun references(
+        key: String,
+        fixed: List<Link>,
+        holders: Map<Uuid, List<EntityRef>>,
+    ): List<PortableValue> {
+        val definition = FIXED_KEYS.first { it.name == key }
+        return fixed
+            .filter { it.kind == definition.kind && it.source.type in definition.sources }
+            .map { link -> referenceItem(link.target, holders[link.id].orEmpty()) }
+    }
+
+    private fun referenceItem(
+        target: EntityRef,
+        holders: List<EntityRef>,
+    ): PortableValue =
+        if (holders.isEmpty()) {
+            PortableValue.Reference(target)
+        } else {
+            PortableValue.Entry(
+                mapOf(DESTINATION to PortableValue.Reference(target), HIGHLIGHTED_BY to referencesOf(holders)),
+            )
+        }
+
+    private fun referencesOf(refs: List<EntityRef>) = PortableValue.Items(refs.map { PortableValue.Reference(it) })
+
+    fun attitudes(
+        fixed: List<Link>,
+        holders: Map<Uuid, List<EntityRef>>,
+    ): List<PortableValue> =
+        fixed
+            .filter { it.kind == LinkKind.ATTITUDE_TOWARDS }
+            .map { link ->
+                val value = ATTITUDE_VALUES.getValue(AttitudeValue.valueOf(checkNotNull(link.attitude)))
+                PortableValue.Entry(
+                    buildMap {
+                        put("pj", PortableValue.Reference(link.target))
+                        put("actitud", PortableValue.Text(value))
+                        link.note?.takeIf { it.isNotEmpty() }?.let { put("nota", PortableValue.Text(it)) }
+                        holders[link.id]?.let { put(HIGHLIGHTED_BY, referencesOf(it)) }
+                    },
+                )
+            }
+
+    fun relations(
+        list: List<FreeRelation>,
+        holders: Map<Uuid, List<EntityRef>>,
+    ): List<PortableValue> =
+        list.map { relation ->
+            PortableValue.Entry(
+                buildMap {
+                    put(DESTINATION, PortableValue.Reference(relation.target))
+                    put("etiqueta", PortableValue.Text(relation.label))
+                    relation.inverseLabel?.let { put("etiqueta_inversa", PortableValue.Text(it)) }
+                    if (relation.categories.isNotEmpty()) {
+                        put("categorias", PortableValue.Items(relation.categories.map { PortableValue.Text(it) }))
+                    }
+                    VALIDITY_VALUES[relation.validity]?.let { put("vigencia", PortableValue.Text(it)) }
+                    if (relation.draft) put("borrador", PortableValue.Flag(true))
+                    if (relation.highlighted) put("destacada", PortableValue.Flag(true))
+                    relation.description?.let { put("descripcion", PortableValue.Text(it)) }
+                    holders[relation.id]?.let { put(HIGHLIGHTED_BY, referencesOf(it)) }
+                    put("creado", PortableValue.Moment(relation.createdAt))
+                    put("modificado", PortableValue.Moment(relation.updatedAt))
+                },
+            )
+        }
+}

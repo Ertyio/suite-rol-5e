@@ -58,6 +58,19 @@ class SqliteKnowledgeRepositoryTest {
         }
 
     @Test
+    fun `lists every block and every copy of the campaign`() =
+        withRepository { repository ->
+            val guild = block().also(repository::saveBlock)
+            val port = block(EntityType.LOCATION).also(repository::saveBlock)
+            val kael = Uuid.generateV7()
+            val mira = Uuid.generateV7()
+            val first = copy(kael, guild).also(repository::saveCopy)
+            val second = copy(mira, port, "Puerto").also(repository::saveCopy)
+            assertEquals(setOf(guild, port), repository.allBlocks().toSet())
+            assertEquals(setOf(first, second), repository.allCopies().toSet())
+        }
+
+    @Test
     fun `finds the blocks that exist among several sources`() =
         withRepository { repository ->
             val guild = block().also(repository::saveBlock)

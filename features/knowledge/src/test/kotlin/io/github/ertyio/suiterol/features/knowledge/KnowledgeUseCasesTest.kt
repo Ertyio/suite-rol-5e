@@ -48,6 +48,8 @@ private class FakeRepository : KnowledgeRepository {
 
     override fun findBlock(sourceId: Uuid) = blocks[sourceId]
 
+    override fun allBlocks() = blocks.values.toList()
+
     override fun findBlocks(sourceIds: Collection<Uuid>) = sourceIds.mapNotNull { blocks[it] }
 
     override fun saveBlock(block: CommonKnowledgeBlock) {
@@ -64,6 +66,8 @@ private class FakeRepository : KnowledgeRepository {
     ) = copies[pcId to sourceId]
 
     override fun copiesOfPc(pcId: Uuid) = copies.values.filter { it.pc == pcId }
+
+    override fun allCopies() = copies.values.toList()
 
     override fun copiesOfSource(sourceId: Uuid) = copies.values.filter { it.source.id == sourceId }
 
