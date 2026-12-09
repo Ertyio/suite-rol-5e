@@ -787,7 +787,7 @@ Característica: Importar un paquete de campaña
 
   # --- Interfaz (FR-013, FR-016, FR-017, NFR-006) ---
 
-  @ui @FR-013 @FR-016 @T05 @pending
+  @ui @FR-013 @FR-016 @T05
   Escenario: Comprobar sin importar
     Dado que la campaña tiene el mundo de ejemplo
     Y que tengo el paquete "La Costa Rota.zip" exportado de la campaña "La Costa Rota"
@@ -802,7 +802,7 @@ Característica: Importar un paquete de campaña
     Entonces veo "El fichero se puede importar"
     Y la lista de campañas sigue teniendo solo "La Costa Rota"
 
-  @ui @FR-013 @FR-014 @FR-015 @T05 @pending
+  @ui @FR-013 @FR-014 @FR-015 @T05
   Escenario: Importar abre la campaña nueva
     Dado que la campaña tiene el mundo de ejemplo
     Y que tengo el paquete "La Costa Rota.zip" exportado de la campaña "La Costa Rota"
@@ -815,7 +815,7 @@ Característica: Importar un paquete de campaña
     Y se abre la campaña "La Costa Rota (importada)"
     Y la lista de campañas tiene "La Costa Rota" y "La Costa Rota (importada)"
 
-  @ui @FR-013 @FR-019 @T05 @pending
+  @ui @FR-013 @FR-019 @T05
   Escenario: Avisos tras importar
     Dado que la campaña tiene el mundo de ejemplo
     Y que tengo el paquete "Con aviso.zip" con el fichero "pnjs/Varo el Joven.md" que pide el vínculo "organizaciones/Gremio.md"
@@ -830,7 +830,7 @@ Característica: Importar un paquete de campaña
     Entonces el diálogo se cierra
     Y la campaña "La Costa Rota (importada)" sigue abierta
 
-  @ui @FR-013 @FR-017 @T05 @pending
+  @ui @FR-013 @FR-017 @T05
   Escenario: Un fichero con errores no se importa
     Dado que la campaña tiene el mundo de ejemplo
     Y que tengo el paquete "Con error.zip" con "estado_narrativo: perdida" en "pnjs/Elira.md"
@@ -842,7 +842,7 @@ Característica: Importar un paquete de campaña
     Y el diálogo lista "pnjs/Elira.md, línea" y "«estado_narrativo» no admite «perdida». Valores: vivo, herido, desaparecido, muerto"
     Y la lista de campañas sigue teniendo solo "La Costa Rota"
 
-  @ui @NFR-006 @T05 @pending
+  @ui @NFR-006 @T05
   Escenario: Exportar e importar solo con el teclado
     Dado que la campaña tiene el mundo de ejemplo
     Y que tengo el paquete "La Costa Rota.zip" exportado de la campaña "La Costa Rota"

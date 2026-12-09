@@ -23,7 +23,7 @@ Característica: Un viaje por la copia de seguridad de una campaña
     Y que la campaña tiene el mundo de ejemplo
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
 
-  @ui @FR-001 @FR-002 @FR-003 @FR-006 @FR-007 @FR-008 @FR-009 @FR-010 @T05 @pending
+  @ui @FR-001 @FR-002 @FR-003 @FR-006 @FR-007 @FR-008 @FR-009 @FR-010 @T05
   Escenario: Copia de seguridad de La Costa Rota
     Cuando abro la campaña "La Costa Rota"
     Y pulso "Exportar campaña" en su cabecera
@@ -44,7 +44,7 @@ Característica: Un viaje por la copia de seguridad de una campaña
     Cuando abro "pjs/Kael.md"
     Entonces "## Lo que sabe" tiene la subsección "Gremio de Mercaderes" con el texto "Comercian con sal y especias."
 
-  @ui @FR-013 @FR-014 @FR-015 @FR-020 @T05 @pending
+  @ui @FR-013 @FR-014 @FR-015 @FR-020 @T05
   Escenario: La restauro en otro ordenador
     Dado que tengo el paquete "La Costa Rota.zip" exportado de la campaña "La Costa Rota"
     Cuando abro la lista de campañas
@@ -63,7 +63,7 @@ Característica: Un viaje por la copia de seguridad de una campaña
     Cuando abro la lista de campañas
     Entonces "La Costa Rota" sigue en la lista sin cambios
 
-  @ui @FR-013 @FR-016 @FR-017 @FR-018 @FR-019 @T05 @pending
+  @ui @FR-013 @FR-016 @FR-017 @FR-018 @FR-019 @T05
   Escenario: La edito a mano y me equivoco
     Dado que tengo la carpeta descomprimida de "La Costa Rota.zip"
     Y que en "pnjs/Elira.md" cambio la sección "## Descripción" por "Ahora vive en el faro."
