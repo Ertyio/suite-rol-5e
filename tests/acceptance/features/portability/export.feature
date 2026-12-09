@@ -594,7 +594,7 @@ Característica: Exportar una campaña a Markdown
 
   # --- Interfaz (FR-001) ---
 
-  @ui @FR-001 @T05 @pending
+  @ui @FR-001 @T05
   Escenario: Exportar campaña descarga un .zip
     Dado que la campaña tiene el mundo de ejemplo
     Cuando abro la campaña "La Costa Rota"

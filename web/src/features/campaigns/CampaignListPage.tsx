@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import type { components } from "../../api/schema";
 import { parseProblem, problemMessageKey } from "../../api/problems";
+import { ImportDialog } from "../portability/ImportDialog";
 import { SystemInfoPage } from "../system/SystemInfoPage";
 import { CampaignFormModal } from "./CampaignFormModal";
 import { DeleteCampaignModal } from "./DeleteCampaignModal";
@@ -14,6 +15,7 @@ import classes from "./CampaignListPage.module.css";
 type Campaign = components["schemas"]["CampaignDto"];
 type Dialog =
   | { kind: "create" }
+  | { kind: "import" }
   | { kind: "edit"; campaign: Campaign }
   | { kind: "delete"; campaign: Campaign }
   | null;
@@ -43,7 +45,12 @@ export function CampaignListPage() {
     <Stack className={classes.page} component="main">
       <Group justify="space-between">
         <Title order={1}>{t("campaigns.title")}</Title>
-        <Button onClick={() => setDialog({ kind: "create" })}>{t("campaigns.create")}</Button>
+        <Group gap="xs">
+          <Button variant="default" onClick={() => setDialog({ kind: "import" })}>
+            {t("portability.import.open")}
+          </Button>
+          <Button onClick={() => setDialog({ kind: "create" })}>{t("campaigns.create")}</Button>
+        </Group>
       </Group>
       {openError && (
         <Alert color="red" role="alert">
@@ -99,6 +106,7 @@ export function CampaignListPage() {
       )}
       <SystemInfoPage />
       {dialog?.kind === "create" && <CampaignFormModal onClose={close} />}
+      {dialog?.kind === "import" && <ImportDialog onClose={close} />}
       {dialog?.kind === "edit" && <CampaignFormModal campaign={dialog.campaign} onClose={close} />}
       {dialog?.kind === "delete" && (
         <DeleteCampaignModal campaign={dialog.campaign} onClose={close} />

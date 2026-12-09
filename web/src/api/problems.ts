@@ -11,6 +11,8 @@ const KNOWN_SLUGS = [
   "location-cycle",
   "deletion-not-confirmed",
   "not-found",
+  "package-rejected",
+  "payload-too-large",
 ] as const;
 
 export interface ParsedProblem {
