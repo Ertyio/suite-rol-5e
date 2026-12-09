@@ -104,10 +104,10 @@ status: approved         # draft | approved | in-progress | done
 - **Out of scope:** web components (T05; only `web/src/api/schema.d.ts` is regenerated); engine and contributor changes beyond a fix the scenarios need (list each one in the report, with why).
 - **Allowed files:**
   - `settings.gradle.kts`, `gradle/libs.versions.toml`
-  - `core/campaign/src/`
+  - `core/campaign/src/`, `core/campaign/api/`
   - `adapters/rest/src/`, `adapters/rest/build.gradle.kts`
   - `apps/api/src/`, `apps/api/build.gradle.kts`
-  - `features/portability/src/`
+  - `features/portability/src/`, `features/portability/api/`
   - `format/`
   - `openapi/openapi.json`, `web/src/api/schema.d.ts`
   - `tests/acceptance/features/portability/`
