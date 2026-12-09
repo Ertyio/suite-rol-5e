@@ -70,6 +70,7 @@ class ExportTest {
     }
 
     @Test
+    @Suppress("LongMethod") // the expected file is one text
     fun `writes the file of an NPC with its header, portrait, sections and links`() {
         h.loadSample()
 
@@ -84,11 +85,18 @@ class ExportTest {
             relacion_con_la_party: aliado
             estado_narrativo: vivo
             retrato: imagenes/elira.png
-            frecuenta: [ubicaciones/Puerto Gris.md]
-            miembro_de: [organizaciones/Gremio de Mercaderes.md]
-            clases: [clases/Herrero.md]
+            frecuenta:
+              - id: 0197a000-0000-7000-8000-000000000021
+                destino: ubicaciones/Puerto Gris.md
+            miembro_de:
+              - id: 0197a000-0000-7000-8000-000000000022
+                destino: organizaciones/Gremio de Mercaderes.md
+            clases:
+              - id: 0197a000-0000-7000-8000-000000000023
+                destino: clases/Herrero.md
             relaciones:
-              - destino: pnjs/Varo.md
+              - id: 0197a000-0000-7000-8000-000000000027
+                destino: pnjs/Varo.md
                 etiqueta: hermana de
                 etiqueta_inversa: hermano de
                 categorias: [parentesco]

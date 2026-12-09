@@ -366,7 +366,7 @@ Característica: Exportar una campaña a Markdown
 
   # --- Vínculos y menciones (FR-007, FR-009) ---
 
-  @api @FR-007 @T06 @pending
+  @api @FR-007 @T06
   Escenario: Cada vínculo se escribe una vez, en la cabecera de su origen
     Dado que la campaña tiene el mundo de ejemplo
     Y que la pertenencia a "Gremio de Mercaderes" está destacada en el PJ "Kael"

@@ -10,12 +10,15 @@ import io.github.ertyio.suiterol.core.entitygraph.PortableKind
 import io.github.ertyio.suiterol.core.entitygraph.PortableValue
 import io.github.ertyio.suiterol.core.entitygraph.items
 import io.github.ertyio.suiterol.core.entitygraph.reference
+import io.github.ertyio.suiterol.core.entitygraph.text
 import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
 import io.github.ertyio.suiterol.features.links.domain.NOTE_MAX
 import io.github.ertyio.suiterol.features.links.domain.RELATION_CATEGORY_MAX
 import io.github.ertyio.suiterol.features.links.domain.RELATION_LABEL_MAX
 import io.github.ertyio.suiterol.features.links.domain.RelationValidity
+import kotlin.uuid.Uuid
 
+internal const val LINK_ID = "id"
 internal const val DESTINATION = "destino"
 internal const val HIGHLIGHTED_BY = "destacada_por"
 internal const val ATTITUDES = "actitudes"
@@ -120,7 +123,16 @@ internal class Item(
     val holders: List<EntityRef>,
     val line: Int?,
     val fields: Map<String, PortableValue>,
+    val id: Uuid? = null,
 )
+
+/** The text of `id` in [fields] when it is not a valid UUID, else null. */
+internal fun malformedIdOf(fields: Map<String, PortableValue>): String? =
+    fields.text(LINK_ID)?.takeIf { idOf(fields) == null }
+
+/** The link id written in [fields]; null when missing or not a UUID. */
+internal fun idOf(fields: Map<String, PortableValue>): Uuid? =
+    fields.text(LINK_ID)?.let { runCatching { Uuid.parse(it.trim()) }.getOrNull() }
 
 /** The items of a reference list: each a reference alone or an entry with `destino` (or `pj`). */
 internal fun itemsOf(values: List<PortableValue>): List<Item> =
@@ -135,7 +147,7 @@ internal fun itemsOf(values: List<PortableValue>): List<Item> =
 /** The target of [entry] (`destino`, or `pj` in an attitude) with its highlights; null when it has none. */
 internal fun destinationOf(entry: PortableValue.Entry): Item? =
     (entry.fields.reference(DESTINATION) ?: entry.fields.reference("pj"))?.let {
-        Item(it, holdersOf(entry.fields), entry.line, entry.fields)
+        Item(it, holdersOf(entry.fields), entry.line, entry.fields, idOf(entry.fields))
     }
 
 /** The PCs listed in `destacada_por` of [fields]. */
@@ -162,9 +174,9 @@ internal object LinksKeys {
             definition.name,
             PortableKind.REFERENCE_LIST,
             targets = definition.targets,
-            entry = listOf(destinationKey(definition.targets), holdersKey()),
+            entry = listOf(idKey(), destinationKey(definition.targets), holdersKey()),
             reading = definition.reading,
-            help = definition.help + " Una ruta o una entrada con «$DESTINATION» y «$HIGHLIGHTED_BY».",
+            help = definition.help + " Una ruta o una entrada con «$LINK_ID», «$DESTINATION» y «$HIGHLIGHTED_BY».",
         )
 
     private fun attitudesKey(): PortableKey =
@@ -173,6 +185,7 @@ internal object LinksKeys {
             PortableKind.ENTRY_LIST,
             entry =
                 listOf(
+                    idKey(),
                     PortableKey(
                         "pj",
                         PortableKind.REFERENCE,
@@ -204,6 +217,7 @@ internal object LinksKeys {
             PortableKind.ENTRY_LIST,
             entry =
                 listOf(
+                    idKey(),
                     destinationKey(EntityType.entries.toSet()),
                     PortableKey(
                         "etiqueta",
@@ -239,6 +253,13 @@ internal object LinksKeys {
                     ),
                 ),
             help = "Relaciones libres con otras entidades, escritas en el fichero de su origen.",
+        )
+
+    private fun idKey() =
+        PortableKey(
+            LINK_ID,
+            PortableKind.TEXT,
+            help = "Id del vínculo (UUID); si falta, la importación crea uno.",
         )
 
     private fun destinationKey(targets: Set<EntityType>) =

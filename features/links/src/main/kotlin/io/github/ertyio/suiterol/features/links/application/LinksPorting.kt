@@ -119,7 +119,7 @@ class LinksPorting(
         for (fixed in FIXED_KEYS.filter { part.ref.type in it.sources }) {
             for (item in itemsOf(part.header.items(fixed.name))) {
                 addLink(
-                    Link(Uuid.generateV7(), fixed.kind, part.ref, item.target, clock.next()),
+                    Link(item.id ?: Uuid.generateV7(), fixed.kind, part.ref, item.target, clock.next()),
                     item.holders,
                     clock.now,
                 )
@@ -136,7 +136,8 @@ class LinksPorting(
                         ?.trim()
                         ?.ifEmpty { null }
                 val kind = LinkKind.ATTITUDE_TOWARDS
-                val link = Link(Uuid.generateV7(), kind, part.ref, item.target, clock.next(), value.name, note)
+                val id = item.id ?: Uuid.generateV7()
+                val link = Link(id, kind, part.ref, item.target, clock.next(), value.name, note)
                 addLink(link, item.holders, clock.now)
             }
         }
@@ -163,7 +164,7 @@ class LinksPorting(
         val created = fields.moment("creado") ?: clock.next()
         val relation =
             FreeRelation(
-                id = Uuid.generateV7(),
+                id = idOf(fields) ?: Uuid.generateV7(),
                 source = source,
                 target = target,
                 label = label,
