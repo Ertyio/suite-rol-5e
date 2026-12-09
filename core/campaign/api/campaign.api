@@ -85,6 +85,11 @@ public final class io/github/ertyio/suiterol/core/campaign/application/DeletionN
 	public final fun getId-ALSYWjA ()Lkotlin/uuid/Uuid;
 }
 
+public final class io/github/ertyio/suiterol/core/campaign/application/DiscardImportedCampaign {
+	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/application/CampaignStorage;)V
+	public final fun invoke-GnDLCRY (Lkotlin/uuid/Uuid;)V
+}
+
 public final class io/github/ertyio/suiterol/core/campaign/application/GetCampaign {
 	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/application/CampaignCatalog;Lio/github/ertyio/suiterol/core/campaign/application/CampaignContents;)V
 	public final fun invoke-GnDLCRY (Lkotlin/uuid/Uuid;)Lio/github/ertyio/suiterol/core/campaign/application/CampaignDetails;
@@ -98,6 +103,16 @@ public final class io/github/ertyio/suiterol/core/campaign/application/ListCampa
 public final class io/github/ertyio/suiterol/core/campaign/application/OpenCampaign {
 	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/application/CampaignCatalog;Lio/github/ertyio/suiterol/core/campaign/application/CampaignStorage;Lkotlin/time/Clock;)V
 	public final fun invoke-GnDLCRY (Lkotlin/uuid/Uuid;)Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/PrepareImportedCampaign {
+	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/application/CampaignCatalog;Lio/github/ertyio/suiterol/core/campaign/application/CampaignStorage;Lkotlin/time/Clock;)V
+	public final fun invoke (Ljava/lang/String;Ljava/lang/String;)Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/application/PublishImportedCampaign {
+	public fun <init> (Lio/github/ertyio/suiterol/core/campaign/application/CampaignCatalog;)V
+	public final fun invoke (Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;)Lio/github/ertyio/suiterol/core/campaign/domain/Campaign;
 }
 
 public abstract interface class io/github/ertyio/suiterol/core/campaign/application/StorageOpenResult {
@@ -181,6 +196,11 @@ public final class io/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode;
 	public static fun values ()[Lio/github/ertyio/suiterol/core/campaign/domain/FieldErrorCode;
+}
+
+public final class io/github/ertyio/suiterol/core/campaign/domain/ImportedCampaignName {
+	public static final field INSTANCE Lio/github/ertyio/suiterol/core/campaign/domain/ImportedCampaignName;
+	public final fun of (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
 }
 
 public final class io/github/ertyio/suiterol/core/campaign/domain/InvalidFields : java/lang/RuntimeException {

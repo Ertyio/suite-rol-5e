@@ -22,7 +22,7 @@ Característica: Importar un paquete de campaña
 
   # --- Una campaña nueva con todo (FR-014, FR-015) ---
 
-  @api @FR-014 @T04 @pending
+  @api @FR-014 @T04
   Escenario: Importar crea una campaña nueva con los mismos ids
     Dado que la campaña tiene el mundo de ejemplo
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y estos datos:
@@ -57,7 +57,7 @@ Característica: Importar un paquete de campaña
     Y la imagen "elira" es la misma en las campañas "La Costa Rota" y "La Costa Rota (importada)"
     Y la imagen "boceto" es la misma en las campañas "La Costa Rota" y "La Costa Rota (importada)"
 
-  @api @FR-014 @T04 @pending
+  @api @FR-014 @T04
   Escenario: Importar recrea los vínculos, los destacados y los retratos
     Dado que la campaña tiene el mundo de ejemplo
     Y que la pertenencia a "Gremio de Mercaderes" está destacada en el PJ "Kael"
@@ -89,7 +89,7 @@ Característica: Importar un paquete de campaña
     Cuando consulto la información "El faro apagado"
     Entonces la información "El faro apagado" trata de la entidad de tipo "PNJ" "Elira"
 
-  @api @FR-014 @T04 @pending
+  @api @FR-014 @T04
   Escenario: Importar reconstruye los textos, la búsqueda y las menciones
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -110,7 +110,7 @@ Característica: Importar un paquete de campaña
     Cuando consulto el conocimiento común del PJ "Kael"
     Entonces la copia del elemento de tipo "organización" "Gremio de Mercaderes" tiene el texto con menciones "Comercian con sal y especias."
 
-  @api @FR-014 @T04 @pending
+  @api @FR-014 @T04
   Escenario: El nombre de la campaña sale de Campaña.md
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -120,7 +120,7 @@ Característica: Importar un paquete de campaña
     Y el campo "campaign.name" de la respuesta es "La Costa Rota"
     Y la lista "warnings" de la respuesta está vacía
 
-  @api @FR-015 @T04 @pending
+  @api @FR-015 @T04
   Escenario: Nombre ya usado: (importada), (importada 2)
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -141,7 +141,7 @@ Característica: Importar un paquete de campaña
 
   # --- Comprobar (FR-016) ---
 
-  @api @FR-016 @T04 @pending
+  @api @FR-016 @T04
   Escenario: Comprobar no crea nada
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -162,7 +162,7 @@ Característica: Importar un paquete de campaña
     Y no existe ninguna campaña que no sea del escenario
     Y no quedan ficheros temporales
 
-  @api @FR-016 @FR-017 @T04 @pending
+  @api @FR-016 @FR-017 @T04
   Escenario: Comprobar con errores los lista y no crea nada
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -178,7 +178,7 @@ Característica: Importar un paquete de campaña
 
   # --- Errores (FR-017, FR-021) ---
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Un fichero que no es .zip
     Cuando importo el fichero "notas.txt" que no es un zip
     Entonces la respuesta tiene el estado 400
@@ -187,7 +187,7 @@ Característica: Importar un paquete de campaña
     Y no existe ninguna campaña que no sea del escenario
     Y no quedan ficheros temporales
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Un .zip dañado
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -198,7 +198,7 @@ Característica: Importar un paquete de campaña
     Y no existe ninguna campaña que no sea del escenario
     Y no quedan ficheros temporales
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Sin Campaña.md
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -210,7 +210,7 @@ Característica: Importar un paquete de campaña
     Y entre los errors hay uno de alguno de los ficheros "Campaña.md"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Versión más nueva
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -224,7 +224,7 @@ Característica: Importar un paquete de campaña
     Y entre los errors hay uno de "Campaña.md" con el mensaje "Este fichero es de una versión más nueva de la aplicación"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: YAML no válido con su línea
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -236,7 +236,7 @@ Característica: Importar un paquete de campaña
     Y entre los errors hay uno de "pnjs/Elira.md" en la línea de "tipo: pnj: otro"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Esquema del escenario: Valor no admitido
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -253,7 +253,7 @@ Característica: Importar un paquete de campaña
       | estado_narrativo: vivo        | estado_narrativo: perdida    | «estado_narrativo» no admite «perdida». Valores: vivo, herido, desaparecido, muerto                  |
       | relacion_con_la_party: aliado | relacion_con_la_party: lejano | «relacion_con_la_party» no admite «lejano». Valores: desconocido, aliado, acompañante, ex-acompañante, enemigo |
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Falta una clave obligatoria
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -265,7 +265,7 @@ Característica: Importar un paquete de campaña
     Y entre los errors hay uno de "pnjs/Elira.md" que dice "nombre"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Ids repetidos
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -277,7 +277,7 @@ Característica: Importar un paquete de campaña
     Y entre los errors hay uno de alguno de los ficheros "pnjs/Elira.md;pnjs/Varo.md"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Nombres repetidos
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -295,7 +295,7 @@ Característica: Importar un paquete de campaña
     Y entre los errors hay uno de alguno de los ficheros "pnjs/Elira.md;pnjs/Otra Elira.md"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: El mismo nombre con otro distintivo es válido
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -312,7 +312,7 @@ Característica: Importar un paquete de campaña
     Entonces la respuesta tiene el estado 201
     Y la lista "warnings" de la respuesta está vacía
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Imagen no válida: no es PNG, JPEG ni WebP
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -324,7 +324,7 @@ Característica: Importar un paquete de campaña
     Y entre los errors hay uno de alguno de los ficheros "imagenes/elira.png"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Imagen no válida: más de 10 MB
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -336,7 +336,7 @@ Característica: Importar un paquete de campaña
     Y entre los errors hay uno de alguno de los ficheros "imagenes/elira.png"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Esquema del escenario: Ruta fuera del paquete
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -355,7 +355,7 @@ Característica: Importar un paquete de campaña
       | /absoluta/fuera.md  |
       | pnjs/../../fuera.md |
 
-  @api @FR-021 @T04 @pending
+  @api @FR-021 @T04
   Escenario: Más de 1 GB se rechaza antes de leerlo
     Cuando importo un paquete que declara más de 1 GiB
     Entonces la respuesta tiene el estado 413
@@ -367,7 +367,7 @@ Característica: Importar un paquete de campaña
     Y no existe ninguna campaña que no sea del escenario
     Y no quedan ficheros temporales
 
-  @api @FR-017 @T04 @pending
+  @api @FR-017 @T04
   Escenario: Con errores no se crea nada y se listan todos
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -392,7 +392,7 @@ Característica: Importar un paquete de campaña
 
   # --- Lo que se escribe a mano (FR-018) ---
 
-  @api @FR-018 @T04 @pending
+  @api @FR-018 @T04
   Escenario: Un texto editado a mano se aplica
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -416,7 +416,7 @@ Característica: Importar un paquete de campaña
     Cuando consulto el PJ "Kael"
     Entonces el campo "player" de la respuesta es "Pedro"
 
-  @api @FR-018 @T04 @pending
+  @api @FR-018 @T04
   Escenario: Un fichero sin id crea una entidad
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -437,7 +437,7 @@ Característica: Importar un paquete de campaña
     Y la lista contiene a "Elira"
     Y el elemento de tipo "PNJ" "Varo el Joven" de la campaña "La Costa Rota (importada)" tiene un id nuevo UUID versión 7
 
-  @api @FR-018 @FR-019 @T04 @pending
+  @api @FR-018 @FR-019 @T04
   Escenario: Un fichero borrado no se importa
     Dado que la campaña tiene el mundo de ejemplo
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
@@ -456,7 +456,7 @@ Característica: Importar un paquete de campaña
     Cuando consulto las actitudes hacia el PJ "Kael"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-018 @T04 @pending
+  @api @FR-018 @T04
   Escenario: Referencias por ruta, ruta relativa o id
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -519,7 +519,7 @@ Característica: Importar un paquete de campaña
     Cuando consulto la ubicación "Faro Viejo"
     Entonces la ubicación superior es "Puerto Gris"
 
-  @api @FR-018 @T04 @pending
+  @api @FR-018 @T04
   Escenario: Un enlace a otro fichero es una mención
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -569,7 +569,7 @@ Característica: Importar un paquete de campaña
 
   # --- Avisos (FR-019) ---
 
-  @api @FR-019 @T04 @pending
+  @api @FR-019 @T04
   Escenario: Referencia a algo ausente: aviso
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -590,7 +590,7 @@ Característica: Importar un paquete de campaña
     Y consulto las organizaciones del PNJ "Varo el Joven"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-019 @T04 @pending
+  @api @FR-019 @T04
   Esquema del escenario: Un retrato, una clase o una ubicación ausentes se dejan fuera con aviso
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -617,7 +617,7 @@ Característica: Importar un paquete de campaña
       | clases: [clases/Nada.md]       | clases/Nada.md        |
       | frecuenta: [ubicaciones/Nada.md] | ubicaciones/Nada.md |
 
-  @api @FR-019 @T04 @pending
+  @api @FR-019 @T04
   Escenario: Una mención a algo ausente queda como texto con su nombre
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -630,7 +630,7 @@ Característica: Importar un paquete de campaña
     Y consulto el PNJ "Elira"
     Entonces el campo "description" de la respuesta es el texto con menciones "Vive cerca de Faro Perdido y en @[Puerto Gris]."
 
-  @api @FR-019 @T04 @pending
+  @api @FR-019 @T04
   Escenario: Dos imágenes iguales: aviso, se importa una
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -668,7 +668,7 @@ Característica: Importar un paquete de campaña
     Cuando consulto el PNJ "Elira"
     Entonces el campo "portraitImageId" de la respuesta es la imagen "a"
 
-  @api @FR-019 @T04 @pending
+  @api @FR-019 @T04
   Escenario: Clave desconocida: aviso
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -682,7 +682,7 @@ Característica: Importar un paquete de campaña
     Y consulto el PNJ "Elira"
     Entonces el campo "name" de la respuesta es "Elira"
 
-  @api @FR-019 @T04 @pending
+  @api @FR-019 @T04
   Escenario: Fichero fuera de sitio: aviso
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -697,7 +697,7 @@ Característica: Importar un paquete de campaña
       | pnjs/lista.txt |
       | LEEME.md       |
 
-  @api @FR-019 @T04 @pending
+  @api @FR-019 @T04
   Escenario: Alcance parcial se importa
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -709,7 +709,7 @@ Característica: Importar un paquete de campaña
     Y entre los warnings hay uno de "Campaña.md" en la línea de "alcance: parcial" que dice "parcial"
     Y el campo "campaign.name" de la respuesta es "La Costa Rota (importada)"
 
-  @api @FR-019 @T04 @pending
+  @api @FR-019 @T04
   Escenario: La sección Vínculos y la línea del retrato se ignoran sin aviso
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -725,7 +725,7 @@ Característica: Importar un paquete de campaña
 
   # --- Conocimiento común (FR-010, FR-020) ---
 
-  @api @FR-010 @T04 @pending
+  @api @FR-010 @T04
   Escenario: La copia de un origen borrado se conserva
     Dado que la campaña tiene el mundo de ejemplo
     Cuando elimino el elemento de tipo "organización" "Gremio de Mercaderes"
@@ -745,7 +745,7 @@ Característica: Importar un paquete de campaña
     Y la copia del elemento de tipo "organización" "Gremio de Mercaderes" tiene el texto con menciones "Comercian con sal y especias."
     Y la copia del elemento de tipo "organización" "Gremio de Mercaderes" conserva el nombre "Gremio de Mercaderes" y su fuente ya no existe
 
-  @api @FR-020 @T04 @pending
+  @api @FR-020 @T04
   Escenario: Desactualizado se recalcula al importar
     Dado que la campaña tiene el mundo de ejemplo
     Y que el conocimiento común del elemento de tipo "organización" "Gremio de Mercaderes" es "Ahora también venden armas."
@@ -763,7 +763,7 @@ Característica: Importar un paquete de campaña
 
   # --- Ida y vuelta (FR-022) ---
 
-  @api @FR-022 @T04 @pending
+  @api @FR-022 @T04
   Escenario: Importar y reexportar da lo mismo
     Dado que la campaña tiene el mundo de ejemplo
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y estos datos:

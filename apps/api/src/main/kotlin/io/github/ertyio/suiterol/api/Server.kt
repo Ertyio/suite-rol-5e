@@ -17,6 +17,7 @@ import io.github.ertyio.suiterol.rest.locationRoutes
 import io.github.ertyio.suiterol.rest.npcRoutes
 import io.github.ertyio.suiterol.rest.organizationRoutes
 import io.github.ertyio.suiterol.rest.playerCharacterRoutes
+import io.github.ertyio.suiterol.rest.portabilityRoutes
 import io.github.ertyio.suiterol.rest.relationRoutes
 import io.github.ertyio.suiterol.rest.searchRoutes
 import io.github.ertyio.suiterol.rest.systemRoutes
@@ -60,6 +61,7 @@ fun Application.apiModule(
             searchRoutes(it)
             deletionRoutes(it)
             imageRoutes(it)
+            portabilityRoutes(it)
         }
         web?.let { staticWebRoutes(it) }
     }

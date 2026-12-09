@@ -67,21 +67,22 @@ class ImportCampaignPackage(
         received: ReceivedPackage,
     ) {
         val now = clock.now()
-        for (image in plan.images) {
-            context.images.import(
-                image.id,
-                image.name,
-                image.uploadedAt ?: now,
-                received.bytes(image.path, IMAGE_LIMIT),
-            )
-        }
+        // One transaction for everything written: a commit per image or per text costs 10 ms or more (NFR-004).
         context.transactions.inTransaction {
+            for (image in plan.images) {
+                context.images.import(
+                    image.id,
+                    image.name,
+                    image.uploadedAt ?: now,
+                    received.bytes(image.path, IMAGE_LIMIT),
+                )
+            }
             for (contributor in context.contributors) {
                 val parts = partsFor(contributor, plan.parts)
                 if (parts.isNotEmpty()) contributor.import(parts, now)
             }
+            for (text in plan.mentionTexts) context.mentions.sync(text.ref, text.field, text.markdown)
         }
-        for (text in plan.mentionTexts) context.mentions.sync(text.ref, text.field, text.markdown)
         context.index.rebuild()
     }
 }

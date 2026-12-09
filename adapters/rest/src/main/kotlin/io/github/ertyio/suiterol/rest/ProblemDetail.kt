@@ -94,6 +94,7 @@ fun Application.installProblemDetails() {
         knowledgeProblems()
         freeRelationProblems()
         imageProblems()
+        portabilityProblems()
         exception<Throwable> { call, cause ->
             call.application.environment.log
                 .error("Unhandled exception", cause)
@@ -117,6 +118,7 @@ object ProblemSlug {
     const val NO_INVERSE_LABEL = "no-inverse-label"
     const val UNSUPPORTED_MEDIA_TYPE = "unsupported-media-type"
     const val PAYLOAD_TOO_LARGE = "payload-too-large"
+    const val PACKAGE_REJECTED = "package-rejected"
 }
 
 private suspend fun ApplicationCall.respondValidationFailed(errors: JsonElement) =

@@ -3,6 +3,7 @@ package io.github.ertyio.suiterol.core.campaign.application
 
 import io.github.ertyio.suiterol.core.campaign.domain.Campaign
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.core.campaign.domain.ImportedCampaignName
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.campaign.domain.TextRules
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
@@ -141,4 +142,61 @@ class DeleteCampaign(
         storage.delete(id)
         catalog.remove(id)
     }
+}
+
+/**
+ * Spec 013 FR-014, FR-015: creates the folder and the database of a campaign made by an import, validated like
+ * [CreateCampaign], without adding it to the list; the name is the given one or `<name> (importada)`... when taken.
+ */
+class PrepareImportedCampaign(
+    private val catalog: CampaignCatalog,
+    private val storage: CampaignStorage,
+    private val clock: Clock,
+) {
+    /** Throws `InvalidFields` when the name or description break the limits of a campaign. */
+    operator fun invoke(
+        name: String,
+        description: String?,
+    ): Campaign {
+        val (cleanName, cleanDescription) =
+            TextRules.validate {
+                required("name", name, TextRules.NAME_MAX) to
+                    optional("description", description, TextRules.CAMPAIGN_DESCRIPTION_MAX)
+            }
+        val now = clock.now()
+        val campaign =
+            Campaign(
+                CampaignId.generate(),
+                ImportedCampaignName.of(cleanName) { catalog.findByNameKey(it) != null },
+                cleanDescription,
+                now,
+                now,
+            )
+        storage.create(campaign.id)
+        return campaign
+    }
+}
+
+/**
+ * Adds a prepared campaign to the list. When another campaign took its name meanwhile the name is chosen again; the
+ * campaign that was added is returned.
+ */
+class PublishImportedCampaign(
+    private val catalog: CampaignCatalog,
+) {
+    operator fun invoke(campaign: Campaign): Campaign {
+        val published =
+            campaign.copy(
+                name = ImportedCampaignName.of(campaign.name) { catalog.findByNameKey(it) != null },
+            )
+        catalog.add(published)
+        return published
+    }
+}
+
+/** Deletes the folder of a prepared campaign that was never published (a failed import). */
+class DiscardImportedCampaign(
+    private val storage: CampaignStorage,
+) {
+    operator fun invoke(id: CampaignId) = storage.delete(id)
 }
