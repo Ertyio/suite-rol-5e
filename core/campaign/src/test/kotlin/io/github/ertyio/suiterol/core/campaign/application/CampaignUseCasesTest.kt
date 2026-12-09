@@ -173,4 +173,46 @@ class CampaignUseCasesTest {
     fun `deleting an unknown campaign is not found`() {
         assertFailsWith<CampaignNotFound> { delete(CampaignId.generate(), "x") }
     }
+
+    private val prepare = PrepareImportedCampaign(catalog, storage, clock)
+    private val publish = PublishImportedCampaign(catalog)
+    private val discard = DiscardImportedCampaign(storage)
+
+    @Test
+    fun `a prepared campaign has a folder but is not in the list until it is published`() {
+        val prepared = prepare(" La Costa ", " Piratas ")
+        assertEquals("La Costa", prepared.name)
+        assertEquals("Piratas", prepared.description)
+        assertTrue(prepared.id in storage.folders)
+        assertTrue(catalog.rows.isEmpty())
+        assertEquals(prepared, publish(prepared))
+        assertEquals(prepared, catalog.find(prepared.id))
+    }
+
+    @Test
+    fun `a prepared campaign takes a free name`() {
+        create("La Costa", null)
+        assertEquals("La Costa (importada)", prepare("La Costa", null).name)
+    }
+
+    @Test
+    fun `an invalid name or description prepares nothing`() {
+        val failure = assertFailsWith<InvalidFields> { prepare("  ", "d".repeat(501)) }
+        assertEquals(listOf("name", "description"), failure.errors.map { it.field })
+        assertTrue(storage.folders.isEmpty())
+    }
+
+    @Test
+    fun `publishing picks the name again when it was taken meanwhile`() {
+        val prepared = prepare("La Costa", null)
+        create("La Costa", null)
+        assertEquals("La Costa (importada)", publish(prepared).name)
+    }
+
+    @Test
+    fun `discarding deletes the folder`() {
+        val prepared = prepare("La Costa", null)
+        discard(prepared.id)
+        assertTrue(storage.folders.isEmpty() && catalog.rows.isEmpty())
+    }
 }

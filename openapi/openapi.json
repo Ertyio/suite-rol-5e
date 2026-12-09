@@ -5790,6 +5790,163 @@
           }
         }
       }
+    },
+    "/api/campaigns/{campaignId}/export": {
+      "get": {
+        "tags": [
+          "Portability"
+        ],
+        "summary": "Export the whole campaign as a `.zip` package of Markdown files, images and the format documents.\nThe answer is an attachment named after the campaign, built while the campaign is held and streamed after.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The package, as a download named after the campaign.",
+            "headers": {
+              "Content-Disposition": {
+                "content": {
+                  "text/plain": {}
+                }
+              }
+            },
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "headers": {
+              "Content-Disposition": {
+                "content": {
+                  "text/plain": {}
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/import/check": {
+      "post": {
+        "tags": [
+          "Portability"
+        ],
+        "summary": "",
+        "requestBody": {
+          "description": "One part `file` with the `.zip` package; any other part is ignored.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PackageUploadForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The result; `importable` is false when there are errors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: the body has no part `file`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`payload-too-large`: the package is larger than 1 GiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/import": {
+      "post": {
+        "tags": [
+          "Portability"
+        ],
+        "summary": "",
+        "requestBody": {
+          "description": "One part `file` with the `.zip` package; any other part is ignored.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PackageUploadForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The new campaign and the warnings of the package.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedCampaignDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`package-rejected`: the package has errors (`errors`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageRejectedProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`payload-too-large`: the package is larger than 1 GiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7948,6 +8105,119 @@
         "properties": {
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "PackageUploadForm": {
+        "type": "object",
+        "title": "PackageUploadForm",
+        "required": [
+          "file"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        }
+      },
+      "PackageIssueDto": {
+        "type": "object",
+        "title": "PackageIssueDto",
+        "required": [
+          "file",
+          "message"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "PackageReportDto": {
+        "type": "object",
+        "title": "PackageReportDto",
+        "required": [
+          "importable",
+          "errors",
+          "warnings"
+        ],
+        "properties": {
+          "importable": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackageIssueDto"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackageIssueDto"
+            }
+          }
+        }
+      },
+      "ImportedCampaignDto": {
+        "type": "object",
+        "title": "ImportedCampaignDto",
+        "required": [
+          "campaign",
+          "warnings"
+        ],
+        "properties": {
+          "campaign": {
+            "$ref": "#/components/schemas/CampaignDto"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackageIssueDto"
+            }
+          }
+        }
+      },
+      "PackageRejectedProblem": {
+        "type": "object",
+        "title": "PackageRejectedProblem",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "errors"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackageIssueDto"
+            }
           }
         }
       }

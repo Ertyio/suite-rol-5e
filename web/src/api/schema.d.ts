@@ -5198,6 +5198,178 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export the whole campaign as a `.zip` package of Markdown files, images and the format documents.
+         *     The answer is an attachment named after the campaign, built while the campaign is held and streamed after.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The package, as a download named after the campaign. */
+                200: {
+                    headers: {
+                        "Content-Disposition"?: {
+                            "text/plain": unknown;
+                        };
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/zip": string;
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        "Content-Disposition"?: {
+                            "text/plain": unknown;
+                        };
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/import/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description One part `file` with the `.zip` package; any other part is ignored. */
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["PackageUploadForm"];
+                };
+            };
+            responses: {
+                /** @description The result; `importable` is false when there are errors. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PackageReportDto"];
+                    };
+                };
+                /** @description `validation-failed`: the body has no part `file`. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `payload-too-large`: the package is larger than 1 GiB. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description One part `file` with the `.zip` package; any other part is ignored. */
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["PackageUploadForm"];
+                };
+            };
+            responses: {
+                /** @description The new campaign and the warnings of the package. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportedCampaignDto"];
+                    };
+                };
+                /** @description `package-rejected`: the package has errors (`errors`). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["PackageRejectedProblem"];
+                    };
+                };
+                /** @description `payload-too-large`: the package is larger than 1 GiB. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5751,6 +5923,36 @@ export interface components {
         /** RenameImageRequest */
         RenameImageRequest: {
             name?: string;
+        };
+        /** PackageUploadForm */
+        PackageUploadForm: {
+            /** Format: binary */
+            file: string;
+        };
+        /** PackageIssueDto */
+        PackageIssueDto: {
+            file: string;
+            line?: number | null;
+            message: string;
+        };
+        /** PackageReportDto */
+        PackageReportDto: {
+            importable: boolean;
+            errors: components["schemas"]["PackageIssueDto"][];
+            warnings: components["schemas"]["PackageIssueDto"][];
+        };
+        /** ImportedCampaignDto */
+        ImportedCampaignDto: {
+            campaign: components["schemas"]["CampaignDto"];
+            warnings: components["schemas"]["PackageIssueDto"][];
+        };
+        /** PackageRejectedProblem */
+        PackageRejectedProblem: {
+            type: string;
+            title: string;
+            status: number;
+            detail?: string | null;
+            errors: components["schemas"]["PackageIssueDto"][];
         };
     };
     responses: never;

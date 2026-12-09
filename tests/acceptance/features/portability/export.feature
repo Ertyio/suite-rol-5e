@@ -30,7 +30,7 @@ Característica: Exportar una campaña a Markdown
 
   # --- Qué se exporta (FR-001, FR-002) ---
 
-  @api @FR-001 @FR-002 @T04 @pending
+  @api @FR-001 @FR-002 @T04
   Escenario: La exportación trae toda la campaña
     Dado que la campaña tiene el mundo de ejemplo
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
@@ -55,7 +55,7 @@ Característica: Exportar una campaña a Markdown
       | imagenes/elira.png                        |
       | imagenes/boceto.png                       |
 
-  @api @FR-001 @FR-004 @T04 @pending
+  @api @FR-001 @FR-004 @T04
   Esquema del escenario: La descarga se llama como la campaña, con un nombre de fichero válido
     Cuando creo la campaña "<campaña>"
     Y exporto la campaña "<campaña>"
@@ -68,20 +68,20 @@ Característica: Exportar una campaña a Markdown
       | Costa/Rota: acto 1  | Costa-Rota- acto 1.zip |
       | Sal*y\|Mar<Gris>    | Sal-y-Mar-Gris-.zip   |
 
-  @api @FR-001 @T04 @pending
+  @api @FR-001 @T04
   Escenario: Exportar una campaña desconocida
     Cuando hago una petición "GET" a "/api/campaigns/{campaignId}/export" con una campaña desconocida
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-001 @FR-012 @T04 @pending
+  @api @FR-001 @FR-012 @T04
   Escenario: Las imágenes se exportan con sus bytes originales, usadas o no
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
     Entonces el fichero "imagenes/elira.png" del paquete tiene los mismos bytes que el fichero subido "elira.png"
     Y el fichero "imagenes/boceto.png" del paquete tiene los mismos bytes que el fichero subido "boceto.png"
 
-  @api @FR-002 @T04 @pending
+  @api @FR-002 @T04
   Escenario: Una carpeta sin nada no se incluye
     Dado que existe el PNJ "Elira"
     Cuando exporto la campaña "La Costa Rota"
@@ -99,7 +99,7 @@ Característica: Exportar una campaña a Markdown
 
   # --- Campaña.md (FR-003) ---
 
-  @api @FR-003 @T04 @pending
+  @api @FR-003 @T04
   Escenario: Campaña.md lleva formato, alcance, imágenes e índice
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -131,7 +131,7 @@ Característica: Exportar una campaña a Markdown
 
   # --- Nombres de fichero (FR-004) ---
 
-  @api @FR-004 @T04 @pending
+  @api @FR-004 @T04
   Esquema del escenario: Cada fichero lleva el nombre de su entidad
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -147,7 +147,7 @@ Característica: Exportar una campaña a Markdown
       | clases/Herrero.md                      |
       | imagenes/elira.png                     |
 
-  @api @FR-004 @T04 @pending
+  @api @FR-004 @T04
   Escenario: Dos homónimos llevan su distintivo
     Dado que existe el PNJ "Elira" con el distintivo "la herrera"
     Y que existe el PNJ "Elira" con el distintivo "la bruja"
@@ -159,7 +159,7 @@ Característica: Exportar una campaña a Markdown
     Y el paquete tiene el fichero "pjs/Elira.md"
     Y la cabecera de "pnjs/Elira (la herrera).md" incluye la línea "distintivo: la herrera"
 
-  @api @FR-004 @T04 @pending
+  @api @FR-004 @T04
   Escenario: Un nombre que sigue repetido recibe un número, por orden de id
     Dado que existe el PNJ "Ana/Bo"
     Y pasa un instante
@@ -170,7 +170,7 @@ Característica: Exportar una campaña a Markdown
     Y la cabecera de "pnjs/Ana-Bo.md" incluye la línea "nombre: Ana/Bo"
     Y la cabecera de "pnjs/Ana-Bo (2).md" incluye la línea "nombre: Ana:Bo"
 
-  @api @FR-004 @T04 @pending
+  @api @FR-004 @T04
   Esquema del escenario: Los caracteres no válidos se sustituyen por un guion
     Dado que existe la ubicación "<nombre>"
     Cuando exporto la campaña "La Costa Rota"
@@ -186,13 +186,13 @@ Característica: Exportar una campaña a Markdown
       | .Isla Perdida.     | Isla Perdida.md       |
       | ...                | sin nombre.md         |
 
-  @api @FR-004 @T04 @pending
+  @api @FR-004 @T04
   Escenario: Un nombre largo se corta a 100 caracteres
     Cuando intento crear un elemento de tipo "PNJ" con un nombre de 120 caracteres
     Y exporto la campaña "La Costa Rota"
     Entonces el paquete tiene en la carpeta "pnjs" un fichero de 100 veces la letra "n" y la extensión .md
 
-  @api @FR-004 @T04 @pending
+  @api @FR-004 @T04
   Escenario: El nombre de una imagen sigue las mismas reglas
     Dado que la campaña tiene el mundo de ejemplo
     Cuando renombro la imagen "boceto" como "mapa/norte"
@@ -200,7 +200,7 @@ Característica: Exportar una campaña a Markdown
     Entonces el paquete tiene el fichero "imagenes/mapa-norte.png"
     Y el paquete no tiene el fichero "imagenes/boceto.png"
 
-  @api @FR-004 @T04 @pending
+  @api @FR-004 @T04
   Esquema del escenario: Una información sin título se llama como sus primeras palabras
     Dado que existe la información "<texto>"
     Cuando exporto la campaña "La Costa Rota"
@@ -213,7 +213,7 @@ Característica: Exportar una campaña a Markdown
 
   # --- Cabecera, secciones y secretos (FR-005, FR-006, FR-008) ---
 
-  @api @FR-005 @FR-006 @T04 @pending
+  @api @FR-005 @FR-006 @T04
   Esquema del escenario: Cabecera con claves en español
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -246,7 +246,7 @@ Característica: Exportar una campaña a Markdown
       | clases/Herrero.md                        | tipo: clase                                              |
       | clases/Herrero.md                        | nombre: Herrero                                          |
 
-  @api @FR-005 @T04 @pending
+  @api @FR-005 @T04
   Escenario: Cada fichero lleva su id y sus fechas
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -259,7 +259,7 @@ Característica: Exportar una campaña a Markdown
     Y la clave "creado" de la cabecera de "pnjs/Elira.md" es una fecha ISO 8601 en UTC
     Y la clave "modificado" de la cabecera de "pnjs/Elira.md" es una fecha ISO 8601 en UTC
 
-  @api @FR-005 @T04 @pending
+  @api @FR-005 @T04
   Esquema del escenario: Los valores enumerados son las etiquetas de la interfaz en minúsculas
     Dado que existe el PNJ "Elira"
     Y que el PNJ "Elira" tiene la relación con la party "<relación>"
@@ -276,7 +276,7 @@ Característica: Exportar una campaña a Markdown
       | Ex-acompañante | ex-acompañante | Muerto        | muerto        |
       | Enemigo        | enemigo        | Vivo          | vivo          |
 
-  @api @FR-005 @FR-007 @T04 @pending
+  @api @FR-005 @FR-007 @T04
   Esquema del escenario: La actitud se escribe con la etiqueta de la interfaz en minúsculas
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -291,7 +291,7 @@ Característica: Exportar una campaña a Markdown
       | Desconfía | desconfía |
       | Hostil    | hostil    |
 
-  @api @FR-005 @T04 @pending
+  @api @FR-005 @T04
   Escenario: Un campo sin valor se deja fuera
     Dado que existe el PNJ "Varo"
     Cuando exporto la campaña "La Costa Rota"
@@ -303,7 +303,7 @@ Característica: Exportar una campaña a Markdown
     Y la cabecera de "pnjs/Varo.md" no tiene la clave "retrato"
     Y la cabecera de "pnjs/Varo.md" no tiene la clave "frecuenta"
 
-  @api @FR-006 @T04 @pending
+  @api @FR-006 @T04
   Escenario: Los textos van en secciones, en el orden de la ficha
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -327,13 +327,13 @@ Característica: Exportar una campaña a Markdown
       | Vínculos (generado: se ignora al importar)     |
     Y el texto de "informacion/Hay una sirena en la cala.md" antes de las secciones es "Hay una sirena en la cala."
 
-  @api @FR-006 @T04 @pending
+  @api @FR-006 @T04
   Escenario: Con retrato, el cuerpo empieza por la imagen
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
     Entonces el texto de "pnjs/Elira.md" antes de las secciones es "![Retrato](../imagenes/elira.png)"
 
-  @api @FR-006 @T04 @pending
+  @api @FR-006 @T04
   Escenario: Una línea igual a un encabezado se escapa
     Dado que la campaña tiene el mundo de ejemplo
     Y que la descripción del PNJ "Varo" es:
@@ -350,7 +350,7 @@ Característica: Exportar una campaña a Markdown
       | Descripción                                    |
       | Vínculos (generado: se ignora al importar)     |
 
-  @api @FR-008 @T04 @pending
+  @api @FR-008 @T04
   Escenario: El secreto va en su propia sección, después de los otros textos
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -367,7 +367,7 @@ Característica: Exportar una campaña a Markdown
 
   # --- Vínculos y menciones (FR-007, FR-009) ---
 
-  @api @FR-007 @T04 @pending
+  @api @FR-007 @T04
   Escenario: Cada vínculo se escribe una vez, en la cabecera de su origen
     Dado que la campaña tiene el mundo de ejemplo
     Y que la pertenencia a "Gremio de Mercaderes" está destacada en el PJ "Kael"
@@ -390,7 +390,7 @@ Característica: Exportar una campaña a Markdown
     Y la cabecera de "pnjs/Varo.md" incluye la línea "destacada_por: [pjs/Kael.md]"
     Y la cabecera de "pjs/Kael.md" no cita "pnjs/Varo.md"
 
-  @api @FR-007 @T04 @pending
+  @api @FR-007 @T04
   Escenario: Una relación libre se escribe una vez, con todos sus datos, en la entidad de origen
     Dado que la campaña tiene el mundo de ejemplo
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y estos datos:
@@ -420,7 +420,7 @@ Característica: Exportar una campaña a Markdown
     Y la cabecera de "pjs/Kael.md" no incluye la línea "borrador: false"
     Y la cabecera de "pjs/Kael.md" no incluye la línea "destacada: false"
 
-  @api @FR-007 @T04 @pending
+  @api @FR-007 @T04
   Esquema del escenario: La sección Vínculos lista cada vínculo en los dos sentidos
     Dado que la campaña tiene el mundo de ejemplo
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y la etiqueta inversa "hermano de"
@@ -454,7 +454,7 @@ Característica: Exportar una campaña a Markdown
       | informacion/El faro apagado.md         | sobre             | pnjs/Elira.md                          |
       | informacion/El faro apagado.md         | menciona          | pnjs/Elira.md                          |
 
-  @api @FR-009 @T04 @pending
+  @api @FR-009 @T04
   Escenario: Las menciones son enlaces relativos con el nombre actual de la entidad
     Dado que la campaña tiene el mundo de ejemplo
     Y que el conocimiento común del elemento de tipo "organización" "Gremio de Mercaderes" es "Los dirige @[Elira]."
@@ -468,7 +468,7 @@ Característica: Exportar una campaña a Markdown
 
   # --- Conocimiento común (FR-010, FR-020) ---
 
-  @api @FR-010 @T04 @pending
+  @api @FR-010 @T04
   Escenario: Bloques y copias de conocimiento común
     Dado que la campaña tiene el mundo de ejemplo
     Y que el conocimiento común del elemento de tipo "ubicación" "Puerto Gris" es "Todos conocen el faro."
@@ -486,7 +486,7 @@ Característica: Exportar una campaña a Markdown
     Y las secciones de "pjs/Lys.md" son, en este orden:
       | Vínculos (generado: se ignora al importar) |
 
-  @api @FR-010 @T04 @pending
+  @api @FR-010 @T04
   Escenario: Si la copia está desactualizada, no se escribe
     Dado que la campaña tiene el mundo de ejemplo
     Y que el conocimiento común del elemento de tipo "organización" "Gremio de Mercaderes" es "Ahora también venden armas."
@@ -498,7 +498,7 @@ Característica: Exportar una campaña a Markdown
 
   # --- Determinismo y documentos del formato (FR-011, FR-012) ---
 
-  @api @FR-011 @T04 @pending
+  @api @FR-011 @T04
   Escenario: Exportar dos veces da lo mismo
     Dado que la campaña tiene el mundo de ejemplo
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
@@ -507,7 +507,7 @@ Característica: Exportar una campaña a Markdown
     Y exporto la campaña "La Costa Rota"
     Entonces los dos últimos paquetes exportados tienen los mismos ficheros, en el mismo orden, y los mismos contenidos
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Escenario: El paquete lleva FORMATO.md y esquema.json
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -516,7 +516,7 @@ Característica: Exportar una campaña a Markdown
     Y el fichero "esquema.json" es un JSON con la clave "$schema"
     Y el fichero "esquema.json" es un JSON con la clave "$defs"
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Esquema del escenario: FORMATO.md describe la estructura del paquete
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -544,7 +544,7 @@ Característica: Exportar una campaña a Markdown
       | destacada_por                                 |
       | nombre_origen                                 |
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Esquema del escenario: esquema.json describe las claves de la cabecera
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -566,7 +566,7 @@ Característica: Exportar una campaña a Markdown
       | borrador                      |
       | rumor                         |
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Esquema del escenario: FORMATO.md trae un ejemplo de cada tipo
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -581,7 +581,7 @@ Característica: Exportar una campaña a Markdown
       | informacion  |
       | clase        |
 
-  @api @FR-012 @T04 @pending
+  @api @FR-012 @T04
   Escenario: Los documentos del formato son los mismos en todas las exportaciones
     Dado que la campaña tiene el mundo de ejemplo
     Y que existe la campaña "Otra campaña"

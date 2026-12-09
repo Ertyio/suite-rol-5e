@@ -325,13 +325,13 @@ class FormatDocuments(
             - Con retrato, el cuerpo empieza por `![Retrato](ruta)` para que los editores lo muestren; la importación lo
               ignora (el retrato es la clave `retrato`).
             - Una mención de otra entidad es un enlace Markdown relativo (`[Elira](../pnjs/Elira.md)`). Al importar, un
-              enlace a un fichero de entidad del paquete, o a `entity:<uuid>` de una entidad del paquete, vuelve a ser una
-              mención; cualquier otro enlace se queda como está. Una mención a algo ausente queda como texto, con un aviso.
+              enlace a un fichero de entidad del paquete, o a un enlace que lleve el id de una entidad del paquete en lugar
+              de su ruta, vuelve a ser una mención; cualquier otro enlace se queda como está. Una mención a algo ausente queda como texto, con un aviso.
             - El conocimiento común de una ubicación, una organización o una clase es la sección `## Conocimiento común`.
               Un PJ con copias tiene la lista `sabe` en la cabecera (origen, nombre del origen cuando se copió, fecha de
               copia) y la sección `## Lo que sabe` con una subsección `### [Nombre](ruta)` por copia. Si el origen ya no
-              existe, la entrada lleva `origen_id` en vez de `origen` y la subsección solo el nombre. Si una copia está
-              desactualizada no se escribe: se calcula al importar.
+              existe, la entrada lleva `origen_id` en vez de `origen` y la subsección solo el nombre. Si una copia ya no
+              coincide con su origen no se escribe: se calcula al importar.
             - Cada fichero termina con `## Vínculos (generado: se ignora al importar)`, que lista como enlaces cada vínculo
               y relación de la entidad, en los dos sentidos, y los ficheros que la mencionan. Se ignora al importar.
 

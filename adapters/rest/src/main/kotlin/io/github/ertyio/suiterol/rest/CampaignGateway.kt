@@ -82,6 +82,9 @@ interface CampaignGateway {
     /** Use cases over the list of campaigns (`index.db`). */
     val campaigns: CampaignUseCases
 
+    /** The export and import of a whole campaign (spec 013); they open the campaign databases themselves. */
+    val portability: PortabilityUseCases
+
     /**
      * Runs [block] with the services bound to the database of campaign [campaignId], holding the single
      * campaign lock. Throws `CampaignNotFound` when the campaign does not exist.

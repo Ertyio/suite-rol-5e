@@ -1,0 +1,1255 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Cabecera de los ficheros de un paquete de campaña (formato 1)",
+    "description": "Cada fichero .md empieza por una cabecera YAML; este esquema describe sus claves. Una clave desconocida no es un error: se ignora con un aviso.",
+    "oneOf": [
+        {
+            "$ref": "#/$defs/campana"
+        },
+        {
+            "$ref": "#/$defs/pj"
+        },
+        {
+            "$ref": "#/$defs/pnj"
+        },
+        {
+            "$ref": "#/$defs/ubicacion"
+        },
+        {
+            "$ref": "#/$defs/organizacion"
+        },
+        {
+            "$ref": "#/$defs/informacion"
+        },
+        {
+            "$ref": "#/$defs/clase"
+        }
+    ],
+    "$defs": {
+        "campana": {
+            "title": "Cabecera de Campaña.md",
+            "type": "object",
+            "properties": {
+                "formato": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Versión del formato; esta aplicación escribe y lee la 1."
+                },
+                "alcance": {
+                    "type": "string",
+                    "enum": [
+                        "completa",
+                        "parcial"
+                    ],
+                    "description": "«completa» (toda la campaña) o «parcial»; se importa igual, con un aviso si es parcial."
+                },
+                "nombre": {
+                    "type": "string",
+                    "description": "Nombre de la campaña."
+                },
+                "imagenes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "description": "Id de la imagen (UUID); si falta, se crea uno nuevo."
+                            },
+                            "nombre": {
+                                "type": "string",
+                                "description": "Nombre de la imagen."
+                            },
+                            "fichero": {
+                                "type": "string",
+                                "description": "Ruta del fichero de la imagen desde la raíz del paquete."
+                            },
+                            "subida": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se subió (ISO 8601, UTC)."
+                            }
+                        },
+                        "required": [
+                            "nombre",
+                            "fichero"
+                        ]
+                    },
+                    "description": "Las imágenes de la campaña, usadas o no."
+                }
+            },
+            "required": [
+                "formato",
+                "nombre"
+            ]
+        },
+        "pj": {
+            "title": "Cabecera de un fichero de tipo pj",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Id de la entidad (UUID); si falta, la importación crea uno nuevo."
+                },
+                "tipo": {
+                    "const": "pj",
+                    "description": "Tipo de la entidad; debe coincidir con la carpeta."
+                },
+                "nombre": {
+                    "type": "string",
+                    "description": "Nombre del PJ."
+                },
+                "distintivo": {
+                    "type": "string",
+                    "description": "Distintivo que separa a PJs con el mismo nombre."
+                },
+                "jugador": {
+                    "type": "string",
+                    "description": "Nombre de la persona que lo juega."
+                },
+                "activo": {
+                    "type": "boolean",
+                    "description": "Si el PJ está activo; si falta, está activo."
+                },
+                "roles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Roles libres del PJ."
+                },
+                "retrato": {
+                    "type": "string",
+                    "description": "Imagen del retrato, de la carpeta imagenes/."
+                },
+                "conoce": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    },
+                                    "destacada_por": {
+                                        "type": "array",
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {},
+                                                    "required": []
+                                                }
+                                            ]
+                                        },
+                                        "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Ubicaciones que el PJ conoce. Una ruta o una entrada con «destino» y «destacada_por»."
+                },
+                "miembro_de": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    },
+                                    "destacada_por": {
+                                        "type": "array",
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {},
+                                                    "required": []
+                                                }
+                                            ]
+                                        },
+                                        "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Organizaciones de las que es miembro. Una ruta o una entrada con «destino» y «destacada_por»."
+                },
+                "clases": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    },
+                                    "destacada_por": {
+                                        "type": "array",
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {},
+                                                    "required": []
+                                                }
+                                            ]
+                                        },
+                                        "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Clases u oficios del personaje. Una ruta o una entrada con «destino» y «destacada_por»."
+                },
+                "relaciones": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "destino": {
+                                "type": "string",
+                                "description": "Fichero de destino."
+                            },
+                            "etiqueta": {
+                                "type": "string",
+                                "description": "Etiqueta de la relación (hasta 80 caracteres)."
+                            },
+                            "etiqueta_inversa": {
+                                "type": "string",
+                                "description": "Etiqueta leída desde el destino."
+                            },
+                            "categorias": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "description": "Categorías (hasta 40 caracteres cada una)."
+                            },
+                            "vigencia": {
+                                "type": "string",
+                                "enum": [
+                                    "vigente",
+                                    "pasada",
+                                    "futura"
+                                ],
+                                "description": "Cuándo vale la relación; sin valor es «sin indicar»."
+                            },
+                            "borrador": {
+                                "type": "boolean",
+                                "description": "Si la relación todavía no es canon."
+                            },
+                            "destacada": {
+                                "type": "boolean",
+                                "description": "Si el DM la destaca."
+                            },
+                            "descripcion": {
+                                "type": "string",
+                                "description": "Descripción de la relación."
+                            },
+                            "destacada_por": {
+                                "type": "array",
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {},
+                                            "required": []
+                                        }
+                                    ]
+                                },
+                                "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                            },
+                            "creado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                            },
+                            "modificado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación."
+                            }
+                        },
+                        "required": [
+                            "destino",
+                            "etiqueta"
+                        ]
+                    },
+                    "description": "Relaciones libres con otras entidades, escritas en el fichero de su origen."
+                },
+                "sabe": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "origen": {
+                                "type": "string",
+                                "description": "Fichero de la ubicación, organización o clase de la que se copió."
+                            },
+                            "origen_id": {
+                                "type": "string",
+                                "description": "Id del origen cuando ya no existe en la campaña (sin «origen»)."
+                            },
+                            "nombre_origen": {
+                                "type": "string",
+                                "description": "Nombre del origen cuando se hizo la copia."
+                            },
+                            "copiado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se hizo la copia (ISO 8601, UTC)."
+                            }
+                        },
+                        "required": [
+                            "nombre_origen",
+                            "copiado"
+                        ]
+                    },
+                    "description": "Copias que tiene el PJ; el texto está en la sección «Lo que sabe»."
+                },
+                "creado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                },
+                "modificado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación."
+                }
+            },
+            "required": [
+                "tipo",
+                "nombre"
+            ]
+        },
+        "pnj": {
+            "title": "Cabecera de un fichero de tipo pnj",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Id de la entidad (UUID); si falta, la importación crea uno nuevo."
+                },
+                "tipo": {
+                    "const": "pnj",
+                    "description": "Tipo de la entidad; debe coincidir con la carpeta."
+                },
+                "nombre": {
+                    "type": "string",
+                    "description": "Nombre del PNJ."
+                },
+                "distintivo": {
+                    "type": "string",
+                    "description": "Distintivo que separa a PNJs con el mismo nombre."
+                },
+                "roles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Roles libres del PNJ."
+                },
+                "relacion_con_la_party": {
+                    "type": "string",
+                    "enum": [
+                        "desconocido",
+                        "aliado",
+                        "acompañante",
+                        "ex-acompañante",
+                        "enemigo"
+                    ],
+                    "description": "Relación del PNJ con la party; sin valor es «sin indicar»."
+                },
+                "estado_narrativo": {
+                    "type": "string",
+                    "enum": [
+                        "vivo",
+                        "herido",
+                        "desaparecido",
+                        "muerto"
+                    ],
+                    "description": "Estado narrativo del PNJ; sin valor es «sin indicar»."
+                },
+                "retrato": {
+                    "type": "string",
+                    "description": "Imagen del retrato, de la carpeta imagenes/."
+                },
+                "frecuenta": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    },
+                                    "destacada_por": {
+                                        "type": "array",
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {},
+                                                    "required": []
+                                                }
+                                            ]
+                                        },
+                                        "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Ubicaciones que el PNJ frecuenta. Una ruta o una entrada con «destino» y «destacada_por»."
+                },
+                "miembro_de": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    },
+                                    "destacada_por": {
+                                        "type": "array",
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {},
+                                                    "required": []
+                                                }
+                                            ]
+                                        },
+                                        "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Organizaciones de las que es miembro. Una ruta o una entrada con «destino» y «destacada_por»."
+                },
+                "clases": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    },
+                                    "destacada_por": {
+                                        "type": "array",
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {},
+                                                    "required": []
+                                                }
+                                            ]
+                                        },
+                                        "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Clases u oficios del personaje. Una ruta o una entrada con «destino» y «destacada_por»."
+                },
+                "actitudes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "pj": {
+                                "type": "string",
+                                "description": "PJ."
+                            },
+                            "actitud": {
+                                "type": "string",
+                                "enum": [
+                                    "confía",
+                                    "neutral",
+                                    "desconfía",
+                                    "hostil"
+                                ],
+                                "description": "Actitud del PNJ hacia el PJ."
+                            },
+                            "nota": {
+                                "type": "string",
+                                "description": "Nota sobre la actitud (hasta 500 caracteres)."
+                            },
+                            "destacada_por": {
+                                "type": "array",
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {},
+                                            "required": []
+                                        }
+                                    ]
+                                },
+                                "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                            }
+                        },
+                        "required": [
+                            "pj",
+                            "actitud"
+                        ]
+                    },
+                    "description": "Actitudes del PNJ hacia los PJs; sin entrada es «sin indicar»."
+                },
+                "relaciones": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "destino": {
+                                "type": "string",
+                                "description": "Fichero de destino."
+                            },
+                            "etiqueta": {
+                                "type": "string",
+                                "description": "Etiqueta de la relación (hasta 80 caracteres)."
+                            },
+                            "etiqueta_inversa": {
+                                "type": "string",
+                                "description": "Etiqueta leída desde el destino."
+                            },
+                            "categorias": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "description": "Categorías (hasta 40 caracteres cada una)."
+                            },
+                            "vigencia": {
+                                "type": "string",
+                                "enum": [
+                                    "vigente",
+                                    "pasada",
+                                    "futura"
+                                ],
+                                "description": "Cuándo vale la relación; sin valor es «sin indicar»."
+                            },
+                            "borrador": {
+                                "type": "boolean",
+                                "description": "Si la relación todavía no es canon."
+                            },
+                            "destacada": {
+                                "type": "boolean",
+                                "description": "Si el DM la destaca."
+                            },
+                            "descripcion": {
+                                "type": "string",
+                                "description": "Descripción de la relación."
+                            },
+                            "destacada_por": {
+                                "type": "array",
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {},
+                                            "required": []
+                                        }
+                                    ]
+                                },
+                                "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                            },
+                            "creado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                            },
+                            "modificado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación."
+                            }
+                        },
+                        "required": [
+                            "destino",
+                            "etiqueta"
+                        ]
+                    },
+                    "description": "Relaciones libres con otras entidades, escritas en el fichero de su origen."
+                },
+                "creado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                },
+                "modificado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación."
+                }
+            },
+            "required": [
+                "tipo",
+                "nombre"
+            ]
+        },
+        "ubicacion": {
+            "title": "Cabecera de un fichero de tipo ubicacion",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Id de la entidad (UUID); si falta, la importación crea uno nuevo."
+                },
+                "tipo": {
+                    "const": "ubicacion",
+                    "description": "Tipo de la entidad; debe coincidir con la carpeta."
+                },
+                "nombre": {
+                    "type": "string",
+                    "description": "Nombre de la ubicación."
+                },
+                "distintivo": {
+                    "type": "string",
+                    "description": "Distintivo que separa ubicaciones con el mismo nombre."
+                },
+                "tipos": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Tipos libres de la ubicación (ciudad, taberna…)."
+                },
+                "dentro_de": {
+                    "type": "string",
+                    "description": "Ubicación en la que está esta; sin valor, está en la raíz."
+                },
+                "relaciones": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "destino": {
+                                "type": "string",
+                                "description": "Fichero de destino."
+                            },
+                            "etiqueta": {
+                                "type": "string",
+                                "description": "Etiqueta de la relación (hasta 80 caracteres)."
+                            },
+                            "etiqueta_inversa": {
+                                "type": "string",
+                                "description": "Etiqueta leída desde el destino."
+                            },
+                            "categorias": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "description": "Categorías (hasta 40 caracteres cada una)."
+                            },
+                            "vigencia": {
+                                "type": "string",
+                                "enum": [
+                                    "vigente",
+                                    "pasada",
+                                    "futura"
+                                ],
+                                "description": "Cuándo vale la relación; sin valor es «sin indicar»."
+                            },
+                            "borrador": {
+                                "type": "boolean",
+                                "description": "Si la relación todavía no es canon."
+                            },
+                            "destacada": {
+                                "type": "boolean",
+                                "description": "Si el DM la destaca."
+                            },
+                            "descripcion": {
+                                "type": "string",
+                                "description": "Descripción de la relación."
+                            },
+                            "destacada_por": {
+                                "type": "array",
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {},
+                                            "required": []
+                                        }
+                                    ]
+                                },
+                                "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                            },
+                            "creado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                            },
+                            "modificado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación."
+                            }
+                        },
+                        "required": [
+                            "destino",
+                            "etiqueta"
+                        ]
+                    },
+                    "description": "Relaciones libres con otras entidades, escritas en el fichero de su origen."
+                },
+                "conocimiento_comun_modificado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se escribió por última vez (ISO 8601, UTC); si falta, la hora de importar."
+                },
+                "creado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                },
+                "modificado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación."
+                }
+            },
+            "required": [
+                "tipo",
+                "nombre"
+            ]
+        },
+        "organizacion": {
+            "title": "Cabecera de un fichero de tipo organizacion",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Id de la entidad (UUID); si falta, la importación crea uno nuevo."
+                },
+                "tipo": {
+                    "const": "organizacion",
+                    "description": "Tipo de la entidad; debe coincidir con la carpeta."
+                },
+                "nombre": {
+                    "type": "string",
+                    "description": "Nombre de la organización."
+                },
+                "distintivo": {
+                    "type": "string",
+                    "description": "Distintivo que separa organizaciones con el mismo nombre."
+                },
+                "tipos": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Tipos libres de la organización (gremio, culto…)."
+                },
+                "opera_en": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    },
+                                    "destacada_por": {
+                                        "type": "array",
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {},
+                                                    "required": []
+                                                }
+                                            ]
+                                        },
+                                        "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Ubicaciones donde opera la organización. Una ruta o una entrada con «destino» y «destacada_por»."
+                },
+                "relaciones": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "destino": {
+                                "type": "string",
+                                "description": "Fichero de destino."
+                            },
+                            "etiqueta": {
+                                "type": "string",
+                                "description": "Etiqueta de la relación (hasta 80 caracteres)."
+                            },
+                            "etiqueta_inversa": {
+                                "type": "string",
+                                "description": "Etiqueta leída desde el destino."
+                            },
+                            "categorias": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "description": "Categorías (hasta 40 caracteres cada una)."
+                            },
+                            "vigencia": {
+                                "type": "string",
+                                "enum": [
+                                    "vigente",
+                                    "pasada",
+                                    "futura"
+                                ],
+                                "description": "Cuándo vale la relación; sin valor es «sin indicar»."
+                            },
+                            "borrador": {
+                                "type": "boolean",
+                                "description": "Si la relación todavía no es canon."
+                            },
+                            "destacada": {
+                                "type": "boolean",
+                                "description": "Si el DM la destaca."
+                            },
+                            "descripcion": {
+                                "type": "string",
+                                "description": "Descripción de la relación."
+                            },
+                            "destacada_por": {
+                                "type": "array",
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {},
+                                            "required": []
+                                        }
+                                    ]
+                                },
+                                "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                            },
+                            "creado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                            },
+                            "modificado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación."
+                            }
+                        },
+                        "required": [
+                            "destino",
+                            "etiqueta"
+                        ]
+                    },
+                    "description": "Relaciones libres con otras entidades, escritas en el fichero de su origen."
+                },
+                "conocimiento_comun_modificado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se escribió por última vez (ISO 8601, UTC); si falta, la hora de importar."
+                },
+                "creado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                },
+                "modificado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación."
+                }
+            },
+            "required": [
+                "tipo",
+                "nombre"
+            ]
+        },
+        "informacion": {
+            "title": "Cabecera de un fichero de tipo informacion",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Id de la entidad (UUID); si falta, la importación crea uno nuevo."
+                },
+                "tipo": {
+                    "const": "informacion",
+                    "description": "Tipo de la entidad; debe coincidir con la carpeta."
+                },
+                "titulo": {
+                    "type": "string",
+                    "description": "Título; sin título, el nombre son las primeras palabras del texto."
+                },
+                "borrador": {
+                    "type": "boolean",
+                    "description": "Si todavía no es canon."
+                },
+                "rumor": {
+                    "type": "boolean",
+                    "description": "Si es una creencia o un rumor que puede ser falso."
+                },
+                "sobre": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    },
+                                    "destacada_por": {
+                                        "type": "array",
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {},
+                                                    "required": []
+                                                }
+                                            ]
+                                        },
+                                        "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Entidades sobre las que trata la información. Una ruta o una entrada con «destino» y «destacada_por»."
+                },
+                "relaciones": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "destino": {
+                                "type": "string",
+                                "description": "Fichero de destino."
+                            },
+                            "etiqueta": {
+                                "type": "string",
+                                "description": "Etiqueta de la relación (hasta 80 caracteres)."
+                            },
+                            "etiqueta_inversa": {
+                                "type": "string",
+                                "description": "Etiqueta leída desde el destino."
+                            },
+                            "categorias": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "description": "Categorías (hasta 40 caracteres cada una)."
+                            },
+                            "vigencia": {
+                                "type": "string",
+                                "enum": [
+                                    "vigente",
+                                    "pasada",
+                                    "futura"
+                                ],
+                                "description": "Cuándo vale la relación; sin valor es «sin indicar»."
+                            },
+                            "borrador": {
+                                "type": "boolean",
+                                "description": "Si la relación todavía no es canon."
+                            },
+                            "destacada": {
+                                "type": "boolean",
+                                "description": "Si el DM la destaca."
+                            },
+                            "descripcion": {
+                                "type": "string",
+                                "description": "Descripción de la relación."
+                            },
+                            "destacada_por": {
+                                "type": "array",
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {},
+                                            "required": []
+                                        }
+                                    ]
+                                },
+                                "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                            },
+                            "creado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                            },
+                            "modificado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación."
+                            }
+                        },
+                        "required": [
+                            "destino",
+                            "etiqueta"
+                        ]
+                    },
+                    "description": "Relaciones libres con otras entidades, escritas en el fichero de su origen."
+                },
+                "creado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                },
+                "modificado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación."
+                }
+            },
+            "required": [
+                "tipo"
+            ]
+        },
+        "clase": {
+            "title": "Cabecera de un fichero de tipo clase",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Id de la entidad (UUID); si falta, la importación crea uno nuevo."
+                },
+                "tipo": {
+                    "const": "clase",
+                    "description": "Tipo de la entidad; debe coincidir con la carpeta."
+                },
+                "nombre": {
+                    "type": "string",
+                    "description": "Nombre de la clase u oficio."
+                },
+                "relaciones": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "destino": {
+                                "type": "string",
+                                "description": "Fichero de destino."
+                            },
+                            "etiqueta": {
+                                "type": "string",
+                                "description": "Etiqueta de la relación (hasta 80 caracteres)."
+                            },
+                            "etiqueta_inversa": {
+                                "type": "string",
+                                "description": "Etiqueta leída desde el destino."
+                            },
+                            "categorias": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "description": "Categorías (hasta 40 caracteres cada una)."
+                            },
+                            "vigencia": {
+                                "type": "string",
+                                "enum": [
+                                    "vigente",
+                                    "pasada",
+                                    "futura"
+                                ],
+                                "description": "Cuándo vale la relación; sin valor es «sin indicar»."
+                            },
+                            "borrador": {
+                                "type": "boolean",
+                                "description": "Si la relación todavía no es canon."
+                            },
+                            "destacada": {
+                                "type": "boolean",
+                                "description": "Si el DM la destaca."
+                            },
+                            "descripcion": {
+                                "type": "string",
+                                "description": "Descripción de la relación."
+                            },
+                            "destacada_por": {
+                                "type": "array",
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {},
+                                            "required": []
+                                        }
+                                    ]
+                                },
+                                "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                            },
+                            "creado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                            },
+                            "modificado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación."
+                            }
+                        },
+                        "required": [
+                            "destino",
+                            "etiqueta"
+                        ]
+                    },
+                    "description": "Relaciones libres con otras entidades, escritas en el fichero de su origen."
+                },
+                "conocimiento_comun_modificado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se escribió por última vez (ISO 8601, UTC); si falta, la hora de importar."
+                },
+                "creado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                },
+                "modificado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación."
+                }
+            },
+            "required": [
+                "tipo",
+                "nombre"
+            ]
+        }
+    }
+}

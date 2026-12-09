@@ -126,6 +126,8 @@ class RoutesTest {
         object : CampaignGateway {
             override val campaigns: CampaignUseCases get() = error("not reached")
 
+            override val portability: PortabilityUseCases get() = error("not reached")
+
             override fun <T> inCampaign(
                 campaignId: io.github.ertyio.suiterol.core.campaign.domain.CampaignId,
                 block: (CampaignServices) -> T,
