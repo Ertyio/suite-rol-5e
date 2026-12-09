@@ -31,6 +31,7 @@ include(
     ":features:character-classes",
     ":features:knowledge",
     ":features:images",
+    ":features:portability",
     ":apps:api",
     ":adapters:rest",
     ":adapters:persistence-sqlite",

@@ -6,4 +6,5 @@ plugins {
 
 dependencies {
     implementation(project(":features:images"))
+    implementation(project(":features:portability"))
 }

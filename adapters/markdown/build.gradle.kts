@@ -8,5 +8,7 @@ dependencies {
     implementation(project(":core:entity-graph"))
     implementation(project(":features:information"))
     implementation(project(":features:search"))
+    implementation(project(":features:portability"))
     implementation(libs.commonmark)
+    implementation(libs.snakeyaml.engine)
 }
