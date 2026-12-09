@@ -44,7 +44,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh` and `scripts/test.sh <module>` for every module changed exit 0
   - [ ] The report lists every key and section each contributor owns, with its kind, and any deviation from plan §3
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — Feature files and Cucumber step definitions
 
@@ -64,7 +64,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; the others still run)
   - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on the missing routes (say so in the report)
-- **Status:** todo
+- **Status:** done
 
 ## T03 — Portability engine, YAML and zip adapters
 
@@ -84,7 +84,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/portability`, `scripts/test.sh adapters/files`, `scripts/test.sh adapters/markdown` and `scripts/test.sh` exit 0
   - [ ] The report names the library, version and licence added, and shows a generated `Campaña.md` and one entity file of the sample
-- **Status:** todo
+- **Status:** done
 
 ## T04 — Campaign import, routes, wiring, format documents, performance
 
@@ -114,7 +114,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh core`, `scripts/test.sh apps/api`, `scripts/test.sh adapters/rest`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
   - [ ] The report gives the local times of NFR-004
-- **Status:** todo
+- **Status:** done
 
 ## T05 — Web: export button, import dialog, warnings
 
@@ -156,4 +156,4 @@ status: approved         # draft | approved | in-progress | done
   - `tests/acceptance/features/portability/`
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh features/portability`, `scripts/test.sh apps/api`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T06` scenario is `@pending`
-- **Status:** todo
+- **Status:** done
