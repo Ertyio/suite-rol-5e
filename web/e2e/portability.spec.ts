@@ -235,12 +235,14 @@ test("Exportar e importar solo con el teclado (NFR-006)", async ({ page, request
   await page.keyboard.press("Enter");
   const dialog = importDialog(page);
   await expect(dialog).toBeVisible();
+  // Waiting for the chooser turns on its interception asynchronously; a key press (unlike a click, which first checks
+  // its target) can reach the page before that, and the chooser is then lost. Start waiting well before Enter.
+  const chooser = page.waitForEvent("filechooser");
   await expect
     .poll(() => page.evaluate(() => document.activeElement?.closest("[role=dialog]") !== null))
     .toBe(true);
 
   await tabTo(page, dialog.getByRole("button", { name: "Elegir fichero" }));
-  const chooser = page.waitForEvent("filechooser");
   await page.keyboard.press("Enter");
   await (await chooser).setFiles(zipFile(`${world.name}.zip`, bytes));
   await expect(dialog.getByTestId("import-file-name")).toHaveText(`${world.name}.zip`);
