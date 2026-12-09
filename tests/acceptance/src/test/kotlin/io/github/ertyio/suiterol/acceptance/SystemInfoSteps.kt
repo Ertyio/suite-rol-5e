@@ -30,7 +30,7 @@ class SystemInfoSteps {
     fun requestGet(path: String) = world.get(path)
 
     @Entonces("la respuesta tiene el estado {int}")
-    fun statusIs(status: Int) = assertEquals(status, world.response?.status?.value, "body: " + world.body)
+    fun statusIs(status: Int) = assertEquals(status, world.status, "body: " + world.body)
 
     @Entonces("el nombre de la aplicación es {string}")
     fun appNameIs(name: String) = assertEquals(name, jsonField("name"))
