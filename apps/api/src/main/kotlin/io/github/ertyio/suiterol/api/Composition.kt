@@ -304,7 +304,7 @@ class Composition(
             PublishImportedCampaign(catalog),
             DiscardImportedCampaign(storage),
         )
-    internal val packageArchives = ZipPackageArchives(emptiedFolder(dataDir.resolve("tmp")))
+    internal val packageArchives = ZipPackageArchives(dataDir.resolve("tmp"))
     internal val frontMatter = YamlFrontMatter()
 
     override val portability =

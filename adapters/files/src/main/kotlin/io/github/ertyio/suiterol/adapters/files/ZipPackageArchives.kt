@@ -37,6 +37,16 @@ import java.util.zip.ZipOutputStream
 class ZipPackageArchives(
     private val tempFolder: Path,
 ) : PackageArchives {
+    init {
+        // Nothing of an earlier run survives a restart (spec 013 plan 2.7, NFR-003).
+        if (Files.isDirectory(tempFolder)) {
+            Files.walk(tempFolder).use { paths ->
+                paths.sorted(Comparator.reverseOrder()).filter { it != tempFolder }.forEach { Files.deleteIfExists(it) }
+            }
+        }
+        Files.createDirectories(tempFolder)
+    }
+
     override fun receive(
         input: PackageInput,
         limit: Long,
@@ -55,10 +65,10 @@ class ZipPackageArchives(
                     out.write(buffer, 0, read)
                 }
             }
-        } catch (e: PackageTooLarge) {
-            Files.deleteIfExists(file)
-            throw e
-        } catch (e: IOException) {
+        } catch (
+            @Suppress("TooGenericExceptionCaught") e: Throwable,
+        ) {
+            // Any failure of the upload (too large, the client gone, a bug) leaves no temporary file (NFR-003).
             Files.deleteIfExists(file)
             throw e
         }

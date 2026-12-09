@@ -182,6 +182,24 @@ class ZipPackageArchivesTest {
     }
 
     @Test
+    fun `receive leaves nothing behind when the upload fails in any way`() {
+        val failing = PackageInput { throw IllegalStateException("the client went away") }
+        assertFailsWith<IllegalStateException> { archives.receive(failing, 10) }
+        assertTrue(leftovers().isEmpty())
+    }
+
+    @Test
+    fun `a new archives empties the temporary folder left by an earlier run`() {
+        val folder = temp.resolve("old-tmp")
+        Files.createDirectories(folder.resolve("nested"))
+        Files.write(folder.resolve("import-1.zip"), ByteArray(1))
+        Files.write(folder.resolve("nested").resolve("x"), ByteArray(1))
+        ZipPackageArchives(folder)
+        assertTrue(Files.isDirectory(folder))
+        assertTrue(folder.listDirectoryEntries().isEmpty())
+    }
+
+    @Test
     fun `closing a received package deletes its file`() {
         val pack = received(zip(mapOf("a.md" to ByteArray(0))))
         assertEquals(1, leftovers().size)

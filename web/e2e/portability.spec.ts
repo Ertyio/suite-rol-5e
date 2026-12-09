@@ -314,7 +314,7 @@ test("walkthrough 2: restoring it elsewhere (FR-013-FR-015, FR-020)", async ({ p
   await expect(page.getByTestId("sheet-portrait").getByTestId("portrait-image")).toBeVisible();
   const description = page.getByRole("textbox", { name: "Descripción" });
   await expect(description).toContainText("Puerto Gris");
-  await expect(description.getByText("Puerto Gris")).toBeVisible();
+  await expect(description.locator("[data-mention-id]", { hasText: "Puerto Gris" })).toBeVisible();
 
   await page
     .getByRole("navigation", { name: "Secciones de la campaña" })
@@ -343,10 +343,12 @@ test("walkthrough 3: editing it by hand and getting it wrong (FR-013, FR-016-FR-
   // @T05 journeys/portability.feature "La edito a mano y me equivoco"
   const world = await exampleWorld(request);
   const original = await exportedPackage(request, world.campaignId);
+  let stateLine = 0;
   const edit = (state: string) =>
     editedPackage(original, (files) => {
       const elira = files.get("pnjs/Elira.md") ?? "";
       expect(elira).toContain("estado_narrativo: vivo");
+      stateLine = elira.split("\n").indexOf("estado_narrativo: vivo") + 1;
       files.set(
         "pnjs/Elira.md",
         elira
@@ -368,7 +370,7 @@ test("walkthrough 3: editing it by hand and getting it wrong (FR-013, FR-016-FR-
   const dialog = importDialog(page);
   await chooseFile(page, "Editada.zip", edit("perdida"));
   await dialog.getByRole("button", { name: "Comprobar" }).click();
-  await expect(dialog).toContainText("pnjs/Elira.md, línea");
+  await expect(dialog).toContainText(`pnjs/Elira.md, línea ${stateLine}:`);
   await expect(dialog).toContainText(
     "«estado_narrativo» no admite «perdida». Valores: vivo, herido, desaparecido, muerto",
   );

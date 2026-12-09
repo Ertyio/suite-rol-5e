@@ -33,11 +33,7 @@ import io.github.ertyio.suiterol.features.portability.application.PackageImages
 import io.github.ertyio.suiterol.features.portability.application.PortingContext
 import io.github.ertyio.suiterol.features.portability.domain.PackageImage
 import java.lang.reflect.Proxy
-import java.nio.file.Files
-import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.io.path.exists
-import kotlin.io.path.isDirectory
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -153,14 +149,4 @@ internal class CampaignsForImport(
         prepared.remove(campaign.id)
         discard.invoke(CampaignId(campaign.id))
     }
-}
-
-/** Empties the temporary folder of packages (spec 013 plan 2.7): nothing in it survives a restart. */
-internal fun emptiedFolder(folder: Path): Path {
-    if (folder.exists() && folder.isDirectory()) {
-        Files.walk(folder).use { paths ->
-            paths.sorted(Comparator.reverseOrder()).filter { it != folder }.forEach { Files.deleteIfExists(it) }
-        }
-    }
-    return Files.createDirectories(folder)
 }
