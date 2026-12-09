@@ -9,6 +9,7 @@ import io.github.ertyio.suiterol.features.links.domain.FreeRelation
 import io.github.ertyio.suiterol.features.links.domain.FreeRelationFilter
 import io.github.ertyio.suiterol.features.links.domain.LabelUse
 import io.github.ertyio.suiterol.features.links.domain.Link
+import io.github.ertyio.suiterol.features.links.domain.LinkHighlight
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
 import io.github.ertyio.suiterol.features.links.domain.ParentLink
 import kotlin.time.Instant
@@ -62,6 +63,9 @@ interface LinkRepository {
 
     /** The ids of the links the PC [holderId] highlighted. */
     fun highlighted(holderId: Uuid): Set<Uuid>
+
+    /** Every highlight of the campaign, oldest first (spec 013 export). */
+    fun allHighlights(): List<LinkHighlight>
 
     /** The links of [kind] that start at [sourceId], in no particular order. */
     fun fromSource(

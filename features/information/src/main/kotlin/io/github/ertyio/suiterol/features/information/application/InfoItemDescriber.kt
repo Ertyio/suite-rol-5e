@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.information.application
 import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import kotlin.uuid.Uuid
 
@@ -13,6 +14,8 @@ class InfoItemDescriber(
     private val plain: PlainText,
 ) : EntityDescriber {
     override val type: EntityType = EntityType.INFORMATION
+
+    override val porting: PortableContributor = InfoItemPorting(repository, plain)
 
     override fun summary(id: Uuid): EntitySummary? =
         repository.find(id)?.let {

@@ -5,6 +5,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.characterclasses.domain.CharacterClass
 import kotlin.uuid.Uuid
@@ -15,6 +16,8 @@ class CharacterClassDescriber(
     private val knowledge: CharacterClassCommonKnowledge,
 ) : EntityDescriber {
     override val type: EntityType = EntityType.CHARACTER_CLASS
+
+    override val porting: PortableContributor = CharacterClassPorting(repository)
 
     override fun summary(id: Uuid): EntitySummary? =
         repository.find(id)?.let {

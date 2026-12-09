@@ -24,6 +24,13 @@ data class Link(
     val field: MentionField? = null,
 )
 
+/** The highlight of the PC [holderId] on the link [linkId], as stored (spec 008 FR-025). */
+data class LinkHighlight(
+    val linkId: Uuid,
+    val holderId: Uuid,
+    val createdAt: Instant,
+)
+
 /** A location an NPC frequents, with its [path] from the root of the location tree (itself last). */
 data class FrequentedLocation(
     val location: EntitySummary,

@@ -72,6 +72,7 @@ import io.github.ertyio.suiterol.features.links.domain.FreeRelation
 import io.github.ertyio.suiterol.features.links.domain.FreeRelationFilter
 import io.github.ertyio.suiterol.features.links.domain.LabelUse
 import io.github.ertyio.suiterol.features.links.domain.Link
+import io.github.ertyio.suiterol.features.links.domain.LinkHighlight
 import io.github.ertyio.suiterol.features.links.domain.OrganizationInfo
 import io.github.ertyio.suiterol.features.links.domain.ParentLink
 import io.github.ertyio.suiterol.features.links.domain.relationKey
@@ -140,6 +141,9 @@ class FakeLinks : LinkRepository {
         highlights.filter { (_, holder) -> holder == holderId }.mapTo(mutableSetOf()) {
             it.first
         }
+
+    override fun allHighlights(): List<LinkHighlight> =
+        highlights.map { (linkId, holderId) -> LinkHighlight(linkId, holderId, Instant.fromEpochMilliseconds(0)) }
 
     override fun fromSource(
         kind: LinkKind,

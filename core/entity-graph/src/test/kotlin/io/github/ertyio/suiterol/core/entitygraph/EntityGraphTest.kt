@@ -127,6 +127,8 @@ class EntityGraphTest {
                 override fun summary(id: Uuid): EntitySummary? = null
 
                 override fun searchDocument(id: Uuid): SearchDocument? = null
+
+                override val porting: PortableContributor = NoPorting
             }
         assertNull(describer.summary(id))
         assertNull(describer.searchDocument(id))

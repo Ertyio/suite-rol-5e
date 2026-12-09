@@ -5,6 +5,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import kotlin.uuid.Uuid
 
@@ -14,6 +15,8 @@ class LocationDescriber(
     private val knowledge: LocationCommonKnowledge,
 ) : EntityDescriber {
     override val type: EntityType = EntityType.LOCATION
+
+    override val porting: PortableContributor = LocationPorting(repository)
 
     override fun summary(id: Uuid): EntitySummary? =
         repository.find(id)?.let {

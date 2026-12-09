@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.npcs.application
 import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import kotlin.uuid.Uuid
 
@@ -14,6 +15,8 @@ class NpcDescriber(
     private val organizationNames: MemberOrganizationNames,
 ) : EntityDescriber {
     override val type: EntityType = EntityType.NPC
+
+    override val porting: PortableContributor = NpcPorting(repository)
 
     override fun summary(id: Uuid): EntitySummary? = repository.find(id)?.toSummary()
 

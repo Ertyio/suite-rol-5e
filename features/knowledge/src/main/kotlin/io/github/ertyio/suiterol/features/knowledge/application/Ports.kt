@@ -17,6 +17,9 @@ interface KnowledgeRepository :
 interface BlockStore {
     fun findBlock(sourceId: Uuid): CommonKnowledgeBlock?
 
+    /** Every block of the campaign, in no particular order (spec 013 export). */
+    fun allBlocks(): List<CommonKnowledgeBlock>
+
     /** The blocks that exist among [sourceIds], in no particular order. */
     fun findBlocks(sourceIds: Collection<Uuid>): List<CommonKnowledgeBlock>
 
@@ -35,6 +38,9 @@ interface CopyStore {
 
     /** Every copy of the PC, in no particular order. */
     fun copiesOfPc(pcId: Uuid): List<CommonKnowledgeCopy>
+
+    /** Every copy of the campaign, in no particular order (spec 013 export). */
+    fun allCopies(): List<CommonKnowledgeCopy>
 
     /** Every copy of the source, in no particular order. */
     fun copiesOfSource(sourceId: Uuid): List<CommonKnowledgeCopy>

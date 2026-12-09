@@ -41,6 +41,9 @@ DELETE FROM link_highlight WHERE link_id = ? AND holder_id = ?;
 selectHighlightedLinkIds:
 SELECT link_id FROM link_highlight WHERE holder_id = ?;
 
+selectAllHighlights:
+SELECT link_id, holder_id, created_at FROM link_highlight ORDER BY created_at, holder_id;
+
 selectFromSources:
 SELECT * FROM link WHERE kind = ? AND source_id IN ? ORDER BY created_at, id;
 
