@@ -188,6 +188,8 @@ criterion as `@api`; `@ui` only for what exists only in the interface, plus the 
 - **New:** safety limits of 20 000 entries and 2 GB uncompressed (NFR-003); the performance figures of NFR-004.
 - **New:** the export is built on the server and downloaded; no progress percentage, only a busy state (FR-001).
 - **New:** glossary term "Paquete de campaña" (§7).
+- A copy whose source was deleted keeps the source's id and name but not its type; after import it is stored with the
+  type organization, which nothing reads while the source does not exist (T01; owner, 2026-12-09: "Dejarlo así") (FR-010).
 - **New:** a link id repeated in the package is an error, like a repeated entity id; a link id equal to an entity id
   is not checked (FR-007, FR-017).
 
@@ -202,6 +204,8 @@ criterion as `@api`; `@ui` only for what exists only in the interface, plus the 
 - 2026-12-08 — the owner reviewed the DM walkthrough and confirmed the **New** assumptions of §8; no change
 - 2026-12-09 — G04 (found at T04 merge: FR-014 keeps link ids, the format had none): every link and relation entry
   carries its `id` (FR-007); walkthrough case 1 and the scenarios of FR-007 and FR-014 follow
+- 2026-12-09 — review (changes requested): findings 4, 6 and 7 fixed; the owner keeps the deleted source's type out of
+  the format (§8); the manual test (NFR-009) moves to a new session
 - 2026-12-08 — approved by the owner; glossary entry "Paquete de campaña" added (§7)
 - 2026-12-08 — gaps found while planning, answered by the owner (G01-G03 in `decisions.md`): classes get their own
   folder `clases/` with their common-knowledge block (FR-002, FR-003, FR-005, FR-007, FR-010); copies of deleted
