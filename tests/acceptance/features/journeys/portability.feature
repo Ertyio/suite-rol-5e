@@ -33,7 +33,7 @@ Característica: Un viaje por la copia de seguridad de una campaña
     Y veo, bajo "PJs", "PNJs", "Ubicaciones"…, un enlace a cada fichero
     Cuando sigo el enlace "Elira" a "pnjs/Elira.md"
     Entonces el fichero muestra su retrato "![Retrato](../imagenes/elira.png)"
-    Y su cabecera tiene "tipo: pnj", "nombre: Elira" y "frecuenta: [ubicaciones/Puerto Gris.md]"
+    Y su cabecera tiene "tipo: pnj", "nombre: Elira" y, en "frecuenta", una entrada con su id y "destino: ubicaciones/Puerto Gris.md"
     Y la cabecera tiene el id de Elira
     Y "## Descripción" tiene el enlace "Puerto Gris" a "ubicaciones/Puerto Gris.md"
     Cuando sigo ese enlace

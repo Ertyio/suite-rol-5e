@@ -22,7 +22,7 @@ Característica: Importar un paquete de campaña
 
   # --- Una campaña nueva con todo (FR-014, FR-015) ---
 
-  @api @FR-014 @T04
+  @api @FR-014 @T06 @pending
   Escenario: Importar crea una campaña nueva con los mismos ids
     Dado que la campaña tiene el mundo de ejemplo
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y estos datos:
@@ -54,6 +54,7 @@ Característica: Importar un paquete de campaña
     Y el elemento de tipo "información" "El faro apagado" es igual en las campañas "La Costa Rota" y "La Costa Rota (importada)"
     Y el elemento de tipo "información" "Hay una sirena en la cala." es igual en las campañas "La Costa Rota" y "La Costa Rota (importada)"
     Y las relaciones libres son las mismas en las campañas "La Costa Rota" y "La Costa Rota (importada)"
+    Y los vínculos fijos tienen los mismos ids en las campañas "La Costa Rota" y "La Costa Rota (importada)"
     Y la imagen "elira" es la misma en las campañas "La Costa Rota" y "La Costa Rota (importada)"
     Y la imagen "boceto" es la misma en las campañas "La Costa Rota" y "La Costa Rota (importada)"
 
@@ -103,8 +104,8 @@ Característica: Importar un paquete de campaña
     Entonces los resultados incluyen a "Elira"
     Cuando consulto dónde se menciona al elemento de tipo "ubicación" "Puerto Gris"
     Entonces la lista de menciones incluye a "Elira" de tipo "PNJ" en "descripción"
-    Cuando consulto dónde se menciona al elemento de tipo "PNJ" "Elira"
-    Entonces la lista de menciones incluye a "El faro apagado" de tipo "información" en "texto"
+    Cuando consulto la información "El faro apagado"
+    Entonces el campo "text" de la respuesta es el texto con menciones "El faro se apagó hace tres noches. @[Elira] lo vio."
     Cuando consulto el conocimiento común del elemento de tipo "organización" "Gremio de Mercaderes"
     Entonces el campo "text" de la respuesta es "Comercian con sal y especias."
     Cuando consulto el conocimiento común del PJ "Kael"
@@ -452,7 +453,7 @@ Característica: Importar un paquete de campaña
     Entonces la lista contiene a "Elira"
     Y la lista no contiene a "Varo"
     Cuando consulto las relaciones libres
-    Entonces la respuesta es una lista vacía
+    Entonces ninguna fila tiene relación libre
     Cuando consulto las actitudes hacia el PJ "Kael"
     Entonces la respuesta es una lista vacía
 

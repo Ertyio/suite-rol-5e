@@ -7,7 +7,8 @@
 ## Owner's decisions → requirements
 
 Doc 45 was answered on 2026-12-08 with AskUserQuestion (the quoted text is the option the owner picked); doc 46 in
-chat, the same day; G01-G03 (gaps found while writing the plan) with AskUserQuestion, the same day.
+chat, the same day; G01-G03 (gaps found while writing the plan) with AskUserQuestion, the same day; G04 (gap found
+when merging T04) with AskUserQuestion on 2026-12-09.
 
 | Source and answer (quoted) | FR(s) |
 |----------------------------|-------|
@@ -27,6 +28,7 @@ chat, the same day; G01-G03 (gaps found while writing the plan) with AskUserQues
 | Doc 46 follow-up: "En cuanto a conservar los IDs, estoy de acuerdo." | FR-014, FR-022 |
 | G01 (plan, 2026-12-08, AskUserQuestion): "Carpeta clases/ (Recommended)" — "One file per class (clases/Herrero.md) like the other entities, with '## Conocimiento común'. Mentions and PC copies link to it. Campaña.md keeps the classes in its index instead of its header." | FR-002, FR-003, FR-005, FR-007, FR-010 |
 | G02 (plan, 2026-12-08): "Se conserva (Recommended)" — "Written in the PC's file with the source's name at copy time and its id, without a path; imported as it is, without a warning, so the round trip (FR-022) holds." | FR-010 |
+| G04 (build, 2026-12-09, AskUserQuestion): "id también en vínculos fijos" — "Todas las listas de vínculos (`conoce`, `miembro_de`, `actitudes`…) pasan a ser objetos con `id`. Conserva todos los ids, pero el fichero queda más cargado para quien lo edita a mano." | FR-007, FR-014 |
 | G03 (plan, 2026-12-08): "Aviso, se une (Recommended)" — "Warning 'imagenes/b.png es igual que imagenes/a.png; se importa una vez'. The image is imported once and portraits pointing to either use it." | FR-019 |
 
 G01 replaces the part of P02 that put the classes in `Campaña.md`: the owner chose it knowing that (the option said so). No other answers clash. P05 (links once, in the source's header) and P03 ("al importar manda el id") fit Q1's references
@@ -39,7 +41,7 @@ a algo ausente → aviso" also covers doc 46's partial packages.
    "Exportar campaña" in its header. The browser downloads `La Costa Rota.zip`. They unzip it and open `Campaña.md` in
    their Markdown editor: the campaign's description, then "PJs", "PNJs", "Ubicaciones"… with a link to every file.
    They follow "Elira": `pnjs/Elira.md` shows her portrait, a header with `id`, `tipo: pnj`, `nombre: Elira`,
-   `frecuenta: [ubicaciones/Puerto Gris.md]`, then "## Descripción", where "vive en [Puerto Gris](../ubicaciones/Puerto
+   `frecuenta` with an entry `id` (the link's) and `destino: ubicaciones/Puerto Gris.md` (G04), then "## Descripción", where "vive en [Puerto Gris](../ubicaciones/Puerto
    Gris.md)" is a link they click to open Puerto Gris's file, then "## Secreto (solo DM)", and at the end "## Vínculos
    (generado: se ignora al importar)". In `pjs/Kael.md`, "## Lo que sabe" has a subsection "Gremio de Mercaderes" with
    the text Kael knows.

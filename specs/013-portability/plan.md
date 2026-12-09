@@ -45,7 +45,8 @@ the same bytes are a warning.
   campaign folder (not yet in the list), the images are written, every contributor imports its parts in one
   `TransactionRunner` transaction, mentions and search documents are rebuilt, and only then the campaign is added to
   the list (FR-014, FR-015). Any failure deletes the folder (FR-017, NFR-003).
-- **Ids, times and order.** Entities, information items, classes and images keep their ids and times (FR-014). Fixed
+- **Ids, times and order.** Entities, information items, classes, images and every link and relation (G04) keep their
+  ids; entities, classes, images and free relations keep their times (FR-014). Fixed
   links have no time in the format: a header list is written in the links' creation order and imported in that order
   (the creation times are the import time plus one millisecond per link), so a re-export gives the same lists
   (FR-022). Free relations keep `creado` and `modificado`.
@@ -253,9 +254,12 @@ written, except `activo`. Lists keep the stored order.
 | `informacion` | `titulo`, `borrador`, `rumor` (information); `sobre` [PCs, NPCs, locations, organizations], `relaciones` (links) | the text, without heading (required) |
 | `clase` | `nombre`* (classes); `relaciones` (links); `conocimiento_comun_modificado` (knowledge) | `## Conocimiento común` |
 
-- **Reference lists** (`conoce`, `frecuenta`, `miembro_de`, `opera_en`, `clases`, `sobre`): each item a path, or an
-  entry `{destino, destacada_por: [PCs]}` when a PC highlighted it.
-- **`relaciones`** entries: `destino`*, `etiqueta`*, `etiqueta_inversa`, `categorias` [texts], `vigencia` (`vigente`,
+- **Reference lists** (`conoce`, `frecuenta`, `miembro_de`, `opera_en`, `clases`, `sobre`): each item an entry
+  `{id, destino*, destacada_por: [PCs]}` (G04, 2026-12-09); `destacada_por` only when a PC highlighted it. Import
+  also accepts a bare path. `actitudes` entries start with `id` too.
+- **Link ids (G04):** every entry of a link list and of `relaciones` is written with the link's `id` first. On import
+  `id` is optional (missing → a new UUIDv7); a link id repeated in the package is an error (FR-017).
+- **`relaciones`** entries: `id`, `destino`*, `etiqueta`*, `etiqueta_inversa`, `categorias` [texts], `vigencia` (`vigente`,
   `pasada`, `futura`; `sin_indicar` is not written), `borrador`, `destacada`, `descripcion` (long text),
   `destacada_por`, `creado`, `modificado`. Written in the file of the relation's source.
 - **`Vínculos` readings** (from source / from target): `conoce` / `la conocen`, `frecuenta` / `la frecuentan`,
@@ -311,7 +315,7 @@ export), never committed as binaries; images from bytes (valid 1×1 PNG/JPEG/Web
 ## 7. Task breakdown guidance
 
 - **Order:** T01 and T02 in parallel; T03 after T01 (the contract); T04 after T02 and T03; T05 after T04 (the web
-  client).
+  client). T06 (link ids, G04, found at the T04 merge) after T04 and before T05.
 - **Shared files:**
   - `core/entity-graph` only in T01; `core/campaign` only in T04;
   - `settings.gradle.kts`: T03 adds `:features:portability`; T04 adds the dependencies of `apps/api` and
@@ -352,7 +356,7 @@ Feature files: **EXP** = `tests/acceptance/features/portability/export.feature`;
 | FR-004 names, disambiguator, `(2)`, characters, untitled information, images | "Ficheros con el nombre de la entidad"; "Dos homónimos llevan su distintivo"; "Caracteres no válidos se sustituyen"; "Información sin título" | T03, T04 | EXP | 60, 100, `sin nombre` (§9) |
 | FR-005 header keys, Spanish values, empty left out | "Cabecera con claves en español" | T01, T03, T04 | EXP | §3 |
 | FR-006 sections with labels, order, Markdown as stored; escape; portrait line | "Textos en secciones"; "Una línea igual a un encabezado se escapa"; "Cabecera con claves en español" (portrait line) | T01, T03, T04 | EXP | — |
-| FR-007 each link once in its source, path, every attribute; `dentro_de`; classes by path | "Cada vínculo una vez, en el origen"; "Relaciones libres con todos sus datos" | T01, T03, T04 | EXP | §3 |
+| FR-007 each link once in its source, path, every attribute and its `id` (G04); `dentro_de`; classes by path | "Cada vínculo una vez, en el origen"; "Relaciones libres con todos sus datos" | T01, T03, T04, T06 | EXP | §3 |
 | FR-007 `Vínculos` section, both directions and mentions | "La sección Vínculos en los dos sentidos" | T03, T04 | EXP | readings of §3 |
 | FR-008 secret section | "El secreto en su sección" | T01, T04 | EXP | `## Secreto (solo DM)` |
 | FR-009 mentions as relative links with current name | "Las menciones son enlaces relativos"; walkthrough 1 | T03, T04, T05 | EXP, JN | — |
@@ -363,7 +367,7 @@ Feature files: **EXP** = `tests/acceptance/features/portability/export.feature`;
 | FR-013 "Importar campaña" next to "Nueva campaña"; dialog with picker, drop area, "Comprobar", "Importar" | `@ui` "Comprobar sin importar"; `@ui` "Importar abre la campaña nueva"; walkthrough 2, 3 | T05 | IMP, JN | "Importar campaña", "Elegir fichero", "o arrastra un fichero aquí", "Comprobar", "Importar" |
 | FR-013 success closes, opens the campaign; warnings dialog | `@ui` "Importar abre la campaña nueva"; `@ui` "Avisos tras importar"; walkthrough 2, 3 | T05 | IMP, JN | "Campaña importada con avisos", "Entendido" |
 | FR-013 "Importando…" / "Comprobando…", actions disabled | `@ui` "Importar abre la campaña nueva"; Vitest | T05 | IMP | "Importando…", "Comprobando…" |
-| FR-014 new campaign with every element, ids and times kept; name from `Campaña.md` | "Importar crea una campaña nueva con los mismos ids" | T01, T03, T04 | IMP | — |
+| FR-014 new campaign with every element, ids (links included, G04) and times kept; name from `Campaña.md` | "Importar crea una campaña nueva con los mismos ids" | T01, T03, T04, T06 | IMP | — |
 | FR-014 search documents and mention links built | "Importar crea una campaña nueva con los mismos ids" (search and "Mencionada en" after import) | T03, T04 | IMP | — |
 | FR-015 `(importada)`, `(importada 2)` | "Nombre ya usado: (importada), (importada 2)"; walkthrough 2 | T04 | IMP, JN | — |
 | FR-016 "Comprobar" creates nothing; "se puede importar" with warnings or errors | "Comprobar no crea nada" (`@api`, §9); `@ui` "Comprobar sin importar"; walkthrough 3 | T04, T05 | IMP, JN | "El fichero se puede importar", "El fichero no se puede importar" (§9) |
@@ -387,6 +391,7 @@ Feature files: **EXP** = `tests/acceptance/features/portability/export.feature`;
 
 ## 9. Agent-introduced assumptions
 
+> Amended on 2026-12-09 by the owner's answer G04 (link ids in the format, §3; task T06).
 > Approved by the owner on 2026-12-08 as written, including the format v1 key list of §3 and the **New**
 > assumptions below ("Apruebo el plan y las claves tal como están").
 

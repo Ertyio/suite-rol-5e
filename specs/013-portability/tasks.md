@@ -134,3 +134,26 @@ status: approved         # draft | approved | in-progress | done
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T05` scenario is `@pending`
   - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-013` scenario
 - **Status:** todo
+
+## T06 — Link ids in the format (owner's answer G04)
+
+- **Branch / worktree:** `task/013-portability/06-link-ids` (create with `scripts/branch.sh task 013-portability 06-link-ids`)
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** T04 (merged); before T05
+- **Read first:** spec 013 FR-007, FR-014, FR-017, FR-022 and §8 (the G04 items); plan 013 §1 ("Ids, times and order"), §3 (the "Reference lists" and "Link ids (G04)" bullets); the T01, T03 and T04 reports; `features/links/src/main/kotlin/` (`LinksPorting.kt`, `LinksPortingKeys.kt`, `LinksChecks.kt`, `LinksEntries.kt`, `Ports.kt`); `features/portability/src/main/kotlin/` (reference resolution, checks, `FormatDocuments`); `apps/api/src/test/kotlin/io/github/ertyio/suiterol/api/` (`PortabilityRoundTripTest.kt`, `FormatDocumentsTest.kt`); the `@T06` scenarios in `tests/acceptance/features/portability/`
+- **Scope:**
+  - Every entry of `conoce`, `frecuenta`, `miembro_de`, `opera_en`, `clases`, `sobre`, `actitudes` and `relaciones` is exported with the link's `id` as its first key (always the entry form, never a bare path)
+  - Import keeps that `id`; a missing `id` or a bare path gets a new UUIDv7; a link id repeated in the package is an error of the files that hold it (FR-017)
+  - `FormatDocuments` keys and examples, and the regenerated `format/v1/FORMATO.md` and `esquema.json` (`formatUpdate`)
+  - Unit tests per list (export → import keeps the id, the `ABOUT` links of `sobre` included; bare path; repeated id); the round-trip test (FR-022) compares link ids
+  - Remove `@pending` from the two `@T06` scenarios once they pass
+- **Out of scope:** web (T05); the step definitions (the orchestrator's; report a wrong one with the exact fix); `core/**`; migrations.
+- **Allowed files:**
+  - `features/links/src/`, `features/knowledge/src/`, `features/portability/src/`
+  - `adapters/persistence-sqlite/src/`
+  - `apps/api/src/test/`
+  - `format/`
+  - `tests/acceptance/features/portability/`
+- **Done when:**
+  - [ ] `scripts/test.sh features/links`, `scripts/test.sh features/portability`, `scripts/test.sh apps/api`, `scripts/test.sh` and `scripts/test.sh acceptance` exit 0; no `@T06` scenario is `@pending`
+- **Status:** todo

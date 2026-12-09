@@ -238,7 +238,6 @@ Característica: Exportar una campaña a Markdown
       | ubicaciones/Faro Viejo.md                | dentro_de: ubicaciones/Puerto Gris.md                    |
       | organizaciones/Gremio de Mercaderes.md   | tipo: organizacion                                       |
       | organizaciones/Gremio de Mercaderes.md   | tipos: [gremio]                                          |
-      | organizaciones/Gremio de Mercaderes.md   | opera_en: [ubicaciones/Puerto Gris.md]                   |
       | informacion/El faro apagado.md           | tipo: informacion                                        |
       | informacion/El faro apagado.md           | titulo: El faro apagado                                  |
       | informacion/El faro apagado.md           | rumor: true                                              |
@@ -367,21 +366,24 @@ Característica: Exportar una campaña a Markdown
 
   # --- Vínculos y menciones (FR-007, FR-009) ---
 
-  @api @FR-007 @T04
+  @api @FR-007 @T06 @pending
   Escenario: Cada vínculo se escribe una vez, en la cabecera de su origen
     Dado que la campaña tiene el mundo de ejemplo
     Y que la pertenencia a "Gremio de Mercaderes" está destacada en el PJ "Kael"
     Y que la actitud del PNJ "Varo" está destacada en el PJ "Kael"
     Cuando exporto la campaña "La Costa Rota"
-    Entonces la cabecera de "pnjs/Elira.md" incluye la línea "frecuenta: [ubicaciones/Puerto Gris.md]"
-    Y la cabecera de "pnjs/Elira.md" incluye la línea "miembro_de: [organizaciones/Gremio de Mercaderes.md]"
-    Y la cabecera de "pnjs/Elira.md" incluye la línea "clases: [clases/Herrero.md]"
+    Entonces la cabecera de "pnjs/Elira.md" tiene en "frecuenta" una entrada "destino: ubicaciones/Puerto Gris.md" con su id
+    Y la cabecera de "pnjs/Elira.md" tiene en "miembro_de" una entrada "destino: organizaciones/Gremio de Mercaderes.md" con su id
+    Y la cabecera de "pnjs/Elira.md" tiene en "clases" una entrada "destino: clases/Herrero.md" con su id
     Y la cabecera de "ubicaciones/Puerto Gris.md" no cita "pnjs/Elira.md"
     Y la cabecera de "ubicaciones/Puerto Gris.md" no cita "ubicaciones/Faro Viejo.md"
     Y la cabecera de "organizaciones/Gremio de Mercaderes.md" no cita "pnjs/Elira.md"
-    Y la cabecera de "organizaciones/Gremio de Mercaderes.md" incluye la línea "opera_en: [ubicaciones/Puerto Gris.md]"
+    Y la cabecera de "organizaciones/Gremio de Mercaderes.md" tiene en "opera_en" una entrada "destino: ubicaciones/Puerto Gris.md" con su id
     Y la cabecera de "clases/Herrero.md" no cita "pnjs/Elira.md"
-    Y la cabecera de "pjs/Kael.md" incluye la línea "conoce: [ubicaciones/Puerto Gris.md]"
+    Y la cabecera de "pjs/Kael.md" tiene en "conoce" una entrada "destino: ubicaciones/Puerto Gris.md" con su id
+    Y la cabecera de "pjs/Kael.md" tiene en "miembro_de" una entrada "destino: organizaciones/Gremio de Mercaderes.md" con su id
+    Y la cabecera de "pnjs/Varo.md" tiene en "actitudes" una entrada "pj: pjs/Kael.md" con su id
+    Y la cabecera de "informacion/El faro apagado.md" tiene en "sobre" una entrada "destino: pnjs/Elira.md" con su id
     Y la cabecera de "pjs/Kael.md" incluye la línea "destino: organizaciones/Gremio de Mercaderes.md"
     Y la cabecera de "pjs/Kael.md" incluye la línea "destacada_por: [pjs/Kael.md]"
     Y la cabecera de "pnjs/Varo.md" incluye la línea "pj: pjs/Kael.md"
