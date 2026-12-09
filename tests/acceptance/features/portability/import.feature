@@ -22,7 +22,7 @@ Característica: Importar un paquete de campaña
 
   # --- Una campaña nueva con todo (FR-014, FR-015) ---
 
-  @api @FR-014 @T06 @pending
+  @api @FR-014 @T06
   Escenario: Importar crea una campaña nueva con los mismos ids
     Dado que la campaña tiene el mundo de ejemplo
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de" y estos datos:

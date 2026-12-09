@@ -133,6 +133,10 @@
                             {
                                 "type": "object",
                                 "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
                                     "destino": {
                                         "type": "string",
                                         "description": "Fichero de destino."
@@ -160,7 +164,7 @@
                             }
                         ]
                     },
-                    "description": "Ubicaciones que el PJ conoce. Una ruta o una entrada con «destino» y «destacada_por»."
+                    "description": "Ubicaciones que el PJ conoce. Una ruta o una entrada con «id», «destino» y «destacada_por»."
                 },
                 "miembro_de": {
                     "type": "array",
@@ -172,6 +176,10 @@
                             {
                                 "type": "object",
                                 "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
                                     "destino": {
                                         "type": "string",
                                         "description": "Fichero de destino."
@@ -199,7 +207,7 @@
                             }
                         ]
                     },
-                    "description": "Organizaciones de las que es miembro. Una ruta o una entrada con «destino» y «destacada_por»."
+                    "description": "Organizaciones de las que es miembro. Una ruta o una entrada con «id», «destino» y «destacada_por»."
                 },
                 "clases": {
                     "type": "array",
@@ -211,6 +219,10 @@
                             {
                                 "type": "object",
                                 "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
                                     "destino": {
                                         "type": "string",
                                         "description": "Fichero de destino."
@@ -238,13 +250,17 @@
                             }
                         ]
                     },
-                    "description": "Clases u oficios del personaje. Una ruta o una entrada con «destino» y «destacada_por»."
+                    "description": "Clases u oficios del personaje. Una ruta o una entrada con «id», «destino» y «destacada_por»."
                 },
                 "relaciones": {
                     "type": "array",
                     "items": {
                         "type": "object",
                         "properties": {
+                            "id": {
+                                "type": "string",
+                                "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                            },
                             "destino": {
                                 "type": "string",
                                 "description": "Fichero de destino."
@@ -428,6 +444,10 @@
                             {
                                 "type": "object",
                                 "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
                                     "destino": {
                                         "type": "string",
                                         "description": "Fichero de destino."
@@ -455,7 +475,7 @@
                             }
                         ]
                     },
-                    "description": "Ubicaciones que el PNJ frecuenta. Una ruta o una entrada con «destino» y «destacada_por»."
+                    "description": "Ubicaciones que el PNJ frecuenta. Una ruta o una entrada con «id», «destino» y «destacada_por»."
                 },
                 "miembro_de": {
                     "type": "array",
@@ -467,6 +487,10 @@
                             {
                                 "type": "object",
                                 "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
                                     "destino": {
                                         "type": "string",
                                         "description": "Fichero de destino."
@@ -494,7 +518,7 @@
                             }
                         ]
                     },
-                    "description": "Organizaciones de las que es miembro. Una ruta o una entrada con «destino» y «destacada_por»."
+                    "description": "Organizaciones de las que es miembro. Una ruta o una entrada con «id», «destino» y «destacada_por»."
                 },
                 "clases": {
                     "type": "array",
@@ -506,6 +530,10 @@
                             {
                                 "type": "object",
                                 "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
                                     "destino": {
                                         "type": "string",
                                         "description": "Fichero de destino."
@@ -533,13 +561,17 @@
                             }
                         ]
                     },
-                    "description": "Clases u oficios del personaje. Una ruta o una entrada con «destino» y «destacada_por»."
+                    "description": "Clases u oficios del personaje. Una ruta o una entrada con «id», «destino» y «destacada_por»."
                 },
                 "actitudes": {
                     "type": "array",
                     "items": {
                         "type": "object",
                         "properties": {
+                            "id": {
+                                "type": "string",
+                                "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                            },
                             "pj": {
                                 "type": "string",
                                 "description": "PJ."
@@ -587,6 +619,10 @@
                     "items": {
                         "type": "object",
                         "properties": {
+                            "id": {
+                                "type": "string",
+                                "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                            },
                             "destino": {
                                 "type": "string",
                                 "description": "Fichero de destino."
@@ -714,6 +750,10 @@
                     "items": {
                         "type": "object",
                         "properties": {
+                            "id": {
+                                "type": "string",
+                                "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                            },
                             "destino": {
                                 "type": "string",
                                 "description": "Fichero de destino."
@@ -847,6 +887,10 @@
                             {
                                 "type": "object",
                                 "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
                                     "destino": {
                                         "type": "string",
                                         "description": "Fichero de destino."
@@ -874,13 +918,17 @@
                             }
                         ]
                     },
-                    "description": "Ubicaciones donde opera la organización. Una ruta o una entrada con «destino» y «destacada_por»."
+                    "description": "Ubicaciones donde opera la organización. Una ruta o una entrada con «id», «destino» y «destacada_por»."
                 },
                 "relaciones": {
                     "type": "array",
                     "items": {
                         "type": "object",
                         "properties": {
+                            "id": {
+                                "type": "string",
+                                "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                            },
                             "destino": {
                                 "type": "string",
                                 "description": "Fichero de destino."
@@ -1011,6 +1059,10 @@
                             {
                                 "type": "object",
                                 "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
                                     "destino": {
                                         "type": "string",
                                         "description": "Fichero de destino."
@@ -1038,13 +1090,17 @@
                             }
                         ]
                     },
-                    "description": "Entidades sobre las que trata la información. Una ruta o una entrada con «destino» y «destacada_por»."
+                    "description": "Entidades sobre las que trata la información. Una ruta o una entrada con «id», «destino» y «destacada_por»."
                 },
                 "relaciones": {
                     "type": "array",
                     "items": {
                         "type": "object",
                         "properties": {
+                            "id": {
+                                "type": "string",
+                                "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                            },
                             "destino": {
                                 "type": "string",
                                 "description": "Fichero de destino."
@@ -1156,6 +1212,10 @@
                     "items": {
                         "type": "object",
                         "properties": {
+                            "id": {
+                                "type": "string",
+                                "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                            },
                             "destino": {
                                 "type": "string",
                                 "description": "Fichero de destino."

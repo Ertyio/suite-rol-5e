@@ -68,13 +68,8 @@ class PortabilityRoundTripTest {
         }
         val (kaelA, kaelB) = both { it.playerCharacters.get(world.kael) }
         assertEquals(kaelA, kaelB)
-        // Free relations have no id in the format: the import gives them new ones.
-        val (relationsA, relationsB) =
-            both { services ->
-                services.freeRelations
-                    .list(FreeRelationFilter())
-                    .map { it.copy(relation = it.relation.copy(id = Uuid.NIL)) }
-            }
+        // Link ids are in the format (G04): the relations, with their ids, are the same in both campaigns.
+        val (relationsA, relationsB) = both { services -> services.freeRelations.list(FreeRelationFilter()) }
         assertTrue(relationsA.isNotEmpty())
         assertEquals(relationsA, relationsB)
         val (membersA, membersB) = both { it.links.membersOfOrganization(world.gremio).map { member -> member.member } }

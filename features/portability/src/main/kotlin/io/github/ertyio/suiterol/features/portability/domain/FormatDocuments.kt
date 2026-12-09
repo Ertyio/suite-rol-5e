@@ -315,6 +315,9 @@ class FormatDocuments(
               el id de la entidad. Una referencia a algo que no está en el paquete es un aviso: el vínculo no se crea.
             - Cada vínculo y cada relación se escribe una vez, en la cabecera de su origen. Cuando un PJ destaca un vínculo,
               se escribe como una entrada con `destino` y `destacada_por`.
+            - Cada entrada de una lista de vínculos (`conoce`, `frecuenta`, `miembro_de`, `opera_en`, `sobre`, `clases`,
+              `actitudes`, `relaciones`) empieza por `id`, el UUID del vínculo. Si falta (o la entrada es solo una ruta), la
+              importación crea uno; un `id` repetido en el paquete es un error de los ficheros que lo tienen.
 
             ## Cuerpo
 

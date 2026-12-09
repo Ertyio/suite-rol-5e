@@ -19,20 +19,20 @@ internal object LinksEntries {
         val definition = FIXED_KEYS.first { it.name == key }
         return fixed
             .filter { it.kind == definition.kind && it.source.type in definition.sources }
-            .map { link -> referenceItem(link.target, holders[link.id].orEmpty()) }
+            .map { link -> referenceItem(link, holders[link.id].orEmpty()) }
     }
 
     private fun referenceItem(
-        target: EntityRef,
+        link: Link,
         holders: List<EntityRef>,
     ): PortableValue =
-        if (holders.isEmpty()) {
-            PortableValue.Reference(target)
-        } else {
-            PortableValue.Entry(
-                mapOf(DESTINATION to PortableValue.Reference(target), HIGHLIGHTED_BY to referencesOf(holders)),
-            )
-        }
+        PortableValue.Entry(
+            buildMap {
+                put(LINK_ID, PortableValue.Text(link.id.toString()))
+                put(DESTINATION, PortableValue.Reference(link.target))
+                if (holders.isNotEmpty()) put(HIGHLIGHTED_BY, referencesOf(holders))
+            },
+        )
 
     private fun referencesOf(refs: List<EntityRef>) = PortableValue.Items(refs.map { PortableValue.Reference(it) })
 
@@ -46,6 +46,7 @@ internal object LinksEntries {
                 val value = ATTITUDE_VALUES.getValue(AttitudeValue.valueOf(checkNotNull(link.attitude)))
                 PortableValue.Entry(
                     buildMap {
+                        put(LINK_ID, PortableValue.Text(link.id.toString()))
                         put("pj", PortableValue.Reference(link.target))
                         put("actitud", PortableValue.Text(value))
                         link.note?.takeIf { it.isNotEmpty() }?.let { put("nota", PortableValue.Text(it)) }
@@ -61,6 +62,7 @@ internal object LinksEntries {
         list.map { relation ->
             PortableValue.Entry(
                 buildMap {
+                    put(LINK_ID, PortableValue.Text(relation.id.toString()))
                     put(DESTINATION, PortableValue.Reference(relation.target))
                     put("etiqueta", PortableValue.Text(relation.label))
                     relation.inverseLabel?.let { put("etiqueta_inversa", PortableValue.Text(it)) }

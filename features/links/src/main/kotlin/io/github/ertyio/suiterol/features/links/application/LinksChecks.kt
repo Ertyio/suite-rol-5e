@@ -30,7 +30,38 @@ internal object LinksChecks {
             if (part.ref.type in ATTITUDE_SOURCES) checkAttitudes(part, problems)
             checkRelations(part, problems)
         }
+        checkIds(parts, problems)
         return problems
+    }
+
+    /** A malformed link id, and a link id that two entries of the package carry (each file that holds it gets it). */
+    private fun checkIds(
+        parts: List<PortablePart>,
+        problems: MutableList<PortableProblem>,
+    ) {
+        val holders = mutableListOf<Triple<PortablePart, String, PortableValue.Entry>>()
+        for (part in parts) {
+            val keys =
+                FIXED_KEYS.filter { part.ref.type in it.sources }.map { it.name } +
+                    listOfNotNull(ATTITUDES.takeIf { part.ref.type in ATTITUDE_SOURCES }) + RELATIONS
+            for (key in keys) part.header.entries(key).forEach { holders += Triple(part, key, it) }
+        }
+        for ((part, key, entry) in holders) {
+            malformedIdOf(entry.fields)?.let {
+                problems += PortableProblem(part.ref, key, entry.line, "«$LINK_ID» no es un UUID válido: «$it»")
+            }
+        }
+        val repeated =
+            holders
+                .mapNotNull { holder -> idOf(holder.third.fields)?.let { it to holder } }
+                .groupBy({ it.first }, { it.second })
+                .filterValues { it.size > 1 }
+        for ((id, entries) in repeated) {
+            for ((part, key, entry) in entries) {
+                val message = "El id de vínculo «$id» está repetido en el paquete"
+                problems += PortableProblem(part.ref, key, entry.line, message)
+            }
+        }
     }
 
     private fun checkTargets(

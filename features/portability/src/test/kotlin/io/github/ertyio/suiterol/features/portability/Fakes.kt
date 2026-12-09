@@ -104,6 +104,7 @@ private val LAST = listOf(key("creado", PortableKind.MOMENT), key("modificado", 
 private val ORG = setOf(EntityType.ORGANIZATION)
 private val LOC = setOf(EntityType.LOCATION)
 private val PCS = setOf(EntityType.PC)
+private val LINK_ID = key("id", PortableKind.TEXT)
 private val HOLDERS = key("destacada_por", PortableKind.REFERENCE_LIST, targets = PCS)
 
 private fun fixedKey(
@@ -114,7 +115,7 @@ private fun fixedKey(
     name,
     PortableKind.REFERENCE_LIST,
     targets = targets,
-    entry = listOf(key("destino", PortableKind.REFERENCE, required = true, targets = targets), HOLDERS),
+    entry = listOf(LINK_ID, key("destino", PortableKind.REFERENCE, required = true, targets = targets), HOLDERS),
     reading = reading,
 )
 
@@ -237,6 +238,7 @@ private fun attitudes() =
         PortableKind.ENTRY_LIST,
         entry =
             listOf(
+                LINK_ID,
                 key("pj", PortableKind.REFERENCE, required = true, targets = PCS),
                 key(
                     "actitud",
@@ -256,6 +258,7 @@ private fun relations() =
         PortableKind.ENTRY_LIST,
         entry =
             listOf(
+                LINK_ID,
                 key("destino", PortableKind.REFERENCE, required = true, targets = ALL_TYPES),
                 key("etiqueta", PortableKind.TEXT, required = true),
                 key("etiqueta_inversa", PortableKind.TEXT),

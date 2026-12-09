@@ -73,6 +73,16 @@ object FormatSample {
 
     private fun ref(ref: EntityRef) = PortableValue.Reference(ref)
 
+    /** A link entry of the sample: its id (the ids 20 and up are links), its destination and the other fields. */
+    private fun link(
+        n: Int,
+        destination: EntityRef,
+        vararg others: Pair<String, PortableValue>,
+    ) = PortableValue.Entry(
+        mapOf("id" to PortableValue.Text(id(n).toString()), "destino" to ref(destination)) +
+            others.toMap(),
+    )
+
     private fun times() =
         portableHeader {
             moment("creado", CREATED)
@@ -117,7 +127,7 @@ object FormatSample {
                 portableHeader {
                     text("nombre", "Gremio de Mercaderes")
                     textList("tipos", listOf("gremio"))
-                    items("opera_en", listOf(ref(puertoGris)))
+                    items("opera_en", listOf(link(20, puertoGris)))
                 } + times() + mapOf("conocimiento_comun_modificado" to PortableValue.Moment(MODIFIED)),
                 listOf(
                     PortableText("Descripción", "Comercian con sal y especias."),
@@ -135,6 +145,7 @@ object FormatSample {
                         listOf(
                             PortableValue.Entry(
                                 mapOf(
+                                    "id" to PortableValue.Text(id(26).toString()),
                                     "pj" to ref(kael),
                                     "actitud" to PortableValue.Text("confía"),
                                     "nota" to PortableValue.Text("Le debe un favor."),
@@ -151,7 +162,7 @@ object FormatSample {
                 portableHeader {
                     text("titulo", "El faro apagado")
                     flag("rumor", true)
-                    items("sobre", listOf(ref(elira)))
+                    items("sobre", listOf(link(24, elira)))
                 } + times(),
                 listOf(PortableText(null, "Dicen que ${mention(elira, "Elira")} sabe por qué se apagó el faro.")),
             ),
@@ -167,14 +178,15 @@ object FormatSample {
                 text("relacion_con_la_party", "aliado")
                 text("estado_narrativo", "vivo")
                 image("retrato", retrato)
-                items("frecuenta", listOf(ref(puertoGris)))
-                items("miembro_de", listOf(ref(gremio)))
-                items("clases", listOf(ref(herrero)))
+                items("frecuenta", listOf(link(21, puertoGris)))
+                items("miembro_de", listOf(link(22, gremio)))
+                items("clases", listOf(link(23, herrero)))
                 items(
                     "relaciones",
                     listOf(
                         PortableValue.Entry(
                             mapOf(
+                                "id" to PortableValue.Text(id(27).toString()),
                                 "destino" to ref(varo),
                                 "etiqueta" to PortableValue.Text("hermana de"),
                                 "etiqueta_inversa" to PortableValue.Text("hermano de"),
@@ -203,12 +215,13 @@ object FormatSample {
                 text("jugador", "Marta")
                 textList("roles", listOf("pícaro"))
                 flag("activo", true, always = true)
-                items("conoce", listOf(ref(puertoGris)))
+                items("conoce", listOf(link(25, puertoGris)))
                 items(
                     "miembro_de",
                     listOf(
                         PortableValue.Entry(
                             mapOf(
+                                "id" to PortableValue.Text(id(28).toString()),
                                 "destino" to ref(gremio),
                                 "destacada_por" to PortableValue.Items(listOf(ref(kael))),
                             ),

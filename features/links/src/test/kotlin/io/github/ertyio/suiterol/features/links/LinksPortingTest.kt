@@ -118,6 +118,7 @@ class LinksPortingTest {
         val relaciones = porting.keys(EntityType.NPC).last()
         assertEquals(
             listOf(
+                "id",
                 "destino",
                 "etiqueta",
                 "etiqueta_inversa",
@@ -144,12 +145,21 @@ class LinksPortingTest {
         link(LinkKind.OPERATES_IN, guild, port, n = 6)
         link(LinkKind.ABOUT, rumor, lyra, n = 7)
         val parts = porting.export().associateBy { it.ref }
-        assertEquals(listOf(reference(port), reference(bay)), parts.getValue(elira).header.items("frecuenta"))
-        assertEquals(listOf(reference(guild)), parts.getValue(elira).header.items("miembro_de"))
-        assertEquals(listOf(reference(smith)), parts.getValue(elira).header.items("clases"))
-        assertEquals(listOf(reference(port)), parts.getValue(lyra).header.items("conoce"))
-        assertEquals(listOf(reference(port)), parts.getValue(guild).header.items("opera_en"))
-        assertEquals(listOf(reference(lyra)), parts.getValue(rumor).header.items("sobre"))
+
+        fun targets(
+            ref: EntityRef,
+            key: String,
+        ) = parts
+            .getValue(ref)
+            .header
+            .entries(key)
+            .map { it.fields["destino"] }
+        assertEquals(listOf(reference(port), reference(bay)), targets(elira, "frecuenta"))
+        assertEquals(listOf(reference(guild)), targets(elira, "miembro_de"))
+        assertEquals(listOf(reference(smith)), targets(elira, "clases"))
+        assertEquals(listOf(reference(port)), targets(lyra, "conoce"))
+        assertEquals(listOf(reference(port)), targets(guild, "opera_en"))
+        assertEquals(listOf(reference(lyra)), targets(rumor, "sobre"))
         assertNull(parts[port])
         assertNull(parts.getValue(lyra).header["frecuenta"])
     }
@@ -172,7 +182,7 @@ class LinksPortingTest {
         assertEquals(text("No se fía"), first["nota"])
         assertEquals(holders(lyra), first["destacada_por"])
         assertEquals(
-            listOf("pj", "actitud"),
+            listOf("id", "pj", "actitud"),
             entries
                 .last()
                 .fields.keys
@@ -181,7 +191,7 @@ class LinksPortingTest {
     }
 
     @Test
-    fun `a highlighted link is an entry with destacada_por and a plain one is a reference alone`() {
+    fun `every link is an entry with its id and destacada_por only when highlighted`() {
         val knows = link(LinkKind.FREQUENTS, lyra, port, n = 1)
         link(LinkKind.FREQUENTS, lyra, bay, n = 2)
         links.addHighlight(knows.id, lyra.id, at(9))
@@ -191,8 +201,71 @@ class LinksPortingTest {
                 .single { it.ref == lyra }
                 .header
                 .items("conoce")
-        assertEquals(entry(null, "destino" to reference(port), "destacada_por" to holders(lyra)), items.first())
-        assertEquals(reference(bay), items.last())
+        val id = text(knows.id.toString())
+        assertEquals(
+            entry(null, "id" to id, "destino" to reference(port), "destacada_por" to holders(lyra)),
+            items.first(),
+        )
+        assertEquals(listOf("id", "destino"), (items.last() as PortableValue.Entry).fields.keys.toList())
+        assertEquals(reference(bay), (items.last() as PortableValue.Entry).fields["destino"])
+    }
+
+    @Test
+    fun `every list keeps the ids of its links through export and import, about links included`() {
+        val ids =
+            listOf(
+                link(LinkKind.FREQUENTS, elira, port, n = 1),
+                link(LinkKind.MEMBER_OF, elira, guild, n = 2),
+                link(LinkKind.HAS_CLASS, elira, smith, n = 3),
+                link(LinkKind.FREQUENTS, lyra, bay, n = 4),
+                link(LinkKind.OPERATES_IN, guild, port, n = 5),
+                link(LinkKind.ABOUT, rumor, lyra, n = 6),
+                attitude(elira, lyra, 7, "TRUSTS"),
+            ).map { it.id } + relation(lyra, elira, "rival de", n = 8).id
+        val otherLinks = FakeLinks()
+        val other = LinksPorting(otherLinks, FakeFreeRelations(otherLinks))
+        other.import(porting.export(), now)
+        val imported = otherLinks.rows.map { it.id } + otherLinks.freeRelations.map { it.id }
+        assertEquals(ids.toSet(), imported.toSet())
+        assertEquals(ids.size, imported.size)
+    }
+
+    @Test
+    fun `a bare path and an entry without id get a new link id`() {
+        val noId = entry(null, "destino" to reference(bay))
+        val kept = Uuid.generateV7()
+        val withId = entry(null, "id" to text(kept.toString()), "destino" to reference(guild))
+        porting.import(
+            listOf(
+                partOf(lyra, "conoce", reference(port), noId),
+                partOf(lyra, "miembro_de", withId),
+            ),
+            now,
+        )
+        val rows = links.rows
+        assertEquals(3, rows.size)
+        assertEquals(kept, rows.single { it.kind == LinkKind.MEMBER_OF }.id)
+        assertEquals(3, rows.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun `a link id repeated in the package is an error of every entry that holds it`() {
+        val id = text(Uuid.generateV7().toString())
+        val first = entry(4, "id" to id, "destino" to reference(port))
+        val second = entry(9, "id" to id, "pj" to reference(lyra), "actitud" to text("neutral"))
+        val relation = entry(3, "id" to id, "destino" to reference(elira), "etiqueta" to text("rival de"))
+        val parts =
+            listOf(
+                partOf(lyra, "conoce", first),
+                partOf(elira, "actitudes", second),
+                partOf(tarn, "relaciones", relation),
+            )
+        val problems = porting.check(parts, emptySet())
+        assertEquals(listOf(lyra, elira, tarn), problems.map { it.ref })
+        assertEquals(listOf(4, 9, 3), problems.map { it.line })
+        assertTrue(problems.all { "repetido" in it.message && !it.warning })
+        val bad = entry(2, "id" to text("no-es-uuid"), "destino" to reference(port))
+        assertEquals(1, porting.check(listOf(partOf(lyra, "conoce", bad)), emptySet()).size)
     }
 
     @Test
@@ -234,6 +307,7 @@ class LinksPortingTest {
         val fields = entries.last().fields
         assertEquals(
             listOf(
+                "id",
                 "destino",
                 "etiqueta",
                 "etiqueta_inversa",
@@ -250,7 +324,7 @@ class LinksPortingTest {
         assertEquals(text("pasada"), fields["vigencia"])
         assertEquals(list(text("rivalidad"), text("Amistad")), fields["categorias"])
         assertEquals(
-            listOf("destino", "etiqueta", "creado", "modificado"),
+            listOf("id", "destino", "etiqueta", "creado", "modificado"),
             entries
                 .first()
                 .fields.keys
