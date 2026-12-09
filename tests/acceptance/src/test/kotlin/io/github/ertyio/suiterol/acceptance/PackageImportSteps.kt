@@ -6,6 +6,7 @@ import io.cucumber.java.es.Dado
 import io.cucumber.java.es.Entonces
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
@@ -369,6 +370,17 @@ class PackageImportSteps {
         assertTrue(w.campaignIds.containsKey(second))
     }
 
+    /** The typed links of the relations section (with their ids and ends) are the same in both campaigns (G04). */
+    @Entonces("los vínculos fijos tienen los mismos ids en las campañas {string} y {string}")
+    fun sameTypedLinks(
+        first: String,
+        second: String,
+    ) {
+        val lists = listOf(first, second).map { campaign -> typedLinksOf(campaign) }
+        assertTrue(lists[0].isNotEmpty(), "the campaign '$first' has no typed links")
+        assertEquals(lists[0], lists[1], "typed links of '$first' and '$second'")
+    }
+
     @Entonces("la imagen {string} es la misma en las campañas {string} y {string}")
     fun sameImage(
         name: String,
@@ -444,12 +456,42 @@ class PackageImportSteps {
         }
     }
 
+    /** `kind linkId source -> target` of every typed link with an id in the relations section of [campaign]. */
+    private fun typedLinksOf(campaign: String): List<String> {
+        val w = world()
+        return w.keepingResponse {
+            w.get("/api/campaigns/${w.campaignId(campaign)}/relations")
+            assertEquals(200, w.status, w.body)
+            w.json.jsonArray
+                .flatMap { row -> row.jsonObject.getValue("typed").jsonArray }
+                .map { it.jsonObject }
+                .mapNotNull { link ->
+                    val id =
+                        link["linkId"]?.takeUnless { it is JsonNull }?.jsonPrimitive?.content ?: return@mapNotNull null
+                    val source =
+                        link
+                            .getValue("source")
+                            .jsonObject
+                            .getValue("id")
+                            .jsonPrimitive.content
+                    val target =
+                        link
+                            .getValue("target")
+                            .jsonObject
+                            .getValue("id")
+                            .jsonPrimitive.content
+                    "${link.getValue("kind").jsonPrimitive.content} $id $source -> $target"
+                }.distinct()
+                .sorted()
+        }
+    }
+
     private fun relationsOf(campaign: String): List<JsonElement> {
         val w = world()
         return w.keepingResponse {
             w.get("/api/campaigns/${w.campaignId(campaign)}/relations")
             assertEquals(200, w.status, w.body)
-            w.json.jsonArray.mapNotNull { it.jsonObject["relation"] }.sortedBy {
+            w.json.jsonArray.mapNotNull { it.jsonObject["relation"] }.filterNot { it is JsonNull }.sortedBy {
                 it.jsonObject
                     .getValue(
                         "id",

@@ -84,7 +84,14 @@ class ServerWorld {
     /** The status of a request the client could not make itself (see [postDeclaringLength]); null otherwise. */
     private var rawStatus: Int? = null
 
+    /** The `Content-Type` of a request made by [postDeclaringLength]; null otherwise. */
+    private var rawContentType: String? = null
+
     val status: Int get() = rawStatus ?: checkNotNull(response) { "no request made yet" }.status.value
+
+    /** The `Content-Type` of the last answer, raw or not; empty when it has none. */
+    val answerContentType: String get() =
+        if (rawStatus != null) rawContentType.orEmpty() else response?.headers?.get("Content-Type").orEmpty()
 
     /** State of the portability scenarios (spec 013). */
     val portability = PortabilityState()
@@ -194,6 +201,8 @@ class ServerWorld {
                 write(head.toByteArray(Charsets.US_ASCII))
                 flush()
             }
+            // The body is never sent: close our side so a server that answers early also closes the connection.
+            socket.shutdownOutput()
             val answer =
                 try {
                     socket.getInputStream().readBytes()
@@ -208,6 +217,12 @@ class ServerWorld {
                     .first()
                     .split(" ")[1]
                     .toInt()
+            rawContentType =
+                headers
+                    .lineSequence()
+                    .firstOrNull { it.startsWith("Content-Type:", ignoreCase = true) }
+                    ?.substringAfter(':')
+                    ?.trim()
             val payload = answer.copyOfRange(split + 4, answer.size)
             bodyBytes = if (headers.contains("chunked", ignoreCase = true)) dechunk(payload) else payload
             body = String(bodyBytes, Charsets.UTF_8)
@@ -220,6 +235,7 @@ class ServerWorld {
         val savedBody = body
         val savedBytes = bodyBytes
         val savedRaw = rawStatus
+        val savedRawType = rawContentType
         try {
             return block()
         } finally {
@@ -227,6 +243,7 @@ class ServerWorld {
             body = savedBody
             bodyBytes = savedBytes
             rawStatus = savedRaw
+            rawContentType = savedRawType
         }
     }
 

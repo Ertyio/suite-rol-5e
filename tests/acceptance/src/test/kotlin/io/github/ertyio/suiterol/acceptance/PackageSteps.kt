@@ -7,6 +7,7 @@ import io.cucumber.java.es.Entonces
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import java.net.URLDecoder
+import java.util.UUID
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -172,6 +173,46 @@ class PackageSteps {
         type: String,
         key: String,
     ) = headerHasLine(path, "$prefix " + world().entityId(typeKey(type), key))
+
+    /**
+     * The list [key] of the header of [path] has an entry with the line [line] (e.g. `destino: pnjs/Elira.md`) and an
+     * `id` that is a UUID (spec 013 FR-007, G04).
+     */
+    @Entonces("la cabecera de {string} tiene en {string} una entrada {string} con su id")
+    fun headerHasLinkEntry(
+        path: String,
+        key: String,
+        line: String,
+    ) {
+        val header = doc(path).header
+        val entry = listEntries(header, key).firstOrNull { line in it }
+        assertNotNull(entry, "no entry '$line' in '$key' of '$path': $header")
+        val id = entry.firstOrNull { it.startsWith("id: ") }?.removePrefix("id: ")
+        assertNotNull(id, "the entry '$line' in '$key' of '$path' has no id: $header")
+        UUID.fromString(id)
+    }
+
+    /** The entries of the block list [key] of [header], each as its trimmed lines (`- ` removed from the first). */
+    private fun listEntries(
+        header: List<String>,
+        key: String,
+    ): List<List<String>> {
+        val start = header.indexOfFirst { it == "$key:" }
+        if (start < 0) return emptyList()
+        val entries = mutableListOf<MutableList<String>>()
+        for (raw in header.drop(start + 1).takeWhile { it.startsWith(" ") || it.startsWith("- ") }) {
+            val line = raw.trim()
+            if (line.startsWith(
+                    "- ",
+                )
+            ) {
+                entries += mutableListOf(line.removePrefix("- ").trim())
+            } else {
+                entries.lastOrNull()?.add(line)
+            }
+        }
+        return entries
+    }
 
     @Entonces("la cabecera de {string} no tiene ninguna línea que empiece por {string}")
     fun headerLacksLineStartingWith(
