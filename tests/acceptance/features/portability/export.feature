@@ -159,6 +159,17 @@ Característica: Exportar una campaña a Markdown
     Y el paquete tiene el fichero "pjs/Elira.md"
     Y la cabecera de "pnjs/Elira (la herrera).md" incluye la línea "distintivo: la herrera"
 
+  @api @FR-003 @FR-007 @T04
+  Escenario: El índice y los vínculos nombran a los homónimos con su distintivo
+    Dado que existe el PNJ "Elira" con el distintivo "la herrera"
+    Y que existe el PNJ "Elira" con el distintivo "la bruja"
+    Y que existe la relación libre de "PNJ: Elira (la herrera)" hacia "PNJ: Elira (la bruja)" con la etiqueta "rival de" y la etiqueta inversa "rival de"
+    Cuando exporto la campaña "La Costa Rota"
+    Entonces el fichero "Campaña.md" tiene la línea "- [Elira (la bruja)](<pnjs/Elira (la bruja).md>)"
+    Y el fichero "Campaña.md" tiene la línea "- [Elira (la herrera)](<pnjs/Elira (la herrera).md>)"
+    Y el fichero "pnjs/Elira (la herrera).md" tiene la línea "- rival de: [Elira (la bruja)](<Elira (la bruja).md>)"
+    Y el fichero "pnjs/Elira (la bruja).md" tiene la línea "- rival de: [Elira (la herrera)](<Elira (la herrera).md>)"
+
   @api @FR-004 @T04
   Escenario: Un nombre que sigue repetido recibe un número, por orden de id
     Dado que existe el PNJ "Ana/Bo"
@@ -455,6 +466,15 @@ Característica: Exportar una campaña a Markdown
       | clases/Herrero.md                      | la tienen         | pnjs/Elira.md                          |
       | informacion/El faro apagado.md         | sobre             | pnjs/Elira.md                          |
       | informacion/El faro apagado.md         | menciona          | pnjs/Elira.md                          |
+
+  @api @FR-007 @T04
+  Escenario: Una relación sin etiqueta inversa se lee en su destino como en la aplicación
+    Dado que la campaña tiene el mundo de ejemplo
+    Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Varo" con la etiqueta "hermana de"
+    Cuando exporto la campaña "La Costa Rota"
+    Entonces los vínculos de "pnjs/Elira.md" incluyen "hermana de" hacia "pnjs/Varo.md"
+    Y el fichero "pnjs/Varo.md" tiene la línea "- [Elira](Elira.md) → hermana de"
+    Y los vínculos de "pnjs/Varo.md" no incluyen "hermana de" hacia "pnjs/Elira.md"
 
   @api @FR-009 @T04
   Escenario: Las menciones son enlaces relativos con el nombre actual de la entidad

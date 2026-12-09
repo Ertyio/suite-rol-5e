@@ -167,7 +167,7 @@ class ExportTest {
 
             ### PNJs
 
-            - [Elira](pnjs/Elira.md)
+            - [Elira (la herrera)](pnjs/Elira.md)
             - [Varo](pnjs/Varo.md)
 
             ### Ubicaciones

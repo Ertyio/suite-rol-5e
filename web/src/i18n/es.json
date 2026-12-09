@@ -25,7 +25,8 @@
   },
   "portability": {
     "export": "Exportar campaña",
-    "issues": "Lista de incidencias",
+    "errors": "Errores",
+    "warnings": "Avisos",
     "issue": {
       "line": "{{file}}, línea {{line}}: {{message}}",
       "noLine": "{{file}}: {{message}}"

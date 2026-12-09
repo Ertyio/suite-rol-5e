@@ -63,8 +63,8 @@ class YamlFrontMatter : FrontMatter {
                 Compose(settings).composeString(headerText).orElse(null)
             } catch (e: MarkedYamlEngineException) {
                 throw FrontMatterException(spanish(e), lineOf(e))
-            } catch (e: YamlEngineException) {
-                throw FrontMatterException("la cabecera no es YAML válido: ${e.message}", null)
+            } catch (_: YamlEngineException) {
+                throw FrontMatterException("$NOT_YAML: $UNKNOWN_PROBLEM", null)
             } ?: return YamlMap(emptyList(), FIRST_LINE)
         val converter = Converter()
         val converted = converter.convert(node)
@@ -75,27 +75,25 @@ class YamlFrontMatter : FrontMatter {
     private fun lineOf(e: MarkedYamlEngineException): Int? =
         (e.problemMark.orElse(null) ?: e.contextMark.orElse(null))?.let { it.line + FIRST_LINE }
 
+    /**
+     * The parser's problem as a Spanish phrase (spec 013 FR-017): its English text never reaches the DM; a kind of
+     * problem not listed here reads [UNKNOWN_PROBLEM].
+     */
     private fun spanish(e: MarkedYamlEngineException): String {
         val problem = e.problem.orEmpty()
+        val context = e.context.orEmpty()
         val detail =
             when {
-                "mapping values are not allowed" in problem -> {
-                    "no se admite «:» aquí; ponga el valor entre comillas"
-                }
-
-                "found character that cannot start any token" in problem -> {
-                    "carácter no permitido; ponga el valor entre comillas"
-                }
-
-                "expected" in problem || "could not find" in problem -> {
-                    "estructura incorrecta ($problem)"
-                }
-
-                else -> {
-                    problem
-                }
+                "mapping values are not allowed" in problem -> "no se admite «:» aquí; ponga el valor entre comillas"
+                "cannot start any token" in problem -> "carácter no permitido; ponga el valor entre comillas"
+                "quoted scalar" in context -> "faltan las comillas de cierre"
+                "']'" in problem || "flow sequence" in context -> "falta cerrar un «[» o una «,» entre sus elementos"
+                "'}'" in problem || "flow mapping" in context -> "falta cerrar una «{» o una «,» entre sus elementos"
+                "could not find expected ':'" in problem -> "falta «:» entre la clave y su valor"
+                "<block end>" in problem -> "la sangría no cuadra con la de las líneas anteriores"
+                else -> UNKNOWN_PROBLEM
             }
-        return "la cabecera no es YAML válido: $detail"
+        return "$NOT_YAML: $detail"
     }
 
     /** Turns composed nodes into [YamlNode]s, counting them against a budget. */
@@ -154,6 +152,8 @@ class YamlFrontMatter : FrontMatter {
         const val END = "..."
         const val MAX_ALIASES = 50
         const val MAX_NODES = 50_000
+        const val NOT_YAML = "la cabecera no es YAML válido"
+        const val UNKNOWN_PROBLEM = "estructura incorrecta"
         val CORE_TAGS =
             setOf("str", "int", "float", "bool", "null", "seq", "map").map { "tag:yaml.org,2002:$it" }.toSet()
 

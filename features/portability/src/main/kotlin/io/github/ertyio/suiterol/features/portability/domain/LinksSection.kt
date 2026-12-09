@@ -9,10 +9,14 @@ import io.github.ertyio.suiterol.core.entitygraph.PortableKind
 import io.github.ertyio.suiterol.core.entitygraph.PortablePart
 import io.github.ertyio.suiterol.core.entitygraph.PortableValue
 
-/** One line of the generated `Vínculos` section: how the file reads its link to [other]. */
+/**
+ * One line of the generated `Vínculos` section: how the file reads its link to [other]. [inverted] marks a free
+ * relation without inverse label seen from its target, which reads as the app shows it: `[other] → reading`.
+ */
 data class LinkLine(
     val reading: String,
     val other: EntityRef,
+    val inverted: Boolean = false,
 )
 
 /**
@@ -42,15 +46,18 @@ object LinksSection {
             from: EntityRef,
             reading: String,
             to: EntityRef,
+            inverted: Boolean = false,
         ) {
-            if (to in known && from in known) lines.getOrPut(from) { LinkedHashSet() } += LinkLine(reading, to)
+            if (to in known && from in known) {
+                lines.getOrPut(from) { LinkedHashSet() } += LinkLine(reading, to, inverted)
+            }
         }
         for (part in parts) {
             for (key in keys(part.ref.type)) {
                 val value = part.header[key.name] ?: continue
                 for (link in linksOf(key, value)) {
                     add(part.ref, link.fromSource, link.target)
-                    add(link.target, link.fromTarget, part.ref)
+                    add(link.target, link.fromTarget, part.ref, link.invertedOnTarget)
                 }
             }
         }
@@ -67,6 +74,7 @@ object LinksSection {
         val target: EntityRef,
         val fromSource: String,
         val fromTarget: String,
+        val invertedOnTarget: Boolean = false,
     )
 
     private fun linksOf(
@@ -126,8 +134,12 @@ object LinksSection {
         val label = (fields?.get(LABEL) as? PortableValue.Text)?.value
         return when {
             label != null -> {
-                val inverse = (fields?.get(INVERSE_LABEL) as? PortableValue.Text)?.value ?: label
-                Link(target, label, inverse)
+                val inverse = (fields?.get(INVERSE_LABEL) as? PortableValue.Text)?.value
+                if (inverse != null) {
+                    Link(target, label, inverse)
+                } else {
+                    Link(target, label, label, invertedOnTarget = true)
+                }
             }
 
             reading != null -> {

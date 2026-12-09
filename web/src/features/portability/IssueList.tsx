@@ -3,8 +3,19 @@ import { List, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { PackageIssue } from "./usePortability";
 
-/** One issue of a package as `<file>, línea <n>: <message>` (without a line, `<file>: <message>`). */
-export function IssueList({ issues, testId }: { issues: PackageIssue[]; testId: string }) {
+/**
+ * The errors or the warnings of a package, one per item as `<file>, línea <n>: <message>` (without a line,
+ * `<file>: <message>`). [kind] names the list, so that a warning is never read as an error (spec 013 FR-016).
+ */
+export function IssueList({
+  issues,
+  kind,
+  testId,
+}: {
+  issues: PackageIssue[];
+  kind: "errors" | "warnings";
+  testId: string;
+}) {
   const { t } = useTranslation();
   return (
     <List
@@ -14,7 +25,7 @@ export function IssueList({ issues, testId }: { issues: PackageIssue[]; testId: 
       // A long list scrolls inside its dialog; it takes a Tab stop so the keyboard can scroll it (NFR-006).
       style={{ maxHeight: 240, overflowY: "auto" }}
       tabIndex={0}
-      aria-label={t("portability.issues")}
+      aria-label={t(`portability.${kind}`)}
     >
       {issues.map((issue, index) => (
         <List.Item key={index}>

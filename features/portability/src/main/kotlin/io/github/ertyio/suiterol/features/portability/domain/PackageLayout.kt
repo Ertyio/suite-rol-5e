@@ -75,4 +75,7 @@ object PackageLayout {
 
     /** The reading of the parent location in `Vínculos` (the key `dentro_de`). */
     const val PARENT_KEY = "dentro_de"
+
+    /** The header key of an entity's disambiguator. */
+    const val DISAMBIGUATOR_KEY = "distintivo"
 }

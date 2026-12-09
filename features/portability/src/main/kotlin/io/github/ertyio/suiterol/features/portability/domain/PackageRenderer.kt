@@ -75,11 +75,25 @@ class PackageRenderer(
 
         fun nameOf(ref: EntityRef): String = model.names[ref] ?: FileNames.UNNAMED
 
+        /** The text of a link to [ref]: its name and its disambiguator in parentheses, as the app shows it (FR-003). */
+        fun labelOf(ref: EntityRef): String {
+            val disambiguator =
+                partOf[ref]
+                    ?.header
+                    ?.text(PackageLayout.DISAMBIGUATOR_KEY)
+                    ?.trim()
+                    ?.ifEmpty { null }
+            return if (disambiguator == null) nameOf(ref) else "${nameOf(ref)} ($disambiguator)"
+        }
+
         private fun entityPaths(): Map<EntityRef, String> {
             val result = HashMap<EntityRef, String>()
             for (folder in PackageFolder.entries) {
                 val parts = model.parts.filter { it.ref.type == folder.type }
-                val candidates = parts.map { NameCandidate(it.ref.id, baseName(it), it.header.text("distintivo")) }
+                val candidates =
+                    parts.map {
+                        NameCandidate(it.ref.id, baseName(it), it.header.text(PackageLayout.DISAMBIGUATOR_KEY))
+                    }
                 val files = FileNames.assign(candidates, PackageLayout.ENTITY_EXTENSION)
                 for (part in parts) result[part.ref] = "${folder.folder}/${files.getValue(part.ref.id)}"
             }
@@ -250,11 +264,10 @@ class PackageRenderer(
         private fun lineOf(
             line: LinkLine,
             from: String,
-        ): String =
-            "- ${line.reading}: ${InlineLinks.link(
-                MentionTarget(nameOf(line.other), paths.getValue(line.other)),
-                from,
-            )}"
+        ): String {
+            val link = InlineLinks.link(MentionTarget(labelOf(line.other), paths.getValue(line.other)), from)
+            return if (line.inverted) "- $link → ${line.reading}" else "- ${line.reading}: $link"
+        }
 
         private fun portraitLine(
             part: PortablePart,
@@ -355,7 +368,7 @@ class PackageRenderer(
                             .map {
                                 "- " +
                                     InlineLinks.link(
-                                        MentionTarget(nameOf(it), paths.getValue(it)),
+                                        MentionTarget(labelOf(it), paths.getValue(it)),
                                         PackageLayout.CAMPAIGN_FILE,
                                     )
                             }

@@ -16,6 +16,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
+/** Words of the parser's English messages that must never reach the DM (spec 013 FR-017). */
+private val ENGLISH = listOf("expected", "found", "but got", "while", "could not", "mapping", "scalar", "block")
+
 class YamlFrontMatterTest {
     private val yaml = YamlFrontMatter()
 
@@ -80,6 +83,32 @@ class YamlFrontMatterTest {
 
         assertEquals(3, e.line)
         assertTrue(e.message.startsWith("la cabecera no es YAML válido"))
+    }
+
+    @Test
+    fun `a syntax error is described only in Spanish`() {
+        val cases =
+            mapOf(
+                "---\nroles: [[herrera]\nb: 1\n---\n" to "falta cerrar un «[» o una «,» entre sus elementos",
+                "---\na: {x: 1\nb: 2\n---\n" to "falta cerrar una «{» o una «,» entre sus elementos",
+                "---\nnombre: \"Elira\nb: 2\n---\n" to "faltan las comillas de cierre",
+                "---\na: 1\n  b: 2\n---\n" to "no se admite «:» aquí; ponga el valor entre comillas",
+                "---\na:\n  - 1\n - 2\n---\n" to "la sangría no cuadra con la de las líneas anteriores",
+            )
+        for ((text, detail) in cases) {
+            val e = assertFailsWith<FrontMatterException>(text) { yaml.read(text) }
+
+            assertEquals("la cabecera no es YAML válido: $detail", e.message, text)
+            assertTrue(ENGLISH.none { it in e.message }, "English in '${e.message}'")
+        }
+    }
+
+    @Test
+    fun `an unknown syntax problem is described without the parser's English`() {
+        val e = assertFailsWith<FrontMatterException> { yaml.read("---\n? [a\n---\n") }
+
+        assertTrue(e.message.startsWith("la cabecera no es YAML válido"), e.message)
+        assertTrue(ENGLISH.none { it in e.message }, "English in '${e.message}'")
     }
 
     @Test

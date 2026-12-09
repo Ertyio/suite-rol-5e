@@ -21,7 +21,7 @@ export function ImportWarningsDialog({ campaignId }: { campaignId: string }) {
   return (
     <Modal opened onClose={close} title={t("portability.warningsTitle")} size="lg">
       <Stack>
-        <IssueList issues={warnings} testId="import-warnings" />
+        <IssueList issues={warnings} kind="warnings" testId="import-warnings" />
         <Group justify="flex-end">
           <Button onClick={close} data-autofocus>
             {t("portability.understood")}

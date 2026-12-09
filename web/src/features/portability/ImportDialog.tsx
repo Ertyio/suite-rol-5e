@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Alert, Box, Button, FileButton, Group, Modal, Stack, Text } from "@mantine/core";
+import { Alert, Box, Button, FileButton, Group, Modal, Stack, Text, Title } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
 import { useState, type DragEvent, type InputHTMLAttributes } from "react";
 import { useTranslation } from "react-i18next";
@@ -161,10 +161,19 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
               )}
             </Alert>
             {outcome.report.errors.length > 0 && (
-              <IssueList issues={outcome.report.errors} testId="import-errors" />
+              <IssueList issues={outcome.report.errors} kind="errors" testId="import-errors" />
             )}
             {outcome.report.warnings.length > 0 && (
-              <IssueList issues={outcome.report.warnings} testId="import-warnings-preview" />
+              <>
+                <Title order={3} size="h5">
+                  {t("portability.warnings")}
+                </Title>
+                <IssueList
+                  issues={outcome.report.warnings}
+                  kind="warnings"
+                  testId="import-warnings-preview"
+                />
+              </>
             )}
           </Stack>
         )}
@@ -173,7 +182,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
             <Alert color="red">{t("portability.import.nothingImported")}</Alert>
             {outcome.message && <Text size="sm">{outcome.message}</Text>}
             {outcome.errors.length > 0 && (
-              <IssueList issues={outcome.errors} testId="import-errors" />
+              <IssueList issues={outcome.errors} kind="errors" testId="import-errors" />
             )}
           </Stack>
         )}

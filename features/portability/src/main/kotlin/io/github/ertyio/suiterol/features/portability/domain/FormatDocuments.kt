@@ -336,7 +336,9 @@ class FormatDocuments(
               existe, la entrada lleva `origen_id` en vez de `origen` y la subsección solo el nombre. Si una copia ya no
               coincide con su origen no se escribe: se calcula al importar.
             - Cada fichero termina con `## Vínculos (generado: se ignora al importar)`, que lista como enlaces cada vínculo
-              y relación de la entidad, en los dos sentidos, y los ficheros que la mencionan. Se ignora al importar.
+              y relación de la entidad, en los dos sentidos, y los ficheros que la mencionan, una por línea:
+              `- <lectura>: [Nombre (distintivo)](ruta)`. Una relación libre sin etiqueta inversa se lee en el fichero de
+              su destino como en la aplicación: `- [Elira](Elira.md) → hermana de`. Se ignora al importar.
 
             ## Qué hace la importación
 

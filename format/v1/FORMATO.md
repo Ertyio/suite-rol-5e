@@ -65,7 +65,9 @@ Un `.zip` con estos ficheros; una carpeta sin nada que guardar no se incluye.
   existe, la entrada lleva `origen_id` en vez de `origen` y la subsección solo el nombre. Si una copia ya no
   coincide con su origen no se escribe: se calcula al importar.
 - Cada fichero termina con `## Vínculos (generado: se ignora al importar)`, que lista como enlaces cada vínculo
-  y relación de la entidad, en los dos sentidos, y los ficheros que la mencionan. Se ignora al importar.
+  y relación de la entidad, en los dos sentidos, y los ficheros que la mencionan, una por línea:
+  `- <lectura>: [Nombre (distintivo)](ruta)`. Una relación libre sin etiqueta inversa se lee en el fichero de
+  su destino como en la aplicación: `- [Elira](Elira.md) → hermana de`. Se ignora al importar.
 
 ## Qué hace la importación
 
@@ -496,7 +498,7 @@ Paga a la guardia.
 ## Vínculos (generado: se ignora al importar)
 
 - miembros: [Kael](../pjs/Kael.md)
-- miembros: [Elira](../pnjs/Elira.md)
+- miembros: [Elira (la herrera)](../pnjs/Elira.md)
 - opera en: [Puerto Gris](<../ubicaciones/Puerto Gris.md>)
 ```
 
@@ -563,8 +565,8 @@ Dicen que [Elira](../pnjs/Elira.md) sabe por qué se apagó el faro.
 
 ## Vínculos (generado: se ignora al importar)
 
-- menciona: [Elira](../pnjs/Elira.md)
-- sobre: [Elira](../pnjs/Elira.md)
+- menciona: [Elira (la herrera)](../pnjs/Elira.md)
+- sobre: [Elira (la herrera)](../pnjs/Elira.md)
 ```
 
 ## `tipo: clase` (carpeta `clases/`)
@@ -619,7 +621,7 @@ Conocen el hierro y el fuego.
 
 ## Vínculos (generado: se ignora al importar)
 
-- la tienen: [Elira](../pnjs/Elira.md)
+- la tienen: [Elira (la herrera)](../pnjs/Elira.md)
 ```
 
 ### Ejemplo de `Campaña.md`
@@ -648,7 +650,7 @@ Una costa de naufragios y gremios.
 
 ### PNJs
 
-- [Elira](pnjs/Elira.md)
+- [Elira (la herrera)](pnjs/Elira.md)
 - [Varo](pnjs/Varo.md)
 
 ### Ubicaciones

@@ -238,6 +238,21 @@ Característica: Importar un paquete de campaña
     Y no existe ninguna campaña que no sea del escenario
 
   @api @FR-017 @T04
+  Esquema del escenario: Un error de YAML se explica solo en español
+    Dado que la campaña tiene el mundo de ejemplo
+    Cuando exporto la campaña "La Costa Rota"
+    Y que preparo para importar el último paquete exportado
+    Y que en el fichero "pnjs/Elira.md" del paquete a importar cambio "<antes>" por "<después>"
+    Y compruebo el paquete
+    Entonces el campo "importable" de la respuesta es "false"
+    Y entre los errors hay uno de "pnjs/Elira.md" con el mensaje "<mensaje>"
+
+    Ejemplos:
+      | antes         | después        | mensaje                                                                          |
+      | roles: [      | roles: [[      | la cabecera no es YAML válido: falta cerrar un «[» o una «,» entre sus elementos |
+      | nombre: Elira | nombre: 'Elira | la cabecera no es YAML válido: faltan las comillas de cierre                     |
+
+  @api @FR-017 @T04
   Esquema del escenario: Valor no admitido
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
@@ -801,6 +816,18 @@ Característica: Importar un paquete de campaña
     Cuando pulso "Comprobar"
     Entonces veo "El fichero se puede importar"
     Y la lista de campañas sigue teniendo solo "La Costa Rota"
+
+  @ui @FR-016 @T05
+  Escenario: Comprobar separa los errores de los avisos
+    Dado que la campaña tiene el mundo de ejemplo
+    Y que tengo el paquete "Con error y aviso.zip" con "estado_narrativo: perdida" en "pnjs/Elira.md" y el fichero "pnjs/Varo el Joven.md" que pide el vínculo "organizaciones/Gremio.md"
+    Cuando abro la lista de campañas
+    Y pulso "Importar campaña"
+    Y elijo el fichero "Con error y aviso.zip" en "Elegir fichero"
+    Y pulso "Comprobar"
+    Entonces veo "El fichero no se puede importar"
+    Y la lista "Errores" dice "«estado_narrativo» no admite «perdida». Valores: vivo, herido, desaparecido, muerto"
+    Y bajo el encabezado "Avisos" la lista "Avisos" dice "pnjs/Varo el Joven.md, línea 4: no existe «organizaciones/Gremio.md»; no se crea el vínculo"
 
   @ui @FR-013 @FR-014 @FR-015 @T05
   Escenario: Importar abre la campaña nueva

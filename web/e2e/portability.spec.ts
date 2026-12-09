@@ -13,8 +13,9 @@ import { readZip } from "./zip";
 
 // @T05 @ui scenarios of spec 013, run on the production build:
 // - portability/export.feature: "Exportar campaña descarga un .zip"
-// - portability/import.feature: "Comprobar sin importar", "Importar abre la campaña nueva", "Avisos tras importar",
-//   "Un fichero con errores no se importa", "Exportar e importar solo con el teclado"
+// - portability/import.feature: "Comprobar sin importar", "Comprobar separa los errores de los avisos",
+//   "Importar abre la campaña nueva", "Avisos tras importar", "Un fichero con errores no se importa",
+//   "Exportar e importar solo con el teclado"
 // - journeys/portability.feature: walkthrough cases 1-3 ("Copia de seguridad de La Costa Rota", "La restauro en otro
 //   ordenador", "La edito a mano y me equivoco")
 // Every test builds its own example world (a campaign "La Costa Rota <uuid>") through the API; the packages are
@@ -136,6 +137,39 @@ test("Comprobar checks a package without importing it (FR-013, FR-016)", async (
   await page.goto("/");
   await expect(heading(page, world.name)).toBeVisible();
   await expect(heading(page, world.importedName)).toHaveCount(0);
+});
+
+test("Comprobar keeps the warnings apart from the errors (FR-016)", async ({ page, request }) => {
+  // @T05 import.feature "Comprobar separa los errores de los avisos"
+  const world = await exampleWorld(request);
+  const bytes = editedPackage(await exportedPackage(request, world.campaignId), (files) => {
+    const elira = files.get("pnjs/Elira.md") ?? "";
+    expect(elira).toContain("estado_narrativo: vivo");
+    files.set(
+      "pnjs/Elira.md",
+      elira.replace("estado_narrativo: vivo", "estado_narrativo: perdida"),
+    );
+    files.set(
+      "pnjs/Varo el Joven.md",
+      "---\ntipo: pnj\nnombre: Varo el Joven\nmiembro_de: [organizaciones/Gremio.md]\n---\n",
+    );
+  });
+
+  await openImportDialog(page);
+  const dialog = importDialog(page);
+  await chooseFile(page, "Con error y aviso.zip", bytes);
+  await dialog.getByRole("button", { name: "Comprobar" }).click();
+
+  await expect(dialog.getByText("El fichero no se puede importar")).toBeVisible();
+  const errors = dialog.getByRole("list", { name: "Errores" });
+  await expect(errors).toContainText(
+    "«estado_narrativo» no admite «perdida». Valores: vivo, herido, desaparecido, muerto",
+  );
+  await expect(errors).not.toContainText("Varo el Joven");
+  await expect(dialog.getByRole("heading", { name: "Avisos" })).toBeVisible();
+  await expect(dialog.getByRole("list", { name: "Avisos" })).toHaveText(
+    "pnjs/Varo el Joven.md, línea 4: no existe «organizaciones/Gremio.md»; no se crea el vínculo",
+  );
 });
 
 test("Importar opens the new campaign (FR-013, FR-014, FR-015)", async ({ page, request }) => {
