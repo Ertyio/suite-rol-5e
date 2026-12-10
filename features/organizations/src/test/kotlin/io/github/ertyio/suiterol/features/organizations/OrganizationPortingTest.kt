@@ -85,6 +85,16 @@ class OrganizationPortingTest {
     }
 
     @Test
+    fun `a common knowledge block of up to 20 000 characters is not a length problem of the organization`() {
+        val block = PortableText("Conocimiento común", "a".repeat(20_000))
+        val long = PortableText("Descripción", "a".repeat(10_001))
+        val withBlock = part("Gremio").copy(texts = listOf(block))
+        val withLongDescription = part("Culto").copy(texts = listOf(long))
+        assertTrue(porting.check(listOf(withBlock), emptySet()).isEmpty())
+        assertEquals(1, porting.check(listOf(withLongDescription), emptySet()).size)
+    }
+
+    @Test
     fun `names only organizations`() {
         val part = part("Gremio")
         assertEquals("Gremio", porting.nameOf(part))
