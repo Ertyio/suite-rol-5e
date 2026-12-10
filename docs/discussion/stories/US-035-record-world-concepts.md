@@ -1,14 +1,14 @@
 ---
 id: US-035
 title: registrar conceptos del mundo
-status: draft            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, despues]
 value_level: 1           # 1 memoria narrativa | 2 perspectivas del mundo | 3 asistencia — introduction.md > Niveles de valor
 product_features: [F28, F07, F10, F11]
 milestone: M1a
-spec: null
+spec: "014"
 features: []
 created: 2026-12-10
 ---
