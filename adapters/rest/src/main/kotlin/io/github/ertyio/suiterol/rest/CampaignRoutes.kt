@@ -82,7 +82,7 @@ data class ValidationProblem(
     val errors: List<FieldProblem>,
 )
 
-private fun Campaign.toDto(): CampaignDto {
+internal fun Campaign.toDto(): CampaignDto {
     val created = createdAt.toString()
     return CampaignDto(id.toString(), name, description, created, lastUsedAt.toString())
 }

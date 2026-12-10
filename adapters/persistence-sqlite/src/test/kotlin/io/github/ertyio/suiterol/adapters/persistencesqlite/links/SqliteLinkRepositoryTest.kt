@@ -9,6 +9,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
 import io.github.ertyio.suiterol.features.links.domain.Link
+import io.github.ertyio.suiterol.features.links.domain.LinkHighlight
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -218,5 +219,22 @@ class SqliteLinkRepositoryTest {
             assertEquals(listOf(member), repository.ofKinds(setOf(LinkKind.MEMBER_OF), guild))
             assertEquals(emptyList(), repository.ofKinds(emptySet(), elira))
             assertEquals(emptyList(), repository.ofKinds(setOf(LinkKind.OPERATES_IN), elira))
+        }
+
+    @Test
+    fun `lists every highlight oldest first`() =
+        withRepository { repository ->
+            val link = frequents(Uuid.generateV7(), Uuid.generateV7()).also { repository.insertIfAbsent(it) }
+            val early = Uuid.generateV7()
+            val late = Uuid.generateV7()
+            repository.addHighlight(link.id, late, Instant.fromEpochMilliseconds(2_000))
+            repository.addHighlight(link.id, early, Instant.fromEpochMilliseconds(1_000))
+            assertEquals(
+                listOf(
+                    LinkHighlight(link.id, early, Instant.fromEpochMilliseconds(1_000)),
+                    LinkHighlight(link.id, late, Instant.fromEpochMilliseconds(2_000)),
+                ),
+                repository.allHighlights(),
+            )
         }
 }

@@ -46,8 +46,8 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 6 | `free-relations` (**hecha**) | US-018 (sección global "Relaciones", categorías, vigencia) | M |
 | 7 | `relations-section` (**hecha**; doc 39: relaciones de ficha en la sección "Relaciones", solo en la interfaz; las relaciones como resultado de la búsqueda) | US-034 | M |
 | 8 | `contextual-navigation` (**hecha**) | US-020 | M |
-| 9 | `campaign-images` (talla S → M al escribir la spec: dos módulos nuevos, migración, diálogo y sección) | US-016 | M |
-| 10 | `portability` | US-022, US-023 | L |
+| 9 | `campaign-images` (**hecha**; talla S → M al escribir la spec: dos módulos nuevos, migración, diálogo y sección) | US-016 | M |
+| 10 | `portability` (**hecha**) | US-022, US-023 | L |
 | 11 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
 | 12 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
 
@@ -221,7 +221,9 @@ No entran en M1; se valorarán después:
 - Búsqueda: sección "Relacionados" bajo los resultados directos.
 - Búsqueda: configurar la lista de palabras comunes que se ignoran (añadir o quitar palabras) o desactivar
   esa característica por completo (spec 004, FR-030).
-- Exportación parcial (una entidad o un arco con lo vinculado) y reutilización de mundos entre campañas.
+- Exportación parcial (una entidad o un arco con lo vinculado), importación en una campaña existente,
+  reutilización de mundos entre campañas y grupos de campañas: *should*; se decide en M3 (decisión del propietario,
+  2026-12-08). La spec `portability` deja el formato preparado: ids conservados, paquete completo o parcial.
 - Biblioteca global de recursos entre campañas (retratos, mapas, música).
 - Sugerencias automáticas de vínculos. Las relaciones libres llevan categorías sin significado propio; tipos con
   inferencias (p. ej. genealogía) solo dentro de un módulo especializado con un caso de uso concreto.

@@ -38,6 +38,7 @@ dependencies {
     implementation(project(":features:character-classes"))
     implementation(project(":features:knowledge"))
     implementation(project(":features:images"))
+    implementation(project(":features:portability"))
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.content.negotiation)
@@ -47,6 +48,7 @@ dependencies {
 
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.ktor.server.routing.openapi)
+    testImplementation(libs.json.schema.validator)
 }
 
 // build-info.properties: the project version is injected at build time (single source: gradle.properties).
@@ -103,4 +105,34 @@ val openApiCheck =
 
 tasks.named("check") {
     dependsOn(openApiCheck)
+}
+
+// Format documents (spec 013 FR-012): `format/v1/FORMATO.md` and `format/v1/esquema.json` are generated from the real
+// contributors, committed, and drift-checked like the OpenAPI contract.
+val formatFolder = rootProject.layout.projectDirectory.dir("format/v1")
+
+val formatUpdate =
+    tasks.register<JavaExec>("formatUpdate") {
+        description = "Rewrites format/v1/FORMATO.md and format/v1/esquema.json from the contributors."
+        group = "format"
+        classpath = sourceSets.test.get().runtimeClasspath
+        mainClass.set("io.github.ertyio.suiterol.api.FormatToolKt")
+        inputs.files(sourceSets.test.get().runtimeClasspath)
+        outputs.dir(formatFolder)
+        args("generate", formatFolder.asFile.absolutePath)
+    }
+
+val formatCheck =
+    tasks.register<JavaExec>("formatCheck") {
+        description = "Fails when the files of format/v1 differ from the ones generated from the contributors."
+        group = "format"
+        classpath = sourceSets.test.get().runtimeClasspath
+        mainClass.set("io.github.ertyio.suiterol.api.FormatToolKt")
+        inputs.files(sourceSets.test.get().runtimeClasspath)
+        inputs.dir(formatFolder).optional()
+        args("check", formatFolder.asFile.absolutePath)
+    }
+
+tasks.named("check") {
+    dependsOn(formatCheck)
 }

@@ -3,6 +3,9 @@
 selectBlock:
 SELECT * FROM common_knowledge_block WHERE source_id = ?;
 
+selectAllBlocks:
+SELECT * FROM common_knowledge_block;
+
 selectBlocks:
 SELECT * FROM common_knowledge_block WHERE source_id IN ?;
 
@@ -14,6 +17,9 @@ DELETE FROM common_knowledge_block WHERE source_id = ?;
 
 selectCopy:
 SELECT * FROM common_knowledge_copy WHERE pc_id = ? AND source_id = ?;
+
+selectAllCopies:
+SELECT * FROM common_knowledge_copy;
 
 selectCopiesOfPc:
 SELECT * FROM common_knowledge_copy WHERE pc_id = ?;

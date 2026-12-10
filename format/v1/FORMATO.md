@@ -1,0 +1,672 @@
+# Formato de paquete de campaña (versión 1)
+
+Este documento describe el formato de los paquetes `.zip` que exporta e importa la aplicación. Una campaña es
+una carpeta de ficheros Markdown con una cabecera YAML, para leerla y editarla en cualquier editor. Quien
+quiera traducir una campaña existente a este formato (a mano o con una herramienta) puede hacerlo con este
+documento y con `esquema.json`, un JSON Schema de las cabeceras. Los dos son iguales en todas las
+exportaciones de una misma versión de la aplicación.
+
+
+## Estructura del paquete
+
+Un `.zip` con estos ficheros; una carpeta sin nada que guardar no se incluye.
+
+- `Campaña.md`, `FORMATO.md` y `esquema.json` en la raíz.
+- `pjs/`: un `.md` por personaje jugador (`tipo: pj`).
+- `pnjs/`: un `.md` por personaje no jugador (`tipo: pnj`).
+- `ubicaciones/`: un `.md` por ubicación (`tipo: ubicacion`).
+- `organizaciones/`: un `.md` por organización (`tipo: organizacion`).
+- `informacion/`: un `.md` por elemento de información (`tipo: informacion`).
+- `clases/`: un `.md` por clase u oficio (`tipo: clase`).
+- `imagenes/`: cada imagen con sus bytes originales y la extensión de su formato.
+
+## Nombres de fichero
+
+- Cada fichero se llama como su entidad: `<nombre>.md`. Una información usa su título o, si no lo tiene, las
+  primeras palabras de su texto (hasta 60 caracteres, cortadas en una palabra).
+- Si dos ficheros de una carpeta se llamarían igual (sin distinguir mayúsculas), cada uno toma su
+  distintivo: `<nombre> (<distintivo>).md`; si aún se repite, se añade ` (2)`, ` (3)`… por orden de id.
+- Los caracteres no válidos en Windows, macOS o Linux (`\ / : * ? " < > |` y los de control) se sustituyen
+  por `-`; se quitan los puntos y espacios del principio y del final y el nombre se corta a 100 caracteres.
+  Un nombre que se queda vacío es `sin nombre`.
+
+## Cabecera
+
+- La cabecera YAML va entre dos líneas `---` al principio del fichero. `id` es el UUID de la entidad (si falta,
+  la importación crea una entidad nueva) y `tipo` dice qué es (`pj`, `pnj`, `ubicacion`, `organizacion`,
+  `informacion`, `clase`); debe coincidir con la carpeta.
+- Las claves están en español; una clave sin valor se deja fuera, y un sí/no falso también (salvo `activo`).
+- Los valores enumerados son las etiquetas de la interfaz en minúsculas, con `_` para los espacios.
+- Las fechas son ISO 8601 en UTC (`2026-12-08T10:00:00Z`). Si falta `creado` o `modificado`, se usa la hora de
+  importar.
+- Una referencia (a una ubicación, una clase, un PJ, una imagen…) es la ruta del fichero desde la raíz del
+  paquete (`pnjs/Elira.md`); la importación acepta también una ruta relativa al fichero (`../pnjs/Elira.md`) o
+  el id de la entidad. Una referencia a algo que no está en el paquete es un aviso: el vínculo no se crea.
+- Cada vínculo y cada relación se escribe una vez, en la cabecera de su origen. Cuando un PJ destaca un vínculo,
+  se escribe como una entrada con `destino` y `destacada_por`.
+- Cada entrada de una lista de vínculos (`conoce`, `frecuenta`, `miembro_de`, `opera_en`, `sobre`, `clases`,
+  `actitudes`, `relaciones`) empieza por `id`, el UUID del vínculo. Si falta (o la entrada es solo una ruta), la
+  importación crea uno; un `id` repetido en el paquete es un error de los ficheros que lo tienen.
+
+## Cuerpo
+
+- Cada texto libre es una sección con un encabezado de nivel 2 (`## Descripción`), en el orden de la ficha. El
+  texto de una información no lleva encabezado. El secreto va en su propia sección, `## Secreto (solo DM)`.
+- Una línea de un texto que sea igual a un encabezado del formato se escribe con una `\` delante para que no se
+  lea como encabezado; la importación quita esa `\`.
+- Con retrato, el cuerpo empieza por `![Retrato](ruta)` para que los editores lo muestren; la importación lo
+  ignora (el retrato es la clave `retrato`).
+- Una mención de otra entidad es un enlace Markdown relativo (`[Elira](../pnjs/Elira.md)`). Al importar, un
+  enlace a un fichero de entidad del paquete, o a un enlace que lleve el id de una entidad del paquete en lugar
+  de su ruta, vuelve a ser una mención; cualquier otro enlace se queda como está. Una mención a algo ausente queda como texto, con un aviso.
+- El conocimiento común de una ubicación, una organización o una clase es la sección `## Conocimiento común`.
+  Un PJ con copias tiene la lista `sabe` en la cabecera (origen, nombre del origen cuando se copió, fecha de
+  copia) y la sección `## Lo que sabe` con una subsección `### [Nombre](ruta)` por copia. Si el origen ya no
+  existe, la entrada lleva `origen_id` en vez de `origen` y la subsección solo el nombre. Si una copia ya no
+  coincide con su origen no se escribe: se calcula al importar.
+- Cada fichero termina con `## Vínculos (generado: se ignora al importar)`, que lista como enlaces cada vínculo
+  y relación de la entidad, en los dos sentidos, y los ficheros que la mencionan, una por línea:
+  `- <lectura>: [Nombre (distintivo)](ruta)`. Una relación libre sin etiqueta inversa se lee en el fichero de
+  su destino como en la aplicación: `- [Elira](Elira.md) → hermana de`. Se ignora al importar.
+
+## Qué hace la importación
+
+- **Acepta** todo lo que dice el paquete, editado a mano o no: textos, claves, vínculos y relaciones. Un fichero
+  sin `id` es una entidad nueva; un fichero que falta es una entidad que no existe. Siempre crea una campaña
+  nueva (si ya hay una con ese nombre, `<nombre> (importada)`, `(importada 2)`…).
+- **Ignora con aviso**: una clave desconocida, un fichero fuera de la estructura o que no sea `.md` en una
+  carpeta de entidades, una referencia a algo ausente, dos imágenes con los mismos bytes (se importa una) y
+  `alcance: parcial`.
+- **Ignora sin aviso**: la sección de vínculos generada, la línea del retrato, `FORMATO.md` y `esquema.json`.
+- **Rechaza** (no se crea nada, y se listan todos los errores con fichero y línea): un fichero que no es `.zip`
+  o está dañado, la falta de `Campaña.md`, una versión del formato más nueva, una cabecera que no es YAML
+  válido, una clave obligatoria que falta o un valor no admitido, dos ficheros con el mismo id, dos entidades
+  de un tipo con el mismo nombre y distintivo, una imagen que no es PNG, JPEG o WebP o pasa de 10 MB, una ruta
+  que sale del paquete y un paquete de más de 1 GB.
+
+## Campaña.md
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `formato` | texto | sí |  | Versión del formato; esta aplicación escribe y lee la 1. |
+| `alcance` | uno de los valores | no | `completa`, `parcial` | «completa» (toda la campaña) o «parcial»; se importa igual, con un aviso si es parcial. |
+| `nombre` | texto | sí |  | Nombre de la campaña. |
+| `imagenes` | lista de entradas | no |  | Las imágenes de la campaña, usadas o no. |
+
+El cuerpo de `Campaña.md` tiene `## Descripción` (la descripción de la campaña) y `## Índice` (generado).
+
+## `tipo: pj` (carpeta `pjs/`)
+
+Claves de la cabecera, además de `id` (UUID; si falta, la importación crea uno) y `tipo` (obligatoria):
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `nombre` | texto | sí |  | Nombre del PJ. |
+| `distintivo` | texto | no |  | Distintivo que separa a PJs con el mismo nombre. |
+| `jugador` | texto | no |  | Nombre de la persona que lo juega. |
+| `activo` | sí o no (`true`/`false`) | no |  | Si el PJ está activo; si falta, está activo. |
+| `roles` | lista de textos | no |  | Roles libres del PJ. |
+| `retrato` | imagen | no |  | Imagen del retrato, de la carpeta imagenes/. |
+| `conoce` | lista de referencias | no |  | Ubicaciones que el PJ conoce. Una ruta o una entrada con «id», «destino» y «destacada_por». |
+| `miembro_de` | lista de referencias | no |  | Organizaciones de las que es miembro. Una ruta o una entrada con «id», «destino» y «destacada_por». |
+| `clases` | lista de referencias | no |  | Clases u oficios del personaje. Una ruta o una entrada con «id», «destino» y «destacada_por». |
+| `relaciones` | lista de entradas | no |  | Relaciones libres con otras entidades, escritas en el fichero de su origen. |
+| `sabe` | lista de entradas | no |  | Copias que tiene el PJ; el texto está en la sección «Lo que sabe». |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación. |
+
+Campos de cada entrada de `conoce`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+
+Campos de cada entrada de `miembro_de`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+
+Campos de cada entrada de `clases`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+
+Campos de cada entrada de `relaciones`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `etiqueta` | texto | sí |  | Etiqueta de la relación (hasta 80 caracteres). |
+| `etiqueta_inversa` | texto | no |  | Etiqueta leída desde el destino. |
+| `categorias` | lista de textos | no |  | Categorías (hasta 40 caracteres cada una). |
+| `vigencia` | uno de los valores | no | `vigente`, `pasada`, `futura` | Cuándo vale la relación; sin valor es «sin indicar». |
+| `borrador` | sí o no (`true`/`false`) | no |  | Si la relación todavía no es canon. |
+| `destacada` | sí o no (`true`/`false`) | no |  | Si el DM la destaca. |
+| `descripcion` | texto largo | no |  | Descripción de la relación. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación. |
+
+Campos de cada entrada de `sabe`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `origen` | referencia | no |  | Fichero de la ubicación, organización o clase de la que se copió. |
+| `origen_id` | texto | no |  | Id del origen cuando ya no existe en la campaña (sin «origen»). |
+| `nombre_origen` | texto | sí |  | Nombre del origen cuando se hizo la copia. |
+| `copiado` | fecha ISO 8601 en UTC | sí |  | Cuándo se hizo la copia (ISO 8601, UTC). |
+
+Secciones del cuerpo, en este orden:
+
+- `## Descripción corta`: Descripción corta del PJ.
+- `## Vínculos`: Vínculos del PJ con el mundo, en texto libre.
+- `## Lo que sabe`: Una subsección por copia, con el texto copiado.
+- `## Vínculos (generado: se ignora al importar)`: generada; se ignora al importar.
+
+### Ejemplo de `tipo: pj`
+
+```markdown
+---
+id: 0197a000-0000-7000-8000-000000000007
+tipo: pj
+nombre: Kael
+jugador: Marta
+activo: true
+roles: [pícaro]
+conoce:
+  - id: 0197a000-0000-7000-8000-000000000025
+    destino: ubicaciones/Puerto Gris.md
+miembro_de:
+  - id: 0197a000-0000-7000-8000-000000000028
+    destino: organizaciones/Gremio de Mercaderes.md
+    destacada_por: [pjs/Kael.md]
+sabe:
+  - origen: organizaciones/Gremio de Mercaderes.md
+    nombre_origen: Gremio de Mercaderes
+    copiado: 2026-01-20T21:15:00Z
+creado: 2026-01-10T10:00:00Z
+modificado: 2026-02-01T18:30:00Z
+---
+
+## Descripción corta
+
+Un pícaro del puerto.
+
+## Vínculos
+
+Le debe la vida a [Varo](../pnjs/Varo.md).
+
+## Lo que sabe
+
+### [Gremio de Mercaderes](<../organizaciones/Gremio de Mercaderes.md>)
+
+Comercian con sal y especias.
+
+## Vínculos (generado: se ignora al importar)
+
+- actitud de: [Varo](../pnjs/Varo.md)
+- conoce: [Puerto Gris](<../ubicaciones/Puerto Gris.md>)
+- menciona: [Varo](../pnjs/Varo.md)
+- miembro de: [Gremio de Mercaderes](<../organizaciones/Gremio de Mercaderes.md>)
+```
+
+## `tipo: pnj` (carpeta `pnjs/`)
+
+Claves de la cabecera, además de `id` (UUID; si falta, la importación crea uno) y `tipo` (obligatoria):
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `nombre` | texto | sí |  | Nombre del PNJ. |
+| `distintivo` | texto | no |  | Distintivo que separa a PNJs con el mismo nombre. |
+| `roles` | lista de textos | no |  | Roles libres del PNJ. |
+| `relacion_con_la_party` | uno de los valores | no | `desconocido`, `aliado`, `acompañante`, `ex-acompañante`, `enemigo` | Relación del PNJ con la party; sin valor es «sin indicar». |
+| `estado_narrativo` | uno de los valores | no | `vivo`, `herido`, `desaparecido`, `muerto` | Estado narrativo del PNJ; sin valor es «sin indicar». |
+| `retrato` | imagen | no |  | Imagen del retrato, de la carpeta imagenes/. |
+| `frecuenta` | lista de referencias | no |  | Ubicaciones que el PNJ frecuenta. Una ruta o una entrada con «id», «destino» y «destacada_por». |
+| `miembro_de` | lista de referencias | no |  | Organizaciones de las que es miembro. Una ruta o una entrada con «id», «destino» y «destacada_por». |
+| `clases` | lista de referencias | no |  | Clases u oficios del personaje. Una ruta o una entrada con «id», «destino» y «destacada_por». |
+| `actitudes` | lista de entradas | no |  | Actitudes del PNJ hacia los PJs; sin entrada es «sin indicar». |
+| `relaciones` | lista de entradas | no |  | Relaciones libres con otras entidades, escritas en el fichero de su origen. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación. |
+
+Campos de cada entrada de `frecuenta`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+
+Campos de cada entrada de `miembro_de`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+
+Campos de cada entrada de `clases`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+
+Campos de cada entrada de `actitudes`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `pj` | referencia | sí |  | PJ. |
+| `actitud` | uno de los valores | sí | `confía`, `neutral`, `desconfía`, `hostil` | Actitud del PNJ hacia el PJ. |
+| `nota` | texto | no |  | Nota sobre la actitud (hasta 500 caracteres). |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+
+Campos de cada entrada de `relaciones`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `etiqueta` | texto | sí |  | Etiqueta de la relación (hasta 80 caracteres). |
+| `etiqueta_inversa` | texto | no |  | Etiqueta leída desde el destino. |
+| `categorias` | lista de textos | no |  | Categorías (hasta 40 caracteres cada una). |
+| `vigencia` | uno de los valores | no | `vigente`, `pasada`, `futura` | Cuándo vale la relación; sin valor es «sin indicar». |
+| `borrador` | sí o no (`true`/`false`) | no |  | Si la relación todavía no es canon. |
+| `destacada` | sí o no (`true`/`false`) | no |  | Si el DM la destaca. |
+| `descripcion` | texto largo | no |  | Descripción de la relación. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación. |
+
+Secciones del cuerpo, en este orden:
+
+- `## Descripción`: Descripción del PNJ.
+- `## Motivaciones`: Motivaciones del PNJ.
+- `## Secreto (solo DM)`: Parte secreta del PNJ, solo para el DM.
+- `## Vínculos (generado: se ignora al importar)`: generada; se ignora al importar.
+
+### Ejemplo de `tipo: pnj`
+
+```markdown
+---
+id: 0197a000-0000-7000-8000-000000000005
+tipo: pnj
+nombre: Elira
+distintivo: la herrera
+roles: [herrera]
+relacion_con_la_party: aliado
+estado_narrativo: vivo
+retrato: imagenes/elira.png
+frecuenta:
+  - id: 0197a000-0000-7000-8000-000000000021
+    destino: ubicaciones/Puerto Gris.md
+miembro_de:
+  - id: 0197a000-0000-7000-8000-000000000022
+    destino: organizaciones/Gremio de Mercaderes.md
+clases:
+  - id: 0197a000-0000-7000-8000-000000000023
+    destino: clases/Herrero.md
+relaciones:
+  - id: 0197a000-0000-7000-8000-000000000027
+    destino: pnjs/Varo.md
+    etiqueta: hermana de
+    etiqueta_inversa: hermano de
+    categorias: [parentesco]
+    vigencia: vigente
+    descripcion: Crecieron en el puerto.
+    creado: 2026-01-10T10:00:00Z
+    modificado: 2026-02-01T18:30:00Z
+creado: 2026-01-10T10:00:00Z
+modificado: 2026-02-01T18:30:00Z
+---
+
+![Retrato](../imagenes/elira.png)
+
+## Descripción
+
+Vive en [Puerto Gris](<../ubicaciones/Puerto Gris.md>).
+
+## Motivaciones
+
+Quiere reabrir la forja.
+
+## Secreto (solo DM)
+
+Debe dinero al Gremio.
+
+## Vínculos (generado: se ignora al importar)
+
+- clase: [Herrero](../clases/Herrero.md)
+- frecuenta: [Puerto Gris](<../ubicaciones/Puerto Gris.md>)
+- hermana de: [Varo](Varo.md)
+- información: [El faro apagado](<../informacion/El faro apagado.md>)
+- la mencionan: [El faro apagado](<../informacion/El faro apagado.md>)
+- la mencionan: [Varo](Varo.md)
+- menciona: [Puerto Gris](<../ubicaciones/Puerto Gris.md>)
+- miembro de: [Gremio de Mercaderes](<../organizaciones/Gremio de Mercaderes.md>)
+```
+
+## `tipo: ubicacion` (carpeta `ubicaciones/`)
+
+Claves de la cabecera, además de `id` (UUID; si falta, la importación crea uno) y `tipo` (obligatoria):
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `nombre` | texto | sí |  | Nombre de la ubicación. |
+| `distintivo` | texto | no |  | Distintivo que separa ubicaciones con el mismo nombre. |
+| `tipos` | lista de textos | no |  | Tipos libres de la ubicación (ciudad, taberna…). |
+| `dentro_de` | referencia | no |  | Ubicación en la que está esta; sin valor, está en la raíz. |
+| `relaciones` | lista de entradas | no |  | Relaciones libres con otras entidades, escritas en el fichero de su origen. |
+| `conocimiento_comun_modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se escribió por última vez (ISO 8601, UTC); si falta, la hora de importar. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación. |
+
+Campos de cada entrada de `relaciones`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `etiqueta` | texto | sí |  | Etiqueta de la relación (hasta 80 caracteres). |
+| `etiqueta_inversa` | texto | no |  | Etiqueta leída desde el destino. |
+| `categorias` | lista de textos | no |  | Categorías (hasta 40 caracteres cada una). |
+| `vigencia` | uno de los valores | no | `vigente`, `pasada`, `futura` | Cuándo vale la relación; sin valor es «sin indicar». |
+| `borrador` | sí o no (`true`/`false`) | no |  | Si la relación todavía no es canon. |
+| `destacada` | sí o no (`true`/`false`) | no |  | Si el DM la destaca. |
+| `descripcion` | texto largo | no |  | Descripción de la relación. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación. |
+
+Secciones del cuerpo, en este orden:
+
+- `## Descripción`: Descripción de la ubicación.
+- `## Conocimiento común`: Lo que sabe todo el mundo de esta ubicación, organización o clase.
+- `## Secreto (solo DM)`: Parte secreta de la ubicación, solo para el DM.
+- `## Vínculos (generado: se ignora al importar)`: generada; se ignora al importar.
+
+### Ejemplo de `tipo: ubicacion`
+
+```markdown
+---
+id: 0197a000-0000-7000-8000-000000000003
+tipo: ubicacion
+nombre: Faro Viejo
+tipos: [faro]
+dentro_de: ubicaciones/Puerto Gris.md
+creado: 2026-01-10T10:00:00Z
+modificado: 2026-02-01T18:30:00Z
+---
+
+## Descripción
+
+Una torre sin luz sobre los acantilados de [Puerto Gris](<Puerto Gris.md>).
+
+## Vínculos (generado: se ignora al importar)
+
+- dentro de: [Puerto Gris](<Puerto Gris.md>)
+- menciona: [Puerto Gris](<Puerto Gris.md>)
+```
+
+## `tipo: organizacion` (carpeta `organizaciones/`)
+
+Claves de la cabecera, además de `id` (UUID; si falta, la importación crea uno) y `tipo` (obligatoria):
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `nombre` | texto | sí |  | Nombre de la organización. |
+| `distintivo` | texto | no |  | Distintivo que separa organizaciones con el mismo nombre. |
+| `tipos` | lista de textos | no |  | Tipos libres de la organización (gremio, culto…). |
+| `opera_en` | lista de referencias | no |  | Ubicaciones donde opera la organización. Una ruta o una entrada con «id», «destino» y «destacada_por». |
+| `relaciones` | lista de entradas | no |  | Relaciones libres con otras entidades, escritas en el fichero de su origen. |
+| `conocimiento_comun_modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se escribió por última vez (ISO 8601, UTC); si falta, la hora de importar. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación. |
+
+Campos de cada entrada de `opera_en`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+
+Campos de cada entrada de `relaciones`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `etiqueta` | texto | sí |  | Etiqueta de la relación (hasta 80 caracteres). |
+| `etiqueta_inversa` | texto | no |  | Etiqueta leída desde el destino. |
+| `categorias` | lista de textos | no |  | Categorías (hasta 40 caracteres cada una). |
+| `vigencia` | uno de los valores | no | `vigente`, `pasada`, `futura` | Cuándo vale la relación; sin valor es «sin indicar». |
+| `borrador` | sí o no (`true`/`false`) | no |  | Si la relación todavía no es canon. |
+| `destacada` | sí o no (`true`/`false`) | no |  | Si el DM la destaca. |
+| `descripcion` | texto largo | no |  | Descripción de la relación. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación. |
+
+Secciones del cuerpo, en este orden:
+
+- `## Descripción`: Descripción de la organización.
+- `## Conocimiento común`: Lo que sabe todo el mundo de esta ubicación, organización o clase.
+- `## Secreto (solo DM)`: Parte secreta de la organización, solo para el DM.
+- `## Vínculos (generado: se ignora al importar)`: generada; se ignora al importar.
+
+### Ejemplo de `tipo: organizacion`
+
+```markdown
+---
+id: 0197a000-0000-7000-8000-000000000004
+tipo: organizacion
+nombre: Gremio de Mercaderes
+tipos: [gremio]
+opera_en:
+  - id: 0197a000-0000-7000-8000-000000000020
+    destino: ubicaciones/Puerto Gris.md
+conocimiento_comun_modificado: 2026-02-01T18:30:00Z
+creado: 2026-01-10T10:00:00Z
+modificado: 2026-02-01T18:30:00Z
+---
+
+## Descripción
+
+Comercian con sal y especias.
+
+## Conocimiento común
+
+Comercian con sal y especias.
+
+## Secreto (solo DM)
+
+Paga a la guardia.
+
+## Vínculos (generado: se ignora al importar)
+
+- miembros: [Kael](../pjs/Kael.md)
+- miembros: [Elira (la herrera)](../pnjs/Elira.md)
+- opera en: [Puerto Gris](<../ubicaciones/Puerto Gris.md>)
+```
+
+## `tipo: informacion` (carpeta `informacion/`)
+
+Claves de la cabecera, además de `id` (UUID; si falta, la importación crea uno) y `tipo` (obligatoria):
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `titulo` | texto | no |  | Título; sin título, el nombre son las primeras palabras del texto. |
+| `borrador` | sí o no (`true`/`false`) | no |  | Si todavía no es canon. |
+| `rumor` | sí o no (`true`/`false`) | no |  | Si es una creencia o un rumor que puede ser falso. |
+| `sobre` | lista de referencias | no |  | Entidades sobre las que trata la información. Una ruta o una entrada con «id», «destino» y «destacada_por». |
+| `relaciones` | lista de entradas | no |  | Relaciones libres con otras entidades, escritas en el fichero de su origen. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación. |
+
+Campos de cada entrada de `sobre`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+
+Campos de cada entrada de `relaciones`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `etiqueta` | texto | sí |  | Etiqueta de la relación (hasta 80 caracteres). |
+| `etiqueta_inversa` | texto | no |  | Etiqueta leída desde el destino. |
+| `categorias` | lista de textos | no |  | Categorías (hasta 40 caracteres cada una). |
+| `vigencia` | uno de los valores | no | `vigente`, `pasada`, `futura` | Cuándo vale la relación; sin valor es «sin indicar». |
+| `borrador` | sí o no (`true`/`false`) | no |  | Si la relación todavía no es canon. |
+| `destacada` | sí o no (`true`/`false`) | no |  | Si el DM la destaca. |
+| `descripcion` | texto largo | no |  | Descripción de la relación. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación. |
+
+Secciones del cuerpo, en este orden:
+
+- el texto, sin encabezado: El texto de la información, sin encabezado; es obligatorio.
+- `## Vínculos (generado: se ignora al importar)`: generada; se ignora al importar.
+
+### Ejemplo de `tipo: informacion`
+
+```markdown
+---
+id: 0197a000-0000-7000-8000-000000000008
+tipo: informacion
+titulo: El faro apagado
+rumor: true
+sobre:
+  - id: 0197a000-0000-7000-8000-000000000024
+    destino: pnjs/Elira.md
+creado: 2026-01-10T10:00:00Z
+modificado: 2026-02-01T18:30:00Z
+---
+
+Dicen que [Elira](../pnjs/Elira.md) sabe por qué se apagó el faro.
+
+## Vínculos (generado: se ignora al importar)
+
+- menciona: [Elira (la herrera)](../pnjs/Elira.md)
+- sobre: [Elira (la herrera)](../pnjs/Elira.md)
+```
+
+## `tipo: clase` (carpeta `clases/`)
+
+Claves de la cabecera, además de `id` (UUID; si falta, la importación crea uno) y `tipo` (obligatoria):
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `nombre` | texto | sí |  | Nombre de la clase u oficio. |
+| `relaciones` | lista de entradas | no |  | Relaciones libres con otras entidades, escritas en el fichero de su origen. |
+| `conocimiento_comun_modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se escribió por última vez (ISO 8601, UTC); si falta, la hora de importar. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación. |
+
+Campos de cada entrada de `relaciones`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `etiqueta` | texto | sí |  | Etiqueta de la relación (hasta 80 caracteres). |
+| `etiqueta_inversa` | texto | no |  | Etiqueta leída desde el destino. |
+| `categorias` | lista de textos | no |  | Categorías (hasta 40 caracteres cada una). |
+| `vigencia` | uno de los valores | no | `vigente`, `pasada`, `futura` | Cuándo vale la relación; sin valor es «sin indicar». |
+| `borrador` | sí o no (`true`/`false`) | no |  | Si la relación todavía no es canon. |
+| `destacada` | sí o no (`true`/`false`) | no |  | Si el DM la destaca. |
+| `descripcion` | texto largo | no |  | Descripción de la relación. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación. |
+
+Secciones del cuerpo, en este orden:
+
+- `## Conocimiento común`: Lo que sabe todo el mundo de esta ubicación, organización o clase.
+- `## Vínculos (generado: se ignora al importar)`: generada; se ignora al importar.
+
+### Ejemplo de `tipo: clase`
+
+```markdown
+---
+id: 0197a000-0000-7000-8000-000000000001
+tipo: clase
+nombre: Herrero
+conocimiento_comun_modificado: 2026-02-01T18:30:00Z
+creado: 2026-01-10T10:00:00Z
+modificado: 2026-02-01T18:30:00Z
+---
+
+## Conocimiento común
+
+Conocen el hierro y el fuego.
+
+## Vínculos (generado: se ignora al importar)
+
+- la tienen: [Elira (la herrera)](../pnjs/Elira.md)
+```
+
+### Ejemplo de `Campaña.md`
+
+```markdown
+---
+formato: 1
+alcance: completa
+nombre: La Costa Rota
+imagenes:
+  - id: 0197a000-0000-7000-8000-000000000009
+    nombre: elira
+    fichero: imagenes/elira.png
+    subida: 2026-01-10T10:00:00Z
+---
+
+## Descripción
+
+Una costa de naufragios y gremios.
+
+## Índice
+
+### PJs
+
+- [Kael](pjs/Kael.md)
+
+### PNJs
+
+- [Elira (la herrera)](pnjs/Elira.md)
+- [Varo](pnjs/Varo.md)
+
+### Ubicaciones
+
+- [Faro Viejo](<ubicaciones/Faro Viejo.md>)
+- [Puerto Gris](<ubicaciones/Puerto Gris.md>)
+
+### Organizaciones
+
+- [Gremio de Mercaderes](<organizaciones/Gremio de Mercaderes.md>)
+
+### Información
+
+- [El faro apagado](<informacion/El faro apagado.md>)
+
+### Clases
+
+- [Herrero](clases/Herrero.md)
+```

@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../api/client";
 import { parseProblem } from "../api/problems";
+import { ExportButton } from "../features/portability/ExportButton";
+import { ImportWarningsDialog } from "../features/portability/ImportWarningsDialog";
 import { SearchOverlay } from "../features/search/SearchOverlay";
 import { HistoryButtons } from "./HistoryButtons";
 import { useScrollFollow } from "./useScrollFollow";
@@ -66,7 +68,10 @@ export function CampaignShell() {
             data-testid="search-box"
             w={320}
           />
-          <div data-testid="ai-menu-slot" />
+          <Group wrap="nowrap">
+            <ExportButton campaignId={data.id} campaignName={data.name} />
+            <div data-testid="ai-menu-slot" />
+          </Group>
         </Group>
       </AppShell.Header>
       <AppShell.Navbar p="md" component="nav" aria-label={t("shell.sideBar")}>
@@ -150,6 +155,7 @@ export function CampaignShell() {
       <AppShell.Main component="main">
         <Outlet />
       </AppShell.Main>
+      <ImportWarningsDialog campaignId={data.id} />
       <SearchOverlay campaignId={data.id} opened={searching} onClose={() => setSearching(false)} />
     </AppShell>
   );

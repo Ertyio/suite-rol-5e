@@ -29,6 +29,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
+import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Properties
@@ -80,7 +81,23 @@ class ServerWorld {
     /** The temporary data folder of the server (campaign files live under `campaigns/<id>/`). */
     val dataDir: Path get() = checkNotNull(dataDirectory) { "server not started" }
 
-    val status: Int get() = checkNotNull(response) { "no request made yet" }.status.value
+    /** The status of a request the client could not make itself (see [postDeclaringLength]); null otherwise. */
+    private var rawStatus: Int? = null
+
+    /** The `Content-Type` of a request made by [postDeclaringLength]; null otherwise. */
+    private var rawContentType: String? = null
+
+    val status: Int get() = rawStatus ?: checkNotNull(response) { "no request made yet" }.status.value
+
+    /** The `Content-Type` of the last answer, raw or not; empty when it has none. */
+    val answerContentType: String get() =
+        if (rawStatus != null) rawContentType.orEmpty() else response?.headers?.get("Content-Type").orEmpty()
+
+    /** State of the portability scenarios (spec 013). */
+    val portability = PortabilityState()
+
+    /** The port of the running server. */
+    val port: Int get() = checkNotNull(server) { "server not started" }.port
 
     val json: JsonElement get() = Json.parseToJsonElement(body)
 
@@ -118,6 +135,7 @@ class ServerWorld {
         mediaType: String,
     ) {
         val running = checkNotNull(server) { "server not started" }
+        rawStatus = null
         runBlocking {
             val res =
                 client.request("http://$LOOPBACK_HOST:${running.port}$path") {
@@ -149,6 +167,7 @@ class ServerWorld {
         payload: JsonElement? = null,
     ) {
         val running = checkNotNull(server) { "server not started" }
+        rawStatus = null
         runBlocking {
             val res =
                 client.request("http://$LOOPBACK_HOST:${running.port}$path") {
@@ -162,6 +181,83 @@ class ServerWorld {
             bodyBytes = res.bodyAsBytes()
             body = res.bodyAsText()
         }
+    }
+
+    /**
+     * Posts only the headers of a request whose `Content-Length` is [length] and never sends the body: the server
+     * must answer before reading it (spec 013 FR-021). The answer replaces [status], [body] and [bodyBytes].
+     */
+    fun postDeclaringLength(
+        path: String,
+        contentType: String,
+        length: Long,
+    ) {
+        Socket(LOOPBACK_HOST, port).use { socket ->
+            socket.soTimeout = RAW_TIMEOUT_MS
+            val head =
+                "POST $path HTTP/1.1\r\nHost: $LOOPBACK_HOST\r\nContent-Type: $contentType\r\n" +
+                    "Content-Length: $length\r\nConnection: close\r\n\r\n"
+            socket.getOutputStream().apply {
+                write(head.toByteArray(Charsets.US_ASCII))
+                flush()
+            }
+            // The body is never sent: close our side so a server that answers early also closes the connection.
+            socket.shutdownOutput()
+            val answer =
+                try {
+                    socket.getInputStream().readBytes()
+                } catch (e: java.net.SocketTimeoutException) {
+                    throw AssertionError("the server did not answer $path before reading the body of $length bytes", e)
+                }
+            val split = String(answer, Charsets.ISO_8859_1).indexOf("\r\n\r\n")
+            val headers = String(answer, 0, split, Charsets.ISO_8859_1)
+            rawStatus =
+                headers
+                    .lineSequence()
+                    .first()
+                    .split(" ")[1]
+                    .toInt()
+            rawContentType =
+                headers
+                    .lineSequence()
+                    .firstOrNull { it.startsWith("Content-Type:", ignoreCase = true) }
+                    ?.substringAfter(':')
+                    ?.trim()
+            val payload = answer.copyOfRange(split + 4, answer.size)
+            bodyBytes = if (headers.contains("chunked", ignoreCase = true)) dechunk(payload) else payload
+            body = String(bodyBytes, Charsets.UTF_8)
+        }
+    }
+
+    /** Runs [block] (it may make requests) and leaves the last response as it was. */
+    fun <T> keepingResponse(block: () -> T): T {
+        val savedResponse = response
+        val savedBody = body
+        val savedBytes = bodyBytes
+        val savedRaw = rawStatus
+        val savedRawType = rawContentType
+        try {
+            return block()
+        } finally {
+            response = savedResponse
+            body = savedBody
+            bodyBytes = savedBytes
+            rawStatus = savedRaw
+            rawContentType = savedRawType
+        }
+    }
+
+    private fun dechunk(payload: ByteArray): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        var offset = 0
+        while (offset < payload.size) {
+            val lineEnd = String(payload, offset, payload.size - offset, Charsets.ISO_8859_1).indexOf("\r\n")
+            val size = String(payload, offset, lineEnd, Charsets.ISO_8859_1).trim().toInt(HEX_RADIX)
+            if (size == 0) break
+            out.write(payload, offset + lineEnd + 2, size)
+            offset += lineEnd + 2 + size + 2
+        }
+        return out.toByteArray()
     }
 
     /** The id of a campaign created in this scenario, by name (the current one when [name] is null). */
@@ -229,3 +325,5 @@ class ServerWorld {
 fun world(): ServerWorld = checkNotNull(ServerWorld.current) { "the server is not running (see the 'Dado' step)" }
 
 private const val GRADLE_PROPERTIES_KEY = "suiterol.gradleProperties"
+private const val RAW_TIMEOUT_MS = 10_000
+private const val HEX_RADIX = 16

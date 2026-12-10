@@ -1,0 +1,254 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Detekt thresholds are tuned for application code; this file is a format table or a parser.
+@file:Suppress("LongMethod", "MagicNumber")
+
+package io.github.ertyio.suiterol.features.portability.domain
+
+import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.PortableCopy
+import io.github.ertyio.suiterol.core.entitygraph.PortablePart
+import io.github.ertyio.suiterol.core.entitygraph.PortableText
+import io.github.ertyio.suiterol.core.entitygraph.PortableValue
+import io.github.ertyio.suiterol.core.entitygraph.portableHeader
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
+
+/**
+ * A fixed sample campaign, written in the terms of the format, whose export gives the examples of `FORMATO.md` (spec
+ * 013 FR-012). It has an entity of every type, a link of every kind and a copy of common knowledge.
+ */
+object FormatSample {
+    private val CREATED = Instant.parse("2026-01-10T10:00:00Z")
+    private val MODIFIED = Instant.parse("2026-02-01T18:30:00Z")
+    private val COPIED = Instant.parse("2026-01-20T21:15:00Z")
+
+    private fun id(n: Int) = Uuid.parse("0197a000-0000-7000-8000-%012d".format(n))
+
+    private val herrero = EntityRef(EntityType.CHARACTER_CLASS, id(1))
+    private val puertoGris = EntityRef(EntityType.LOCATION, id(2))
+    private val faroViejo = EntityRef(EntityType.LOCATION, id(3))
+    private val gremio = EntityRef(EntityType.ORGANIZATION, id(4))
+    private val elira = EntityRef(EntityType.NPC, id(5))
+    private val varo = EntityRef(EntityType.NPC, id(6))
+    private val kael = EntityRef(EntityType.PC, id(7))
+    private val faroApagado = EntityRef(EntityType.INFORMATION, id(8))
+    private val retrato = id(9)
+
+    /** The entity whose file is the example of the type [type]. */
+    fun exampleOf(type: EntityType): EntityRef =
+        when (type) {
+            EntityType.PC -> kael
+            EntityType.NPC -> elira
+            EntityType.LOCATION -> faroViejo
+            EntityType.ORGANIZATION -> gremio
+            EntityType.INFORMATION -> faroApagado
+            EntityType.CHARACTER_CLASS -> herrero
+        }
+
+    /** The sample as an export model. */
+    fun model(): ExportModel =
+        ExportModel(
+            campaignName = "La Costa Rota",
+            description = "Una costa de naufragios y gremios.",
+            parts = parts(),
+            names =
+                mapOf(
+                    herrero to "Herrero",
+                    puertoGris to "Puerto Gris",
+                    faroViejo to "Faro Viejo",
+                    gremio to "Gremio de Mercaderes",
+                    elira to "Elira",
+                    varo to "Varo",
+                    kael to "Kael",
+                    faroApagado to "El faro apagado",
+                ),
+            images = listOf(PackageImage(retrato, "elira", "png", CREATED)),
+        )
+
+    private fun mention(
+        ref: EntityRef,
+        name: String,
+    ) = StoredMentions.render(name, ref.id)
+
+    private fun ref(ref: EntityRef) = PortableValue.Reference(ref)
+
+    /** A link entry of the sample: its id (the ids 20 and up are links), its destination and the other fields. */
+    private fun link(
+        n: Int,
+        destination: EntityRef,
+        vararg others: Pair<String, PortableValue>,
+    ) = PortableValue.Entry(
+        mapOf("id" to PortableValue.Text(id(n).toString()), "destino" to ref(destination)) +
+            others.toMap(),
+    )
+
+    private fun times() =
+        portableHeader {
+            moment("creado", CREATED)
+            moment("modificado", MODIFIED)
+        }
+
+    private fun parts(): List<PortablePart> =
+        listOf(
+            PortablePart(
+                herrero,
+                portableHeader { text("nombre", "Herrero") } + times() +
+                    mapOf("conocimiento_comun_modificado" to PortableValue.Moment(MODIFIED)),
+                listOf(PortableText("Conocimiento común", "Conocen el hierro y el fuego.")),
+            ),
+            PortablePart(
+                puertoGris,
+                portableHeader {
+                    text("nombre", "Puerto Gris")
+                    textList("tipos", listOf("puerto"))
+                } + times(),
+                listOf(
+                    PortableText("Descripción", "Un puerto de casas de piedra gris."),
+                    PortableText("Secreto (solo DM)", "El faro oculta un alijo."),
+                ),
+            ),
+            PortablePart(
+                faroViejo,
+                portableHeader {
+                    text("nombre", "Faro Viejo")
+                    textList("tipos", listOf("faro"))
+                    reference("dentro_de", puertoGris)
+                } + times(),
+                listOf(
+                    PortableText(
+                        "Descripción",
+                        "Una torre sin luz sobre los acantilados de ${mention(puertoGris, "Puerto Gris")}.",
+                    ),
+                ),
+            ),
+            PortablePart(
+                gremio,
+                portableHeader {
+                    text("nombre", "Gremio de Mercaderes")
+                    textList("tipos", listOf("gremio"))
+                    items("opera_en", listOf(link(20, puertoGris)))
+                } + times() + mapOf("conocimiento_comun_modificado" to PortableValue.Moment(MODIFIED)),
+                listOf(
+                    PortableText("Descripción", "Comercian con sal y especias."),
+                    PortableText("Conocimiento común", "Comercian con sal y especias."),
+                    PortableText("Secreto (solo DM)", "Paga a la guardia."),
+                ),
+            ),
+            eliraPart(),
+            PortablePart(
+                varo,
+                portableHeader {
+                    text("nombre", "Varo")
+                    items(
+                        "actitudes",
+                        listOf(
+                            PortableValue.Entry(
+                                mapOf(
+                                    "id" to PortableValue.Text(id(26).toString()),
+                                    "pj" to ref(kael),
+                                    "actitud" to PortableValue.Text("confía"),
+                                    "nota" to PortableValue.Text("Le debe un favor."),
+                                ),
+                            ),
+                        ),
+                    )
+                } + times(),
+                listOf(PortableText("Descripción", "Hermano de ${mention(elira, "Elira")}.")),
+            ),
+            kaelPart(),
+            PortablePart(
+                faroApagado,
+                portableHeader {
+                    text("titulo", "El faro apagado")
+                    flag("rumor", true)
+                    items("sobre", listOf(link(24, elira)))
+                } + times(),
+                listOf(PortableText(null, "Dicen que ${mention(elira, "Elira")} sabe por qué se apagó el faro.")),
+            ),
+        )
+
+    private fun eliraPart(): PortablePart =
+        PortablePart(
+            elira,
+            portableHeader {
+                text("nombre", "Elira")
+                text("distintivo", "la herrera")
+                textList("roles", listOf("herrera"))
+                text("relacion_con_la_party", "aliado")
+                text("estado_narrativo", "vivo")
+                image("retrato", retrato)
+                items("frecuenta", listOf(link(21, puertoGris)))
+                items("miembro_de", listOf(link(22, gremio)))
+                items("clases", listOf(link(23, herrero)))
+                items(
+                    "relaciones",
+                    listOf(
+                        PortableValue.Entry(
+                            mapOf(
+                                "id" to PortableValue.Text(id(27).toString()),
+                                "destino" to ref(varo),
+                                "etiqueta" to PortableValue.Text("hermana de"),
+                                "etiqueta_inversa" to PortableValue.Text("hermano de"),
+                                "categorias" to PortableValue.Items(listOf(PortableValue.Text("parentesco"))),
+                                "vigencia" to PortableValue.Text("vigente"),
+                                "descripcion" to PortableValue.Text("Crecieron en el puerto."),
+                                "creado" to PortableValue.Moment(CREATED),
+                                "modificado" to PortableValue.Moment(MODIFIED),
+                            ),
+                        ),
+                    ),
+                )
+            } + times(),
+            listOf(
+                PortableText("Descripción", "Vive en ${mention(puertoGris, "Puerto Gris")}."),
+                PortableText("Motivaciones", "Quiere reabrir la forja."),
+                PortableText("Secreto (solo DM)", "Debe dinero al Gremio."),
+            ),
+        )
+
+    private fun kaelPart(): PortablePart =
+        PortablePart(
+            kael,
+            portableHeader {
+                text("nombre", "Kael")
+                text("jugador", "Marta")
+                textList("roles", listOf("pícaro"))
+                flag("activo", true, always = true)
+                items("conoce", listOf(link(25, puertoGris)))
+                items(
+                    "miembro_de",
+                    listOf(
+                        PortableValue.Entry(
+                            mapOf(
+                                "id" to PortableValue.Text(id(28).toString()),
+                                "destino" to ref(gremio),
+                                "destacada_por" to PortableValue.Items(listOf(ref(kael))),
+                            ),
+                        ),
+                    ),
+                )
+                items(
+                    "sabe",
+                    listOf(
+                        PortableValue.Entry(
+                            mapOf(
+                                "origen" to ref(gremio),
+                                "nombre_origen" to PortableValue.Text("Gremio de Mercaderes"),
+                                "copiado" to PortableValue.Moment(COPIED),
+                            ),
+                        ),
+                    ),
+                )
+            } + times(),
+            listOf(
+                PortableText("Descripción corta", "Un pícaro del puerto."),
+                PortableText("Vínculos", "Le debe la vida a ${mention(varo, "Varo")}."),
+                PortableText(
+                    "Lo que sabe",
+                    "",
+                    listOf(PortableCopy(gremio, gremio.id, "Gremio de Mercaderes", "Comercian con sal y especias.")),
+                ),
+            ),
+        )
+}

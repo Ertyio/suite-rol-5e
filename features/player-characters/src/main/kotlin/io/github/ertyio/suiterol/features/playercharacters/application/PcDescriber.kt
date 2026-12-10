@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.playercharacters.application
 import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import kotlin.uuid.Uuid
 
@@ -14,6 +15,8 @@ class PcDescriber(
     private val locationNames: PcLocationNames,
 ) : EntityDescriber {
     override val type: EntityType = EntityType.PC
+
+    override val porting: PortableContributor = PcPorting(repository)
 
     override fun summary(id: Uuid): EntitySummary? = repository.find(id)?.toSummary()
 

@@ -2,7 +2,9 @@
 package io.github.ertyio.suiterol.api
 
 import io.github.ertyio.suiterol.adapters.files.CampaignImageFiles
+import io.github.ertyio.suiterol.adapters.files.ZipPackageArchives
 import io.github.ertyio.suiterol.adapters.markdown.MarkdownPlainText
+import io.github.ertyio.suiterol.adapters.markdown.YamlFrontMatter
 import io.github.ertyio.suiterol.adapters.persistencesqlite.CampaignConnection
 import io.github.ertyio.suiterol.adapters.persistencesqlite.CampaignDatabases
 import io.github.ertyio.suiterol.adapters.persistencesqlite.IndexDatabase
@@ -25,9 +27,12 @@ import io.github.ertyio.suiterol.core.campaign.application.CampaignContents
 import io.github.ertyio.suiterol.core.campaign.application.CampaignNotFound
 import io.github.ertyio.suiterol.core.campaign.application.CreateCampaign
 import io.github.ertyio.suiterol.core.campaign.application.DeleteCampaign
+import io.github.ertyio.suiterol.core.campaign.application.DiscardImportedCampaign
 import io.github.ertyio.suiterol.core.campaign.application.GetCampaign
 import io.github.ertyio.suiterol.core.campaign.application.ListCampaigns
 import io.github.ertyio.suiterol.core.campaign.application.OpenCampaign
+import io.github.ertyio.suiterol.core.campaign.application.PrepareImportedCampaign
+import io.github.ertyio.suiterol.core.campaign.application.PublishImportedCampaign
 import io.github.ertyio.suiterol.core.campaign.application.UpdateCampaign
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
@@ -43,10 +48,12 @@ import io.github.ertyio.suiterol.features.characterclasses.application.Character
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassSearchIndexer
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassUseCases
 import io.github.ertyio.suiterol.features.images.application.DeleteImage
+import io.github.ertyio.suiterol.features.images.application.ExportedImages
 import io.github.ertyio.suiterol.features.images.application.ImageContent
 import io.github.ertyio.suiterol.features.images.application.ImageExists
 import io.github.ertyio.suiterol.features.images.application.ImageFiles
 import io.github.ertyio.suiterol.features.images.application.ImageUseCases
+import io.github.ertyio.suiterol.features.images.application.ImportImage
 import io.github.ertyio.suiterol.features.images.application.ListImages
 import io.github.ertyio.suiterol.features.images.application.RenameImage
 import io.github.ertyio.suiterol.features.images.application.UploadImage
@@ -66,6 +73,8 @@ import io.github.ertyio.suiterol.features.information.application.RewriteInfoTex
 import io.github.ertyio.suiterol.features.information.application.UnlinkAbout
 import io.github.ertyio.suiterol.features.information.application.UpdateInfoItem
 import io.github.ertyio.suiterol.features.knowledge.application.BlockStore
+import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeDirectory
+import io.github.ertyio.suiterol.features.knowledge.application.KnowledgePorting
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeUseCases
 import io.github.ertyio.suiterol.features.knowledge.application.PcKnowledgeSources
 import io.github.ertyio.suiterol.features.knowledge.application.SourceReindex
@@ -98,6 +107,7 @@ import io.github.ertyio.suiterol.features.links.application.LabelSuggestions
 import io.github.ertyio.suiterol.features.links.application.LinkCounts
 import io.github.ertyio.suiterol.features.links.application.LinkImpact
 import io.github.ertyio.suiterol.features.links.application.LinkUseCases
+import io.github.ertyio.suiterol.features.links.application.LinksPorting
 import io.github.ertyio.suiterol.features.links.application.ListFreeRelations
 import io.github.ertyio.suiterol.features.links.application.ListRelationRows
 import io.github.ertyio.suiterol.features.links.application.LocationTree
@@ -208,6 +218,14 @@ import io.github.ertyio.suiterol.features.playercharacters.application.RewritePc
 import io.github.ertyio.suiterol.features.playercharacters.application.SetPcPortrait
 import io.github.ertyio.suiterol.features.playercharacters.application.SuggestPcRoles
 import io.github.ertyio.suiterol.features.playercharacters.application.UpdatePc
+import io.github.ertyio.suiterol.features.portability.application.CampaignIndex
+import io.github.ertyio.suiterol.features.portability.application.CampaignInfo
+import io.github.ertyio.suiterol.features.portability.application.CampaignPorting
+import io.github.ertyio.suiterol.features.portability.application.CheckCampaignPackage
+import io.github.ertyio.suiterol.features.portability.application.ExportCampaignPackage
+import io.github.ertyio.suiterol.features.portability.application.ImportCampaignPackage
+import io.github.ertyio.suiterol.features.portability.application.MentionLinks
+import io.github.ertyio.suiterol.features.portability.application.PortingContext
 import io.github.ertyio.suiterol.features.search.application.IndexDocument
 import io.github.ertyio.suiterol.features.search.application.IndexRelations
 import io.github.ertyio.suiterol.features.search.application.RemoveDocument
@@ -217,6 +235,7 @@ import io.github.ertyio.suiterol.features.search.domain.RelationDocument
 import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.CampaignServices
 import io.github.ertyio.suiterol.rest.CampaignUseCases
+import io.github.ertyio.suiterol.rest.PortabilityUseCases
 import java.nio.file.Path
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -242,9 +261,10 @@ import io.github.ertyio.suiterol.features.playercharacters.application.TextMenti
  * under [dataDir], builds the use cases and implements [CampaignGateway]. No DI library.
  */
 class Composition(
-    dataDir: Path,
+    private val dataDir: Path,
     private val clock: Clock = Clock.System,
 ) : CampaignGateway,
+    CampaignPorting,
     AutoCloseable {
     private val indexDriver = IndexDatabase.open(dataDir)
     private val databases = CampaignDatabases(dataDir)
@@ -275,6 +295,45 @@ class Composition(
             open = OpenCampaign(catalog, storage, clock),
             update = UpdateCampaign(catalog),
             delete = DeleteCampaign(catalog, storage),
+        )
+
+    // Export and import (spec 013 plan 2.7): the zips live in `<data folder>/tmp/`, emptied at start-up.
+    internal val importedCampaigns =
+        CampaignsForImport(
+            PrepareImportedCampaign(catalog, storage, clock),
+            PublishImportedCampaign(catalog),
+            DiscardImportedCampaign(storage),
+        )
+    internal val packageArchives = ZipPackageArchives(dataDir.resolve("tmp"))
+    internal val frontMatter = YamlFrontMatter()
+
+    override val portability =
+        PortabilityUseCases(
+            ExportCampaignPackage(this, packageArchives, frontMatter),
+            CheckCampaignPackage(this, packageArchives, frontMatter),
+            ImportCampaignPackage(this, packageArchives, frontMatter, importedCampaigns, clock),
+        )
+
+    override fun <T> run(
+        campaignId: Uuid,
+        block: (PortingContext) -> T,
+    ): T {
+        val id = CampaignId(campaignId)
+        val campaign = importedCampaigns.preparedCampaign(campaignId) ?: catalog.find(id) ?: throw CampaignNotFound(id)
+        val info = CampaignInfo(campaign.name, campaign.description)
+        return databases.withCampaign(id) { connection -> block(wiringOf(connection, id).portingContext(info)) }
+    }
+
+    override fun <T> detached(block: (PortingContext) -> T): T =
+        block(
+            CampaignPortingContext(
+                null,
+                detachedContributors(MarkdownPlainText()),
+                PackageImagesOver(null, null, CampaignImageFiles(dataDir)),
+                NoTransactions,
+                { _, _, _ -> error("a detached context has no campaign") },
+                { error("a detached context has no campaign") },
+            ),
         )
 
     override fun <T> inCampaign(
@@ -361,6 +420,8 @@ private class RelationIndexing(
      * When the index is empty but the campaign has relations, builds every document and removes the old `relations`
      * field of the entities, all in one transaction (NFR-002, FR-011). An index with documents costs one query.
      */
+    fun rebuildAll() = transactions.inTransaction { index.rebuild(documents.all().map { it.toDocument() }) }
+
     fun buildIfMissing() =
         transactions.inTransaction {
             if (index.isEmpty()) {
@@ -497,10 +558,11 @@ private fun organizationNames(
  * NPCs, whose documents read the location tree through `links`), so [locations] and [links] are read lazily by
  * the ports and nothing is called before both are built.
  */
+@Suppress("TooManyFunctions")
 private class CampaignWiring(
     connection: CampaignConnection,
     clock: Clock,
-    imageFiles: ImageFiles,
+    private val imageFiles: ImageFiles,
 ) : CampaignServices {
     private val plainText = MarkdownPlainText()
     private val searchStore = SqliteSearchIndexStore(connection.database, connection.driver)
@@ -692,6 +754,54 @@ private class CampaignWiring(
         )
     override val mentionedIn = MentionedIn(linkRepository, directory)
     override val findEntity = FindEntity(directory)
+
+    /** What the export and the import of this campaign need (spec 013 plan 2.7). */
+    fun portingContext(campaign: CampaignInfo): PortingContext {
+        val owners =
+            listOf(
+                EntityType.CHARACTER_CLASS,
+                EntityType.LOCATION,
+                EntityType.ORGANIZATION,
+                EntityType.NPC,
+                EntityType.PC,
+                EntityType.INFORMATION,
+            )
+        val directory =
+            KnowledgeDirectory { id ->
+                EntityType.entries.firstNotNullOfOrNull { describers[it]?.summary(id) }
+            }
+        return CampaignPortingContext(
+            campaign,
+            owners.map { describers.getValue(it).porting } +
+                listOf(
+                    LinksPorting(linkRepository, freeRelationRepository),
+                    KnowledgePorting(knowledgeRepository, directory),
+                ),
+            PackageImagesOver(
+                ExportedImages(imageRepository, imageFiles),
+                ImportImage(imageRepository, imageFiles, transactions),
+                imageFiles,
+            ),
+            transactions,
+            MentionLinks { ref, field, markdown -> syncMentions(ref, field, markdown) },
+            CampaignIndex { rebuildDerived() },
+        )
+    }
+
+    /** Reindexes every entity and rebuilds the relation index, in one transaction (spec 013 plan 2.7). */
+    private fun rebuildDerived() {
+        val refs =
+            npcRepository.all().map { EntityRef(EntityType.NPC, it.id) } +
+                locationRepository.all().map { EntityRef(EntityType.LOCATION, it.id) } +
+                pcRepository.all().map { EntityRef(EntityType.PC, it.id) } +
+                organizationRepository.all().map { EntityRef(EntityType.ORGANIZATION, it.id) } +
+                infoItemRepository.all(null, null).map { EntityRef(EntityType.INFORMATION, it.id) } +
+                characterClassRepository.all().map { EntityRef(EntityType.CHARACTER_CLASS, it.id) }
+        transactions.inTransaction {
+            refs.forEach { reindexer.reindex(it) }
+            relationIndexing.rebuildAll()
+        }
+    }
 
     private fun locationUseCases(clock: Clock): LocationUseCases {
         val indexer = LocationSearchIndexer(indexEntity)

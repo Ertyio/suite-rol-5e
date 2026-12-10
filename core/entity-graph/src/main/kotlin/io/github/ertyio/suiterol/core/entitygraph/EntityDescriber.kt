@@ -13,4 +13,7 @@ interface EntityDescriber {
 
     /** The search document of the entity [id], or null when it does not exist. */
     fun searchDocument(id: Uuid): SearchDocument?
+
+    /** What this feature contributes to the export and import of a campaign (spec 013); it has no default. */
+    val porting: PortableContributor
 }

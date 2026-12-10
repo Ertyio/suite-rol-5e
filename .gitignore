@@ -4,6 +4,9 @@ docs/didactic/
 docs/initial-drafts/
 docs/handoffs/
 
+# Local campaign material and its tooling (third-party content, never versioned)
+campaigns/
+
 # Local environment
 .env
 .env.*

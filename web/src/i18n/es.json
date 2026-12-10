@@ -19,7 +19,33 @@
     "campaign-newer-version": "Esta campaña se creó con una versión más nueva de la aplicación; actualízala para abrirla",
     "location-cycle": "Una ubicación no puede estar dentro de sí misma ni de una de las ubicaciones que contiene.",
     "deletion-not-confirmed": "El nombre escrito no coincide con el de la campaña.",
-    "not-found": "No se encontró lo que buscas."
+    "not-found": "No se encontró lo que buscas.",
+    "package-rejected": "El fichero no se puede importar.",
+    "payload-too-large": "El fichero supera el límite de 1 GB."
+  },
+  "portability": {
+    "export": "Exportar campaña",
+    "errors": "Errores",
+    "warnings": "Avisos",
+    "issue": {
+      "line": "{{file}}, línea {{line}}: {{message}}",
+      "noLine": "{{file}}: {{message}}"
+    },
+    "import": {
+      "open": "Importar campaña",
+      "title": "Importar campaña",
+      "choose": "Elegir fichero",
+      "drop": "o arrastra un fichero aquí",
+      "check": "Comprobar",
+      "run": "Importar",
+      "checking": "Comprobando…",
+      "importing": "Importando…",
+      "importable": "El fichero se puede importar",
+      "notImportable": "El fichero no se puede importar",
+      "nothingImported": "No se ha importado nada"
+    },
+    "warningsTitle": "Campaña importada con avisos",
+    "understood": "Entendido"
   },
   "fieldErrors": {
     "required": "Este campo es obligatorio.",

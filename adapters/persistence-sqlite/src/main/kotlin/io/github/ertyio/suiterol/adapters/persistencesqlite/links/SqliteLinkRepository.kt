@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.features.links.application.LinkRepository
 import io.github.ertyio.suiterol.features.links.domain.Link
+import io.github.ertyio.suiterol.features.links.domain.LinkHighlight
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -89,6 +90,12 @@ class SqliteLinkRepository(
             .executeAsList()
             .map(Uuid::parse)
             .toSet()
+
+    override fun allHighlights(): List<LinkHighlight> =
+        queries
+            .selectAllHighlights { linkId, holderId, createdAt ->
+                LinkHighlight(Uuid.parse(linkId), Uuid.parse(holderId), Instant.fromEpochMilliseconds(createdAt))
+            }.executeAsList()
 
     override fun fromSource(
         kind: LinkKind,

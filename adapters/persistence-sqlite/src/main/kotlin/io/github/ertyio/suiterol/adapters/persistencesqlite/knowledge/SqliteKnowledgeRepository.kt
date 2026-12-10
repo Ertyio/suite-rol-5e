@@ -33,6 +33,8 @@ private class SqliteBlockStore(
     override fun findBlock(sourceId: Uuid): CommonKnowledgeBlock? =
         queries.selectBlock(sourceId.toString(), ::blockRow).executeAsOneOrNull()
 
+    override fun allBlocks(): List<CommonKnowledgeBlock> = queries.selectAllBlocks(::blockRow).executeAsList()
+
     override fun findBlocks(sourceIds: Collection<Uuid>): List<CommonKnowledgeBlock> =
         if (sourceIds.isEmpty()) {
             emptyList()
@@ -66,6 +68,8 @@ private class SqliteCopyStore(
 
     override fun copiesOfPc(pcId: Uuid): List<CommonKnowledgeCopy> =
         queries.selectCopiesOfPc(pcId.toString(), ::copyRow).executeAsList()
+
+    override fun allCopies(): List<CommonKnowledgeCopy> = queries.selectAllCopies(::copyRow).executeAsList()
 
     override fun copiesOfSource(sourceId: Uuid): List<CommonKnowledgeCopy> =
         queries.selectCopiesOfSource(sourceId.toString(), ::copyRow).executeAsList()

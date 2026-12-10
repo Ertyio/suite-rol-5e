@@ -24,12 +24,7 @@ class ResponseSteps {
     fun problemIs(slug: String) {
         val type = objectBody().getValue("type").jsonPrimitive.content
         assertEquals(problemPrefix + slug, type, "problem type; body: ${world().body}")
-        val contentType =
-            world()
-                .response
-                ?.headers
-                ?.get("Content-Type")
-                .orEmpty()
+        val contentType = world().answerContentType
         assertTrue(contentType.startsWith("application/problem+json"), "content type was '$contentType'")
     }
 
