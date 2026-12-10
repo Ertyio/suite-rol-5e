@@ -1,6 +1,6 @@
 ---
 spec: "014"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 014 World concepts, class descriptions and specializations
@@ -354,6 +354,9 @@ Feature files: **WC** = `tests/acceptance/features/concepts/world-concepts.featu
 | Walkthrough 3 | `@ui` "El Forjador de ecos" | T05 | JN | `decisions.md` |
 
 ## 9. Agent-introduced assumptions
+
+> Approved by the owner on 2026-12-10 as written, including the **New** assumptions below ("Apruebo el plan y las
+> tareas tal como están").
 
 - The task split of §1 (five tasks; the concepts backend and the classes backend as two sequential tasks; two web
   tasks).

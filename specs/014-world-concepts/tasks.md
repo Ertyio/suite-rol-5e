@@ -1,6 +1,6 @@
 ---
 spec: "014"
-status: draft            # draft | approved | in-progress | done
+status: approved         # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 014 World concepts, class descriptions and specializations
