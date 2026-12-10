@@ -44,7 +44,9 @@ related: [ADR-0002, ADR-0010, US-009, US-012, US-017, US-019, US-020, US-021, US
    `features/knowledge` y no son vínculos.)
 3. **Menciones:** los textos se guardan en Markdown con un token que lleva el id,
    `@[Nombre](entity:<uuid>)`.
-   - Al mostrarse, el token se sustituye por el nombre **actual** de la entidad.
+   - Al mostrarse, el token se sustituye por el nombre **actual** de la entidad. (enmienda 2026-12-10, ADR-0018:
+     salvo en una mención de texto propio, que muestra, exporta y deja al borrar la entidad el texto con que se
+     escribió.)
    - Al guardar un texto, su funcionalidad pide a `links` sincronizar las menciones de ese texto.
    - Al borrar una entidad, los tokens que la apuntan se reescriben como texto plano con el último
      nombre (US-021).
@@ -108,3 +110,4 @@ related: [ADR-0002, ADR-0010, US-009, US-012, US-017, US-019, US-020, US-021, US
 | Fecha | Cambio | Motivo | Origen |
 |-------|--------|--------|--------|
 | 2026-12-05 | Decisión, puntos 1 y 2, y consecuencias: se retiran `Visibility` y la visibilidad de los vínculos; el conocimiento de los personajes es la segunda excepción al almacén único de vínculos | ADR-0015 (aceptado) sustituye esa parte de la decisión; el resto sigue vigente | ADR-0015; registrada según ADR-0011, punto 2 |
+| 2026-12-10 | Decisión, punto 3: una mención puede tener texto propio, que se muestra en lugar del nombre actual, se exporta y queda como texto plano al borrar la entidad | ADR-0018 (aceptado) cambia esa parte de la decisión; el token con el id, la sincronización de menciones y el resto siguen vigentes | ADR-0018; registrada según ADR-0011, punto 2 |
