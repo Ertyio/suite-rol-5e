@@ -1,7 +1,7 @@
 ---
 id: ADR-0017
 title: Un concepto del mundo puede ser fuente de conocimiento común, con las reglas de ADR-0016
-status: proposed         # proposed | accepted | rejected | superseded
+status: accepted         # proposed | accepted | rejected | superseded
 superseded_by: null      # ADR-XXXX si aplica
 date: 2026-12-10
 deciders: [propietario del proyecto]
@@ -63,6 +63,8 @@ related: [ADR-0011, ADR-0015, ADR-0016, US-035]
   - lo implementa la spec de conceptos del mundo.
 
 ## Supuestos introducidos por el agente
+
+El propietario los aceptó con el ADR el 2026-12-10.
 
 - Sin botón en la ficha del PJ para los conceptos (doc 51, H11, propuesta del agente).
 - Borrar un concepto se comporta como borrar cualquier otra fuente (ADR-0016 §3), por coherencia.
