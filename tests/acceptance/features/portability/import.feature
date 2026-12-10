@@ -216,7 +216,7 @@ Característica: Importar un paquete de campaña
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
     Y que preparo para importar el último paquete exportado
-    Y que en el fichero "Campaña.md" del paquete a importar cambio "formato: 1" por "formato: 2"
+    Y que en el fichero "Campaña.md" del paquete a importar cambio "formato: 2" por "formato: 3"
     Y que en el fichero "pnjs/Elira.md" del paquete a importar cambio "estado_narrativo: vivo" por "estado_narrativo: perdida"
     Y importo el paquete
     Entonces la respuesta tiene el estado 400

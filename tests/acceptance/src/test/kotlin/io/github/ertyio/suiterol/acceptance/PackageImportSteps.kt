@@ -553,8 +553,7 @@ class PackageImportSteps {
     ) {
         val w = world()
         w.get("/api/campaigns/${w.campaignId(campaign)}/$resource")
-        // A resource the server does not have yet (the concepts before spec 014 T02) has nothing to remember.
-        if (w.status != OK) return
+        check(w.status == OK) { "GET $resource answered ${w.status}" }
         for (row in rows(w.json)) w.remember(key, row.jsonObject, campaign)
     }
 

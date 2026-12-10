@@ -103,7 +103,7 @@ Característica: Exportar una campaña a Markdown
   Escenario: Campaña.md lleva formato, alcance, imágenes e índice
     Dado que la campaña tiene el mundo de ejemplo
     Cuando exporto la campaña "La Costa Rota"
-    Entonces la cabecera de "Campaña.md" incluye la línea "formato: 1"
+    Entonces la cabecera de "Campaña.md" incluye la línea "formato: 2"
     Y la cabecera de "Campaña.md" incluye la línea "alcance: completa"
     Y la cabecera de "Campaña.md" incluye la línea "nombre: La Costa Rota"
     Y la cabecera de "Campaña.md" tiene la clave "imagenes"
