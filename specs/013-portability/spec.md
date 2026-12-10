@@ -121,7 +121,7 @@ image formats and the 10 MB limit (spec 012); every entity write updates its sea
 | NFR-006 | Everything is usable with the keyboard only: both buttons, the file picker and the drop area's button, the actions, and the lists and dialogs of errors and warnings. |
 | NFR-007 | Works offline (ADR-0004). Every new dependency (e.g. a YAML or JSON Schema library), its licence and whether it ships with the app are named in the plan and the task reports, and pass the licence check (ADR-0008). |
 | NFR-008 | `scripts/test.sh all` and `scripts/test.sh e2e` pass locally and in CI. |
-| NFR-009 | Before the review, the owner runs a manual test that covers every FR in the web app and with the package opened in a Markdown editor, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. |
+| NFR-009 | Before the review, the owner runs a manual test that covers every FR in the web app and with the package opened in a Markdown editor, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. **Result (2026-12-10):** the owner chose to have the script run by the Playwright MCP agent (every step of A1-A10 and B11-B18 passes) and to test with the real Valdris campaign translated to the format in English (local only, 489 entities): "Comprobar" importable with 0 errors and 0 warnings, import under 2 s, re-export with every body identical. Findings F1-F4 fixed, F5 and F6 noted for the end-of-M1a review. The owner accepts the test; the owner's own test with the Spanish package comes later, outside this spec. |
 
 ## 6. Acceptance
 
@@ -216,6 +216,8 @@ criterion as `@api`; `@ui` only for what exists only in the interface, plus the 
   inverse label read backwards in its target's `Vínculos`), F2 (homonyms without disambiguator in the index and
   `Vínculos`), F3 (English parser text in YAML errors) and F4 (warnings shown like errors in "Comprobar"): FR-003,
   FR-007, FR-016 and §8 changed; F5 and F6 go to the end-of-M1a review
+- 2026-12-10 — owner's manual test (NFR-009) accepted on the Playwright MCP agent pass and the English Valdris package;
+  the Spanish package test is left for later, outside this spec
 - 2026-12-08 — approved by the owner; glossary entry "Paquete de campaña" added (§7)
 - 2026-12-08 — gaps found while planning, answered by the owner (G01-G03 in `decisions.md`): classes get their own
   folder `clases/` with their common-knowledge block (FR-002, FR-003, FR-005, FR-007, FR-010); copies of deleted

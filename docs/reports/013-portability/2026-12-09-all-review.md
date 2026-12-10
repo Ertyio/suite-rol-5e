@@ -69,7 +69,7 @@ date: 2026-12-09
 
 | # | Resolution |
 |---|---|
-| 1 | Open. The owner chose to run the manual test in a new session: first a Playwright MCP agent, then a real import, edit and re-export of the Valdris campaign translated to the format (local only). Recorded in the spec before `review-passed`. |
+| 1 | Closed (2026-12-10). The Playwright MCP agent ran the whole script and the English Valdris package was checked, imported and re-exported with identical bodies; F1-F4 fixed in 420bc95, F5-F6 noted for the end-of-M1a review. The owner accepts the test (spec NFR-009 result). |
 | 2 | Accepted: test-only, no cycle; the engine tests check the real YAML and zip together. Recorded as a deviation (T03 report). |
 | 3 | Owner (AskUserQuestion, 2026-12-09): "Dejarlo así (Recommended)". Recorded in spec §8. |
 | 4 | Fixed: `receive` deletes the file on any failure; regression test `receive leaves nothing behind when the upload fails in any way`. |
