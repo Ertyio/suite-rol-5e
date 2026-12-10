@@ -24,14 +24,16 @@ created: 2026-12-02
 ## Contexto
 
 Es más fácil aprender viendo un mundo pequeño y conectado que leyendo ayuda. La campaña de ejemplo
-se basa en el recorrido de Elira (`introduction.md` §6) y crecerá con cada incremento.
+se basa en el recorrido de Elira (`introduction.md` §6) y crecerá con cada incremento. El mundo de Elira,
+ampliado con los casos del doc 49 §7.3, es también la campaña de pruebas del proyecto (propietario, doc 51 Q3 y
+Q9); el ejemplo puede ser esa misma campaña o un recorte suyo.
 
 ## Criterios de aceptación
 
 > Redactados en lenguaje natural. La versión ejecutable y autoritativa vive en el `.feature` enlazado.
 
 1. Dado que no tengo la campaña de ejemplo, cuando la pido, entonces se crea como una campaña más, con un nombre que indica que es de ejemplo.
-2. Dado la campaña de ejemplo de M1a, entonces contiene al menos: Puerto Gris dentro de una región; Elira con rol, motivaciones, parte secreta y actitud hacia un PJ; una organización con miembros y con su conocimiento común asignado a un PJ; dos PJs; una información con menciones `@`; una información con la marca "creencia o rumor"; y una relación libre.
+2. Dado la campaña de ejemplo de M1a, entonces contiene al menos: Puerto Gris dentro de una región; Elira con rol, motivaciones, parte secreta y actitud hacia un PJ; una organización con miembros y con su conocimiento común asignado a un PJ; dos PJs; una información con menciones `@`; una información con la marca "creencia o rumor"; una relación libre; un concepto del mundo con conocimiento común; y un objeto en el inventario de un PNJ.
 3. Dado la campaña de ejemplo, cuando busco "Elira", entonces la encuentro y desde su ficha navego a Puerto Gris y a su organización.
 4. Dado la campaña de ejemplo, cuando la modifico o la elimino, entonces mis demás campañas no cambian.
 5. Dado que ya tengo una campaña de ejemplo, cuando pido otra, entonces se crea una copia nueva sin tocar la existente.
@@ -50,3 +52,6 @@ se basa en el recorrido de Elira (`introduction.md` §6) y crecerá con cada inc
 ## Notas y preguntas abiertas
 
 - El contenido de ejemplo es material de producto: se redacta y revisa como parte de la spec, no lo inventa un sub-agente.
+- Contenido original: Valdris y Azgaarnoth solo se usan en local para pruebas puntuales (doc 49 §9.4; doc 51 C2). Un
+  borrador de los casos de prueba (doc 52, Tharveth) se adapta al mundo de Elira en la spec; no es contenido aprobado.
+- Si el ejemplo es la campaña de pruebas entera o un recorte suyo se decide en la spec de esta historia.

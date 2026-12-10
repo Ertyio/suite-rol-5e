@@ -24,7 +24,7 @@ Esqueleto Gradle + React, `scripts/setup.sh` y `scripts/test.sh`, definición de
 
 | Incremento | Funcionalidades | Prueba de valor | Recorrido BDD |
 |------------|-----------------|-----------------|---------------|
-| **M1a — Mundo conectado** | F01 Campañas · F02 PJs · F03 PNJs · F05 Ubicaciones · F06 Organizaciones · F07 Información · F08 Imágenes · F09 Búsqueda · F10 Conocimiento común · F11 Vínculos · F12 Exportación/importación · F13 Primeros pasos | "Creo un PNJ, un lugar o una información una vez y lo encuentro desde distintos contextos; sé qué sabe de fondo cada PJ antes de empezar" | **Sin mapas:** crear PNJ, ubicación, organización e información, encontrarlos por búsqueda y navegación, y dar a un PJ el conocimiento común de una organización |
+| **M1a — Mundo conectado** | F01 Campañas · F02 PJs · F03 PNJs · F05 Ubicaciones · F06 Organizaciones · F07 Información · F08 Imágenes · F09 Búsqueda · F10 Conocimiento común · F11 Vínculos · F12 Exportación/importación · F13 Primeros pasos · F28 Conceptos del mundo · F29 Objetos | "Creo un PNJ, un lugar o una información una vez y lo encuentro desde distintos contextos; sé qué sabe de fondo cada PJ antes de empezar" | **Sin mapas:** crear PNJ, ubicación, organización e información, encontrarlos por búsqueda y navegación, y dar a un PJ el conocimiento común de una organización |
 | **M1b — Continuidad y planificación** | F04 Captura rápida · F10 Revelaciones · F14 Sesiones · F15 Crónica · F16 Asuntos pendientes · F17 Preparación y pantalla de sesión · F18 Cronología · F19 Diario del PJ · F23 Escenas · F24 Arcos · F26 Historial narrativo · F27 Ganchos | "Preparo con lo que ya registré, dirijo sin detenerme a clasificar y recupero lo que sabe cada PJ y lo que quedó pendiente, sin confundir lo previsto con lo ocurrido" | **Planificación:** preparar ganchos y dos escenas; los jugadores toman otro camino; se captura lo ocurrido y se organiza después; la escena no usada queda disponible; nada previsto se convierte en hecho. **Conocimiento:** revelar a los participantes; quien se une después no lo recibe; lo revelado entre sesiones se entrega al empezar la siguiente; cambiar el mundo no reescribe el diario |
 | **M1c — Cartografía conectada** | F20 Mapas · F25 Modo presentación | "Importo un mapa y lo uso para acceder a mi campaña y para enseñarlo a la mesa" | **Elira** (oficial, de extremo a extremo; `introduction.md` §6) |
 | **M1d — Relaciones visibles** | F22 Grafo | "Comprendo una relación y abro su contexto más fácilmente que con una lista o una nota" | Desde el grafo, comprender una relación y abrir su contexto |
@@ -48,8 +48,12 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 8 | `contextual-navigation` (**hecha**) | US-020 | M |
 | 9 | `campaign-images` (**hecha**; talla S → M al escribir la spec: dos módulos nuevos, migración, diálogo y sección) | US-016 | M |
 | 10 | `portability` (**hecha**) | US-022, US-023 | L |
-| 11 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
-| 12 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
+| 11 | `world-concepts` (ADR-0017) | US-035, US-037 | L |
+| 12 | `objects` | US-036 | M |
+| 13 | `aliases-and-filters` (ADR-0018) | US-038, US-039, US-040 | L |
+| 14 | `test-campaigns` | Campaña de pruebas (mundo de Elira ampliado), formato v2 y contrato para IA completos, generador determinista de campañas (herramientas de pruebas, sin historia propia) | M |
+| 15 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
+| 16 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
 
 - **Orden:** la información y las menciones van antes que el conocimiento común (decisión del propietario,
   2026-12-05): traen más cambios y más incertidumbre, y el conocimiento común, ya definido por ADR-0015, es
@@ -69,7 +73,17 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 - La búsqueda (US-019) se completa por partes: nombre y texto, mayúsculas, tildes, búsqueda aproximada y
   atajo de teclado en la spec 1; filtro por tipo, partes secretas y objetivo de rendimiento en la spec 2;
   información en la spec 3. El recorrido "sin mapas" se cierra en la spec 10.
-- US-033 (varias notas en una actitud) va en la spec 12: es pequeña y de prioridad *should*, y surgió de
+- **Cierre de "Mundo conectado"** (decisiones del propietario, 2026-12-10, docs 49 y 51 de trabajo): conceptos del
+  mundo, objetos con "tiene" y "está en" (con cantidad), descripción y especializaciones de las clases u oficios,
+  "trata de" para todas las fichas, alias, menciones con texto propio, filtros por tipo y rol, "Añadir relación"
+  desde la ficha, formato v2, campaña de pruebas y generador. Van antes de `fragment-organization`. Los conceptos van
+  primero porque abren el formato v2 y son lo que más falta al importar campañas reales. Los alias van después de los
+  tipos nuevos, porque viven en sus textos. La campaña de pruebas va al final, porque los usa todos. Cada spec amplía
+  el formato con lo suyo y sigue importando la versión 1. Los filtros salen de la revisión final y entran en la spec
+  13. "Tiene pistas sobre" (PNJ → objeto) queda para M1b. El prototipo de `fragment-organization` incluye la acción
+  de alias, porque las dos actúan sobre una selección de texto. `m1a-should` convierte información también en
+  concepto u objeto.
+- US-033 (varias notas en una actitud) va en la spec 16: es pequeña y de prioridad *should*, y surgió de
   probar la spec 005. Si M1a se alarga, se recorta con el resto y pasa a `continuity` (M1b), que trae el
   historial narrativo del PNJ (F26).
 
@@ -77,6 +91,8 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 
 Antes de dar M1a por cerrada y de concretar M1b (decisión del propietario, 2026-12-06). El foco es la
 **interfaz visual**: reorganizar fichas y secciones cuando ya existan todos los componentes de M1a, no antes.
+Va después de las specs 11 a 16 del cierre de "Mundo conectado"; los filtros que se iban a tratar aquí ya están
+en la spec 13.
 
 - **Pasada del agente con Playwright MCP:** un agente recorre en un navegador visible las funcionalidades de
   M1a siguiendo los guiones de prueba manual de las specs, anota lo que funciona, lo que falla y lo que resulta
@@ -99,7 +115,7 @@ comunicación u organización → recuperación):
 |-------|------|-----------|
 | 1 | `sessions-and-capture` | Sesiones con participantes, captura rápida (F04), acontecimientos y bandeja de pendientes, narrativa |
 | 2 | `session-knowledge` | Revelaciones, también antes de la sesión 1 (US-030), revelación parcial (US-028), entrega al empezar la sesión y diario del PJ (US-031), recuerdos recientes (US-032), conocimiento aprendido por un acontecimiento, comunicar a otros PJs lo que figura en un diario |
-| 3 | `session-preparation` | Ganchos (F27), escenas (F23), preparación y pantalla de sesión |
+| 3 | `session-preparation` | Ganchos (F27), escenas (F23), preparación y pantalla de sesión; la relación "tiene pistas sobre" (PNJ → objeto), que se discute con estas herramientas (propietario, 2026-12-10) |
 | 4 | `continuity` | Asuntos pendientes, historial narrativo del PNJ, cronología; arcos (recortable) |
 
 ## 4. Después del MVP
@@ -128,6 +144,10 @@ comunicación u organización → recuperación):
 
 ### M3 — Narrativa compartida
 - Objetivos por concretar.
+- **Vistas fijadas por el DM:** un filtro guardado como acceso propio en la navegación ("Panteón" = PNJs con rol
+  divinidad; "Religiones" = organizaciones de tipo religión). Decisión del propietario, 2026-12-09.
+- **Explotación de relaciones sin IA:** consultas sobre caminos del grafo, p. ej. los objetos que tienen los miembros
+  de una organización o los que están donde opera. Decisión del propietario, 2026-12-10.
 - **Retratos combinatorios:** fondo + figura + objetos de oficio junto a la figura; piezas con
   licencia abierta (ADR-0003) o importadas por el DM.
 
@@ -150,6 +170,8 @@ comunicación u organización → recuperación):
   ideas de PNJs, escenas, lugares, organizaciones y arcos) y enriquecimiento de PNJs.
 - **Consulta de reglas:** SRD 5.1 (2014) y SRD 5.2 (2024), elegibles por campaña, más homebrew; cita su fuente.
 - Borradores de aventuras breves con IA.
+- **Importación asistida de campañas externas.** Hasta entonces, el formato del paquete está documentado para que una
+  IA externa traduzca notas de otras herramientas, sin IA dentro de la app.
 - **Dónde va la IA en la interfaz:** un menú desplegable a la derecha de la barra superior de la
   campaña; el espacio queda reservado desde la spec 004.
 - IA para jugadores: *could* de alto coste, fuera del alcance previsto.
@@ -193,8 +215,11 @@ comunicación u organización → recuperación):
 - **Relevancia contextual:** sugerir información pertinente para interpretar un PNJ a partir de
   organizaciones, lugares, relaciones y acontecimientos compartidos, explicando el motivo y con
   descarte, sin atribuir conocimiento ni saturar.
-- **Más fuentes de conocimiento común** (región, cultura, época), además de las organizaciones, las
-  ubicaciones y las clases u oficios de M1a.
+- **Más fuentes de conocimiento común:** desde M1a lo son también los conceptos del mundo (una cultura, una época;
+  ADR-0017). Otras, si el uso lo pide.
+- **Fichas especializadas de criaturas y conjuros** (estadísticas, vínculos mecánicos): sin hito. Se deciden junto al
+  generador de criaturas y la consulta de reglas (M4). Hasta entonces, un tipo de criatura es un concepto del mundo y
+  una criatura individual, un PNJ.
 - **Mensajes específicos de lo aprendido:** sustituir "aprendió mucho gracias a ello" por un texto propio
   en el diario.
 - **Buscador del diario y recuerdos recientes completos:** el buscador lleva al resultado en su contexto
@@ -234,6 +259,9 @@ No entran en M1; se valorarán después:
 - Activación y desactivación de módulos; panel de control configurable avanzado.
 - Calendario configurable; edición desde el grafo; campos personalizados avanzados.
 - Automatización de consecuencias narrativas; reproductor musical; sistema de combate (a valorar).
+- No previstas: jerarquías políticas o geográficas múltiples, herencia de conocimiento entre fuentes, seguimiento de
+  inventario, simulación de ubicaciones y secretos por PJ en las relaciones. Solo se reevalúan si el uso lo justifica
+  (propietario, 2026-12-10).
 - Herramientas de desarrollo: **Dev Container** (entorno completo en un contenedor, también para
   Codespaces y el CI) cuando llegue el primer colaborador externo, se quiera usar Codespaces o
   ejecutar sub-agentes en un sandbox. Partiría de `scripts/setup.sh`.
