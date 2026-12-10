@@ -256,7 +256,7 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
      * Tag: Deletion
      *
      * Responses:
-     *  - 200 application/json [DeletionImpactDto] The counts.
+     *  - 200 application/json [WorldConceptImpactDto] The counts.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or concept.
      */
     get("/api/campaigns/{campaignId}/concepts/{conceptId}/deletion-impact") {
@@ -264,7 +264,14 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
         val conceptId = call.conceptIdOrNotFound()
         call.respond(
             gateway.inCampaign(id) {
-                it.withFreeRelations(it.concepts.deletionImpact(conceptId).toDto(), listOf(conceptId))
+                val impact = it.concepts.deletionImpact(conceptId)
+                WorldConceptImpactDto(
+                    impact.name,
+                    impact.ties.mentionedIn,
+                    it.freeRelations.count(listOf(conceptId)),
+                    impact.ties.informationItems,
+                    impact.copiesKept,
+                )
             },
         )
     }

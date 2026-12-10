@@ -4,7 +4,6 @@ package io.github.ertyio.suiterol.rest
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.features.concepts.application.DuplicateWorldConceptName
 import io.github.ertyio.suiterol.features.concepts.application.WorldConceptChanges
-import io.github.ertyio.suiterol.features.concepts.application.WorldConceptImpact
 import io.github.ertyio.suiterol.features.concepts.application.WorldConceptNotFound
 import io.github.ertyio.suiterol.features.concepts.domain.WorldConcept
 import io.github.ertyio.suiterol.features.concepts.domain.WorldConceptRef
@@ -129,19 +128,15 @@ internal fun StatusPagesConfig.conceptProblems() {
 }
 
 /** What deleting a concept takes with it, as the deletion dialog reads it (spec 014 FR-008). */
-internal fun WorldConceptImpact.toDto() =
-    DeletionImpactDto(
-        name,
-        LinkCountsDto(
-            memberships = 0,
-            attitudes = 0,
-            frequents = 0,
-            operatesIn = 0,
-            about = ties.informationItems,
-            highlights = 0,
-            roles = 0,
-            freeRelations = 0,
-        ),
-        ties.mentionedIn,
-        copiesKept,
-    )
+@Serializable
+data class WorldConceptImpactDto(
+    val name: String,
+    /** Texts of other entities that mention it; they keep its last name as plain text. */
+    val mentions: Int,
+    /** Free relations of the concept, in either direction. */
+    val freeRelations: Int,
+    /** Information items about it; they stay when it is deleted. */
+    val informationItems: Int,
+    /** PCs that keep a copy of its common knowledge block, which survives the deletion. */
+    val copiesKept: Int,
+)

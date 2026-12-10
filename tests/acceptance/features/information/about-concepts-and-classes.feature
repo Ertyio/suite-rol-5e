@@ -19,7 +19,7 @@ Característica: Información sobre conceptos y clases
 
   # --- Conceptos (FR-013, FR-014) ---
 
-  @api @FR-013 @T02 @pending
+  @api @FR-013 @T02
   Escenario: Una información trata de un concepto
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe la información "La lengua ya no se habla en la costa"
@@ -35,14 +35,14 @@ Característica: Información sobre conceptos y clases
     Entonces la respuesta tiene el estado 204
     Y la información "La lengua ya no se habla en la costa" trata de 0 entidades
 
-  @api @FR-013 @T02 @pending
+  @api @FR-013 @T02
   Escenario: Crear una información ya vinculada a un concepto
     Dado que existe el concepto "Lengua de las Mareas"
     Cuando creo la información con el texto "Solo los ancianos la hablan" vinculada a la entidad de tipo "concepto" "Lengua de las Mareas"
     Entonces la respuesta tiene el estado 201
     Y la información "Solo los ancianos la hablan" trata de la entidad de tipo "concepto" "Lengua de las Mareas"
 
-  @api @FR-014 @T02 @pending
+  @api @FR-014 @T02
   Escenario: Una información sobre un concepto no implica nada más
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el PNJ "Elira"

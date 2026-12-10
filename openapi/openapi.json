@@ -4106,7 +4106,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeletionImpactDto"
+                  "$ref": "#/components/schemas/WorldConceptImpactDto"
                 }
               }
             }
@@ -7707,6 +7707,34 @@
           },
           "updatedAt": {
             "type": "string"
+          }
+        }
+      },
+      "WorldConceptImpactDto": {
+        "type": "object",
+        "title": "WorldConceptImpactDto",
+        "required": [
+          "name",
+          "mentions",
+          "freeRelations",
+          "informationItems",
+          "copiesKept"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "mentions": {
+            "type": "integer"
+          },
+          "freeRelations": {
+            "type": "integer"
+          },
+          "informationItems": {
+            "type": "integer"
+          },
+          "copiesKept": {
+            "type": "integer"
           }
         }
       },

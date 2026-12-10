@@ -3734,7 +3734,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["DeletionImpactDto"];
+                        "application/json": components["schemas"]["WorldConceptImpactDto"];
                     };
                 };
                 /** @description `not-found`: unknown campaign or concept. */
@@ -6058,6 +6058,14 @@ export interface components {
             secret?: string | null;
             createdAt: string;
             updatedAt: string;
+        };
+        /** WorldConceptImpactDto */
+        WorldConceptImpactDto: {
+            name: string;
+            mentions: number;
+            freeRelations: number;
+            informationItems: number;
+            copiesKept: number;
         };
         /** CreateCharacterClassRequest */
         CreateCharacterClassRequest: {

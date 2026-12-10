@@ -22,7 +22,7 @@ Característica: El paquete de campaña en formato 2
 
   # --- La versión (FR-021) ---
 
-  @api @FR-021 @T02 @pending
+  @api @FR-021 @T02
   Escenario: Exportar en formato 2
     Dado que existe el concepto "Lengua de las Mareas"
     Cuando exporto la campaña "La Costa Rota"
@@ -46,7 +46,7 @@ Característica: El paquete de campaña en formato 2
 
   # --- Conceptos en el paquete (FR-022) ---
 
-  @api @FR-022 @T02 @pending
+  @api @FR-022 @T02
   Escenario: Conceptos en el paquete
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PJ "Kael"
@@ -87,7 +87,7 @@ Característica: El paquete de campaña en formato 2
     Y la cabecera de "informacion/La lengua ya no se habla en la costa.md" tiene en "sobre" una entrada "destino: conceptos/Lengua de las Mareas.md" con su id
     Y los vínculos de "informacion/La lengua ya no se habla en la costa.md" incluyen "sobre" hacia "conceptos/Lengua de las Mareas.md"
 
-  @api @FR-022 @T02 @pending
+  @api @FR-022 @T02
   Escenario: Dos conceptos homónimos llevan su distintivo y un concepto vacío solo lo básico
     Dado que existe el concepto "Marea" con el distintivo "la corriente"
     Y que existe el concepto "Marea" con el distintivo "el culto"
@@ -101,7 +101,7 @@ Característica: El paquete de campaña en formato 2
     Y las secciones de "conceptos/Marea (el culto).md" son, en este orden:
       | Vínculos (generado: se ignora al importar) |
 
-  @api @FR-022 @T02 @pending
+  @api @FR-022 @T02
   Escenario: El índice lista los conceptos del mundo después de las clases
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el concepto "Cantos de la Costa"
@@ -118,7 +118,7 @@ Característica: El paquete de campaña en formato 2
     Y bajo "Clases" el índice de Campaña.md lista, en este orden:
       | clases/Herrero.md |
 
-  @api @FR-022 @T02 @pending
+  @api @FR-022 @T02
   Escenario: Sin conceptos no hay carpeta ni entrada en el índice
     Dado que existe la clase u oficio "Herrero"
     Cuando exporto la campaña "La Costa Rota"
@@ -126,7 +126,7 @@ Característica: El paquete de campaña en formato 2
     Y el índice de Campaña.md tiene los tipos, en este orden:
       | Clases |
 
-  @api @FR-021 @FR-025 @T02 @pending
+  @api @FR-021 @FR-025 @T02
   Escenario: Exportar dos veces con conceptos da lo mismo
     Dado que existe el concepto "Lengua de las Mareas" con los tipos "idioma; tradición"
     Y que el conocimiento común del elemento de tipo "concepto" "Lengua de las Mareas" es "Los marineros de la costa la usan para cantar las mareas."
@@ -137,7 +137,7 @@ Característica: El paquete de campaña en formato 2
 
   # --- Formato 1 sigue valiendo (FR-024) ---
 
-  @api @FR-024 @T02 @pending
+  @api @FR-024 @T02
   Escenario: Un paquete en formato 1 se sigue importando
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -196,7 +196,7 @@ Característica: El paquete de campaña en formato 2
     Cuando exporto la campaña "Mundo en formato uno"
     Entonces la cabecera de "Campaña.md" incluye la línea "formato: 2"
 
-  @api @FR-024 @T02 @pending
+  @api @FR-024 @T02
   Escenario: Un formato más nuevo que el 2 se rechaza
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -213,7 +213,7 @@ Característica: El paquete de campaña en formato 2
     Y entre los errors hay uno de "Campaña.md" con el mensaje "Este fichero es de una versión más nueva de la aplicación"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-022 @FR-013 @T02 @pending
+  @api @FR-022 @FR-013 @T02
   Escenario: Un concepto escrito a mano se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -280,7 +280,7 @@ Característica: El paquete de campaña en formato 2
 
   # --- El límite del bloque en el paquete (FR-024) ---
 
-  @api @FR-024 @T02 @pending
+  @api @FR-024 @T02
   Esquema del escenario: Un bloque demasiado largo no se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -314,7 +314,7 @@ Característica: El paquete de campaña en formato 2
       | organizaciones | organizacion | Gremio de la Marea   |
       | ubicaciones    | ubicacion    | Puerto Gris          |
 
-  @api @FR-024 @FR-012 @T02 @pending
+  @api @FR-024 @FR-012 @T02
   Esquema del escenario: Un bloque de 20 000 caracteres se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -350,7 +350,7 @@ Característica: El paquete de campaña en formato 2
 
   # --- Ida y vuelta con conceptos (FR-025) ---
 
-  @api @FR-025 @T02 @pending
+  @api @FR-025 @T02
   Escenario: Importar y reexportar con conceptos da lo mismo
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el PNJ "Elira"

@@ -286,21 +286,11 @@ class ConceptRoutesTest {
 
             val impact = client.json("GET", "$base/concepts/$concept/deletion-impact").parsed()
             assertEquals("Lengua", impact.text("name"))
-            assertEquals(
-                1,
-                impact.jsonObject
-                    .getValue("mentionedIn")
-                    .jsonPrimitive.int,
-            )
-            assertEquals(
-                1,
-                impact.jsonObject
-                    .getValue("commonKnowledgeCopies")
-                    .jsonPrimitive.int,
-            )
-            val links = impact.jsonObject.getValue("links").jsonObject
-            assertEquals(1, links.getValue("about").jsonPrimitive.int)
-            assertEquals(1, links.getValue("freeRelations").jsonPrimitive.int)
+            val counts = impact.jsonObject.mapValues { it.value.jsonPrimitive.content }
+            assertEquals("1", counts["mentions"])
+            assertEquals("1", counts["freeRelations"])
+            assertEquals("1", counts["informationItems"])
+            assertEquals("1", counts["copiesKept"])
 
             assertEquals(HttpStatusCode.NoContent, client.json("DELETE", "$base/concepts/$concept").status)
             assertEquals(HttpStatusCode.NotFound, client.json("GET", "$base/concepts/$concept").status)
