@@ -21,17 +21,42 @@ enum class Kind(
     PC("pc", "player-characters"),
     ORGANIZATION("organization", "organizations"),
     CHARACTER_CLASS("class", "character-classes"),
+    WORLD_CONCEPT("concept", "concepts"),
     ;
 
     companion object {
         fun ofSpanish(word: String): Kind =
             when (word) {
-                "PNJ" -> NPC
-                "ubicación" -> LOCATION
-                "PJ" -> PC
-                "organización" -> ORGANIZATION
-                "clase u oficio" -> CHARACTER_CLASS
-                else -> error("unknown entity type '$word' (expected PNJ, PJ, ubicación, organización, clase u oficio)")
+                "PNJ" -> {
+                    NPC
+                }
+
+                "ubicación" -> {
+                    LOCATION
+                }
+
+                "PJ" -> {
+                    PC
+                }
+
+                "organización" -> {
+                    ORGANIZATION
+                }
+
+                "clase u oficio" -> {
+                    CHARACTER_CLASS
+                }
+
+                "concepto" -> {
+                    WORLD_CONCEPT
+                }
+
+                else -> {
+                    error(
+                        "unknown entity type '$word' " +
+                            "(expected PNJ, PJ, ubicación, organización, clase u oficio, concepto)",
+                    )
+                }
             }
     }
 }
