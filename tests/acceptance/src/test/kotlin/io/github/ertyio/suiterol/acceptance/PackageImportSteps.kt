@@ -553,6 +553,8 @@ class PackageImportSteps {
     ) {
         val w = world()
         w.get("/api/campaigns/${w.campaignId(campaign)}/$resource")
+        // A resource the server does not have yet (the concepts before spec 014 T02) has nothing to remember.
+        if (w.status != OK) return
         for (row in rows(w.json)) w.remember(key, row.jsonObject, campaign)
     }
 
@@ -562,6 +564,7 @@ class PackageImportSteps {
     private companion object {
         const val CLOCK_TICK_MS = 5L
         const val CREATED = 201
+        const val OK = 200
         const val GIB = 1_073_741_824L
     }
 }
