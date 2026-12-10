@@ -33,6 +33,7 @@ dependencies {
     implementation(project(":features:links"))
     implementation(project(":features:player-characters"))
     implementation(project(":features:organizations"))
+    implementation(project(":features:concepts"))
     implementation(project(":features:search"))
     implementation(project(":features:information"))
     implementation(project(":features:character-classes"))
@@ -107,13 +108,14 @@ tasks.named("check") {
     dependsOn(openApiCheck)
 }
 
-// Format documents (spec 013 FR-012): `format/v1/FORMATO.md` and `format/v1/esquema.json` are generated from the real
-// contributors, committed, and drift-checked like the OpenAPI contract.
-val formatFolder = rootProject.layout.projectDirectory.dir("format/v1")
+// Format documents (spec 013 FR-012): `format/v2/FORMATO.md` and `format/v2/esquema.json` are generated from the real
+// contributors, committed, and drift-checked like the OpenAPI contract. `format/v1/` is frozen: it is the history of
+// format 1 and nothing generates or checks it any more (spec 014 FR-021).
+val formatFolder = rootProject.layout.projectDirectory.dir("format/v2")
 
 val formatUpdate =
     tasks.register<JavaExec>("formatUpdate") {
-        description = "Rewrites format/v1/FORMATO.md and format/v1/esquema.json from the contributors."
+        description = "Rewrites format/v2/FORMATO.md and format/v2/esquema.json from the contributors."
         group = "format"
         classpath = sourceSets.test.get().runtimeClasspath
         mainClass.set("io.github.ertyio.suiterol.api.FormatToolKt")
@@ -124,7 +126,7 @@ val formatUpdate =
 
 val formatCheck =
     tasks.register<JavaExec>("formatCheck") {
-        description = "Fails when the files of format/v1 differ from the ones generated from the contributors."
+        description = "Fails when the files of format/v2 differ from the ones generated from the contributors."
         group = "format"
         classpath = sourceSets.test.get().runtimeClasspath
         mainClass.set("io.github.ertyio.suiterol.api.FormatToolKt")

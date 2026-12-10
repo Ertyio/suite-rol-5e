@@ -27,6 +27,9 @@ enum class PackageFolder(
 
     /** Character classes. */
     CLASSES(EntityType.CHARACTER_CLASS, "clases", "clase", "Clases"),
+
+    /** World concepts (format 2, spec 014 FR-022). */
+    CONCEPTS(EntityType.WORLD_CONCEPT, "conceptos", "concepto", "Conceptos del mundo"),
     ;
 
     companion object {
@@ -41,10 +44,10 @@ enum class PackageFolder(
     }
 }
 
-/** The fixed names of the package format v1 (spec 013 FR-002, FR-003, FR-006, FR-007). */
+/** The fixed names of the package format (spec 013 FR-002, FR-003, FR-006, FR-007; version 2, spec 014 FR-021). */
 object PackageLayout {
     /** The format version this app writes and reads. */
-    const val FORMAT_VERSION = 1
+    const val FORMAT_VERSION = 2
 
     /** The root file with the campaign and its index. */
     const val CAMPAIGN_FILE = "Campaña.md"

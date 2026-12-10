@@ -376,7 +376,8 @@ class CompositionTest {
 
     /**
      * What a campaign of 7.sqm looks like: user_version 8, no relation tables and (spec 012, 9.sqm) no images and no
-     * portrait columns, so that opening it runs 8.sqm and 9.sqm again.
+     * portrait columns, and (spec 014, 10.sqm) no concepts, class description or specialization index, so that opening
+     * it runs 8.sqm, 9.sqm and 10.sqm again.
      */
     private fun makeLikeSpec009(file: Path) =
         sql(
@@ -389,6 +390,10 @@ class CompositionTest {
             "DROP INDEX player_character_portrait_image_id",
             "ALTER TABLE npc DROP COLUMN portrait_image_id",
             "ALTER TABLE player_character DROP COLUMN portrait_image_id",
+            "DROP TABLE world_concept_type",
+            "DROP TABLE world_concept",
+            "DROP INDEX link_specializes_unique",
+            "ALTER TABLE character_class DROP COLUMN description",
         )
 
     @Test

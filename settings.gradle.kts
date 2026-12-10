@@ -26,6 +26,7 @@ include(
     ":features:links",
     ":features:player-characters",
     ":features:organizations",
+    ":features:concepts",
     ":features:search",
     ":features:information",
     ":features:character-classes",

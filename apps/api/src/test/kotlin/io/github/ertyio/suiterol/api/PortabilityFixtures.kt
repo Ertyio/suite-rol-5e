@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.features.concepts.application.NewWorldConcept
 import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
 import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
@@ -33,6 +34,7 @@ import java.util.zip.ZipOutputStream
 import kotlin.uuid.Uuid
 
 /** The entities of the campaign [PortabilityFixtures.seed] builds, by name. */
+@Suppress("LongParameterList")
 internal class SeededWorld(
     val campaign: CampaignId,
     val elira: Uuid,
@@ -40,6 +42,7 @@ internal class SeededWorld(
     val kael: Uuid,
     val puertoGris: Uuid,
     val gremio: Uuid,
+    val lenguaMareas: Uuid,
 )
 
 /** Campaigns with every kind of data of the format, and the helpers to send and read packages. */
@@ -140,7 +143,21 @@ internal object PortabilityFixtures {
                     .item.id
             services.information.update(draft, InfoItemChanges(draft = Change.Set(true)))
             services.knowledge.copyToPcs(gremio, listOf(kael))
-            SeededWorld(campaign, elira, varo, kael, puerto, gremio)
+            val lengua =
+                services.concepts
+                    .create(
+                        NewWorldConcept(
+                            "Lengua de las Mareas",
+                            description = "Idioma de ${mention("Puerto Gris", puerto)}.",
+                            types = listOf("idioma", "tradición"),
+                            secret = "Los contrabandistas la usan como clave.",
+                        ),
+                    ).id
+            services.knowledge.saveBlock(lengua, "Se habla en toda la costa.")
+            services.knowledge.copyToPcs(lengua, listOf(kael))
+            services.freeRelations.create(NewFreeRelation(lengua, puerto, "se habla en", inverseLabel = "lengua de"))
+            services.information.create(NewInfoItem("Nadie la escribe.", "Sobre la lengua", lengua))
+            SeededWorld(campaign, elira, varo, kael, puerto, gremio, lengua)
         }
     }
 

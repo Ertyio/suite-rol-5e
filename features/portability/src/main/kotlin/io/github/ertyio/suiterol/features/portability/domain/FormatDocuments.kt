@@ -18,7 +18,7 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * The documents that describe format v1 (spec 013 FR-012): `esquema.json`, a JSON Schema of the headers, and
+ * The documents that describe the current format (spec 013 FR-012, version 2 from spec 014): `esquema.json`, a JSON Schema of the headers, and
  * `FORMATO.md`, the description in Spanish, both generated from the keys and sections the contributors declare. The
  * examples of `FORMATO.md` are the export of [FormatSample]. The same declarations give the same documents.
  */
@@ -56,7 +56,7 @@ class FormatDocuments(
         return json.encodeToString(JsonElement.serializer(), root) + "\n"
     }
 
-    /** `FORMATO.md`: the description of format v1 with one example per type. */
+    /** `FORMATO.md`: the description of the format with one example per type. */
     fun description(): String {
         val files = PackageRenderer(declarations, frontMatter).render(FormatSample.model())
 
@@ -109,6 +109,7 @@ class FormatDocuments(
             PackageFolder.ORGANIZATIONS -> "organización"
             PackageFolder.INFORMATION -> "elemento de información"
             PackageFolder.CLASSES -> "clase u oficio"
+            PackageFolder.CONCEPTS -> "concepto del mundo"
         }
 
     private fun typeText(
@@ -305,7 +306,7 @@ class FormatDocuments(
 
             - La cabecera YAML va entre dos líneas `---` al principio del fichero. `id` es el UUID de la entidad (si falta,
               la importación crea una entidad nueva) y `tipo` dice qué es (`pj`, `pnj`, `ubicacion`, `organizacion`,
-              `informacion`, `clase`); debe coincidir con la carpeta.
+              `informacion`, `clase`, `concepto`); debe coincidir con la carpeta.
             - Las claves están en español; una clave sin valor se deja fuera, y un sí/no falso también (salvo `activo`).
             - Los valores enumerados son las etiquetas de la interfaz en minúsculas, con `_` para los espacios.
             - Las fechas son ISO 8601 en UTC (`2026-12-08T10:00:00Z`). Si falta `creado` o `modificado`, se usa la hora de
@@ -330,7 +331,7 @@ class FormatDocuments(
             - Una mención de otra entidad es un enlace Markdown relativo (`[Elira](../pnjs/Elira.md)`). Al importar, un
               enlace a un fichero de entidad del paquete, o a un enlace que lleve el id de una entidad del paquete en lugar
               de su ruta, vuelve a ser una mención; cualquier otro enlace se queda como está. Una mención a algo ausente queda como texto, con un aviso.
-            - El conocimiento común de una ubicación, una organización o una clase es la sección `## Conocimiento común`.
+            - El conocimiento común de una ubicación, una organización, una clase o un concepto es la sección `## Conocimiento común`.
               Un PJ con copias tiene la lista `sabe` en la cabecera (origen, nombre del origen cuando se copió, fecha de
               copia) y la sección `## Lo que sabe` con una subsección `### [Nombre](ruta)` por copia. Si el origen ya no
               existe, la entrada lleva `origen_id` en vez de `origen` y la subsección solo el nombre. Si una copia ya no
@@ -344,7 +345,8 @@ class FormatDocuments(
 
             - **Acepta** todo lo que dice el paquete, editado a mano o no: textos, claves, vínculos y relaciones. Un fichero
               sin `id` es una entidad nueva; un fichero que falta es una entidad que no existe. Siempre crea una campaña
-              nueva (si ya hay una con ese nombre, `<nombre> (importada)`, `(importada 2)`…).
+              nueva (si ya hay una con ese nombre, `<nombre> (importada)`, `(importada 2)`…). Lee las versiones 1 y 2 del
+              formato; la 2 añade el tipo `concepto` (carpeta `conceptos/`).
             - **Ignora con aviso**: una clave desconocida, un fichero fuera de la estructura o que no sea `.md` en una
               carpeta de entidades, una referencia a algo ausente, dos imágenes con los mismos bytes (se importa una) y
               `alcance: parcial`.

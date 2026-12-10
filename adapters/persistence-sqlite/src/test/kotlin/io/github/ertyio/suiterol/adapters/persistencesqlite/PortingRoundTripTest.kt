@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.adapters.persistencesqlite
 
 import io.github.ertyio.suiterol.adapters.persistencesqlite.characterclasses.SqliteCharacterClassRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.concepts.SqliteWorldConceptRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.information.SqliteInfoItemRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.knowledge.SqliteKnowledgeRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.links.SqliteFreeRelationRepository
@@ -19,6 +20,8 @@ import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.PortablePart
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassPorting
 import io.github.ertyio.suiterol.features.characterclasses.domain.CharacterClass
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptPorting
+import io.github.ertyio.suiterol.features.concepts.domain.WorldConcept
 import io.github.ertyio.suiterol.features.information.application.InfoItemPorting
 import io.github.ertyio.suiterol.features.information.application.PlainText
 import io.github.ertyio.suiterol.features.information.domain.InfoItem
@@ -76,6 +79,8 @@ class PortingRoundTripTest {
         )
     private val puerto =
         Location(Uuid.generateV7(), "Puerto", "viejo", "Un puerto", listOf("ciudad", "puerto"), costa.id, t(5), t(5))
+    private val lengua =
+        WorldConcept(Uuid.generateV7(), "Lengua de las Mareas", null, "Idioma", listOf("idioma"), "Clave", t(8), t(9))
     private val gremio =
         Organization(Uuid.generateV7(), "Gremio", null, "Herreros", listOf("gremio"), "Contrabando", t(6), t(7))
     private val elira =
@@ -136,6 +141,7 @@ class PortingRoundTripTest {
                 NpcPorting(SqliteNpcRepository(this)),
                 PcPorting(SqlitePcRepository(this)),
                 InfoItemPorting(SqliteInfoItemRepository(this), plain),
+                WorldConceptPorting(SqliteWorldConceptRepository(this)),
                 LinksPorting(SqliteLinkRepository(this), SqliteFreeRelationRepository(this)),
                 KnowledgePorting(SqliteKnowledgeRepository(this), directory),
             )
@@ -160,6 +166,7 @@ class PortingRoundTripTest {
             insert(puerto)
         }
         SqliteOrganizationRepository(db).insert(gremio)
+        SqliteWorldConceptRepository(db).insert(lengua)
         SqliteNpcRepository(db).apply {
             insert(elira)
             setPortrait(elira.id, elira.portraitImageId)
@@ -201,6 +208,11 @@ class PortingRoundTripTest {
         link(LinkKind.OPERATES_IN, org, place(costa))
         link(LinkKind.ABOUT, EntityRef(EntityType.INFORMATION, rumor.id), pc(lyra))
         link(LinkKind.ABOUT, EntityRef(EntityType.INFORMATION, rumor.id), place(puerto))
+        link(
+            LinkKind.ABOUT,
+            EntityRef(EntityType.INFORMATION, rumor.id),
+            EntityRef(EntityType.WORLD_CONCEPT, lengua.id),
+        )
         links.addHighlight(attitude.id, lyra.id, t(60))
         links.addHighlight(knows.id, lyra.id, t(61))
         val relations = SqliteFreeRelationRepository(db)
@@ -244,6 +256,9 @@ class PortingRoundTripTest {
         knowledge.saveBlock(CommonKnowledgeBlock(place(costa), "Se sabe de @[Elira](entity:${elira.id})", t(80)))
         knowledge.saveBlock(
             CommonKnowledgeBlock(EntityRef(EntityType.CHARACTER_CLASS, heria.id), "Forjan", t(81)),
+        )
+        knowledge.saveBlock(
+            CommonKnowledgeBlock(EntityRef(EntityType.WORLD_CONCEPT, lengua.id), "Se habla en la costa", t(84)),
         )
         knowledge.saveCopy(CommonKnowledgeCopy(lyra.id, place(costa), "Costa Rota", "Se sabe poco", t(82)))
         val deleted = EntityRef(EntityType.ORGANIZATION, gone)
@@ -299,6 +314,7 @@ class PortingRoundTripTest {
             assertEquals(lyra, SqlitePcRepository(db).find(lyra.id))
             assertEquals(puerto, SqliteLocationRepository(db).find(puerto.id))
             assertEquals(gremio, SqliteOrganizationRepository(db).find(gremio.id))
+            assertEquals(lengua, SqliteWorldConceptRepository(db).find(lengua.id))
             assertEquals(rumor, SqliteInfoItemRepository(db).find(rumor.id))
             assertEquals(listOf(bardo, heria).toSet(), SqliteCharacterClassRepository(db).all().toSet())
             val copies = SqliteKnowledgeRepository(db).copiesOfPc(lyra.id)

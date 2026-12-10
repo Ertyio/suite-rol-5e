@@ -58,7 +58,7 @@ class FormatDocumentsTest {
                 assertTrue("`${key.name}`" in text, "key ${key.name} is not described")
             }
         }
-        assertTrue("formato: 1" in text)
+        assertTrue("formato: 2" in text)
         assertTrue("## Vínculos (generado: se ignora al importar)" in text)
     }
 

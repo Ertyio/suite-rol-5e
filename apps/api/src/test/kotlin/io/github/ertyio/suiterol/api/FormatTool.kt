@@ -8,12 +8,12 @@ import java.nio.file.Path
 import kotlin.system.exitProcess
 
 /** Folder and task names, repeated in every failure message (spec 013 FR-012). */
-const val FORMAT_DIR = "format/v1"
+const val FORMAT_DIR = "format/v2"
 const val FORMAT_UPDATE_TASK = "formatUpdate"
 const val FORMAT_FILE_NAME = "FORMATO.md"
 const val SCHEMA_FILE_NAME = "esquema.json"
 
-/** The two documents of format v1 as the contributors of the real composition generate them. */
+/** The two documents of the current format (version 2) as the contributors of the real composition generate them. */
 class FormatFiles(
     val description: String,
     val schema: String,

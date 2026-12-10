@@ -18,10 +18,10 @@ class LinkNotFound(
     val linkId: Uuid,
 ) : LinkError("link $linkId not found")
 
-/** The id of an `ABOUT` target is not a PC, NPC, location or organization of the campaign. */
+/** The id of an `ABOUT` target is not a PC, NPC, location, organization, class or world concept of the campaign. */
 class AboutTargetNotFound(
     val entityId: Uuid,
-) : LinkError("entity $entityId is not a PC, NPC, location or organization of the campaign")
+) : LinkError("entity $entityId is not a PC, NPC, location, organization, class or world concept of the campaign")
 
 /** A free relation relates an entity to itself (spec 009 FR-002). */
 class SameEntity(

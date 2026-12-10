@@ -21,6 +21,7 @@ import io.github.ertyio.suiterol.core.entitygraph.portableHeader
 import io.github.ertyio.suiterol.core.entitygraph.reference
 import io.github.ertyio.suiterol.core.entitygraph.text
 import io.github.ertyio.suiterol.features.knowledge.domain.BLOCK_SOURCE_TYPES
+import io.github.ertyio.suiterol.features.knowledge.domain.BLOCK_TEXT_MAX
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeBlock
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeCopy
 import kotlin.time.Instant
@@ -86,6 +87,9 @@ class KnowledgePorting(
         val problems = mutableListOf<PortableProblem>()
         val idsInPackage = packageRefs.associateBy { it.id }
         for (part in parts) {
+            if (part.ref.type in BLOCK_SOURCE_TYPES && (part.body(BLOCK_HEADING)?.length ?: 0) > BLOCK_TEXT_MAX) {
+                problems += PortableProblem(part.ref, null, null, "el conocimiento común supera los 20 000 caracteres")
+            }
             if (part.ref.type in BLOCK_SOURCE_TYPES && part.body(BLOCK_HEADING).isNullOrBlank()) {
                 val line = part.header[BLOCK_MODIFIED]?.line
                 if (line != null) {
@@ -243,7 +247,7 @@ class KnowledgePorting(
                 PortableSection(
                     BLOCK_HEADING,
                     MentionField.COMMON_KNOWLEDGE,
-                    "Lo que sabe todo el mundo de esta ubicación, organización o clase.",
+                    "Lo que sabe todo el mundo de esta ubicación, organización, clase o concepto.",
                     order = 50,
                 ),
             )

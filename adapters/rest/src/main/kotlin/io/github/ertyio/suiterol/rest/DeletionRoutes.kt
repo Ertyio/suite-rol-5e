@@ -45,8 +45,8 @@ data class DeletionImpactDto(
     /** The long texts of other entities that mention it; they keep its last name as plain text. */
     val mentionedIn: Int,
     /**
-     * Sources (organizations, locations, classes): how many PCs keep a copy of their common knowledge, which survives
-     * the deletion. PCs: how many copies are deleted with them. 0 for other types (spec 008 FR-020).
+     * Sources (organizations, locations, classes, concepts): how many PCs keep a copy of their common knowledge,
+     * which survives the deletion. PCs: how many copies are deleted with them. 0 for other types (spec 008 FR-020).
      */
     val commonKnowledgeCopies: Int,
     /** Locations only: how many locations are inside it, at every level; absent for other types. */
@@ -246,6 +246,43 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
         val id = call.campaignIdOrNotFound()
         val organizationId = call.organizationIdOrNotFound()
         gateway.inCampaign(id) { it.organizations.delete(organizationId) }
+        call.respond(HttpStatusCode.NoContent)
+    }
+
+    /*
+     * What deleting a world concept takes with it: the information items about it (`links.about`), its free
+     * relations, the texts that mention it and the copies of its block that PCs keep. Changes nothing.
+     *
+     * Tag: Deletion
+     *
+     * Responses:
+     *  - 200 application/json [DeletionImpactDto] The counts.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or concept.
+     */
+    get("/api/campaigns/{campaignId}/concepts/{conceptId}/deletion-impact") {
+        val id = call.campaignIdOrNotFound()
+        val conceptId = call.conceptIdOrNotFound()
+        call.respond(
+            gateway.inCampaign(id) {
+                it.withFreeRelations(it.concepts.deletionImpact(conceptId).toDto(), listOf(conceptId))
+            },
+        )
+    }
+
+    /*
+     * Delete a world concept, its block, its links and its search document; the texts that mention it keep its last
+     * name as plain text, the information items about it stay and the PCs keep their copies of its block.
+     *
+     * Tag: Deletion
+     *
+     * Responses:
+     *  - 204 The concept is deleted.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or concept.
+     */
+    delete("/api/campaigns/{campaignId}/concepts/{conceptId}") {
+        val id = call.campaignIdOrNotFound()
+        val conceptId = call.conceptIdOrNotFound()
+        gateway.inCampaign(id) { it.concepts.delete(conceptId) }
         call.respond(HttpStatusCode.NoContent)
     }
 
