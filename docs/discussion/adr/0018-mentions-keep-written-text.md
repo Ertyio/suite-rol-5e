@@ -1,7 +1,7 @@
 ---
 id: ADR-0018
 title: Una mención puede conservar el texto con que se escribió en lugar de mostrar el nombre actual
-status: proposed         # proposed | accepted | rejected | superseded
+status: accepted         # proposed | accepted | rejected | superseded
 superseded_by: null      # ADR-XXXX si aplica
 date: 2026-12-10
 deciders: [propietario del proyecto]
@@ -74,6 +74,8 @@ related: [ADR-0009, ADR-0011, US-021, US-022, US-023, US-038]
   - la spec de alias fija cómo se distingue una mención de texto propio y lo documenta en FORMATO.md v2.
 
 ## Supuestos introducidos por el agente
+
+El propietario los aceptó con el ADR el 2026-12-10.
 
 - La comparación con el nombre, sin distinguir mayúsculas ni tildes, como el resto de la app.
 - Que el DM pueda editar el texto de una mención ya escrita, y devolverla a seguir el nombre.
