@@ -89,6 +89,7 @@ fun Application.installProblemDetails() {
         linkProblems()
         pcProblems()
         organizationProblems()
+        conceptProblems()
         informationProblems()
         characterClassProblems()
         knowledgeProblems()

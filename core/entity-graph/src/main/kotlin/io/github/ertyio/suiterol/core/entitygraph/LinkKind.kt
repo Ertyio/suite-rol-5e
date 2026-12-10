@@ -7,6 +7,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType.LOCATION
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.NPC
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.ORGANIZATION
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.PC
+import io.github.ertyio.suiterol.core.entitygraph.EntityType.WORLD_CONCEPT
 
 /** Kinds of link between two entities, with the entity types each end may have ([sourceTypes], [targetTypes]). */
 enum class LinkKind(
@@ -25,11 +26,17 @@ enum class LinkKind(
     /** An NPC's attitude towards a PC. */
     ATTITUDE_TOWARDS(setOf(NPC), setOf(PC)),
 
-    /** An information item is about a PC, an NPC, a location or an organization. */
-    ABOUT(setOf(INFORMATION), setOf(PC, NPC, LOCATION, ORGANIZATION)),
+    /**
+     * An information item is about a PC, an NPC, a location, an organization, a class or a trade, or a world
+     * concept (spec 014 FR-013).
+     */
+    ABOUT(setOf(INFORMATION), setOf(PC, NPC, LOCATION, ORGANIZATION, CHARACTER_CLASS, WORLD_CONCEPT)),
 
     /** An NPC or a PC has a class or a trade in its roles (spec 008). */
     HAS_CLASS(setOf(PC, NPC), setOf(CHARACTER_CLASS)),
+
+    /** A class or a trade specializes a more general one: the link goes from the specialization (spec 014 FR-016). */
+    SPECIALIZES(setOf(CHARACTER_CLASS), setOf(CHARACTER_CLASS)),
 
     /**
      * A long text of an entity mentions another entity with `@[Name](entity:<uuid>)` (ADR-0009). Any type may

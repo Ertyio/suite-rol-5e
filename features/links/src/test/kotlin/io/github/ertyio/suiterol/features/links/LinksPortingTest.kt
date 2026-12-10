@@ -114,7 +114,17 @@ class LinksPortingTest {
         assertEquals("frecuenta", frecuenta.reading?.fromSource)
         assertEquals("la frecuentan", frecuenta.reading?.fromTarget)
         val sobre = porting.keys(EntityType.INFORMATION).first { it.name == "sobre" }
-        assertEquals(setOf(EntityType.PC, EntityType.NPC, EntityType.LOCATION, EntityType.ORGANIZATION), sobre.targets)
+        assertEquals(
+            setOf(
+                EntityType.PC,
+                EntityType.NPC,
+                EntityType.LOCATION,
+                EntityType.ORGANIZATION,
+                EntityType.CHARACTER_CLASS,
+                EntityType.WORLD_CONCEPT,
+            ),
+            sobre.targets,
+        )
         val relaciones = porting.keys(EntityType.NPC).last()
         assertEquals(
             listOf(

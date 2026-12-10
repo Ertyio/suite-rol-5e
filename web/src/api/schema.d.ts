@@ -3466,6 +3466,345 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/concepts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The concepts of the campaign, ordered alphabetically ignoring case and accents. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The concepts as id, name and disambiguator. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorldConceptListItemDto"][];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create a concept; only the name is required. A name equal (ignoring case, accents and extra spaces) to
+         *     another concept's is refused unless a disambiguator that is not yet used with that name is given.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateWorldConceptRequest"];
+                };
+            };
+            responses: {
+                /** @description The created concept. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorldConceptDto"];
+                    };
+                };
+                /** @description `validation-failed`: a field is invalid. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `duplicate-name`: the name is already used. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["DuplicateNameProblem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/concepts/{conceptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a concept with its whole sheet. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    conceptId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The concept. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorldConceptDto"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or concept. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Delete a world concept, its block, its links and its search document; the texts that mention it keep its last
+         *     name as plain text, the information items about it stay and the PCs keep their copies of its block.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    conceptId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The concept is deleted. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign or concept. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Change a concept. The body is a JSON object with optional `name`, `disambiguator`, `description`,
+         *     `types` and `secret`: an absent member is unchanged and `null` clears it.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    conceptId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["JsonElement"];
+                    };
+                };
+            };
+            responses: {
+                /** @description The updated concept. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorldConceptDto"];
+                    };
+                };
+                /** @description `validation-failed`: a field is invalid. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or concept. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `duplicate-name`: the name is already used. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["DuplicateNameProblem"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/concepts/{conceptId}/deletion-impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    conceptId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The counts. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorldConceptImpactDto"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or concept. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/concept-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The starting concept types and those already used in the campaign that start with `prefix` (ignoring case and */
+        get: {
+            parameters: {
+                query?: {
+                    prefix?: string;
+                };
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The types. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string[];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{campaignId}/character-classes": {
         parameters: {
             query?: never;
@@ -4237,8 +4576,8 @@ export interface paths {
         };
         get?: never;
         /**
-         * Say that an information item is about a PC, NPC, location or organization. Doing it again changes nothing. A
-         *     new link moves the item to the top of the view and keeps its marks.
+         * Say that an information item is about a PC, NPC, location, organization, class or world concept. Doing it
+         *     again changes nothing. A new link moves the item to the top of the view and keeps its marks.
          */
         put: {
             parameters: {
@@ -4253,7 +4592,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description NPC, location or organization of the campaign. */
+                /** @description NPC, location, organization, class or world concept of the campaign. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5419,6 +5758,7 @@ export interface components {
             organizations: number;
             information: number;
             characterClasses: number;
+            worldConcepts: number;
         };
         /** CampaignDetailsDto */
         CampaignDetailsDto: {
@@ -5692,6 +6032,40 @@ export interface components {
             linkId: string;
             location: components["schemas"]["EntityRefDto"];
             path: components["schemas"]["EntityRefDto"][];
+        };
+        /** WorldConceptListItemDto */
+        WorldConceptListItemDto: {
+            id: string;
+            name: string;
+            disambiguator?: string | null;
+            types: string[];
+        };
+        /** CreateWorldConceptRequest */
+        CreateWorldConceptRequest: {
+            name?: string;
+            disambiguator?: string | null;
+            description?: string | null;
+            types?: string[] | null;
+            secret?: string | null;
+        };
+        /** WorldConceptDto */
+        WorldConceptDto: {
+            id: string;
+            name: string;
+            disambiguator?: string | null;
+            description?: string | null;
+            types: string[];
+            secret?: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        /** WorldConceptImpactDto */
+        WorldConceptImpactDto: {
+            name: string;
+            mentions: number;
+            freeRelations: number;
+            informationItems: number;
+            copiesKept: number;
         };
         /** CreateCharacterClassRequest */
         CreateCharacterClassRequest: {

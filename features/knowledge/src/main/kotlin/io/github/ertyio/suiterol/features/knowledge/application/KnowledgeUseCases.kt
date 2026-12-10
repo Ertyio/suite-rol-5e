@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.knowledge.domain.BLOCK_SOURCE_TYPES
+import io.github.ertyio.suiterol.features.knowledge.domain.BLOCK_TEXT_MAX
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeBlock
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeCopy
 import io.github.ertyio.suiterol.features.knowledge.domain.CopyState
@@ -91,7 +92,7 @@ class SaveBlock(
     ): BlockView =
         transactions.inTransaction {
             val source = directory.requireSource(sourceId)
-            val valid = TextRules.validate { optional("text", markdown, TextRules.LONG_TEXT_MAX) }
+            val valid = TextRules.validate { optional("text", markdown, BLOCK_TEXT_MAX) }
             val canonical = mentions.sync(sourceId, MentionField.COMMON_KNOWLEDGE, valid)?.takeIf { it.isNotBlank() }
             if (canonical == null) {
                 repository.deleteBlock(sourceId)

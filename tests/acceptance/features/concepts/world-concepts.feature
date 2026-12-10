@@ -19,7 +19,7 @@ Característica: Conceptos del mundo
 
   # --- Crear y listar (FR-001, FR-002) ---
 
-  @api @FR-001 @FR-002 @T02 @pending
+  @api @FR-001 @FR-002 @T02
   Escenario: Crear un concepto solo con su nombre
     Cuando creo el concepto "Lengua de las Mareas"
     Entonces la respuesta tiene el estado 201
@@ -31,7 +31,7 @@ Característica: Conceptos del mundo
     Cuando consulto la lista de conceptos
     Entonces la lista contiene a "Lengua de las Mareas"
 
-  @api @FR-002 @T02 @pending
+  @api @FR-002 @T02
   Escenario: La lista de conceptos va en orden alfabético sin distinguir mayúsculas ni tildes
     Dado que existe el concepto "Zafiro de Hielo"
     Y que existe el concepto "lengua común"
@@ -48,7 +48,7 @@ Característica: Conceptos del mundo
       | Marea (la corriente)  |
       | Zafiro de Hielo       |
 
-  @api @FR-001 @T02 @pending
+  @api @FR-001 @T02
   Escenario: Concepto con el mismo nombre pide distintivo
     Dado que existe el concepto "Lengua de las Mareas"
     Cuando creo el concepto "Lengua de las Mareas"
@@ -66,7 +66,7 @@ Característica: Conceptos del mundo
     Y la lista contiene a "Lengua de las Mareas (de los pescadores)"
     Y la respuesta tiene 2 elementos
 
-  @api @FR-001 @T02 @pending
+  @api @FR-001 @T02
   Escenario: Un concepto y una organización pueden llamarse igual
     Dado que existe la organización "Marea Negra"
     Y que existe el PNJ "Marea Negra"
@@ -76,7 +76,7 @@ Característica: Conceptos del mundo
     Entonces la lista contiene a "Marea Negra"
     Y la respuesta tiene 1 elementos
 
-  @api @FR-001 @T02 @pending
+  @api @FR-001 @T02
   Escenario: No se crea un concepto sin nombre
     Cuando intento crear un elemento de tipo "concepto" con el nombre " "
     Entonces la respuesta tiene el estado 400
@@ -85,7 +85,7 @@ Característica: Conceptos del mundo
     Cuando consulto la lista de conceptos
     Entonces la respuesta es una lista vacía
 
-  @api @FR-001 @FR-004 @T02 @pending
+  @api @FR-001 @FR-004 @T02
   Esquema del escenario: Un campo demasiado largo se rechaza
     Cuando intento crear un concepto con el campo "<campo>" de <longitud> caracteres
     Entonces la respuesta tiene el estado 400
@@ -99,7 +99,7 @@ Característica: Conceptos del mundo
       | description   | 10001    |
       | types         | 41       |
 
-  @api @FR-001 @T02 @pending
+  @api @FR-001 @T02
   Escenario: Consultar un concepto desconocido responde con un problema
     Cuando consulto un concepto desconocido
     Entonces la respuesta tiene el estado 404
@@ -127,7 +127,7 @@ Característica: Conceptos del mundo
 
   # --- Tipos libres (FR-003) ---
 
-  @api @FR-003 @T02 @pending
+  @api @FR-003 @T02
   Escenario: Varios tipos libres
     Dado que existe el concepto "Lengua de las Mareas"
     Cuando completo el concepto "Lengua de las Mareas" con la descripción "Se canta" y los tipos "idioma; tradición ;Idioma;idioma "
@@ -142,7 +142,7 @@ Característica: Conceptos del mundo
     Entonces la respuesta tiene el estado 201
     Y la lista "types" de la respuesta contiene exactamente "tipo que nadie ha usado"
 
-  @api @FR-003 @T02 @pending
+  @api @FR-003 @T02
   Escenario: Se sugieren los tipos de partida y los usados
     Cuando consulto los tipos de concepto que empiezan por ""
     Entonces la respuesta tiene el estado 200
@@ -187,7 +187,7 @@ Característica: Conceptos del mundo
     Cuando consulto los tipos de concepto que empiezan por "q"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-003 @T02 @pending
+  @api @FR-003 @T02
   Escenario: Un tipo escrito igual que otro usa el existente
     Dado que existe el concepto "Cantos de la Costa" con los tipos "Costumbre"
     Cuando creo el concepto "Los Silenciosos" con los tipos "costumbre; TRADICION; Idioma"
@@ -214,7 +214,7 @@ Característica: Conceptos del mundo
 
   # --- La ficha (FR-004) ---
 
-  @api @FR-004 @T02 @pending
+  @api @FR-004 @T02
   Escenario: Descripción y parte secreta opcionales
     Dado que existe el concepto "Lengua de las Mareas"
     Cuando consulto el concepto "Lengua de las Mareas"
@@ -264,7 +264,7 @@ Característica: Conceptos del mundo
 
   # --- Relaciones libres (FR-005) ---
 
-  @api @FR-005 @T02 @pending
+  @api @FR-005 @T02
   Escenario: Relación libre con un concepto
     Dado que existe el PJ "Mira"
     Y que existe el concepto "Lengua de las Mareas"
@@ -282,7 +282,7 @@ Característica: Conceptos del mundo
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @api @FR-005 @T02 @pending
+  @api @FR-005 @T02
   Escenario: La ficha del concepto muestra sus relaciones
     Dado que existe el PJ "Mira"
     Y que existe el PNJ "Elira"
@@ -303,7 +303,7 @@ Característica: Conceptos del mundo
 
   # --- Búsqueda, menciones y contenidos (FR-006, FR-007) ---
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: Buscar un concepto por su nombre
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el PNJ "Mareo"
@@ -312,7 +312,7 @@ Característica: Conceptos del mundo
     Y el resultado "Lengua de las Mareas" es de tipo "WORLD_CONCEPT"
     Y el resultado "Lengua de las Mareas" no indica campo de coincidencia
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Esquema del escenario: Buscar un concepto por su tipo o su descripción
     Dado que existe el concepto "Lengua de las Mareas" con los tipos "idioma; tradición" y la descripción "La hablan los pescadores del puerto"
     Cuando busco "<texto>"
@@ -326,7 +326,7 @@ Característica: Conceptos del mundo
       | tradicion   | tags        |
       | pescadores  | description |
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: Filtrar la búsqueda por concepto
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe la organización "Gremio de la Marea"
@@ -344,7 +344,7 @@ Característica: Conceptos del mundo
     Y los resultados incluyen a "Gremio de la Marea"
     Y los resultados no incluyen a "Marea"
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: La parte secreta del concepto se marca
     Dado que existe el concepto "Lengua de las Mareas" con los tipos "idioma" y la descripción "La hablan los pescadores"
     Y que el elemento de tipo "concepto" "Lengua de las Mareas" tiene la parte secreta "Los ahogados la entienden"
@@ -355,7 +355,7 @@ Característica: Conceptos del mundo
     Cuando busco "pescadores"
     Entonces el resultado "Lengua de las Mareas" indica la coincidencia en "description"
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: Encontrar el bloque de un concepto
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el PNJ "Bran" con la descripción "Guarda el tesoro del Gremio"
@@ -381,7 +381,7 @@ Característica: Conceptos del mundo
     Cuando abro el resultado "Lengua de las Mareas"
     Entonces se abre la ficha de "Lengua de las Mareas"
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: Mencionar un concepto
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el PNJ "Elira"
@@ -393,7 +393,7 @@ Característica: Conceptos del mundo
     Entonces la lista de menciones tiene 1 filas
     Y la lista de menciones incluye a "Elira" de tipo "PNJ" en "descripción"
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: Mencionada en nombra el campo del concepto
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el concepto "Lengua de las Mareas"
@@ -406,7 +406,7 @@ Característica: Conceptos del mundo
     Y la lista de menciones incluye a "Lengua de las Mareas" de tipo "concepto" en "parte secreta"
     Y la lista de menciones incluye a "Lengua de las Mareas" de tipo "concepto" en el conocimiento común
 
-  @api @FR-007 @T02 @pending
+  @api @FR-007 @T02
   Escenario: La campaña cuenta sus conceptos
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el concepto "Cantos de la Costa"
@@ -420,7 +420,7 @@ Característica: Conceptos del mundo
 
   # --- Eliminar (FR-008) ---
 
-  @api @FR-008 @FR-014 @T02 @pending
+  @api @FR-008 @FR-014 @T02
   Escenario: Eliminar un concepto muestra su impacto
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el PNJ "Elira"
@@ -441,7 +441,7 @@ Característica: Conceptos del mundo
     Cuando consulto el impacto de eliminar un elemento desconocido de tipo "concepto"
     Entonces la respuesta tiene el estado 404
 
-  @api @FR-008 @FR-014 @T02 @pending
+  @api @FR-008 @FR-014 @T02
   Escenario: Eliminar un concepto deja sus menciones como texto y conserva las copias
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el PNJ "Elira"

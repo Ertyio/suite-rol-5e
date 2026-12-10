@@ -1,0 +1,39 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+insertWorldConcept:
+INSERT INTO world_concept(
+    id, name, name_key, disambiguator, disambiguator_key, description, secret, created_at, updated_at
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateWorldConcept:
+UPDATE world_concept
+SET name = ?, name_key = ?, disambiguator = ?, disambiguator_key = ?, description = ?, secret = ?, updated_at = ?
+WHERE id = ?;
+
+selectById:
+SELECT * FROM world_concept WHERE id = ?;
+
+selectByNameKey:
+SELECT * FROM world_concept WHERE name_key = ?;
+
+selectAll:
+SELECT * FROM world_concept;
+
+countAll:
+SELECT count(*) FROM world_concept;
+
+deleteTypes:
+DELETE FROM world_concept_type WHERE concept_id = ?;
+
+insertType:
+INSERT INTO world_concept_type(concept_id, type, type_key) VALUES (?, ?, ?);
+
+allTypeRows:
+SELECT concept_id, type FROM world_concept_type ORDER BY rowid;
+
+distinctTypes:
+SELECT DISTINCT type FROM world_concept_type;
+
+deleteWorldConcept:
+DELETE FROM world_concept WHERE id = ?;

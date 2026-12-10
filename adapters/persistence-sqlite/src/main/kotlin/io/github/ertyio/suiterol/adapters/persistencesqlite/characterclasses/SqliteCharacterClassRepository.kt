@@ -51,13 +51,15 @@ class SqliteCharacterClassRepository(
 }
 
 // Maps the columns of the generated queries; the key column is derived from the name.
-@Suppress("UnusedParameter")
+// The description column arrives with the class description (spec 014 T03).
+@Suppress("LongParameterList", "UnusedParameter")
 private fun row(
     id: String,
     name: String,
     nameKey: String,
     createdAt: Long,
     updatedAt: Long,
+    description: String?,
 ) = CharacterClass(
     id = Uuid.parse(id),
     name = name,

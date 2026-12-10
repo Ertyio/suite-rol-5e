@@ -31,7 +31,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Spec 013 FR-012: `format/v1/FORMATO.md` and `format/v1/esquema.json` are the documents the contributors generate,
+ * Spec 013 FR-012: `format/v2/FORMATO.md` and `format/v2/esquema.json` are the documents the contributors generate,
  * and every example of `FORMATO.md` is valid against `esquema.json` and imports.
  */
 class FormatDocumentsTest {
@@ -54,7 +54,7 @@ class FormatDocumentsTest {
     fun `a missing or modified document fails naming the folder and the update task`() {
         val tampered = FormatFiles(generated.description + "\nextra", generated.schema)
         val message = assertNotNull(formatDrift(folder, tampered))
-        assertContains(message, "format/v1/FORMATO.md")
+        assertContains(message, "format/v2/FORMATO.md")
         assertContains(message, "formatUpdate")
         val missing = assertNotNull(formatDrift(folder.resolve("no-existe"), generated))
         assertContains(missing, "FORMATO.md, esquema.json")

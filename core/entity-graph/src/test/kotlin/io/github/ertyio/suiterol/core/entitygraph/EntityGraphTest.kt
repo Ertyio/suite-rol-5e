@@ -13,7 +13,7 @@ class EntityGraphTest {
     private val id = Uuid.random()
 
     @Test
-    fun `entity types are NPC, LOCATION, PC, ORGANIZATION, INFORMATION and CHARACTER_CLASS`() {
+    fun `entity types are NPC, LOCATION, PC, ORGANIZATION, INFORMATION, CHARACTER_CLASS and WORLD_CONCEPT`() {
         assertEquals(
             listOf(
                 EntityType.NPC,
@@ -22,6 +22,7 @@ class EntityGraphTest {
                 EntityType.ORGANIZATION,
                 EntityType.INFORMATION,
                 EntityType.CHARACTER_CLASS,
+                EntityType.WORLD_CONCEPT,
             ),
             EntityType.entries,
         )
@@ -46,14 +47,21 @@ class EntityGraphTest {
     }
 
     @Test
-    fun `ABOUT goes from information to the four world entities`() {
+    fun `ABOUT goes from information to the six world entities`() {
         assertEquals(setOf(EntityType.INFORMATION), LinkKind.ABOUT.sourceTypes)
         assertEquals(
-            setOf(EntityType.PC, EntityType.NPC, EntityType.LOCATION, EntityType.ORGANIZATION),
+            setOf(
+                EntityType.PC,
+                EntityType.NPC,
+                EntityType.LOCATION,
+                EntityType.ORGANIZATION,
+                EntityType.CHARACTER_CLASS,
+                EntityType.WORLD_CONCEPT,
+            ),
             LinkKind.ABOUT.targetTypes,
         )
         for (target in EntityType.entries) {
-            val expected = target != EntityType.INFORMATION && target != EntityType.CHARACTER_CLASS
+            val expected = target != EntityType.INFORMATION
             assertEquals(expected, LinkKind.ABOUT.admits(EntityType.INFORMATION, target))
         }
         assertFalse(LinkKind.ABOUT.admits(EntityType.NPC, EntityType.LOCATION))
@@ -156,6 +164,16 @@ class EntityGraphTest {
         assertTrue(LinkKind.HAS_CLASS.admits(EntityType.NPC, EntityType.CHARACTER_CLASS))
         assertFalse(LinkKind.HAS_CLASS.admits(EntityType.ORGANIZATION, EntityType.CHARACTER_CLASS))
         assertFalse(LinkKind.HAS_CLASS.admits(EntityType.PC, EntityType.NPC))
+    }
+
+    @Test
+    fun `SPECIALIZES goes from a class to a class and a concept is a free relation end`() {
+        assertEquals(setOf(EntityType.CHARACTER_CLASS), LinkKind.SPECIALIZES.sourceTypes)
+        assertEquals(setOf(EntityType.CHARACTER_CLASS), LinkKind.SPECIALIZES.targetTypes)
+        assertFalse(LinkKind.SPECIALIZES.admits(EntityType.WORLD_CONCEPT, EntityType.CHARACTER_CLASS))
+        assertTrue(LinkKind.MENTION.admits(EntityType.WORLD_CONCEPT, EntityType.NPC))
+        assertTrue(LinkKind.FREE_RELATION.admits(EntityType.NPC, EntityType.WORLD_CONCEPT))
+        assertFalse(LinkKind.MEMBER_OF.admits(EntityType.NPC, EntityType.WORLD_CONCEPT))
     }
 
     @Test

@@ -257,7 +257,7 @@ class ImportTest {
     fun `a newer format version is the only error`() {
         val files =
             sampleFiles()
-                .edit("Campaña.md", "formato: 1", "formato: 2")
+                .edit("Campaña.md", "formato: 2", "formato: 3")
                 .edit("pnjs/Elira.md", "estado_narrativo: vivo", "estado_narrativo: perdida")
 
         val errors = rejected(files)

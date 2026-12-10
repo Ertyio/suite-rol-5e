@@ -12,6 +12,7 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignCatalo
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorage
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRunner
 import io.github.ertyio.suiterol.adapters.persistencesqlite.characterclasses.SqliteCharacterClassRepository
+import io.github.ertyio.suiterol.adapters.persistencesqlite.concepts.SqliteWorldConceptRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.images.SqliteImageRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.information.SqliteInfoItemRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.knowledge.SqliteKnowledgeRepository
@@ -47,6 +48,20 @@ import io.github.ertyio.suiterol.features.characterclasses.application.Character
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassDocumentRemover
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassSearchIndexer
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassUseCases
+import io.github.ertyio.suiterol.features.concepts.application.CreateWorldConcept
+import io.github.ertyio.suiterol.features.concepts.application.DeleteWorldConcept
+import io.github.ertyio.suiterol.features.concepts.application.GetWorldConcept
+import io.github.ertyio.suiterol.features.concepts.application.ListWorldConcepts
+import io.github.ertyio.suiterol.features.concepts.application.RewriteWorldConceptText
+import io.github.ertyio.suiterol.features.concepts.application.SuggestWorldConceptTypes
+import io.github.ertyio.suiterol.features.concepts.application.UpdateWorldConcept
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptDeletionImpact
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptDeletionLinks
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptDescriber
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptDocumentRemover
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptLinkTies
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptSearchIndexer
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptUseCases
 import io.github.ertyio.suiterol.features.images.application.DeleteImage
 import io.github.ertyio.suiterol.features.images.application.ExportedImages
 import io.github.ertyio.suiterol.features.images.application.ImageContent
@@ -240,6 +255,8 @@ import java.nio.file.Path
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 import io.github.ertyio.suiterol.features.characterclasses.application.EntityRenamed as ClassEntityRenamed
+import io.github.ertyio.suiterol.features.concepts.application.EntityRenamed as ConceptEntityRenamed
+import io.github.ertyio.suiterol.features.concepts.application.TextMentions as ConceptTextMentions
 import io.github.ertyio.suiterol.features.information.application.EntityRenamed as InfoEntityRenamed
 import io.github.ertyio.suiterol.features.information.application.TextMentions as InfoTextMentions
 import io.github.ertyio.suiterol.features.locations.application.EntityRenamed as LocationEntityRenamed
@@ -283,6 +300,7 @@ class Composition(
                         EntityType.ORGANIZATION to SqliteOrganizationRepository(connection.database).count(),
                         EntityType.INFORMATION to SqliteInfoItemRepository(connection.database).count(),
                         EntityType.CHARACTER_CLASS to SqliteCharacterClassRepository(connection.database).count(),
+                        EntityType.WORLD_CONCEPT to SqliteWorldConceptRepository(connection.database).count(),
                     )
                 }
         }
@@ -528,6 +546,7 @@ private fun describersOf(
     organizationRepository: SqliteOrganizationRepository,
     infoItemRepository: SqliteInfoItemRepository,
     characterClassRepository: SqliteCharacterClassRepository,
+    conceptRepository: SqliteWorldConceptRepository,
     plainText: MarkdownPlainText,
     blockText: BlockSearchText,
     frequentedNames: FrequentedLocationNames,
@@ -542,6 +561,7 @@ private fun describersOf(
         OrganizationDescriber(organizationRepository, blockText),
         InfoItemDescriber(infoItemRepository, plainText),
         CharacterClassDescriber(characterClassRepository, blockText),
+        WorldConceptDescriber(conceptRepository, blockText),
     ).associateBy { it.type }
 
 /** The organizations a member belongs to, as search text: "Name Disambiguator", each once (FR-022). */
@@ -576,6 +596,7 @@ private class CampaignWiring(
     private val organizationRepository = SqliteOrganizationRepository(connection.database)
     private val infoItemRepository = SqliteInfoItemRepository(connection.database)
     private val characterClassRepository = SqliteCharacterClassRepository(connection.database)
+    private val conceptRepository = SqliteWorldConceptRepository(connection.database)
     private val imageRepository = SqliteImageRepository(connection.database)
     private val portraitUses = PortraitUsesOverRepositories(npcRepository, pcRepository)
     private val imageExists = ImageExists(imageRepository)
@@ -599,6 +620,7 @@ private class CampaignWiring(
             organizationRepository,
             infoItemRepository,
             characterClassRepository,
+            conceptRepository,
             plainText,
             blockText,
             frequentedNames,
@@ -681,6 +703,7 @@ private class CampaignWiring(
             pcRepository,
             organizationRepository,
             infoItemRepository,
+            conceptRepository,
             knowledgeRepository,
         )
 
@@ -690,6 +713,7 @@ private class CampaignWiring(
     override val npcs: NpcUseCases = npcUseCases(clock)
     override val playerCharacters: PcUseCases = pcUseCases(clock)
     override val organizations: OrganizationUseCases = organizationUseCases(clock)
+    override val concepts: WorldConceptUseCases = conceptUseCases(clock)
     override val information: InformationUseCases = informationUseCases(clock)
     override val characterClasses: CharacterClassUseCases =
         classUseCases(
@@ -765,6 +789,7 @@ private class CampaignWiring(
                 EntityType.NPC,
                 EntityType.PC,
                 EntityType.INFORMATION,
+                EntityType.WORLD_CONCEPT,
             )
         val directory =
             KnowledgeDirectory { id ->
@@ -796,7 +821,8 @@ private class CampaignWiring(
                 pcRepository.all().map { EntityRef(EntityType.PC, it.id) } +
                 organizationRepository.all().map { EntityRef(EntityType.ORGANIZATION, it.id) } +
                 infoItemRepository.all(null, null).map { EntityRef(EntityType.INFORMATION, it.id) } +
-                characterClassRepository.all().map { EntityRef(EntityType.CHARACTER_CLASS, it.id) }
+                characterClassRepository.all().map { EntityRef(EntityType.CHARACTER_CLASS, it.id) } +
+                conceptRepository.all().map { EntityRef(EntityType.WORLD_CONCEPT, it.id) }
         transactions.inTransaction {
             refs.forEach { reindexer.reindex(it) }
             relationIndexing.rebuildAll()
@@ -1062,6 +1088,47 @@ private class CampaignWiring(
         )
     }
 
+    private fun conceptUseCases(clock: Clock): WorldConceptUseCases {
+        val indexer = WorldConceptSearchIndexer(indexEntity)
+        val mentions = ConceptTextMentions { id, field, text -> sync(EntityType.WORLD_CONCEPT, id, field, text) }
+        val entityRenamed = ConceptEntityRenamed { renamed(EntityType.WORLD_CONCEPT, it) }
+        val deletionLinks =
+            object : WorldConceptDeletionLinks {
+                override fun ties(entityId: Uuid) =
+                    deletion(EntityType.WORLD_CONCEPT).impact(entityId).run {
+                        WorldConceptLinkTies(mentionedIn = mentionedIn, informationItems = about)
+                    }
+
+                override fun removeAll(entityId: Uuid) = deletion(EntityType.WORLD_CONCEPT).removeAll(entityId)
+            }
+        return WorldConceptUseCases(
+            create = CreateWorldConcept(conceptRepository, indexer, blockText, mentions, transactions, clock),
+            get = GetWorldConcept(conceptRepository),
+            list = ListWorldConcepts(conceptRepository),
+            update =
+                UpdateWorldConcept(
+                    conceptRepository,
+                    indexer,
+                    blockText,
+                    mentions,
+                    entityRenamed,
+                    transactions,
+                    clock,
+                ),
+            typeSuggestions = SuggestWorldConceptTypes(conceptRepository),
+            rewriteText = RewriteWorldConceptText(conceptRepository, indexer, blockText, transactions),
+            delete =
+                DeleteWorldConcept(
+                    conceptRepository,
+                    deletionLinks,
+                    sourceKnowledge,
+                    WorldConceptDocumentRemover(remover(EntityType.WORLD_CONCEPT)),
+                    transactions,
+                ),
+            deletionImpact = WorldConceptDeletionImpact(conceptRepository, deletionLinks, sourceKnowledge),
+        )
+    }
+
     private fun informationUseCases(clock: Clock): InformationUseCases {
         val indexer = InfoItemIndexer(indexEntity, RemoveDocument(searchStore))
         val about = LinkedAbout { links }
@@ -1150,13 +1217,15 @@ private class LinkedAbout(
     override fun itemsAbout(entityId: Uuid) = links.aboutSources(entityId)
 }
 
-/** The repositories of the owners of long texts (five entities and the common knowledge blocks), for reading them. */
+/** The repositories of the owners of long texts (six entities and the common knowledge blocks), for reading them. */
+@Suppress("LongParameterList")
 private class TextRepositories(
     val npcs: SqliteNpcRepository,
     val locations: SqliteLocationRepository,
     val pcs: SqlitePcRepository,
     val organizations: SqliteOrganizationRepository,
     val information: SqliteInfoItemRepository,
+    val concepts: SqliteWorldConceptRepository,
     val blocks: BlockStore,
 )
 
@@ -1195,6 +1264,12 @@ private class OwnedTexts(
 
             EntityType.ORGANIZATION -> {
                 repositories.organizations.find(source.id)?.let {
+                    textOf(field, it.description, MentionField.SECRET, it.secret)
+                }
+            }
+
+            EntityType.WORLD_CONCEPT -> {
+                repositories.concepts.find(source.id)?.let {
                     textOf(field, it.description, MentionField.SECRET, it.secret)
                 }
             }
@@ -1242,6 +1317,7 @@ private class OwnedTexts(
             EntityType.NPC -> services.npcs.rewriteText(source.id, field, markdown)
             EntityType.LOCATION -> services.locations.rewriteText(source.id, field, markdown)
             EntityType.ORGANIZATION -> services.organizations.rewriteText(source.id, field, markdown)
+            EntityType.WORLD_CONCEPT -> services.concepts.rewriteText(source.id, field, markdown)
             EntityType.PC -> services.playerCharacters.rewriteText(source.id, field, markdown)
             EntityType.INFORMATION -> services.information.rewriteText(source.id, field, markdown)
             EntityType.CHARACTER_CLASS -> Unit // A class has no text of its own: its block is written above.

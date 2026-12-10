@@ -103,7 +103,7 @@ internal val FIXED_KEYS =
             "sobre",
             LinkKind.ABOUT,
             setOf(EntityType.INFORMATION),
-            setOf(EntityType.PC, EntityType.NPC, EntityType.LOCATION, EntityType.ORGANIZATION),
+            LinkKind.ABOUT.targetTypes,
             LinkReading("sobre", "información"),
             "Entidades sobre las que trata la información.",
         ),

@@ -168,6 +168,7 @@ class KnowledgeUseCasesTest {
     private val guild = directory.add(EntityType.ORGANIZATION, "Gremio")
     private val port = directory.add(EntityType.LOCATION, "Puerto Gris")
     private val rogue = directory.add(EntityType.CHARACTER_CLASS, "Pícaro")
+    private val tongue = directory.add(EntityType.WORLD_CONCEPT, "Lengua de las Mareas")
     private val kael = directory.add(EntityType.PC, "Kael")
     private val mira = directory.add(EntityType.PC, "Mira")
     private val npc = directory.add(EntityType.NPC, "Elira")
@@ -212,21 +213,41 @@ class KnowledgeUseCasesTest {
     }
 
     @Test
-    fun `a block belongs to an organization, a location or a class`() {
+    fun `a block belongs to an organization, a location, a class or a world concept`() {
         assertFailsWith<UnsupportedSourceType> { saveBlock(npc, "x") }
         assertFailsWith<UnsupportedSourceType> { saveBlock(kael, "x") }
         assertFailsWith<SourceNotFound> { saveBlock(Uuid.random(), "x") }
         assertFailsWith<SourceNotFound> { getBlock(Uuid.random()) }
         saveBlock(port, "x")
         saveBlock(rogue, "x")
-        assertEquals(setOf(port, rogue), repository.blocks.keys)
+        saveBlock(tongue, "x")
+        assertEquals(setOf(port, rogue, tongue), repository.blocks.keys)
     }
 
     @Test
     fun `a text over the limit is invalid and changes nothing`() {
-        assertFailsWith<InvalidFields> { saveBlock(guild, "x".repeat(10_001)) }
+        assertFailsWith<InvalidFields> { saveBlock(guild, "x".repeat(20_001)) }
+        assertFailsWith<InvalidFields> { saveBlock(tongue, "x".repeat(20_001)) }
         assertTrue(repository.blocks.isEmpty())
         assertTrue(reindexed.isEmpty())
+    }
+
+    @Test
+    fun `a block of 20000 characters is accepted for every source and 10000 is no longer the limit`() {
+        for (source in listOf(guild, port, rogue, tongue)) {
+            assertEquals(20_000, saveBlock(source, "x".repeat(20_000)).text?.length)
+        }
+        assertEquals(4, repository.blocks.size)
+    }
+
+    @Test
+    fun `a world concept block is copied to PCs like any other`() {
+        saveBlock(tongue, "Se habla en la costa")
+        copyToPcs(tongue, listOf(kael))
+        val copy = repository.findCopy(kael, tongue)!!
+        assertEquals("Lengua de las Mareas", copy.sourceName)
+        saveBlock(tongue, "Se habla en la costa y en las islas")
+        assertEquals(CopyState.OUTDATED, getBlock(tongue).assignees.single().state)
     }
 
     @Test

@@ -19,7 +19,7 @@ Característica: Conocimiento común de los conceptos del mundo
 
   # --- El bloque de un concepto (FR-009, FR-010) ---
 
-  @api @FR-009 @FR-010 @T02 @pending
+  @api @FR-009 @FR-010 @T02
   Escenario: Copiar el bloque de un concepto a los PJs activos
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el PJ "Kael"
@@ -45,7 +45,7 @@ Característica: Conocimiento común de los conceptos del mundo
     Cuando consulto el conocimiento común del PJ "Borin"
     Entonces el PJ no tiene copia del elemento de tipo "concepto" "Lengua de las Mareas"
 
-  @api @FR-009 @T02 @pending
+  @api @FR-009 @T02
   Escenario: Cambiar el bloque marca la copia desactualizada
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el PJ "Kael"
@@ -68,7 +68,7 @@ Característica: Conocimiento común de los conceptos del mundo
     Entonces el PJ "Kael" figura en el bloque como "Desactualizado"
     Y el PJ "Mira" figura en el bloque como "Al día"
 
-  @api @FR-009 @T02 @pending
+  @api @FR-009 @T02
   Escenario: Vaciar el bloque no cambia la copia ni quita a los asignados
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el PJ "Kael"
@@ -81,7 +81,7 @@ Característica: Conocimiento común de los conceptos del mundo
     Cuando consulto el conocimiento común del PJ "Kael"
     Entonces la copia del elemento de tipo "concepto" "Lengua de las Mareas" tiene el texto con menciones "Los marineros de la costa la usan para cantar las mareas."
 
-  @api @FR-009 @FR-010 @T02 @pending
+  @api @FR-009 @FR-010 @T02
   Escenario: El botón de clases del PJ no copia el bloque de un concepto
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe la clase u oficio "Herrero"
@@ -110,7 +110,7 @@ Característica: Conocimiento común de los conceptos del mundo
 
   # --- Una relación no enseña nada (FR-011) ---
 
-  @api @FR-011 @T02 @pending
+  @api @FR-011 @T02
   Escenario: Una relación libre con un concepto no da su conocimiento
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe el PJ "Mira"
@@ -126,7 +126,7 @@ Característica: Conocimiento común de los conceptos del mundo
 
   # --- El límite del bloque (FR-012) ---
 
-  @api @FR-012 @T02 @pending
+  @api @FR-012 @T02
   Esquema del escenario: Un bloque admite 20 000 caracteres
     Dado que existe el elemento de tipo "<tipo>" "<nombre>"
     Cuando escribo en el conocimiento común del elemento de tipo "<tipo>" "<nombre>" un texto de 20000 caracteres
@@ -141,7 +141,7 @@ Característica: Conocimiento común de los conceptos del mundo
       | clase u oficio | Herrero              |
       | concepto       | Lengua de las Mareas |
 
-  @api @FR-012 @T02 @pending
+  @api @FR-012 @T02
   Esquema del escenario: Un bloque de más de 20 000 se rechaza
     Dado que existe el elemento de tipo "<tipo>" "<nombre>"
     Y que el conocimiento común del elemento de tipo "<tipo>" "<nombre>" es "Texto anterior"
@@ -159,7 +159,7 @@ Característica: Conocimiento común de los conceptos del mundo
       | clase u oficio | Herrero              |
       | concepto       | Lengua de las Mareas |
 
-  @api @FR-012 @T02 @pending
+  @api @FR-012 @T02
   Escenario: Los demás textos siguen en 10 000 caracteres
     Dado que existe el concepto "Lengua de las Mareas"
     Y que existe la organización "Gremio de la Marea"

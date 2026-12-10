@@ -5,6 +5,7 @@ import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.features.concepts.application.NewWorldConcept
 import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
 import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
@@ -53,6 +54,9 @@ import kotlin.uuid.Uuid
  * Spec 008 NFR-004 adds 500 classes, a common knowledge block on every fifth organization, location and class (with
  * a mention each), a search over the block text, giving one block to 50 PCs, and reading a PC with 30 copies; each
  * answers in under 300 ms.
+ *
+ * Spec 014 NFR-004 adds 500 world concepts, a block on every fifth, and two queries over them (by name with the type
+ * filter and by type); each answers in under 300 ms.
  *
  * Spec 009 NFR-004 adds 1,000 free relations with 300 distinct labels (50 of them on the first NPC): the list,
  * unfiltered and filtered by that NPC, and the label suggestions each answer in under 300 ms (suggestions: 100 ms).
@@ -234,6 +238,7 @@ class SearchPerformanceTest {
     private val organizations = mutableListOf<Uuid>()
     private val information = mutableListOf<Uuid>()
     private val characterClasses = mutableListOf<Uuid>()
+    private val worldConcepts = mutableListOf<Uuid>()
 
     private fun seedEntities(
         services: CampaignServices,
@@ -259,6 +264,8 @@ class SearchPerformanceTest {
         organizations += services.organizations.create(newOrganization).id
         seedInformation(services, i, npc.id)
         characterClasses += services.characterClasses.create("Oficio $i").id
+        val concept = NewWorldConcept("Concepto $i", types = listOf("idioma", "tipo ${i % 20}"))
+        worldConcepts += services.concepts.create(concept).id
         if (i % BLOCK_EVERY == 0) seedBlocks(services, i, npc.id)
     }
 
@@ -269,7 +276,9 @@ class SearchPerformanceTest {
         npc: Uuid,
     ) {
         val text = "Los marineros marcan el **faro** número $i, como ${mention(nameOf(given, i), npc)}"
-        listOf(organizations[i], locations[i], characterClasses[i]).forEach { services.knowledge.saveBlock(it, text) }
+        listOf(organizations[i], locations[i], characterClasses[i], worldConcepts[i]).forEach {
+            services.knowledge.saveBlock(it, text)
+        }
     }
 
     private fun seedInformation(
@@ -300,8 +309,10 @@ class SearchPerformanceTest {
             Query("secret part", "tesoro faro"),
             Query("information text", "mapas faro"),
             Query("block text", "marineros marcan"),
-            Query("block bold span", "faro", listOf("ORGANIZATION", "LOCATION", "CHARACTER_CLASS")),
+            Query("block bold span", "faro", listOf("ORGANIZATION", "LOCATION", "CHARACTER_CLASS", "WORLD_CONCEPT")),
             Query("class by name", "oficio", listOf("CHARACTER_CLASS")),
+            Query("concept by name", "concepto", listOf("WORLD_CONCEPT")),
+            Query("concept by type", "idioma"),
             Query("information filtered by type", "mapas", listOf("INFORMATION")),
             Query("relations by label", "relación 5", listOf("RELATION")),
             Query("relations by label and end", "relación elira", listOf("RELATION")),

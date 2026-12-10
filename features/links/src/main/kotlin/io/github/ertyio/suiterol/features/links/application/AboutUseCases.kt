@@ -22,7 +22,7 @@ class AddAbout(
     /**
      * Links the item [itemId] to the entity [entityId], whose type is found among those `ABOUT` admits. Returns true
      * when the link is new. Throws [EntityNotFound] for an unknown item and [AboutTargetNotFound] for an entity that
-     * is not a PC, NPC, location or organization of the campaign; nothing is stored then.
+     * is not a PC, NPC, location, organization, class or world concept of the campaign; nothing is stored then.
      */
     operator fun invoke(
         itemId: Uuid,

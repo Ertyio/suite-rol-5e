@@ -3801,6 +3801,379 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/concepts": {
+      "post": {
+        "tags": [
+          "Concepts"
+        ],
+        "summary": "Create a concept; only the name is required. A name equal (ignoring case, accents and extra spaces) to\nanother concept's is refused unless a disambiguator that is not yet used with that name is given.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorldConceptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created concept.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldConceptDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a field is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-name`: the name is already used.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Concepts"
+        ],
+        "summary": "The concepts of the campaign, ordered alphabetically ignoring case and accents.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The concepts as id, name and disambiguator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorldConceptListItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/concepts/{conceptId}": {
+      "delete": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "Delete a world concept, its block, its links and its search document; the texts that mention it keep its last\nname as plain text, the information items about it stay and the PCs keep their copies of its block.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conceptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The concept is deleted."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or concept.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Concepts"
+        ],
+        "summary": "Get a concept with its whole sheet.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conceptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The concept.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldConceptDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or concept.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Concepts"
+        ],
+        "summary": "Change a concept. The body is a JSON object with optional `name`, `disambiguator`, `description`,\n`types` and `secret`: an absent member is unchanged and `null` clears it.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conceptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated concept.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldConceptDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a field is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or concept.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-name`: the name is already used.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/concepts/{conceptId}/deletion-impact": {
+      "get": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "conceptId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldConceptImpactDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or concept.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/concept-types": {
+      "get": {
+        "tags": [
+          "Concepts"
+        ],
+        "summary": "The starting concept types and those already used in the campaign that start with `prefix` (ignoring case and",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The types.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/character-classes": {
       "post": {
         "tags": [
@@ -4675,7 +5048,7 @@
         "tags": [
           "Information"
         ],
-        "summary": "Say that an information item is about a PC, NPC, location or organization. Doing it again changes nothing. A\nnew link moves the item to the top of the view and keeps its marks.",
+        "summary": "Say that an information item is about a PC, NPC, location, organization, class or world concept. Doing it\nagain changes nothing. A new link moves the item to the top of the view and keeps its marks.",
         "parameters": [
           {
             "name": "campaignId",
@@ -4717,7 +5090,7 @@
             }
           },
           "200": {
-            "description": "NPC, location or organization of the campaign."
+            "description": "NPC, location, organization, class or world concept of the campaign."
           }
         }
       },
@@ -6090,7 +6463,8 @@
           "locations",
           "organizations",
           "information",
-          "characterClasses"
+          "characterClasses",
+          "worldConcepts"
         ],
         "properties": {
           "pcs": {
@@ -6109,6 +6483,9 @@
             "type": "integer"
           },
           "characterClasses": {
+            "type": "integer"
+          },
+          "worldConcepts": {
             "type": "integer"
           }
         }
@@ -7216,6 +7593,148 @@
             "items": {
               "$ref": "#/components/schemas/EntityRefDto"
             }
+          }
+        }
+      },
+      "WorldConceptListItemDto": {
+        "type": "object",
+        "title": "WorldConceptListItemDto",
+        "required": [
+          "id",
+          "name",
+          "types"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CreateWorldConceptRequest": {
+        "type": "object",
+        "title": "CreateWorldConceptRequest",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "types": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "WorldConceptDto": {
+        "type": "object",
+        "title": "WorldConceptDto",
+        "required": [
+          "id",
+          "name",
+          "types",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        }
+      },
+      "WorldConceptImpactDto": {
+        "type": "object",
+        "title": "WorldConceptImpactDto",
+        "required": [
+          "name",
+          "mentions",
+          "freeRelations",
+          "informationItems",
+          "copiesKept"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "mentions": {
+            "type": "integer"
+          },
+          "freeRelations": {
+            "type": "integer"
+          },
+          "informationItems": {
+            "type": "integer"
+          },
+          "copiesKept": {
+            "type": "integer"
           }
         }
       },

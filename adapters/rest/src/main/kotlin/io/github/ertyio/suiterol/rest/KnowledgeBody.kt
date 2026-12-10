@@ -18,7 +18,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlin.uuid.Uuid
 import io.github.ertyio.suiterol.features.knowledge.application.PcNotFound as KnowledgePcNotFound
 
-/** The source of a block: its type (`ORGANIZATION`, `LOCATION` or `CHARACTER_CLASS`), id and name. */
+/** The source of a block: its type (`ORGANIZATION`, `LOCATION`, `CHARACTER_CLASS` or `WORLD_CONCEPT`), id and name. */
 @Serializable
 data class BlockSourceDto(
     val id: String,
@@ -49,7 +49,7 @@ data class CommonKnowledgeBlockDto(
 /** Body of `PUT /api/campaigns/{campaignId}/common-knowledge/blocks/{sourceId}`. */
 @Serializable
 data class WriteBlockRequest(
-    /** At most 10,000 characters; absent, `null` or blank deletes the block. */
+    /** At most 20,000 characters; absent, `null` or blank deletes the block. */
     val text: String? = null,
 )
 

@@ -103,6 +103,8 @@ class KnowledgePortingTest {
         assertEquals(listOf("conocimiento_comun_modificado"), porting.keys(EntityType.LOCATION).map { it.name })
         assertEquals(listOf("conocimiento_comun_modificado"), porting.keys(EntityType.ORGANIZATION).map { it.name })
         assertEquals(listOf("conocimiento_comun_modificado"), porting.keys(EntityType.CHARACTER_CLASS).map { it.name })
+        assertEquals(listOf("conocimiento_comun_modificado"), porting.keys(EntityType.WORLD_CONCEPT).map { it.name })
+        assertEquals(listOf("Conocimiento común"), porting.sections(EntityType.WORLD_CONCEPT).map { it.heading })
         assertEquals(listOf("Conocimiento común"), porting.sections(EntityType.CHARACTER_CLASS).map { it.heading })
         assertEquals(listOf("sabe"), porting.keys(EntityType.PC).map { it.name })
         val copies = porting.sections(EntityType.PC).single()
@@ -160,6 +162,19 @@ class KnowledgePortingTest {
             copyStateOf(other.findCopy(lyra.id, port.id), other.findBlock(port.id)),
         )
         assertEquals(exported, KnowledgePorting(other, KnowledgeDirectory { known[it] }).export())
+    }
+
+    @Test
+    fun `a block over 20000 characters is an error of its file and 20000 is accepted`() {
+        val concept = EntityRef(EntityType.WORLD_CONCEPT, Uuid.generateV7())
+
+        fun part(length: Int) =
+            PortablePart(concept, emptyMap(), listOf(PortableText("Conocimiento común", "x".repeat(length))))
+        assertEquals(emptyList(), porting.check(listOf(part(20_000)), setOf(concept)))
+        val problem = porting.check(listOf(part(20_001)), setOf(concept)).single()
+        assertEquals("el conocimiento común supera los 20 000 caracteres", problem.message)
+        assertEquals(concept, problem.ref)
+        assertTrue(!problem.warning)
     }
 
     @Test

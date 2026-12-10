@@ -20,7 +20,7 @@ import kotlin.uuid.Uuid
 @Serializable
 data class AboutEntityDto(
     val id: String,
-    /** `PC`, `NPC`, `LOCATION` or `ORGANIZATION`. */
+    /** `PC`, `NPC`, `LOCATION`, `ORGANIZATION`, `CHARACTER_CLASS` or `WORLD_CONCEPT`. */
     val type: String,
     val name: String,
     val disambiguator: String? = null,
@@ -66,7 +66,7 @@ data class CreateInfoItemRequest(
     val text: String = "",
     /** Optional, at most 120 characters. */
     val title: String? = null,
-    /** Optional id of a PC, NPC, location or organization the item is created about. */
+    /** Optional id of a PC, NPC, location, organization, class or world concept the item is created about. */
     val aboutEntityId: String? = null,
 )
 

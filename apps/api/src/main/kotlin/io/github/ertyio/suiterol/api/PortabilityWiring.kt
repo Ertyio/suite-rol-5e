@@ -9,6 +9,7 @@ import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassPorting
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptPorting
 import io.github.ertyio.suiterol.features.images.application.ExportedImages
 import io.github.ertyio.suiterol.features.images.application.ImageFiles
 import io.github.ertyio.suiterol.features.images.application.ImportImage
@@ -104,6 +105,7 @@ internal fun detachedContributors(plainText: PlainText) =
         NpcPorting(unavailable()),
         PcPorting(unavailable()),
         InfoItemPorting(unavailable(), plainText),
+        WorldConceptPorting(unavailable()),
         LinksPorting(unavailable(), unavailable()),
         KnowledgePorting(unavailable(), KnowledgeDirectory { null }),
     )

@@ -158,6 +158,7 @@ fun ownerContributor(): FakeContributor =
                 EntityType.LOCATION to
                     listOf(NAME, DISAMBIGUATOR, TAGS, key("dentro_de", PortableKind.REFERENCE, targets = LOC)) + LAST,
                 EntityType.ORGANIZATION to listOf(NAME, DISAMBIGUATOR, TAGS) + LAST,
+                EntityType.WORLD_CONCEPT to listOf(NAME, DISAMBIGUATOR, TAGS) + LAST,
                 EntityType.INFORMATION to
                     listOf(
                         key("titulo", PortableKind.TEXT),
@@ -186,6 +187,11 @@ fun ownerContributor(): FakeContributor =
                         PortableSection("Secreto (solo DM)", MentionField.SECRET, "s", order = 90),
                     ),
                 EntityType.ORGANIZATION to
+                    listOf(
+                        PortableSection("Descripción", MentionField.DESCRIPTION, "d", order = 10),
+                        PortableSection("Secreto (solo DM)", MentionField.SECRET, "s", order = 90),
+                    ),
+                EntityType.WORLD_CONCEPT to
                     listOf(
                         PortableSection("Descripción", MentionField.DESCRIPTION, "d", order = 10),
                         PortableSection("Secreto (solo DM)", MentionField.SECRET, "s", order = 90),
@@ -222,12 +228,20 @@ fun linksContributor(): FakeContributor =
                     listOf(
                         fixedKey(
                             "sobre",
-                            setOf(EntityType.PC, EntityType.NPC, EntityType.LOCATION, EntityType.ORGANIZATION),
+                            setOf(
+                                EntityType.PC,
+                                EntityType.NPC,
+                                EntityType.LOCATION,
+                                EntityType.ORGANIZATION,
+                                EntityType.CHARACTER_CLASS,
+                                EntityType.WORLD_CONCEPT,
+                            ),
                             LinkReading("sobre", "información"),
                         ),
                         relations(),
                     ),
                 EntityType.CHARACTER_CLASS to listOf(relations()),
+                EntityType.WORLD_CONCEPT to listOf(relations()),
             ),
         sections = emptyMap(),
     )
@@ -275,7 +289,8 @@ private fun relations() =
 
 /** The declarations of `knowledge`. */
 fun knowledgeContributor(): FakeContributor {
-    val blocks = setOf(EntityType.LOCATION, EntityType.ORGANIZATION, EntityType.CHARACTER_CLASS)
+    val blocks =
+        setOf(EntityType.LOCATION, EntityType.ORGANIZATION, EntityType.CHARACTER_CLASS, EntityType.WORLD_CONCEPT)
     val block = listOf(PortableSection("Conocimiento común", MentionField.COMMON_KNOWLEDGE, "c", order = 50))
     return FakeContributor(
         keys =
