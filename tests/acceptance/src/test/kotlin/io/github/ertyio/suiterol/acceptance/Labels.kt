@@ -34,6 +34,7 @@ object Labels {
             "ubicación" to "LOCATION",
             "organización" to "ORGANIZATION",
             "clase u oficio" to "CHARACTER_CLASS",
+            "concepto" to "WORLD_CONCEPT",
             "información" to "INFORMATION",
             "relación" to "RELATION",
         )

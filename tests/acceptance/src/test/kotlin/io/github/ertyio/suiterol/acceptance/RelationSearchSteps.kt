@@ -129,6 +129,7 @@ class RelationSearchSteps {
                 "dentro de" to "INSIDE",
                 "actitud hacia" to "ATTITUDE_TOWARDS",
                 "rol" to "ROLE",
+                "es especialización de" to "SPECIALIZES",
             )
 
         fun typedKind(chip: String): String =
