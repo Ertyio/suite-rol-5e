@@ -33,7 +33,8 @@ related: [ADR-0009, ADR-0011, ADR-0015, US-027, spec-008]
 
 1. **Bloque y copia.** Una organización, una ubicación o una clase u oficio puede tener un **bloque** de
    conocimiento común, que el DM edita libremente y sin historial (como en ADR-0015 §4). Cada PJ puede guardar
-   **una copia** del bloque de cada fuente: su texto y el momento en que se copió.
+   **una copia** del bloque de cada fuente: su texto y el momento en que se copió. (enmienda 2026-12-10, ADR-0017:
+   un concepto del mundo también puede tener un bloque; se copia desde el diálogo de su bloque.)
 2. **Actualizar es copiar.** Asignar y actualizar son el mismo gesto: el DM pulsa un botón y la copia del PJ pasa
    a ser el texto actual del bloque. No existen **pendiente** ni **entrega** para el conocimiento común, ni en
    M1a ni al empezar la sesión en M1b. Los botones son:
@@ -96,5 +97,12 @@ related: [ADR-0009, ADR-0011, ADR-0015, US-027, spec-008]
 
 - Interfaz concreta, rutas y nombres de código: spec 008.
 - Exportación e importación de bloques y copias: spec `portability`.
-- Versión del jugador (M2), conocimiento de PNJs y otras fuentes (región, cultura, época).
+- Versión del jugador (M2), conocimiento de PNJs y otras fuentes (región, cultura, época). (enmienda 2026-12-10,
+  ADR-0017: una cultura o una época puede ser un concepto del mundo, que sí es fuente.)
 - Cambios en las revelaciones, el diario y los recuerdos recientes.
+
+## Enmiendas
+
+| Fecha | Cambio | Motivo | Origen |
+|-------|--------|--------|--------|
+| 2026-12-10 | Decisión, punto 1, y fuera de alcance: un concepto del mundo también puede tener un bloque, con las mismas reglas; su bloque se copia desde su propio diálogo, sin botón en la ficha del PJ | ADR-0017 (aceptado) añade esa fuente; el resto sigue vigente | ADR-0017; registrada según ADR-0011, punto 2 |

@@ -137,8 +137,8 @@ herramientas. Se entrega en cuatro incrementos utilizables (detalle en `roadmap.
 - **Cuatro tipos de vínculo:** relación del mundo (tipada), relación libre, participación y
   referencia (`@`). Una referencia no implica relación, y ningún vínculo transmite conocimiento.
 - **Conocimiento** = qué ha recibido cada personaje en la ficción (ADR-0015). Todo es del DM hasta que lo
-  comunica a personajes concretos: **conocimiento común** (bloques de fondo de organizaciones, ubicaciones
-  o clases u oficios, que el DM ajusta libremente; M1a) o **revelaciones** (datos concretos que van al
+  comunica a personajes concretos: **conocimiento común** (bloques de fondo de organizaciones, ubicaciones,
+  clases u oficios o conceptos del mundo, que el DM ajusta libremente; M1a) o **revelaciones** (datos concretos que van al
   **diario** y no se reescriben; M1b). Lo comunicado queda pendiente hasta la siguiente sesión (o
   "Actualizar") y pasa a conocido: el DM ve ambos; el jugador, en M2, solo lo conocido.
 

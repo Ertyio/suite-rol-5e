@@ -38,6 +38,8 @@
 | F25 | Modo presentación | Cartografía | M1c |
 | F26 | Historial narrativo del PNJ | Mundo | M1b |
 | F27 | Ganchos | Planificación | M1b |
+| F28 | Conceptos del mundo | Mundo | M1a |
+| F29 | Objetos | Mundo | M1a |
 
 ## 2. Conceptos transversales
 
@@ -74,7 +76,7 @@ conserva esa procedencia.
 
 | Tipo | Ejemplos | Cómo se crea |
 |------|----------|--------------|
-| **Relación del mundo** (tipada) | PNJ *frecuenta* ubicación; PNJ o PJ *miembro de* organización; organización *opera en* ubicación; ubicación *dentro de* ubicación; PNJ *actitud hacia* PJ | Campos de la ficha |
+| **Relación del mundo** (tipada) | PNJ *frecuenta* ubicación; PNJ o PJ *miembro de* organización; organización *opera en* ubicación; ubicación *dentro de* ubicación; PNJ *actitud hacia* PJ; PJ o PNJ *tiene* objeto y objeto *está en* ubicación, con cantidad (F29); clase u oficio *es especialización de* clase u oficio (F10) | Campos de la ficha |
 | **Relación libre** | "Elira — hermana de — el capitán" (texto en cada sentido y descripción opcional: "se cartean desde jóvenes"); enriquecible con categorías, vigencia y borrador | A mano, entre dos entidades cualesquiera, en la sección "Relaciones" |
 | **Participación** | PNJ presente en un acontecimiento o previsto en una escena | Al registrar el acontecimiento o la escena |
 | **Referencia** | Una información menciona `@Elira` o trata de Puerto Gris | `@` en cualquier texto, o a mano desde una información (vínculo de información) |
@@ -93,13 +95,24 @@ conserva esa procedencia.
   "Elira ama a Varo" y "Varo odia a Elira" son dos relaciones. Varias relaciones entre el mismo par son
   independientes. Las conexiones de planificación ("puede revelar", "provoca") no son relaciones del mundo.
 - Se crean y editan en la **sección global "Relaciones"**, con filtros por entidad, categoría y vigencia; las
-  fichas las muestran en solo lectura con un enlace a la sección filtrada (F09).
+  fichas las muestran en solo lectura con un enlace a la sección filtrada (F09) y un botón **"Añadir relación"**
+  que abre el mismo diálogo sobre la ficha (decisión del propietario, 2026-12-10).
+- **Pocas relaciones de ficha** (decisión del propietario, 2026-12-10): una relación es de ficha cuando es un hecho
+  que el DM usa a menudo, no se deduce de otras y no obliga a editar dos relaciones cuando algo cambia de manos o
+  de sitio. Por eso "una organización tiene un objeto" es una relación libre: se deduce de sus miembros o de sus
+  ubicaciones. "Tiene pistas sobre" (PNJ → objeto) se diseña con las herramientas de sesión (M1b); hasta entonces,
+  relación libre.
+- **Menciones con texto propio** (ADR-0018): una mención escrita con el nombre de la entidad sigue al nombre; una
+  escrita con otras palabras (un alias, un plural, "el Recent Awakening") conserva ese texto. Las dos guardan el id.
+- **Alias** (decisión del propietario, 2026-12-10): otros nombres de una entidad marcados en el texto de su ficha,
+  también en la parte secreta, con una acción del editor distinta de la negrita. La búsqueda los trata como
+  coincidencia fuerte de su entidad y `@` la encuentra por ellos. Sin campo de alias; nada se deduce de la negrita.
 
 ### Conocimiento de los personajes (F10) y diario del PJ (F19)
 - **Todo es del DM** hasta que lo comunica; ningún dato tiene visibilidad (ADR-0015). La ficha de un PJ
   (su trasfondo) es información del DM, no conocimiento.
-- **Conocimiento común (M1a, ADR-0016):** saber de fondo en **bloques**. Cada organización, ubicación o
-  clase u oficio puede tener un bloque, que el DM edita libremente. Cada PJ guarda **una copia por fuente**,
+- **Conocimiento común (M1a, ADR-0016):** saber de fondo en **bloques**. Cada organización, ubicación,
+  clase u oficio o concepto del mundo (ADR-0017) puede tener un bloque, que el DM edita libremente. Cada PJ guarda **una copia por fuente**,
   que solo cambia cuando el DM la añade o la actualiza a mano: desde las filas de sus organizaciones y
   ubicaciones conocidas, desde sus roles (todas sus clases u oficios) o desde el bloque (varios PJs). Una
   copia que difiere del bloque se marca "Desactualizado". Cambiar o borrar la fuente, o dejar la
@@ -152,6 +165,10 @@ algo característico). El distintivo se muestra junto al nombre en `@`, búsqued
 - Una campaña nueva muestra los primeros pasos y los accesos para importar material (F12) y
   abrir la **campaña de ejemplo**: pequeña pero rica, basada en el recorrido de Elira, con un
   elemento que ilustra cada paso. Debe enseñar búsqueda, planificación, relaciones y consecuencias.
+- El mundo de Elira, ampliado con los casos de prueba del cierre de M1a, es también la **campaña de pruebas**
+  del proyecto; el ejemplo es esa campaña o un recorte suyo (decisión del propietario, 2026-12-10). Su contenido es
+  original (ADR-0003): campañas de terceros como Valdris o Azgaarnoth solo se usan en local para pruebas puntuales,
+  nunca en el repositorio ni en CI.
 
 ### F02 Personajes jugadores
 Nombre, jugador, descripción breve, retrato y **vínculos en texto libre**. **Activo o inactivo:** los
@@ -159,8 +176,8 @@ activos se muestran primero y los inactivos en un grupo plegado; un PJ inactivo 
 vínculos y su conocimiento. Estar activo no es pertenecer a una party. En solo lectura, las actitudes
 que cada PNJ tiene hacia él (se registran una sola vez, en el PNJ) y sus vistas de conocimiento (F10,
 F19). Para no saturar la ficha, sus relaciones van en pestañas por tipo, plegables, y una pestaña
-"Destacadas", la que se abre por defecto, reúne las que el DM elige para la sesión. Tiene roles, como los PNJs, y
-una pestaña "Ubicaciones conocidas". Sin nivel ni estadísticas; una clase u oficio en sus roles solo le aporta
+"Destacadas", la que se abre por defecto, reúne las que el DM elige para la sesión. Tiene roles, como los PNJs,
+una pestaña "Ubicaciones conocidas" y un campo **Inventario** con los objetos que tiene (F29). Sin nivel ni estadísticas; una clase u oficio en sus roles solo le aporta
 conocimiento común (F10).
 
 ### F03 PNJs · F26 Historial narrativo
@@ -173,8 +190,8 @@ conocimiento común (F10).
 | Estado narrativo | Vivo, herido, desaparecido, muerto |
 
 Ficha: identidad y descripción breve, retrato, motivaciones, ubicaciones que frecuenta,
-organizaciones, relaciones libres, las cuatro dimensiones (todas opcionales), última aparición,
-parte secreta y acontecimientos en los que participa.
+organizaciones, **inventario** (los objetos que tiene, F29), relaciones libres, las cuatro dimensiones (todas
+opcionales), última aparición, parte secreta y acontecimientos en los que participa.
 
 **F26:** los cambios de relación con la party, actitud hacia cada PJ y estado narrativo guardan
 valor anterior, valor nuevo, sesión y, opcionalmente, el acontecimiento que los causó. El resto
@@ -187,15 +204,47 @@ nota se guarda también como acontecimiento de la sesión, con el PNJ ya vincula
 ### F05 Ubicaciones
 Jerarquía sencilla para navegar (taberna › barrio › ciudad › reino), sin exigir que esté
 completa. Un PNJ o un PJ "frecuenta" una o varias ubicaciones (en el PJ, "Ubicaciones conocidas"), sin coordenadas, agendas ni simulación. Se crean y
-enriquecen a medida que hacen falta. Pueden tener un bloque de conocimiento común (F10).
+enriquecen a medida que hacen falta. Pueden tener un bloque de conocimiento común (F10). La ficha muestra los
+objetos que están en ella y en sus sububicaciones (F29). La jerarquía es **geográfica**: lo político (un reino, una
+nación) es una organización que opera en sus ubicaciones (F06).
 
 ### F06 Organizaciones
 Nombre, descripción, parte secreta, conocimiento común, miembros (PNJs y PJs) y ubicaciones donde
 opera. Cubren las relaciones que cruzan la jerarquía de ubicaciones. Ser miembro no transmite
 conocimiento: desde la fila de la organización en la ficha del PJ, el DM añade o actualiza su copia del
 conocimiento común cuando quiere (F10, ADR-0016).
+- **Convenciones, no tipos cerrados** (decisiones del propietario, 2026-12-09): una nación o un reino es una
+  organización con ese tipo; una religión, una organización de tipo "religión", tenga o no miembros; un dios, un PNJ
+  con el rol "divinidad", unido a su iglesia por una relación libre si el DM quiere. El papel dentro de una
+  organización ("obispo de", "líder de") y una organización dentro de otra son relaciones libres.
 
-### Parte secreta (F03, F05, F06)
+### F28 Conceptos del mundo
+- Elementos de conocimiento, cultura, naturaleza, tradición o historia que merecen identidad y relaciones sin una
+  ficha especializada: idiomas, culturas, pueblos y especies en su dimensión narrativa, doctrinas, materiales,
+  prácticas, tecnologías como conocimiento, tradiciones y hitos históricos.
+- **No es una entidad comodín:** una afirmación sobre el mundo es una información que trata del concepto ("Lengua
+  de las Mareas" es un concepto; "la lengua ya no se habla en la costa", una información). Un material es un
+  concepto; una existencia física de ese material ("Lingotes de vidriacanto"), un objeto.
+- Ficha: nombre, **tipos libres** (varios; ninguno cambia campos ni comportamiento), descripción, parte secreta y
+  bloque de conocimiento común (ADR-0017). Se conecta con relaciones libres y referencias; no tiene relaciones de
+  ficha propias ni jerarquía entre conceptos.
+- Sin entidades propias para idioma, cultura, religión, nación, era, criatura o conjuro (decisión del propietario,
+  2026-12-10).
+
+### F29 Objetos
+- Objetos con peso narrativo (una reliquia, un cargamento) para encontrarlos y seguir su rastro; **no es un
+  inventario** ni una simulación. Un objeto puede ser un ejemplar ("Aguja del Alba") o unidades intercambiables
+  ("Lingotes de vidriacanto").
+- Ficha: nombre, tipos libres (mundano, reliquia, mágico…), descripción y parte secreta. Sin portador, paradero,
+  rareza, peso, valor ni estadísticas como campos, y sin bloque de conocimiento común.
+- **Tiene** (PJ o PNJ → objeto) y **Está en** (objeto → ubicación), cada una con **cantidad** decimal y **unidad**
+  opcionales, propias de la relación. En la ficha del PJ y del PNJ, campo **Inventario**: "Añadir al inventario"
+  busca el objeto o lo crea si no existe y abre el diálogo de la relación; "×" la quita.
+- Nada se suma ni se deduce: tener un objeto no le da ubicación, mover a un PNJ no lo mueve y dos cantidades del
+  mismo objeto son independientes. Que una organización tenga un objeto, la propiedad, la procedencia o la historia
+  de posesión van en relaciones libres, la descripción o una información.
+
+### Parte secreta (F03, F05, F06, F28, F29)
 Bloque de la ficha que el DM no quiere leer en voz alta ni mostrar: **salvaguarda de lectura**,
 plegado por defecto, diferenciado de la descripción y nunca visible en el modo presentación. Indica
 "Solo el DM" o a quién se ha revelado (F10).
@@ -207,8 +256,9 @@ plegado por defecto, diferenciado de la descripción y nunca visible en el modo 
 - Canon por defecto; marcas **borrador** y **creencia o rumor**.
 - **Vista transversal** propia, con filtros combinables (canon o borrador, rumor, vinculada o no, entidad
   y, con F10, quién la conoce).
+- **Trata de** cualquier ficha: PJ, PNJ, ubicación, organización, clase u oficio, concepto del mundo u objeto.
 - Cuatro plantillas fijas: En blanco, Rumor/creencia (pone la marca), Lore y Gancho. Se puede
-  convertir en entidad (PNJ, ubicación…).
+  convertir en entidad (PNJ, ubicación, concepto, objeto…).
 - **Organizar fragmentos:** el DM selecciona un fragmento de una ficha y lo convierte en información
   vinculada a ella; la ficha la muestra incrustada en el mismo sitio, con una sola copia editable desde
   los dos lados. Spec propia tras un prototipo de UX; iconos por párrafo y atajos, cuando el uso lo pida.
@@ -218,7 +268,8 @@ Se sube una imagen a una entidad (retrato de PNJ o PJ, mapa) y se puede reutiliz
 entre las ya subidas en la campaña. No hay biblioteca global entre campañas.
 
 ### F09 Búsqueda y navegación contextual
-1. **Búsqueda directa:** texto sobre nombres y contenido, con filtros por tipo. Solo
+1. **Búsqueda directa:** texto sobre nombres, alias y contenido, con filtros por tipo de entidad y por los tipos
+   y roles libres ("Organización · religión"). Los listados filtran también por sus tipos o roles. Solo
    coincidencias directas.
 2. **Navegación contextual:** cada ficha muestra sus elementos relacionados, agrupados por tipo
    de vínculo, y permite saltar a cualquiera de ellos.
@@ -226,8 +277,10 @@ entre las ya subidas en la campaña. No hay biblioteca global entre campañas.
 Los resultados indirectos no se mezclan con los directos.
 
 ### F10 Conocimiento · F19 Diario del PJ
-Reglas en §2. **M1a:** conocimiento común: bloques en organizaciones, ubicaciones y clases u oficios
-(entidad ligera: nombre y bloque, sin reglas de juego, en los roles de PJs y PNJs), copias por PJ que el DM
+Reglas en §2. **M1a:** conocimiento común: bloques en organizaciones, ubicaciones, clases u oficios y
+conceptos del mundo (ADR-0017). La clase u oficio es una entidad ligera, sin reglas de juego, en los roles de PJs y
+PNJs: nombre, descripción, bloque y especializaciones ("es especialización de", varios padres, sin ciclos ni
+herencia). Copias por PJ que el DM
 añade o actualiza a mano, marca "Desactualizado" y sección plegable en la ficha del PJ (ADR-0016). **M1b:** revelaciones (también antes de la
 sesión 1) y revelación parcial, entrega al empezar la sesión, diario por sesiones (estética sencilla,
 cercana a un diario real), recuerdos recientes, conocimiento aprendido por un acontecimiento y comunicar
@@ -312,8 +365,9 @@ revela nada.
 |----|-------------|------------|
 | I1 | PNJs ↔ Ubicaciones | M1a |
 | I5 | Organizaciones ↔ PNJs y ubicaciones | M1a |
-| I7 | Información ↔ PNJs, PJs, ubicaciones y organizaciones | M1a |
-| I8 | Conocimiento ↔ PJs: común desde organizaciones, ubicaciones y clases u oficios (M1a); revelaciones de información y partes secretas (M1b) | M1a |
+| I7 | Información ↔ PNJs, PJs, ubicaciones, organizaciones, clases u oficios, conceptos y objetos | M1a |
+| I9 | Objetos ↔ PJs, PNJs y ubicaciones (tiene, está en) | M1a |
+| I8 | Conocimiento ↔ PJs: común desde organizaciones, ubicaciones, clases u oficios y conceptos (M1a); revelaciones de información y partes secretas (M1b) | M1a |
 | I2 | Crónica ↔ PNJs, organizaciones, ubicaciones e información | M1b |
 | I3 | Sesiones ↔ asuntos pendientes, conocimiento (diario) y ganchos | M1b |
 | I6 | Escenas, ganchos y arcos ↔ PNJs, organizaciones, ubicaciones, información, asuntos pendientes y sesiones | M1b |
@@ -330,6 +384,8 @@ revela nada.
 | `features/npcs` | PNJs y sus dimensiones narrativas | F03 (+F04, F26 en M1b) | M1a |
 | `features/locations` | Ubicaciones y su jerarquía ("dentro de") | F05 | M1a |
 | `features/organizations` | Organizaciones | F06 | M1a |
+| `features/concepts` | Conceptos del mundo | F28 | M1a |
+| `features/items` | Objetos | F29 | M1a |
 | `features/information` | Información narrativa, marcas y plantillas | F07 | M1a |
 | `features/character-classes` | Clases u oficios | F10 | M1a |
 | `features/knowledge` | Conocimiento común (bloques y copias por PJ); en M1b, revelaciones, diario del PJ y recuerdos recientes | F10, F19 | M1a |
@@ -356,7 +412,8 @@ revela nada.
 - Conocimiento (F10): `knowledge` guarda bloques y copias (M1a) y revelaciones (M1b), y los consulta
   por personaje y por fuente; el texto de un bloque se indexa con su fuente; obtiene textos y nombres con puertos propios. Nada de eso son vínculos
   (ADR-0015).
-- Menciones: token `@[Nombre](entity:<uuid>)` en el Markdown de los textos. Al guardar un texto largo, su
+- Menciones: token `@[Nombre](entity:<uuid>)` en el Markdown de los textos, con texto propio cuando no es el nombre
+  (ADR-0018). Al guardar un texto largo, su
   módulo dueño sincroniza los vínculos `MENTION` (uno por entidad mencionada y campo) mediante un puerto propio
   conectado a `links` en `apps/api`. Al renombrar, se reindexan los textos que mencionan; al eliminar una
   entidad, sus menciones pasan a texto con su último nombre y se borran todos sus vínculos, en una sola
@@ -372,3 +429,8 @@ revela nada.
 - Jerarquía de mapas paralela a la de ubicaciones; chinchetas → spec de M1c.
 - El modo presentación debe garantizar que nunca se muestra contenido secreto → spec de M1c.
 - Librerías de frontend, inyección de dependencias y carpeta de datos → spec de M0.
+- Sintaxis de la marca de alias y de la mención de texto propio en el Markdown y en el formato v2 → spec de alias
+  (M1a).
+- Campaña de pruebas (mundo de Elira ampliado) y generador determinista de campañas → spec de campañas de prueba
+  (M1a).
+- "Tiene pistas sobre" (PNJ → objeto) → discusión de las herramientas de sesión (M1b).

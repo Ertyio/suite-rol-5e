@@ -58,6 +58,7 @@ related: [ADR-0002, ADR-0009, ADR-0010, ADR-0011, US-004, US-011, US-012, US-018
    texto libremente, sin historial. Hacerse miembro de una organización solo hace que la app ofrezca
    asignar su bloque; el DM confirma. Dejar la organización no quita la asignación. (enmienda 2026-12-06,
    ADR-0016: cada PJ guarda una copia del bloque que el DM actualiza a mano; sin oferta al hacerse miembro.)
+   (enmienda 2026-12-10, ADR-0017: un concepto del mundo también puede tener un bloque.)
 5. **Pendiente, entrega y conocido.** Lo nuevo (revelaciones, asignaciones, cambios de texto de un
    bloque) queda **pendiente** hasta su **entrega**, al empezar cada sesión (M1b) o cuando el DM pulsa
    "Actualizar"; entonces pasa a **conocido**. Cada pestaña del personaje (diario y conocimiento común)
@@ -159,3 +160,4 @@ related: [ADR-0002, ADR-0009, ADR-0010, ADR-0011, US-004, US-011, US-012, US-018
 | Fecha | Cambio | Motivo | Origen |
 |-------|--------|--------|--------|
 | 2026-12-06 | Decisión, puntos 4, 5 (en lo que toca al conocimiento común) y 11: el conocimiento común es una copia por PJ que el DM actualiza a mano, sin pendiente, entrega ni oferta al hacerse miembro | ADR-0016 (aceptado) sustituye esa parte de la decisión; revelaciones, diario y el resto siguen vigentes | ADR-0016; registrada según ADR-0011, punto 2 |
+| 2026-12-10 | Decisión, punto 4: un concepto del mundo también puede tener un bloque de conocimiento común | ADR-0017 (aceptado) añade esa fuente con las reglas de ADR-0016; el resto sigue vigente | ADR-0017; registrada según ADR-0011, punto 2 |
