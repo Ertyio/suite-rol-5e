@@ -1,7 +1,7 @@
 ---
 id: US-022
 title: exportar mi campaña completa a Markdown
-status: in-spec          # draft | ready | in-spec | done | discarded
+status: done             # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [despues]

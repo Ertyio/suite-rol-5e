@@ -1,6 +1,6 @@
 ---
 spec: "013"
-status: approved         # draft | approved | in-progress | done
+status: done             # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 013 Portability

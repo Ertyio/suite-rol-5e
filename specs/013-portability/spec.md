@@ -1,7 +1,7 @@
 ---
 id: "013"
 slug: portability
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: [US-022, US-023]
 adrs: [ADR-0002, ADR-0004, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0015, ADR-0016]
 branch: spec/013-portability
@@ -218,6 +218,8 @@ criterion as `@api`; `@ui` only for what exists only in the interface, plus the 
   FR-007, FR-016 and §8 changed; F5 and F6 go to the end-of-M1a review
 - 2026-12-10 — owner's manual test (NFR-009) accepted on the Playwright MCP agent pass and the English Valdris package;
   the Spanish package test is left for later, outside this spec
+- 2026-12-10 — review resolved (`docs/reports/013-portability/2026-12-09-all-review.md` §6): findings 1, 4, 6 and 7
+  closed, 2 and 5 accepted, 3 decided by the owner; F5 and F6 noted for the end-of-M1a review; status implemented
 - 2026-12-08 — approved by the owner; glossary entry "Paquete de campaña" added (§7)
 - 2026-12-08 — gaps found while planning, answered by the owner (G01-G03 in `decisions.md`): classes get their own
   folder `clases/` with their common-knowledge block (FR-002, FR-003, FR-005, FR-007, FR-010); copies of deleted
