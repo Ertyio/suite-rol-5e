@@ -1,12 +1,12 @@
 ---
 id: "014"
 slug: world-concepts
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-035, US-037]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015, ADR-0016, ADR-0017]
 branch: spec/014-world-concepts
 owner_session: m1a-014-spec
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-10) # human approval is required before status: approved
 ---
 
 # Spec 014 — World concepts, class descriptions and specializations
@@ -194,7 +194,7 @@ No new term.
 
 ## 8. Agent-introduced assumptions
 
-> Items marked **New** were introduced while writing this spec and need the owner's confirmation.
+> Items marked **New** were introduced while writing this spec; the owner confirmed them on approval (2026-12-10).
 
 - From US-035 and doc 51 (assumptions already in the stories, open for the owner's review): the ten starting types
   and that the 20 000 limit applies to every source.
@@ -221,8 +221,10 @@ No new term.
 
 ## 9. Open questions
 
-- [ ] The owner reviews the DM walkthrough (`decisions.md`) and confirms or strikes the **New** assumptions of §8.
+- [x] None left. The owner reviewed the DM walkthrough (`decisions.md`) and confirmed the **New** assumptions of §8
+  as written (2026-12-10).
 
 ## 10. Changelog
 
 - 2026-12-10 — created (draft) from US-035, US-037, doc 49 (§3.1, §3.3, §5.1, §6, §9), doc 51 (Q6-Q8) and ADR-0017
+- 2026-12-10 — approved by the owner, with the DM walkthrough and the **New** assumptions of §8 as written
