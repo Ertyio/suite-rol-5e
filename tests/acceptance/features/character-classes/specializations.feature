@@ -163,7 +163,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Entonces los padres de la respuesta son ""
 
   @ui @FR-016 @T05
-  Escenario: Crear un oficio desde Es especialización de
+  Escenario: Crear un oficio desde Especializaciones
     Dado que abro la campaña "La Costa Rota" con la clase u oficio "Herrero"
     Cuando abro la ficha de "Herrero"
     Entonces la ficha muestra los grupos "La tienen", "Es especialización de" y "Especializaciones", en ese orden

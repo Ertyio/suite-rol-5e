@@ -5,7 +5,7 @@ import { runPendingTimers, tabTo } from "./keyboard";
 
 // @T05 @ui scenarios of spec 014, run on the production build:
 // - character-classes/specializations.feature: "Cerrar la ficha de la clase con un guardado pendiente y volver a
-//   abrirla muestra lo guardado" (FR-015), "Crear un oficio desde Es especialización de" and "Quitar una
+//   abrirla muestra lo guardado" (FR-015), "Crear un oficio desde Especializaciones" and "Quitar una
 //   especialización pide confirmación" (FR-016), "El selector desactiva lo que crearía un ciclo" (FR-017),
 //   "Categoría básica es especialización de" (FR-018) and "Conceptos y especializaciones solo con el teclado"
 //   (NFR-005)
