@@ -13,7 +13,7 @@ status: draft            # draft | approved | in-progress | done
 - **Branch / worktree:** `task/000-<slug>/01-<task-slug>` (create with `scripts/branch.sh task 000-<slug> 01-<task-slug>`)
 - **Agent / model tier:** implementer · low-cost
 - **Depends on:** —
-- **Read first:** spec §2-§4, plan §2, `<feature file>`
+- **Read first:** spec §2-§4, plan §2, `<feature file>`   <!-- name files and sections; never "all" of a folder -->
 - **Scope:**
   - …
 - **Out of scope:**
@@ -27,9 +27,11 @@ status: draft            # draft | approved | in-progress | done
   - `tests/core/...`
   - `tests/acceptance/features/<area>/<file>.feature`   <!-- every feature file holding this task's @T<nn> scenarios,
        so the task may remove their @pending tag -->
-- **Done when:**
-  - [ ] `scripts/test.sh core` exits 0
-  - [ ] Scenarios tagged `@T01` pass
+- **Done when:**   <!-- only the task's own layers (CLAUDE.md, "Verification by layers"); the orchestrator runs the
+       full suite per batch of merges -->
+  - [ ] `scripts/test.sh <module path>` for each module the task changes, and `scripts/test.sh` (fast), exit 0
+  - [ ] `scripts/test.sh acceptance --tags '@T01'` exits 0 and no `@T01` scenario is `@pending`
+  - [ ] Web or persistence changed: `scripts/test.sh e2e <its e2e files>` exits 0 (persistence: the whole `e2e`)
   - [ ] Report written with `scripts/new-doc.sh report 000-<slug> T01`
 - **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
 

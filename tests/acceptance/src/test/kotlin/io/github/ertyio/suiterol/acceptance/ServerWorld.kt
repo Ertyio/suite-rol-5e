@@ -305,10 +305,15 @@ class ServerWorld {
     }
 
     companion object {
-        /** The world of the running scenario; every step class shares it (there is no dependency injection). */
-        @Volatile
-        var current: ServerWorld? = null
-            private set
+        /**
+         * The world of the running scenario; every step class shares it (there is no dependency injection). One per
+         * thread: Cucumber runs scenarios in parallel, each wholly on one thread (junit-platform.properties).
+         */
+        private val currentWorld = ThreadLocal<ServerWorld?>()
+
+        var current: ServerWorld?
+            get() = currentWorld.get()
+            private set(value) = if (value == null) currentWorld.remove() else currentWorld.set(value)
 
         /** Display name of an entity JSON: its name followed by " (disambiguator)" when it has one. */
         fun display(entity: JsonObject): String {

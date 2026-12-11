@@ -22,11 +22,17 @@ task writes the DM walkthrough's `@ui` scenarios; an implementer's brief does no
 
 ## Verification
 
-- Levels to run, in this order:
-  - `scripts/test.sh <module path | web | acceptance>`;
-  - `scripts/test.sh` (fast: lint, detekt, docs). Run it after any `ktlintFormat`;
-  - `scripts/test.sh e2e`, if the task changes persistence or the UI.
+- Levels to run, in this order (only your task's layers; the orchestrator runs the full suite after merging):
+  - `scripts/test.sh <module path | web>` for each module you change;
+  - `scripts/test.sh acceptance --tags '@<TNN>'` (your scenarios);
+  - `scripts/test.sh` (fast: compile, unit tests, lint, detekt, docs; no acceptance). Run it after any `ktlintFormat`;
+  - `scripts/test.sh e2e <files>` with the e2e files you change, if the task changes the UI; the whole
+    `scripts/test.sh e2e` if it changes persistence.
+- Do not rerun a level that passed when nothing changed since; after a failure, change something or prove it is
+  intermittent (rerun once, say so in the report).
 - Run each level in the foreground and wait for it to end. Never poll with `pgrep -f` loops.
+- Read logs and long files in parts (`tail`, `grep`, offset/limit), never whole with `cat`; read the plan sections
+  your task block names, not the whole plan.
 - Never run `./gradlew --stop`: other agents share the Gradle daemon.
 
 ## Report

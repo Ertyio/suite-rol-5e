@@ -20,7 +20,9 @@ jobs:
   mutation:
     name: mutation
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 120: a run without history (the first one, or after the cache expires) mutates everything; at 60 minutes it was
+    # cancelled on 2026-12-10, and a cancelled run saves no history (process audit, 2026-12-11).
+    timeout-minutes: 120
     env:
       # Only whether the secret exists, never its value.
       HAS_ARCMUTATE: ${{ secrets.ARCMUTATE_LICENCE != '' }}
@@ -41,6 +43,16 @@ jobs:
 
       - name: Setup
         run: scripts/setup.sh
+
+      # Incremental Stryker: the result file of the previous night (web/stryker.config.json). A new key every run, so the
+      # newest file is saved; restore-keys picks the latest one. PIT stays a full run: its history needs an extra
+      # ArcMutate artifact (process audit, 2026-12-11), and it took 4-10 minutes against Stryker's 47.
+      - name: Stryker incremental file
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: web/reports/mutation/stryker-incremental.json
+          key: stryker-incremental-${{ github.run_id }}
+          restore-keys: stryker-incremental-
 
       # When ARCMUTATE_LICENCE is non-empty, scripts/test.sh mutation writes it to the gitignored
       # arcmutate-licence.txt (mode 600) and the build uses ArcMutate; otherwise it runs plain PIT.

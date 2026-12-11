@@ -95,13 +95,24 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - The orchestrator owns the result: verify sub-agent work with the scripts, not by trusting reports.
 - Before launching any task, the orchestrator fills plan §8 (traceability: every FR sentence → scenario → task →
   Allowed files) against the code; an empty cell is a gap to fix first.
-- Verification after each merge into the session branch: backend → fast + `acceptance`; web → fast + `web` + `e2e`;
-  `acceptance` and `e2e` again before `build-done`; `mutation` only with `all`.
+- Verification by layers (owner, 2026-12-11, process audit): a task runs the levels of the modules it changes, the
+  fast level, its own scenarios (`scripts/test.sh acceptance --tags '@Tnn'`) and the e2e files it changes
+  (`scripts/test.sh e2e <files>`; a persistence change runs the whole `e2e`). The orchestrator runs the full suite
+  (fast + `acceptance` + `e2e`, + `web` if the web changed) once per batch of merged tasks, not after each merge, and
+  nothing after a fast-forward to a commit the task already verified; again before `build-done`. CI runs everything
+  on every push. `mutation` only with `all`.
+- Tests: one behaviour, one main level (plan template §4). Do not add a test that repeats what another level
+  already asserts.
 - An intermittent test failure is fixed at once (a small task, before the next feature task), not deferred.
 - A small change that only affects the interface (e.g. from the owner's manual test): the orchestrator asks the owner
   whether to note it for the end-of-M1a review (`docs/initial-drafts/33-m1a-review/owner-notes.md`) or fix it now.
-- After every push, watch CI on that commit (e.g. a background Monitor on `gh run list --branch …`); a PR is
-  marked ready only with CI green on its last commit.
+- Push the session branch only at checkpoints (plan approved, a batch of tasks integrated, `build-done`, fixes from
+  the PR review), not after each merge. After every push, watch CI on that commit with one background Monitor, never
+  with polling turns; a PR is marked ready only with CI green on its last commit.
+- Reading: the orchestrator reads test logs, diffs and long documents in parts (`tail`, `grep`, offset), never
+  whole; a long mechanical digest goes to a low-cost sub-agent. A task's "Read first" names files and sections,
+  never "all" of a folder; `plan.md` stays under ~25,000 characters (detail that only one task needs goes in its
+  task block).
 - A sub-agent receives one task block from `tasks.md` plus the files it links, and works only in its worktree.
   The orchestrator writes the brief from `docs/templates/agent-brief.md`.
 - In a task worktree the hook blocks edits outside the task's "Allowed files" (backtick spans of `tasks.md` on
@@ -117,6 +128,8 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - Starting a session: read the newest `status: open` handoff for your scope, then mark it `consumed`.
 - Ending a session (or near the context limit): write a handoff. One scope per handoff;
   parallel sessions use different scopes and never edit each other's handoffs.
+- The orchestrator also writes a handoff at each checkpoint tag and continues in a new session (process audit:
+  carrying a long context is the largest token cost).
 - Note: `docs/didactic/` and `docs/initial-drafts/` also exist only in the main checkout.
 
 ## Scripts (use them; never ad-hoc equivalents)
@@ -128,7 +141,7 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `scripts/ci-changes.sh [--base <ref>] [--branch <name>] [<commit>]` — prints `docs-only` or `full` for CI (ADR-0012); `scripts/tests/ci-changes.test.sh` tests it
 - `scripts/setup.sh` — verifies JDK 21 / Node (`.nvmrc`), `npm ci`, Playwright Chromium, sets `core.hooksPath=.githooks`; run once per clone
 - `scripts/dev.sh` — backend (:4815) + Vite (:5173), Ctrl+C or SIGTERM stops both
-- `scripts/test.sh [level]` — prints `PASS|FAIL|SKIP <step>`, exit 0 only if none failed. Levels: none (fast: `check`, web check, licences, Claude hook tests, CI script tests, SPDX, docs), `core`, `<module path>`/`web`, `acceptance`, `e2e`, `mutation`, `all`. Redirect its output to a log and check `$?`; do not pipe it. It runs `npm ci` in `web/` itself (step `web-deps`) when `web/node_modules` is missing or older than `web/package-lock.json`; that step fails if Node is not the `.nvmrc` major.
+- `scripts/test.sh [level]` — prints `PASS|FAIL|SKIP <step>`, exit 0 only if none failed. Levels: none (fast: `check` without the acceptance tests, web check, licences, Claude hook tests, CI script tests, SPDX, docs), `core`, `<module path>`/`web`, `acceptance [--tags <expr>]`, `e2e [<files>]`, `mutation`, `all`. Redirect its output to a log and check `$?`; do not pipe it. It runs `npm ci` in `web/` itself (step `web-deps`) when `web/node_modules` is missing or older than `web/package-lock.json`; that step fails if Node is not the `.nvmrc` major.
 - Git hooks (`.githooks/`): commit-msg (Conventional Commits), pre-commit (gitleaks, SPDX, format, docs). Never bypass them.
 - `.claude/agents/` (implementer, researcher, reviewer, test-writer) and `.claude/hooks/` (guard: LICENSE, accepted ADRs, existing migrations; format on edit).
 - CI: `.github/workflows/ci.yml` (every push, calls these scripts), `nightly.yml` (mutation, report only).

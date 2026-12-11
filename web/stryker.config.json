@@ -17,5 +17,7 @@
   "ignoreStatic": true,
   "thresholds": { "high": 100, "low": 0, "break": null },
   "tempDirName": "reports/mutation/.stryker-tmp",
-  "cleanTempDir": true
+  "cleanTempDir": true,
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental.json"
 }
