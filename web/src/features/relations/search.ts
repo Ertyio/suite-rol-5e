@@ -6,7 +6,7 @@ export interface RelationsSearch {
   entity?: string;
   other?: string;
   category?: string;
-  /** One of the seven relations of a sheet; each link of that kind has its own row (spec 010 FR-004). */
+  /** One of the eight relations of a sheet; each link of that kind has its own row (spec 010 FR-004). */
   typedKind?: TypedKind;
   /** "Clase": free relations only, or typed links only; absent means both (spec 010 FR-004). */
   kind?: RelationClass;

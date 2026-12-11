@@ -100,6 +100,16 @@ export function useTypedPair(
     { params: { path: { campaignId, locationId: target?.id ?? "" } } },
     { enabled: bothLocations, staleTime: 0 },
   );
+  // A specialization between two classes must not close a cycle (spec 014 FR-017): the lineage of "Desde" says which
+  // direction is left.
+  const bothClasses =
+    both && source.type === "CHARACTER_CLASS" && target.type === "CHARACTER_CLASS";
+  const lineage = $api.useQuery(
+    "get",
+    "/api/campaigns/{campaignId}/character-classes/{classId}/specializations",
+    { params: { path: { campaignId, classId: source?.id ?? "" } } },
+    { enabled: bothClasses, staleTime: 0 },
+  );
   const [desired, setDesired] = useState<Desired | null>(null);
 
   const ready = both && rows.isFetchedAfterMount && rows.data !== undefined;
@@ -129,9 +139,21 @@ export function useTypedPair(
         !parent.path.some((place) => place.id === child.id)
       );
     };
+    const lineageReady =
+      !bothClasses || (lineage.isFetchedAfterMount && lineage.data !== undefined);
+    // From "Desde" to "Hacia" closes a cycle when "Hacia" descends from "Desde"; the other way, when "Hacia" is an
+    // ancestor of "Desde".
+    const specializesAllowed = (option: BasicOption) => {
+      if (!lineageReady || !lineage.data) return false;
+      return option.source.id === source?.id
+        ? !lineage.data.descendantIds.includes(option.target.id)
+        : !lineage.data.ancestorIds.includes(option.source.id);
+    };
     options = admittedOptions(source!, target!).filter(
       (option) =>
-        existingKeys.includes(option.key) || option.kind !== "INSIDE" || insideAllowed(option),
+        existingKeys.includes(option.key) ||
+        (option.kind !== "INSIDE" && option.kind !== "SPECIALIZES") ||
+        (option.kind === "INSIDE" ? insideAllowed(option) : specializesAllowed(option)),
     );
   }
 

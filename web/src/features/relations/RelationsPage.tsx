@@ -104,7 +104,7 @@ export function RelationsPage() {
     });
   }
 
-  // The seven typed kinds go first, with their icon and no group heading, then the free categories (spec 010 FR-004).
+  // The eight typed kinds go first, with their icon and no group heading, then the free categories (spec 010 FR-004).
   // With "Clase" = "De ficha" only the kinds are offered, with "Libres" only the free categories. The values carry
   // their origin, so a free category can never be taken for a kind.
   const freeCategories = [...(categories.data ?? [])];

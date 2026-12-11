@@ -4,6 +4,8 @@ import {
   defaultOptionsFilter,
   Group,
   Select,
+  Text,
+  VisuallyHidden,
   type ComboboxItem,
   type ComboboxParsedItem,
 } from "@mantine/core";
@@ -29,8 +31,9 @@ export function pathLabel(path: { name: string; disambiguator?: string | null }[
 /** What an `EntitySelect` offers: one kind of entity, NPCs and PCs together (organization members), any of the
  * six entities of the world (`entity`: PCs, NPCs, locations, organizations, classes or trades and world concepts,
  * spec 014 FR-013) or those plus information items (`any`, spec 009 FR-011). In `entity` and `any` each option
- * shows its type badge. */
-export type EntityKind = "location" | "npc" | "pc" | "organization" | "member" | "entity" | "any";
+ * shows its type badge. `class` offers only classes and trades (spec 014 FR-016). */
+export type EntityKind =
+  "location" | "npc" | "pc" | "organization" | "member" | "class" | "entity" | "any";
 
 /** Types a selector can create from the typed text (FR-027). */
 export type { CreatableKind } from "./CreateEntityContext";
@@ -39,6 +42,8 @@ const CREATE_PREFIX = "__create:";
 
 interface Option extends ComboboxItem {
   inactive?: boolean;
+  /** Why the option cannot be chosen (spec 014 FR-017); its presence disables it. */
+  reason?: string;
   /** API type (`NPC`...), shown as a badge in the `entity` selector. */
   type?: string;
 }
@@ -76,6 +81,11 @@ interface Props {
   creatable?: CreatableKind[];
   /** Shows the type badge ("PNJ", "PJ") in the `member` selector, as `entity` and `any` do (spec 011 FR-011). */
   typeBadges?: boolean;
+  /**
+   * Entities shown disabled, by id, with the reason they cannot be chosen (spec 014 FR-017). The reason is shown in
+   * the option and announced in a status region while the typed text matches it; the arrow keys skip the option.
+   */
+  disabledReasons?: Record<string, string>;
 }
 
 /**
@@ -97,6 +107,7 @@ export function EntitySelect({
   disabled = false,
   creatable = [],
   typeBadges = false,
+  disabledReasons,
 }: Props) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
@@ -138,7 +149,7 @@ export function EntitySelect({
     "get",
     "/api/campaigns/{campaignId}/character-classes",
     { params: path },
-    { enabled: world },
+    { enabled: world || kind === "class" },
   );
   const concepts = $api.useQuery(
     "get",
@@ -191,11 +202,18 @@ export function EntitySelect({
     else if (kind === "npc") all = plain(npcs.data ?? []);
     else if (kind === "pc") all = pcOptions(pcs.data ?? []);
     else if (kind === "organization") all = plain(organizations.data ?? []);
+    else if (kind === "class") all = plain(classes.data ?? []);
     else if (typeBadges)
       all = [...typed(plain(npcs.data ?? []), "NPC"), ...typed(pcOptions(pcs.data ?? []), "PC")];
     else all = [...plain(npcs.data ?? []), ...pcOptions(pcs.data ?? [])];
-    return all.filter((option) => !excluded.has(option.value));
+    return all
+      .filter((option) => !excluded.has(option.value))
+      .map((option) => {
+        const reason = disabledReasons?.[option.value];
+        return reason ? { ...option, disabled: true, reason } : option;
+      });
   }, [
+    disabledReasons,
     kind,
     world,
     typeBadges,
@@ -210,6 +228,14 @@ export function EntitySelect({
   ]);
   const inactive = useMemo(
     () => new Set(options.filter((option) => option.inactive).map((option) => option.value)),
+    [options],
+  );
+
+  const reasons = useMemo(
+    () =>
+      new Map(
+        options.flatMap((option) => (option.reason ? [[option.value, option] as const] : [])),
+      ),
     [options],
   );
 
@@ -235,6 +261,14 @@ export function EntitySelect({
       })),
     ];
   }, [options, typed, createKey, t]);
+
+  // The disabled options the typed text still matches: their reasons are announced, as the arrow keys skip them.
+  const announced = useMemo(() => {
+    const text = typed.toLowerCase();
+    return text === ""
+      ? []
+      : [...reasons.values()].filter((option) => option.label.toLowerCase().includes(text));
+  }, [reasons, typed]);
 
   function done(id: string) {
     setCreating(null);
@@ -279,6 +313,11 @@ export function EntitySelect({
           <Group gap="xs" wrap="nowrap">
             <span>{option.label}</span>
             {inactive.has(option.value) && <InactiveMark />}
+            {reasons.get(option.value) && (
+              <Text span size="xs" c="dimmed" data-testid="option-reason">
+                {reasons.get(option.value)?.reason}
+              </Text>
+            )}
             {types.get(option.value) && (
               <Badge size="xs" variant="light">
                 {t(`entitySelect.types.${types.get(option.value)}`)}
@@ -289,6 +328,9 @@ export function EntitySelect({
         error={error}
         ref={input}
       />
+      <VisuallyHidden role="status" aria-live="polite" data-testid="option-reasons">
+        {announced.map((option) => `${option.label}: ${option.reason}`).join(". ")}
+      </VisuallyHidden>
       {creating &&
         renderCreate?.({
           kind: creating.kind,

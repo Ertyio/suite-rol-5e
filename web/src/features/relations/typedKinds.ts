@@ -6,7 +6,7 @@ import type { components } from "../../api/schema";
 export type TypedLink = components["schemas"]["TypedRelationDto"];
 export type SectionRow = components["schemas"]["RelationRowDto"];
 
-/** The seven kinds of relation of a sheet, in the order of the filter group "De ficha" (spec 010 FR-004). */
+/** The eight kinds of relation of a sheet, in the order of the filter group "De ficha" (spec 010 FR-004, spec 014 FR-018). */
 export const TYPED_KINDS = [
   "MEMBER_OF",
   "FREQUENTS",
@@ -15,6 +15,7 @@ export const TYPED_KINDS = [
   "INSIDE",
   "ATTITUDE_TOWARDS",
   "ROLE",
+  "SPECIALIZES",
 ] as const;
 export type TypedKind = (typeof TYPED_KINDS)[number];
 
@@ -31,6 +32,7 @@ const ENDS: Record<TypedKind, { sources: string[]; targets: string[] }> = {
   INSIDE: { sources: ["LOCATION"], targets: ["LOCATION"] },
   ATTITUDE_TOWARDS: { sources: ["NPC"], targets: ["PC"] },
   ROLE: { sources: ["NPC", "PC"], targets: ["CHARACTER_CLASS"] },
+  SPECIALIZES: { sources: ["CHARACTER_CLASS"], targets: ["CHARACTER_CLASS"] },
 };
 
 /** The kinds a link may have from an entity of type `source` to one of type `target`. */
@@ -80,6 +82,11 @@ export async function putTypedLink(
         : apiClient.PUT("/api/campaigns/{campaignId}/npcs/{npcId}/classes/{classId}", {
             params: { path: { campaignId, npcId: source.id, classId: targetId } },
           });
+    case "SPECIALIZES":
+      return apiClient.PUT(
+        "/api/campaigns/{campaignId}/character-classes/{classId}/parents/{parentId}",
+        { params: { path: { campaignId, classId: source.id, parentId: targetId } } },
+      );
   }
 }
 
@@ -145,5 +152,10 @@ export async function removeTypedLink(campaignId: string, link: TypedLink) {
         : apiClient.DELETE("/api/campaigns/{campaignId}/npcs/{npcId}/classes/{classId}", {
             params: { path: { campaignId, npcId: source.id, classId: targetId } },
           });
+    case "SPECIALIZES":
+      return apiClient.DELETE(
+        "/api/campaigns/{campaignId}/character-classes/{classId}/parents/{parentId}",
+        { params: { path: { campaignId, classId: source.id, parentId: targetId } } },
+      );
   }
 }

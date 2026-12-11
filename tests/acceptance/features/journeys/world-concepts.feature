@@ -64,7 +64,7 @@ Característica: Un viaje por los conceptos del mundo y las especializaciones
     Y despliego el desplegable de "Asignado a 2 PJs"
     Entonces veo a "Kael" y a "Mira", los dos "Desactualizado"
 
-  @ui @FR-015 @FR-016 @FR-017 @FR-018 @FR-019 @T05 @pending
+  @ui @FR-015 @FR-016 @FR-017 @FR-018 @FR-019 @T05
   Escenario: El Forjador de ecos
     Dado que abro la campaña "La Costa Rota" con las clases u oficios "Herrero", "Grabador" y "Forjador de ecos", el PNJ "Elira" con "Herrero" en sus roles, el PJ "Kael" con "Forjador de ecos" en sus roles y el conocimiento común de "Herrero" escrito
     Cuando voy a la sección "Clases y oficios"

@@ -10,11 +10,13 @@ import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
 import { InformationBlock } from "../../components/InformationBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
+import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
 import { ClassDuplicateDialog } from "./ClassDuplicateDialog";
 import { ClassHolders } from "./ClassHolders";
+import { ClassSpecializations } from "./ClassSpecializations";
 
 type CharacterClass = components["schemas"]["CharacterClassDto"];
 
@@ -78,26 +80,39 @@ function ClassForm({
     return () => clearTimeout(timer);
   }, [justSaved]);
 
+  /** PATCHes only the given fields; returns the class or `null` on failure. */
+  async function send(body: Record<string, string | null>): Promise<CharacterClass | null> {
+    reset();
+    try {
+      const updated = await patch.mutateAsync({
+        params: { path: { campaignId, classId: item.id } },
+        body: body as never,
+      });
+      setSaved(updated);
+      setJustSaved(true);
+      void invalidate();
+      return updated;
+    } catch (error) {
+      setJustSaved(false);
+      fail(error);
+      return null;
+    }
+  }
+
   const name = useAutosaveField({
     saved: saved.name,
     queue,
     onRestore: reset,
+    save: async (value) => (await send({ name: value }))?.name ?? null,
+  });
+  const description = useAutosaveField({
+    saved: saved.description ?? "",
+    queue,
+    multiline: true,
+    onRestore: reset,
     save: async (value) => {
-      reset();
-      try {
-        const updated = await patch.mutateAsync({
-          params: { path: { campaignId, classId: item.id } },
-          body: { name: value } as never,
-        });
-        setSaved(updated);
-        setJustSaved(true);
-        void invalidate();
-        return updated.name;
-      } catch (error) {
-        setJustSaved(false);
-        fail(error);
-        return null;
-      }
+      const updated = await send({ description: value || null });
+      return updated ? (updated.description ?? "") : null;
     },
   });
 
@@ -123,8 +138,16 @@ function ClassForm({
             {...name.inputProps}
             error={state.fieldErrors.name}
           />
+          <RichTextEditor
+            label={t("classes.fields.description")}
+            campaignId={campaignId}
+            entityId={item.id}
+            {...description.editorProps}
+            error={state.fieldErrors.description}
+          />
           <CommonKnowledgeBlock campaignId={campaignId} sourceId={item.id} />
           <ClassHolders campaignId={campaignId} classId={item.id} />
+          <ClassSpecializations key={item.id} campaignId={campaignId} classId={item.id} />
           <FreeRelationsGroup campaignId={campaignId} entityId={item.id} />
           <InformationBlock campaignId={campaignId} entityId={item.id} />
           <MentionedInBlock campaignId={campaignId} entityId={item.id} />
