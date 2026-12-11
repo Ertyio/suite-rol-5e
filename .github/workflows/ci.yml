@@ -136,6 +136,11 @@ jobs:
         if: steps.changes.outputs.mode == 'full'
         run: scripts/test.sh
 
+      # Not part of the fast level since the process audit (2026-12-11); CI still runs every scenario.
+      - name: Tests (acceptance)
+        if: steps.changes.outputs.mode == 'full'
+        run: scripts/test.sh acceptance
+
       - name: Tests (e2e)
         if: steps.changes.outputs.mode == 'full'
         run: scripts/test.sh e2e

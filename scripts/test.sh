@@ -3,13 +3,20 @@
 # Run the project checks by level. Contract: specs/001-scaffolding/plan.md §2.3.
 #
 # Usage:
-#   scripts/test.sh                  fast level: gradle-check, web-check, web-licences, claude-hooks, ci-scripts, spdx, docs
+#   scripts/test.sh                  fast level: gradle-check (`check` without the acceptance tests), web-check,
+#                                    web-licences, claude-hooks, ci-scripts, spdx, docs
 #   scripts/test.sh core             `check` of every :core:* project
 #   scripts/test.sh <module path>    e.g. apps/api, adapters/persistence-sqlite, or `web`
-#   scripts/test.sh acceptance       Cucumber acceptance tests (:tests:acceptance:test)
-#   scripts/test.sh e2e              web build, backend distribution, Playwright
+#   scripts/test.sh acceptance [--tags <expr>]
+#                                    Cucumber acceptance tests (:tests:acceptance:test); with --tags, only the
+#                                    scenarios matching the Cucumber tag expression, e.g. '@T02 or @spec-014'
+#   scripts/test.sh e2e [<file>...]  web build, backend distribution, Playwright; with files (relative to web/, e.g.
+#                                    e2e/concepts.spec.ts), only those
 #   scripts/test.sh mutation         PIT (Gradle `mutationTest`) and StrykerJS (`npm run mutation`)
-#   scripts/test.sh all              fast + e2e + mutation
+#   scripts/test.sh all              fast + acceptance + e2e + mutation
+#
+# The acceptance tests are not in the fast level (process audit, 2026-12-11): they are a level of their own, run by
+# a task for its own scenarios, by the orchestrator per batch of merges and before build-done, and by CI on every push.
 #
 # Output: one line per step, `PASS|FAIL|SKIP <step> (<seconds>s)`, then `OK` or `FAILED: <steps>`.
 # Exit 0 only if no step failed. A step whose entry point does not exist yet prints SKIP, so later
@@ -99,10 +106,11 @@ ensure_web_deps() {
   [[ "$WEB_DEPS" == ok ]]
 }
 
-npm_step() { # step script [required-file]
+npm_step() { # step script [required-file [script args...]]
   local step="$1" script="$2" required="${3:-web/package.json}"
+  shift $(( $# < 3 ? $# : 3 ))
   if [[ -f "$required" ]] && npm_script_exists "$script" && ensure_web_deps; then
-    run_step "$step" npm --prefix web run --silent "$script"
+    run_step "$step" npm --prefix web run --silent "$script" ${1:+--} "$@"
   else
     skip "$step"
   fi
@@ -111,7 +119,7 @@ npm_step() { # step script [required-file]
 # --- levels -------------------------------------------------------------------------------------
 
 level_fast() {
-  gradle_step gradle-check check
+  gradle_step gradle-check check -x :tests:acceptance:test
   npm_step web-check check
   npm_step web-licences licences web/licences.config.json
   if compgen -G ".claude/hooks/*.test.mjs" >/dev/null; then
@@ -148,18 +156,26 @@ level_module() { # path
   fi
 }
 
-level_acceptance() {
-  gradle_step acceptance :tests:acceptance:test
+level_acceptance() { # [--tags <expr>]
+  if [[ "${1:-}" == --tags ]]; then
+    [[ -n "${2:-}" ]] || { echo "acceptance --tags needs a tag expression" >&2; exit 2; }
+    gradle_step acceptance :tests:acceptance:test "-PacceptanceTags=$2"
+  elif [[ -n "${1:-}" ]]; then
+    echo "Unknown acceptance option: $1 (use --tags <expr>)" >&2
+    exit 2
+  else
+    gradle_step acceptance :tests:acceptance:test
+  fi
 }
 
-level_e2e() {
+level_e2e() { # [<file>...] relative to web/
   npm_step web-build build web/playwright.config.ts
   if [[ -f web/playwright.config.ts ]]; then
     gradle_step api-dist :apps:api:installDist
   else
     skip api-dist
   fi
-  npm_step web-e2e e2e web/playwright.config.ts
+  npm_step web-e2e e2e web/playwright.config.ts "$@"
 }
 
 # ArcMutate key: when ARCMUTATE_LICENCE is set and no key file exists at the repository root, write it
@@ -188,11 +204,11 @@ level_mutation() {
 case "${1:-}" in
   "")         level_fast ;;
   core)       level_core ;;
-  acceptance) level_acceptance ;;
-  e2e)        level_e2e ;;
+  acceptance) level_acceptance "${@:2}" ;;
+  e2e)        level_e2e "${@:2}" ;;
   mutation)   level_mutation ;;
-  all)        level_fast; level_e2e; level_mutation ;;
-  -h|--help)  sed -n '3,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  all)        level_fast; level_acceptance; level_e2e; level_mutation ;;
+  -h|--help)  sed -n '3,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *)          level_module "$1" ;;
 esac
 
