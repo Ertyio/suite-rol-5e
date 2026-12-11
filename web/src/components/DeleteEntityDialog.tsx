@@ -37,6 +37,8 @@ function conceptImpact(flat: ConceptImpact): Impact {
       highlights: 0,
       roles: 0,
       freeRelations: flat.freeRelations,
+      specializations: 0,
+      informationItems: 0,
     },
     mentionedIn: flat.mentions,
     commonKnowledgeCopies: flat.copiesKept,
