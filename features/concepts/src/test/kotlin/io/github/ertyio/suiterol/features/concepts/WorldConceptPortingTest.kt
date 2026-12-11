@@ -85,6 +85,22 @@ class WorldConceptPortingTest {
     }
 
     @Test
+    fun `a name that is blank after trimming is an error`() {
+        val problems = porting.check(listOf(part("   "), part("Culto")), emptySet())
+        assertEquals(1, problems.size)
+        assertTrue("nombre" in problems.single().message)
+    }
+
+    @Test
+    fun `import trims the types and keeps the first spelling of the repeated ones`() {
+        val base = part("Idiomas")
+        val types = listOf(" idioma ", "Tradición", "tradicion", "IDIOMA", "  ")
+        val header = base.header + ("tipos" to PortableValue.Items(types.map { PortableValue.Text(it) }))
+        porting.import(listOf(base.copy(header = header)), now)
+        assertEquals(listOf("idioma", "Tradición"), store.find(base.ref.id)?.types)
+    }
+
+    @Test
     fun `names only concepts`() {
         val part = part("Gremio")
         assertEquals("Gremio", porting.nameOf(part))
