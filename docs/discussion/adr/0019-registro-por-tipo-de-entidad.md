@@ -1,7 +1,7 @@
 ---
 id: ADR-0019
 title: Cada tipo de entidad se integra con una definición propia que se registra en una línea, y nadie más ramifica por tipo
-status: proposed         # proposed | accepted | rejected | superseded
+status: accepted         # proposed | accepted | rejected | superseded
 superseded_by: null      # ADR-XXXX si aplica
 date: 2026-12-11
 deciders: [propietario del proyecto]
