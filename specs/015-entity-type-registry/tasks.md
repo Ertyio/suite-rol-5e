@@ -62,7 +62,7 @@ where it reaches an internal that moved, and the report lists each changed test 
   - [ ] `scripts/test.sh <module path>` for each module changed, then `scripts/test.sh` (includes `formatCheck`), exit 0, with no change under `format/`
   - [ ] `scripts/test.sh acceptance` and the whole `scripts/test.sh e2e` (persistence adapter changed) exit 0
   - [ ] Report written with `scripts/new-doc.sh report 015-entity-type-registry T02`
-- **Status:** in-progress
+- **Status:** done
 
 ## T03 — REST: the entity type as an enumeration, contents per type
 
@@ -91,7 +91,7 @@ where it reaches an internal that moved, and the report lists each changed test 
   - [ ] `scripts/test.sh acceptance` and `scripts/test.sh e2e campaigns.spec.ts search.spec.ts` exit 0
   - [ ] The generated web types list the seven types in every field that holds an entity type
   - [ ] Report written with `scripts/new-doc.sh report 015-entity-type-registry T03`
-- **Status:** in-progress
+- **Status:** done
 
 ## T04 — Web registry and generic views
 
