@@ -37,6 +37,15 @@ status: draft            # draft | approved | superseded
 
 Rules for this section:
 
+- **One behaviour, one main level** (owner, 2026-12-11, process audit). Each behaviour has one main test level, and
+  at most one more where the risk is different:
+  - domain rules → unit tests in the module + one `@api` scenario;
+  - UI texts, states and component logic → Vitest;
+  - e2e (`@ui`) only for what needs browser and server together: a screen against the real API, keyboard, navigation,
+    layout, and the DM walkthrough. An e2e that only checks that a text appears belongs in Vitest;
+  - a route test (`testApplication`) does not repeat an `@api` scenario; it covers what a scenario cannot (limits,
+    headers, malformed input, path traversal).
+  The table of §8 says the main level of each FR sentence.
 - Any change to persistence (schema, migrations, transactions, adapters) also runs `scripts/test.sh e2e` in the task
   that makes it, not only at the end: slow schema work shows up as e2e timeouts.
 - Wall-clock performance targets (NFRs with a time limit): the spec's limits apply locally; on CI (`CI=true`) the
@@ -53,6 +62,9 @@ Rules for this section:
 
 ## 7. Task breakdown guidance
 
+<Keep this plan under ~25,000 characters (CLAUDE.md, "Reading"): detail that only one task needs goes in its task
+block in `tasks.md`.>
+
 <How to split into tasks so that parallel tasks never touch the same files.>
 
 - Parallel tasks: check how each consumer reads the other's output (e.g. the web's client is generated from the
@@ -64,5 +76,5 @@ Rules for this section:
 > Filled by the orchestrator after `tasks.md` and T02's feature files exist, checked against the code. Every sentence
 > of every FR that states a behaviour gets a row; a row with an empty cell is a gap to fix before launching.
 
-| FR (sentence) | Scenario(s) | Task (`@Tnn`) | Scenario's file in that task's Allowed files | Fixed UI texts / §8 assumptions for the brief |
-|---------------|-------------|---------------|----------------------------------------------|-----------------------------------------------|
+| FR (sentence) | Main test level (§4) | Scenario(s) | Task (`@Tnn`) | Scenario's file in that task's Allowed files | Fixed UI texts / §8 assumptions for the brief |
+|---------------|----------------------|-------------|---------------|----------------------------------------------|-----------------------------------------------|

@@ -13,7 +13,7 @@
 ## Checklist
 
 - [ ] The spec is `approved` by the owner and this branch implements only what it describes
-- [ ] `scripts/test.sh` and `scripts/test.sh e2e` pass locally and CI is green on the last commit
+- [ ] `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` pass locally and CI is green on the last commit
 - [ ] All commits are signed and use Conventional Commits with `Refs:` footers
 - [ ] Reports of every task and the AI review are in `docs/reports/`
 - [ ] No test was deleted, skipped or weakened
