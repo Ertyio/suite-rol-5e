@@ -16,7 +16,7 @@ const campaign = {
   description: null,
   createdAt: "2026-01-01T00:00:00Z",
   lastUsedAt: "2026-01-02T00:00:00Z",
-  contents: { npcs: 1, locations: 1 },
+  contents: { NPC: 1, LOCATION: 1 },
 };
 
 const results = [

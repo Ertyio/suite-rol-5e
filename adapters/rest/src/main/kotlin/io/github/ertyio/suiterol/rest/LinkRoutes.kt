@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.rest
 
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.links.application.AboutTargetNotFound
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
 import io.github.ertyio.suiterol.features.links.application.LinkNotFound
@@ -43,7 +44,7 @@ data class NpcAtLocationDto(
 @Serializable
 data class MentionSourceDto(
     /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`, `CHARACTER_CLASS` or `WORLD_CONCEPT`. */
-    val type: String,
+    val type: EntityType,
     val id: String,
     val name: String,
     val disambiguator: String? = null,
@@ -67,7 +68,7 @@ data class MentionedInDto(
 
 private fun EntitySummary.toMentionSourceDto() =
     MentionSourceDto(
-        ref.type.name,
+        ref.type,
         ref.id.toString(),
         name,
         disambiguator,

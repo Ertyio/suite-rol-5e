@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.rest
 
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.links.domain.AttitudeOfNpc
 import io.github.ertyio.suiterol.features.links.domain.AttitudeTowardsPc
 import io.github.ertyio.suiterol.features.links.domain.LocationOfOrganization
@@ -60,7 +61,7 @@ data class AttitudeTowardsPcDto(
 @Serializable
 data class MemberDto(
     /** `NPC` or `PC`. */
-    val type: String,
+    val type: EntityType,
     val id: String,
     val name: String,
     val disambiguator: String? = null,
@@ -129,7 +130,7 @@ internal fun OrganizationMember.toDto() =
     OrganizationMemberDto(
         linkId.toString(),
         MemberDto(
-            member.ref.type.name,
+            member.ref.type,
             member.ref.id.toString(),
             member.name,
             member.disambiguator,

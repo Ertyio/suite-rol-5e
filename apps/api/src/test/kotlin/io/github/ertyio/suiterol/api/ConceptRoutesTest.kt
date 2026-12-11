@@ -236,8 +236,8 @@ class ConceptRoutesTest {
 
             val campaignBody = client.json("GET", "/api/campaigns/$campaign").parsed()
             val contents = campaignBody.jsonObject.getValue("contents").jsonObject
-            assertEquals(1, contents.getValue("worldConcepts").jsonPrimitive.int)
-            assertEquals(0, contents.getValue("characterClasses").jsonPrimitive.int)
+            assertEquals(1, contents.getValue("WORLD_CONCEPT").jsonPrimitive.int)
+            assertEquals(0, contents.getValue("CHARACTER_CLASS").jsonPrimitive.int)
         }
     }
 

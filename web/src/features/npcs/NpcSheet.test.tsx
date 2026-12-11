@@ -31,7 +31,7 @@ describe("NpcSheet", () => {
           name: "La Costa Rota",
           createdAt: "x",
           lastUsedAt: "x",
-          contents: { npcs: 1, locations: 0 },
+          contents: { NPC: 1, LOCATION: 0 },
         });
       if (url.pathname === `${base}/npcs`) return Response.json([npc]);
       if (url.pathname === `${base}/npcs/${npcId}` && request.method === "PATCH") {
@@ -84,7 +84,7 @@ describe("NpcSheet", () => {
           name: "La Costa Rota",
           createdAt: "x",
           lastUsedAt: "x",
-          contents: { npcs: 1, locations: 0 },
+          contents: { NPC: 1, LOCATION: 0 },
         });
       if (url.pathname === `${base}/npcs`) return Response.json([npc]);
       if (url.pathname === `${base}/npcs/${npcId}` && request.method === "PATCH") {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.rest
 
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.images.application.GalleryImage
 import io.github.ertyio.suiterol.features.images.application.ImageNotFound
 import io.github.ertyio.suiterol.features.images.application.ImageTooLarge
@@ -31,7 +32,7 @@ import kotlin.uuid.Uuid
 data class ImageUserDto(
     val id: String,
     /** `NPC` or `PC`. */
-    val type: String,
+    val type: EntityType,
     val name: String,
     val disambiguator: String? = null,
 )
@@ -87,7 +88,7 @@ internal fun GalleryImage.toDto() =
         image.format.name,
         image.sizeBytes,
         image.uploadedAt.toString(),
-        usedBy.map { ImageUserDto(it.ref.id.toString(), it.ref.type.name, it.name, it.disambiguator) },
+        usedBy.map { ImageUserDto(it.ref.id.toString(), it.ref.type, it.name, it.disambiguator) },
     )
 
 /** The `{imageId}` path parameter as an id; a malformed one throws [MalformedPathId] (404 `not-found`). */

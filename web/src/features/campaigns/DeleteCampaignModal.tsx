@@ -58,16 +58,16 @@ export function DeleteCampaignModal({
           {contents && (
             <Text data-testid="delete-contents">
               {t("campaigns.deleteDialog.contents", {
-                pcs: t("campaigns.deleteDialog.pcs", { count: contents.pcs }),
-                npcs: t("campaigns.deleteDialog.npcs", { count: contents.npcs }),
-                locations: t("campaigns.deleteDialog.locations", { count: contents.locations }),
+                pcs: t("campaigns.deleteDialog.pcs", { count: contents.PC }),
+                npcs: t("campaigns.deleteDialog.npcs", { count: contents.NPC }),
+                locations: t("campaigns.deleteDialog.locations", { count: contents.LOCATION }),
                 organizations: t("campaigns.deleteDialog.organizations", {
-                  count: contents.organizations,
+                  count: contents.ORGANIZATION,
                 }),
-                classes: t("campaigns.deleteDialog.classes", { count: contents.characterClasses }),
-                concepts: t("campaigns.deleteDialog.concepts", { count: contents.worldConcepts }),
+                classes: t("campaigns.deleteDialog.classes", { count: contents.CHARACTER_CLASS }),
+                concepts: t("campaigns.deleteDialog.concepts", { count: contents.WORLD_CONCEPT }),
                 information: t("campaigns.deleteDialog.information", {
-                  count: contents.information,
+                  count: contents.INFORMATION,
                 }),
               })}
             </Text>

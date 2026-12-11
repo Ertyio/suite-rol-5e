@@ -63,7 +63,7 @@ function stubApi() {
         name: "x",
         createdAt: "x",
         lastUsedAt: "x",
-        contents: { npcs: 1, locations: 3 },
+        contents: { NPC: 1, LOCATION: 3 },
       });
     return Response.json({ type: "about:blank", title: "x", status: 404 }, { status: 404 });
   });

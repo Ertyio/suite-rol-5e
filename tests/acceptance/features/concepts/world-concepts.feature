@@ -414,9 +414,9 @@ Característica: Conceptos del mundo
     Y que existe el PNJ "Elira"
     Cuando consulto la campaña "La Costa Rota"
     Entonces la respuesta tiene el estado 200
-    Y el campo "contents.worldConcepts" de la respuesta es el número 2
-    Y el campo "contents.characterClasses" de la respuesta es el número 1
-    Y el campo "contents.npcs" de la respuesta es el número 1
+    Y el campo "contents.WORLD_CONCEPT" de la respuesta es el número 2
+    Y el campo "contents.CHARACTER_CLASS" de la respuesta es el número 1
+    Y el campo "contents.NPC" de la respuesta es el número 1
 
   # --- Eliminar (FR-008) ---
 
