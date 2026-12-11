@@ -31,6 +31,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -353,7 +356,7 @@ class SearchPerformanceTest {
         testApplication {
             application { apiModule(AppInfo("suite-rol-5e", "0"), gateway = composition) }
 
-            suspend fun run(query: Query): Int {
+            suspend fun search(query: Query): String {
                 val response =
                     client.get("/api/campaigns/$campaign/search") {
                         parameter("q", query.text)
@@ -361,7 +364,20 @@ class SearchPerformanceTest {
                         query.extra.forEach { (name, value) -> parameter(name, value) }
                     }
                 assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
-                return response.bodyAsText().length
+                return response.bodyAsText()
+            }
+
+            suspend fun run(query: Query): Int = search(query).length
+
+            // The concept queries must find concepts (an empty `results` is a short body that would pass the length check).
+            queries.filter { it.name.startsWith("concept") }.forEach { query ->
+                val results =
+                    Json
+                        .parseToJsonElement(search(query))
+                        .jsonObject
+                        .getValue("results")
+                        .jsonArray
+                assertTrue(results.isNotEmpty(), "the query '${query.name}' should find concepts")
             }
 
             suspend fun runView(view: View): Int {
