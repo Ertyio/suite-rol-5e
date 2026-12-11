@@ -1,12 +1,12 @@
 ---
 id: "015"
 slug: entity-type-registry
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: []              # refactor-only, no user story (owner, 2026-12-11)
 adrs: [ADR-0019, ADR-0009, ADR-0002]
 branch: spec/015-entity-type-registry
 owner_session: process-after-audit session 2026-12-11
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-11) # human approval is required before status: approved
 ---
 
 # Spec 015 — Entity type registry
@@ -136,3 +136,4 @@ Both go to `docs/discussion/glossary.md` ("Mesa, reglas e infraestructura").
 ## 10. Changelog
 
 - 2026-12-11 — created from ADR-0019 and the inventory (doc 54)
+- 2026-12-11 — approved by the owner
