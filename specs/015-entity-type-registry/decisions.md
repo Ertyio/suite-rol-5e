@@ -13,6 +13,7 @@
 | Chat, 2026-12-11: "Sí a la 015, opción a" (spec 015; backend and web in this spec, with a registry per type in the web) | FR-009, FR-010, FR-011 |
 | Chat, 2026-12-11: "Aceptado, sin historia" (ADR-0019 accepted; no user story) | FR-001-FR-008, FR-012; front matter `stories: []` |
 | Chat, 2026-12-11: "Sí, apruebo el plan con las dos excepciones, lanza T01" (plan §9: two more exempt rules; 14 `.feature` steps renamed) | FR-004, FR-006 |
+| Chat, 2026-12-11: "Sí, mídelo en caliente y lanza T02 y T03" (after T01 measured 4-12 ms on a cold start) | NFR-005 |
 | `process-audit.md` §5, P11: the generic "simple entity" kernel waits for the end-of-M1a review | §3 Out of scope |
 
 ## DM walkthrough

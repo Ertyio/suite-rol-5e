@@ -89,7 +89,7 @@ Entity-owning features: `npcs`, `locations`, `player-characters`, `organizations
 | NFR-002 | The export format does not change: `format/v2/FORMATO.md` and `format/v2/esquema.json` pass the existing drift check without being regenerated, and an export of the same campaign is identical before and after. |
 | NFR-003 | After the spec, adding an entity type needs, outside the type's own feature module, its persistence, its REST routes and its web pages: one `EntityType` entry, one backend registry line plus its wiring file, one web registry line, its migration and the regenerated OpenAPI. Verified with a throwaway probe type in a task worktree that is never merged. |
 | NFR-004 | No new dependency. |
-| NFR-005 | The startup check of FR-002 adds no measurable time to the backend start (below 10 ms). |
+| NFR-005 | The startup check of FR-002 adds no measurable time to the backend start (below 10 ms, measured warm: not the first call in the JVM). |
 
 ## 6. Acceptance
 
@@ -139,3 +139,4 @@ Both go to `docs/discussion/glossary.md` ("Mesa, reglas e infraestructura").
 - 2026-12-11 — approved by the owner
 - 2026-12-11 — FR-004: two exempt rules added (ends of typed links; copy of a deleted source), approved by the owner with
   the plan; the 14 `.feature` steps that name a field of `contents` take the new names of FR-006
+- 2026-12-11 — NFR-005: the 10 ms are measured warm (owner; cold it took 4-12 ms, report T01)
