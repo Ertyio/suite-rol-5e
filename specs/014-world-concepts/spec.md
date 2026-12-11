@@ -1,7 +1,7 @@
 ---
 id: "014"
 slug: world-concepts
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: [US-035, US-037]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015, ADR-0016, ADR-0017]
 branch: spec/014-world-concepts
@@ -119,7 +119,7 @@ in the same transaction (CLAUDE.md); groups, URLs and back/forward of spec 011.
 |----|-------------|-------|
 | FR-015 | A class or trade shall have an optional "Descripción" in the rich editor with `@`, up to 10 000 characters, after its name and before its block. It is part of its search document; its mentions create `MENTION` links named "descripción" in "Mencionada en". Copying the block to a PC does not copy the description. A class still has no disambiguator and no secret part. | US-037-1 |
 | FR-016 | The system shall store "es especialización de" as one link from the specialization to the more general class (`SPECIALIZES`). A class may have several parents and several specializations; a pair admits one such link. The class's sheet shall have, after "La tienen", the groups "Es especialización de" (its parents) and "Especializaciones" (the classes that are specializations of it), each a world-relation group (spec 011) with "Añadir…" and "×". "Añadir…" opens a class selector, without the class itself and those already in the group, that also offers "Crear clase u oficio «…»" (as spec 005 FR-027); "×" removes the link after a confirmation that names it. Both sheets show the change. | US-037-2 |
-| FR-017 | The system shall reject a specialization from a class to itself, or one that would close a cycle (the would-be parent is already, directly or through other classes, a specialization of the would-be child), with a Problem Detail that names the classes, and leave every other link unchanged. In the selectors of FR-016 and FR-018, such a class is shown disabled with "Crearía un ciclo: «Forjador de ecos» ya es especialización de «Herrero»". | US-037-3 |
+| FR-017 | The system shall reject a specialization from a class to itself, or one that would close a cycle (the would-be parent is already, directly or through other classes, a specialization of the would-be child), with a Problem Detail that names the classes, and leave every other link unchanged. In the selectors of FR-016, such a class is shown disabled with "Crearía un ciclo: «Forjador de ecos» ya es especialización de «Herrero»"; in the relation dialog of FR-018 the category "es especialización de" is not offered for such a pair (owner, review finding 1). | US-037-3 |
 | FR-018 | The "Relaciones" section (spec 010) shall list the specializations as an eighth typed kind, with the chip "es especialización de" read from the specialization and "tiene como especialización" read from the parent; it is offered in the category filter, as a basic category of the relation dialog when both ends are classes (in each direction that FR-017 allows, read from "Desde"), and found by search through its two readings (spec 010 FR-010). | US-037-2, -3 |
 | FR-019 | A specialization shall pass on nothing: a PC or an NPC with a class receives no common knowledge, role, description or link of the classes it specializes; "La tienen" lists only who has that class in their roles; "Actualizar conocimiento común" next to a PC's roles acts only on the classes in those roles. | US-037-4 |
 | FR-020 | Deleting a class shall also remove, in the same transaction, its specialization links in both directions; the other classes stay. The deletion summary (spec 008 FR-004) adds the number of those links. | US-037-2 |
@@ -174,7 +174,7 @@ criterion as `@api`; `@ui` only for what exists only in the interface, plus the 
 | FR-012 | "Un bloque admite 20 000 caracteres"; "Un bloque de más de 20 000 se rechaza" |
 | FR-013, FR-014 | "Una información trata de un concepto"; "Una información trata de una clase u oficio"; "Eliminar la clase conserva la información" |
 | FR-015 | "Descripción de una clase u oficio"; "Copiar el bloque no copia la descripción"; "Buscar una clase por su descripción" |
-| FR-016 | "Una especialización con dos padres"; "Quitar una especialización"; `@ui` "Crear un oficio desde Es especialización de" |
+| FR-016 | "Una especialización con dos padres"; "Quitar una especialización"; `@ui` "Crear un oficio desde Especializaciones" |
 | FR-017 | "No es especialización de sí misma"; "Un ciclo directo se rechaza"; "Un ciclo indirecto se rechaza"; `@ui` "El selector desactiva lo que crearía un ciclo" |
 | FR-018 | "La sección Relaciones lista las especializaciones"; "Buscar una especialización"; `@ui` "Categoría básica es especialización de" |
 | FR-019 | "Un PJ con una especialización no recibe nada del oficio general" |
@@ -229,3 +229,4 @@ No new term.
 - 2026-12-10 — created (draft) from US-035, US-037, doc 49 (§3.1, §3.3, §5.1, §6, §9), doc 51 (Q6-Q8) and ADR-0017
 - 2026-12-10 — approved by the owner, with the DM walkthrough and the **New** assumptions of §8 as written
 - 2026-12-11 — owner's manual test (NFR-008): passes; improvements noted for the end-of-M1a review
+- 2026-12-11 — review (approved): FR-017 states that the relation dialog does not offer the category for a cycle-closing pair (owner, finding 1); the scenario "Crear un oficio desde Es especialización de" renamed "Crear un oficio desde Especializaciones", as its steps do (finding 4)

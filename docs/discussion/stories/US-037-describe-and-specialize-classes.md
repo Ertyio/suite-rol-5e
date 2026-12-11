@@ -1,7 +1,7 @@
 ---
 id: US-037
 title: describir clases u oficios y relacionar sus especializaciones
-status: in-spec          # draft | ready | in-spec | done | discarded
+status: done             # draft | ready | in-spec | done | discarded
 priority: should         # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
