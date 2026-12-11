@@ -159,6 +159,7 @@ describe("CampaignListPage", () => {
             organizations: 0,
             information: 0,
             characterClasses: 3,
+            worldConcepts: 2,
           },
         });
       }
@@ -172,7 +173,7 @@ describe("CampaignListPage", () => {
 
     expect(
       await within(dialog).findByText(
-        "Contiene 0 PJs, 2 PNJs, 1 ubicación, 0 organizaciones, 3 clases u oficios y 0 informaciones.",
+        "Contiene 0 PJs, 2 PNJs, 1 ubicación, 0 organizaciones, 3 clases u oficios, 2 conceptos del mundo y 0 informaciones.",
       ),
     ).toBeInTheDocument();
     const submit = within(dialog).getByRole("button", { name: es.campaigns.deleteDialog.submit });
@@ -189,6 +190,36 @@ describe("CampaignListPage", () => {
     await waitFor(() => expect(calls.some((c) => c.method === "DELETE")).toBe(true));
     const del = calls.find((c) => c.method === "DELETE");
     expect(new URL(del?.url ?? "").searchParams.get("confirmName")).toBe("La Costa Rota");
+  });
+
+  it("counts one world concept in the singular (spec 014 FR-007)", async () => {
+    const user = userEvent.setup();
+    stubApi([costa], (request) =>
+      request.method === "GET" && new URL(request.url).pathname === `/api/campaigns/${costa.id}`
+        ? Response.json({
+            ...costa,
+            contents: {
+              pcs: 1,
+              npcs: 0,
+              locations: 0,
+              organizations: 0,
+              information: 1,
+              characterClasses: 1,
+              worldConcepts: 1,
+            },
+          })
+        : undefined,
+    );
+    renderAt("/");
+
+    await user.click(await screen.findByRole("button", { name: `Eliminar campaña ${costa.name}` }));
+    const dialog = await screen.findByRole("dialog");
+
+    expect(
+      await within(dialog).findByText(
+        "Contiene 1 PJ, 0 PNJs, 0 ubicaciones, 0 organizaciones, 1 clase u oficio, 1 concepto del mundo y 1 información.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("shows the newer-version problem when opening a campaign fails (F6)", async () => {

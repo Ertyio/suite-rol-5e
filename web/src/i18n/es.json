@@ -87,11 +87,13 @@
       "confirm": "Escribe el nombre de la campaña para confirmar",
       "submit": "Eliminar definitivamente",
       "cancel": "Cancelar",
-      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}}, {{organizations}}, {{classes}} y {{information}}.",
+      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}}, {{organizations}}, {{classes}}, {{concepts}} y {{information}}.",
       "information_one": "{{count}} información",
       "information_other": "{{count}} informaciones",
       "classes_one": "{{count}} clase u oficio",
-      "classes_other": "{{count}} clases u oficios"
+      "classes_other": "{{count}} clases u oficios",
+      "concepts_one": "{{count}} concepto del mundo",
+      "concepts_other": "{{count}} conceptos del mundo"
     }
   },
   "shell": {
@@ -110,6 +112,7 @@
     "information": "Información",
     "relations": "Relaciones",
     "classes": "Clases y oficios",
+    "concepts": "Conceptos del mundo",
     "images": "Imágenes"
   },
   "npcs": {
@@ -491,6 +494,7 @@
       "organization": "Organización",
       "information": "Información",
       "character_class": "Clase u oficio",
+      "world_concept": "Concepto",
       "relation": "Relaciones"
     },
     "badges": {
@@ -543,7 +547,8 @@
       "LOCATION": "Ubicación",
       "ORGANIZATION": "Organización",
       "INFORMATION": "Información",
-      "CHARACTER_CLASS": "Clase u oficio"
+      "CHARACTER_CLASS": "Clase u oficio",
+      "WORLD_CONCEPT": "Concepto"
     }
   },
   "common": {
@@ -922,6 +927,47 @@
       "remove": "Quitar la clase u oficio {{name}}",
       "open": "Abrir la ficha de {{name}}",
       "error": "No se pudo cambiar la clase u oficio."
+    }
+  },
+  "concepts": {
+    "title": "Conceptos del mundo",
+    "list": {
+      "label": "Lista de conceptos del mundo",
+      "loading": "Cargando los conceptos…",
+      "error": "No se pudieron cargar los conceptos.",
+      "empty": "Todavía no hay conceptos. Crea el primero."
+    },
+    "create": {
+      "open": "Nuevo concepto",
+      "title": "Nuevo concepto",
+      "submit": "Crear",
+      "cancel": "Cancelar"
+    },
+    "fields": {
+      "name": "Nombre",
+      "disambiguator": "Distintivo",
+      "description": "Descripción",
+      "types": "Tipos",
+      "typesHelp": "Escribe un tipo y pulsa Intro. Se sugieren los de partida y los ya usados en la campaña.",
+      "removeType": "Quitar el tipo {{type}}"
+    },
+    "sheet": {
+      "label": "Ficha de {{name}}",
+      "none": "Elige un concepto de la lista o crea uno nuevo.",
+      "loading": "Cargando la ficha…",
+      "notFound": "No se encontró ese concepto.",
+      "error": "No se pudo cargar la ficha.",
+      "saved": "Guardado"
+    },
+    "duplicate": {
+      "title": "Ya existe un concepto con ese nombre",
+      "intro": "Estos conceptos ya se llaman así. Puedes abrir uno de ellos o continuar y añadir un distintivo al nuevo.",
+      "open": "Abrir",
+      "openNamed": "Abrir {{name}}",
+      "disambiguator": "Distintivo del concepto",
+      "disambiguatorHelp": "Por ejemplo, «de la costa norte».",
+      "confirm": "Continuar con este distintivo",
+      "cancel": "Cancelar"
     }
   },
   "commonKnowledge": {

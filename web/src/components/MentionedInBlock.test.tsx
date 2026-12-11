@@ -109,6 +109,26 @@ describe("MentionedInBlock", () => {
     );
   });
 
+  it("opens a world concept row on its own sheet with its badge (spec 014 FR-006)", async () => {
+    stubApi([
+      { source: source("WORLD_CONCEPT", "w1", "Lengua de las Mareas"), field: "description" },
+      { source: source("WORLD_CONCEPT", "w2", "Mareas Vivas"), field: "secret" },
+      { source: source("WORLD_CONCEPT", "w3", "Cantos del Puerto"), field: "commonKnowledge" },
+    ]);
+    open(`/campaigns/${campaignId}/npcs/${elira.id}`);
+    const block = await screen.findByRole("region", { name: "Mencionada en" });
+    const rows = within(block).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("Concepto");
+    expect(rows[0]).toHaveTextContent("Lengua de las Mareas");
+    expect(rows[0]).toHaveTextContent("descripción");
+    expect(rows[1]).toHaveTextContent("parte secreta");
+    expect(rows[2]).toHaveTextContent("conocimiento común");
+    expect(within(rows[0]!).getByRole("link", { name: "Lengua de las Mareas" })).toHaveAttribute(
+      "href",
+      `/campaigns/${campaignId}/concepts/w1`,
+    );
+  });
+
   it("names the field of a mention in a common knowledge block", async () => {
     stubApi([
       { source: source("ORGANIZATION", "o1", "Gremio de la Marea"), field: "commonKnowledge" },

@@ -30,6 +30,13 @@ describe("findEntityType", () => {
 });
 
 describe("entityRoute", () => {
+  it("opens a world concept on its own sheet (spec 014 FR-004)", () => {
+    expect(entityRoute("WORLD_CONCEPT", "c1", "w1")).toEqual({
+      to: "/campaigns/$campaignId/concepts/{-$conceptId}",
+      params: { campaignId: "c1", conceptId: "w1" },
+    });
+  });
+
   it("opens a class or trade on its own sheet and not on the location sheet", () => {
     expect(entityRoute("CHARACTER_CLASS", "c1", "k1")).toEqual({
       to: "/campaigns/$campaignId/character-classes/{-$classId}",

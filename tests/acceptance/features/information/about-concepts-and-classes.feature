@@ -61,7 +61,7 @@ Característica: Información sobre conceptos y clases
     Cuando consulto el conocimiento común del elemento de tipo "concepto" "Lengua de las Mareas"
     Entonces la lista "assignees" de la respuesta está vacía
 
-  @ui @FR-013 @T04 @pending
+  @ui @FR-013 @T04
   Escenario: La ficha del concepto vincula información existente
     Dado que abro la campaña "La Costa Rota" con el concepto "Lengua de las Mareas" y la información "Solo los ancianos la hablan"
     Cuando abro la ficha de "Lengua de las Mareas"
@@ -72,7 +72,7 @@ Característica: Información sobre conceptos y clases
     Entonces el grupo "Información" no lista "Solo los ancianos la hablan"
     Y la información "Solo los ancianos la hablan" sigue existiendo
 
-  @ui @FR-013 @T04 @pending
+  @ui @FR-013 @T04
   Escenario: El selector Vincular a… ofrece seis tipos con su marca
     Dado que abro la campaña "La Costa Rota" con el PNJ "Mara Lengua", la ubicación "Muelle de la Lengua", el PJ "Lenguaraz", la organización "Gremio de la Lengua", la clase u oficio "Lengüista" y el concepto "Lengua de las Mareas"
     Y que existe la información "Nadie recuerda el origen"
@@ -154,7 +154,7 @@ Característica: Información sobre conceptos y clases
     Cuando consulto la lista de información
     Entonces la lista de información tiene 2 elementos
 
-  @ui @FR-013 @T04 @pending
+  @ui @FR-013 @T04
   Escenario: La ficha de la clase muestra su información
     Dado que abro la campaña "La Costa Rota" con la clase u oficio "Herrero" y la información "Los herreros del norte no firman sus piezas" sobre "Herrero"
     Cuando abro la ficha de "Herrero"

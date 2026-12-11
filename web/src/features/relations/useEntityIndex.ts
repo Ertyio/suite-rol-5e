@@ -27,6 +27,7 @@ export function useEntityIndex(campaignId: string): Map<string, IndexedEntity> {
   const organizations = $api.useQuery("get", "/api/campaigns/{campaignId}/organizations", path);
   const information = $api.useQuery("get", "/api/campaigns/{campaignId}/information", path);
   const classes = $api.useQuery("get", "/api/campaigns/{campaignId}/character-classes", path);
+  const concepts = $api.useQuery("get", "/api/campaigns/{campaignId}/concepts", path);
   return useMemo(() => {
     const index = new Map<string, IndexedEntity>();
     const add = (type: string, list: { id: string; name: string }[]) =>
@@ -40,6 +41,15 @@ export function useEntityIndex(campaignId: string): Map<string, IndexedEntity> {
       (information.data ?? []).map((item) => ({ id: item.id, name: item.displayName })),
     );
     add("CHARACTER_CLASS", classes.data ?? []);
+    add("WORLD_CONCEPT", concepts.data ?? []);
     return index;
-  }, [pcs.data, npcs.data, locations.data, organizations.data, information.data, classes.data]);
+  }, [
+    pcs.data,
+    npcs.data,
+    locations.data,
+    organizations.data,
+    information.data,
+    classes.data,
+    concepts.data,
+  ]);
 }

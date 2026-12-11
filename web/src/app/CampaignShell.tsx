@@ -126,6 +126,16 @@ export function CampaignShell() {
           )}
         />
         <NavLink
+          label={t("shell.concepts")}
+          renderRoot={(props) => (
+            <Link
+              {...props}
+              to="/campaigns/$campaignId/concepts/{-$conceptId}"
+              params={{ campaignId: data.id }}
+            />
+          )}
+        />
+        <NavLink
           label={t("shell.information")}
           renderRoot={(props) => (
             <Link

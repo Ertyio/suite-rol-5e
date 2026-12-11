@@ -27,8 +27,9 @@ export function pathLabel(path: { name: string; disambiguator?: string | null }[
 }
 
 /** What an `EntitySelect` offers: one kind of entity, NPCs and PCs together (organization members), any of the
- * four of the world (`entity`) or any of the six, with information items and classes or trades (`any`, spec 009
- * FR-011). In `entity` and `any` each option shows its type badge. */
+ * six entities of the world (`entity`: PCs, NPCs, locations, organizations, classes or trades and world concepts,
+ * spec 014 FR-013) or those plus information items (`any`, spec 009 FR-011). In `entity` and `any` each option
+ * shows its type badge. */
 export type EntityKind = "location" | "npc" | "pc" | "organization" | "member" | "entity" | "any";
 
 /** Types a selector can create from the typed text (FR-027). */
@@ -137,7 +138,13 @@ export function EntitySelect({
     "get",
     "/api/campaigns/{campaignId}/character-classes",
     { params: path },
-    { enabled: kind === "any" },
+    { enabled: world },
+  );
+  const concepts = $api.useQuery(
+    "get",
+    "/api/campaigns/{campaignId}/concepts",
+    { params: path },
+    { enabled: world },
   );
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -175,8 +182,11 @@ export function EntitySelect({
             })),
             "INFORMATION",
           ),
-          ...typed(plain(classes.data ?? []), "CHARACTER_CLASS"),
         );
+      all.push(
+        ...typed(plain(classes.data ?? []), "CHARACTER_CLASS"),
+        ...typed(plain(concepts.data ?? []), "WORLD_CONCEPT"),
+      );
     } else if (kind === "location") all = locationOptions(locations.data ?? [], []);
     else if (kind === "npc") all = plain(npcs.data ?? []);
     else if (kind === "pc") all = pcOptions(pcs.data ?? []);
@@ -196,6 +206,7 @@ export function EntitySelect({
     organizations.data,
     information.data,
     classes.data,
+    concepts.data,
   ]);
   const inactive = useMemo(
     () => new Set(options.filter((option) => option.inactive).map((option) => option.value)),

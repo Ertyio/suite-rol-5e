@@ -80,6 +80,10 @@ function entityRoute(type: string) {
       return "/campaigns/$campaignId/npcs/{-$npcId}" as const;
     case "ORGANIZATION":
       return "/campaigns/$campaignId/organizations/{-$organizationId}" as const;
+    case "CHARACTER_CLASS":
+      return "/campaigns/$campaignId/character-classes/{-$classId}" as const;
+    case "WORLD_CONCEPT":
+      return "/campaigns/$campaignId/concepts/{-$conceptId}" as const;
     default:
       return "/campaigns/$campaignId/locations/{-$locationId}" as const;
   }
@@ -103,6 +107,18 @@ function EntityLink({ campaignId, entity }: { campaignId: string; entity: About 
     case "ORGANIZATION":
       return (
         <Link to={entityRoute("ORGANIZATION")} params={{ campaignId, organizationId: entity.id }}>
+          {label}
+        </Link>
+      );
+    case "CHARACTER_CLASS":
+      return (
+        <Link to={entityRoute("CHARACTER_CLASS")} params={{ campaignId, classId: entity.id }}>
+          {label}
+        </Link>
+      );
+    case "WORLD_CONCEPT":
+      return (
+        <Link to={entityRoute("WORLD_CONCEPT")} params={{ campaignId, conceptId: entity.id }}>
           {label}
         </Link>
       );
