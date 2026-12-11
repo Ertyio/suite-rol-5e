@@ -42,10 +42,10 @@ class CompositionTest {
                 composition.inCampaign(campaign.id) { it.locations.create(NewLocation("Puerto Gris")) }.location
             val newNpc = NewNpc("Elira", roles = listOf("mercader"))
             val npc = composition.inCampaign(campaign.id) { it.npcs.create(newNpc) }
-            composition.withDescribers(campaign.id) { describers ->
-                assertEquals(EntityType.entries.toSet(), describers.keys)
-                assertEquals("Puerto Gris", describers.getValue(EntityType.LOCATION).summary(location.id)?.name)
-                assertEquals("Elira", describers.getValue(EntityType.NPC).summary(npc.id)?.name)
+            composition.withEntityTypes(campaign.id) { types ->
+                assertEquals(EntityType.entries, types.all.map { it.type }.sorted())
+                assertEquals("Puerto Gris", types[EntityType.LOCATION].describer.summary(location.id)?.name)
+                assertEquals("Elira", types[EntityType.NPC].describer.summary(npc.id)?.name)
             }
             val foundLocation = composition.inCampaign(campaign.id) { it.search.entities("puerto") }
             assertEquals(listOf(location.id), foundLocation.map { it.ref.id })
@@ -91,8 +91,8 @@ class CompositionTest {
             assertEquals(listOf("La Sirena Varada"), below.single().relativePath.map { it.name })
             assertEquals(emptyList(), composition.inCampaign(campaign.id) { it.links.npcsOfLocation(port.id, false) })
 
-            composition.withDescribers(campaign.id) { describers ->
-                val document = describers.getValue(EntityType.NPC).searchDocument(elira.id)
+            composition.withEntityTypes(campaign.id) { types ->
+                val document = types[EntityType.NPC].describer.searchDocument(elira.id)
                 val locations = document?.fields?.singleOrNull { it.key == "locations" }?.text
                 assertEquals("Puerto Gris, La Sirena Varada", locations)
             }
@@ -426,6 +426,25 @@ class CompositionTest {
                 composition.inCampaign(other) { it.npcs.create(NewNpc("Ajeno")) }
                 assertEquals(1, composition.relations(campaign, "hermana").size)
                 assertEquals(1, composition.relations(campaign, "miembro").size)
+            }
+        } finally {
+            dataDir.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `reading the contents of a campaign counts every type and does not check its relation index`() {
+        val dataDir = Files.createTempDirectory("suite-composition-contents-test")
+        try {
+            val (campaign, file) = oldCampaign(dataDir)
+            // The index is empty and cannot be written: checking it would fail.
+            sql(file, "DELETE FROM relation_document", "DROP TABLE relation_search")
+
+            Composition(dataDir).use { composition ->
+                val counts = composition.campaigns.get(campaign).contents
+                assertEquals(EntityType.entries, counts.keys.toList())
+                assertEquals(3, counts.values.sum())
+                assertFailsWith<Exception> { composition.relations(campaign, "hermana") }
             }
         } finally {
             dataDir.toFile().deleteRecursively()
