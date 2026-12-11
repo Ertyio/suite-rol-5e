@@ -1,6 +1,6 @@
 ---
 spec: "014"
-status: approved         # draft | approved | in-progress | done
+status: in-progress      # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 014 World concepts, class descriptions and specializations
@@ -40,7 +40,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh acceptance` exits 0 (new scenarios are pending; the others still run)
   - [ ] Temporarily running without the `@pending` filter compiles every step and fails only on the missing routes or values (say so in the report)
-- **Status:** todo   <!-- todo | in-progress | review | done | blocked -->
+- **Status:** done   <!-- todo | in-progress | review | done | blocked -->
 
 ## T02 — World concepts backend, knowledge source, block limit, format v2
 
@@ -75,7 +75,7 @@ status: approved         # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh core`, `scripts/test.sh features/concepts`, `scripts/test.sh features/knowledge`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh adapters/rest`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T02` scenario is `@pending`
   - [ ] `git diff main -- format/v1/` is empty
-- **Status:** todo
+- **Status:** done
 
 ## T03 — Classes backend: description, specializations, format v2 for classes
 
