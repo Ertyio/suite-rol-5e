@@ -1,0 +1,21 @@
+# Spec 015 — Owner's decisions and DM walkthrough
+
+> Companion of `spec.md`, for the owner's review, the orchestrator's traceability (plan §8) and the reviewer.
+> Implementers do not need it: the FRs carry everything they build. English, with the owner's answers quoted in
+> Spanish (ADR-0007).
+
+## Owner's decisions → requirements
+
+| Source and answer (quoted) | FR(s) |
+|----------------------------|-------|
+| `docs/initial-drafts/33-m1a-review/process-audit.md` §5, P7 (2026-12-11): "Estoy de acuerdo con las decisiones tomadas en process-audit.md" (P7: a spec of its own for a registry per entity type, before `objects`) | all; roadmap row 12 |
+| Chat, 2026-12-11: "Sí, ADR nuevo y sin recorrido @ui" | ADR-0019; §6 (no `@ui` walkthrough) |
+| Chat, 2026-12-11: "Sí a la 015, opción a" (spec 015; backend and web in this spec, with a registry per type in the web) | FR-009, FR-010, FR-011 |
+| Chat, 2026-12-11: "Aceptado, sin historia" (ADR-0019 accepted; no user story) | FR-001-FR-008, FR-012; front matter `stories: []` |
+| `process-audit.md` §5, P11: the generic "simple entity" kernel waits for the end-of-M1a review | §3 Out of scope |
+
+## DM walkthrough
+
+Not applicable. The owner decided on 2026-12-11 that this refactor-only spec has no `@ui` walkthrough ("sin
+recorrido @ui"): nothing changes for the game master (NFR-001). The existing `@ui` scenarios and e2e tests are the
+check that every screen behaves as before.
