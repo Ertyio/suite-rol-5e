@@ -11,33 +11,21 @@ import { InactiveMark } from "../../components/InactiveMark";
 import { InformationMarks } from "../../components/InformationMarks";
 import { LockIcon, SECRET_STYLE } from "../../components/SecretPart";
 import { refLabel } from "../../components/EntitySelect";
+import { entityTypes } from "../../entityTypes";
+import { filterTypes } from "../../entityTypes/orders";
 import { npcLabel } from "../npcs/npcLabel";
 import { TypedChip } from "../relations/TypedChip";
 
 type Result = components["schemas"]["SearchResultDto"];
 
-/** Type filters of FR-021: `null` is "Todos"; the others are the API's `type` values. */
-const TYPE_FILTERS = [
-  { type: null, label: "search.filter.all" },
-  { type: "NPC", label: "search.types.npc" },
-  { type: "PC", label: "search.types.pc" },
-  { type: "LOCATION", label: "search.types.location" },
-  { type: "ORGANIZATION", label: "search.types.organization" },
-  { type: "CHARACTER_CLASS", label: "search.types.character_class" },
-  { type: "WORLD_CONCEPT", label: "search.types.world_concept" },
-  { type: "INFORMATION", label: "search.types.information" },
-  { type: "RELATION", label: "search.types.relation" },
-] as const;
-
-const TYPE_BADGES: Record<string, { label: string; color: string }> = {
-  NPC: { label: "search.types.npc", color: "blue" },
-  PC: { label: "search.types.pc", color: "grape" },
-  LOCATION: { label: "search.types.location", color: "teal" },
-  ORGANIZATION: { label: "search.types.organization", color: "orange" },
-  CHARACTER_CLASS: { label: "search.types.character_class", color: "indigo" },
-  WORLD_CONCEPT: { label: "search.types.world_concept", color: "lime" },
-  INFORMATION: { label: "search.types.information", color: "cyan" },
-};
+/** Type filters of FR-021: "Todos" (`null`), the entity types in their filter order, then relations. */
+function typeFilters(): { type: string | null; label: string }[] {
+  return [
+    { type: null, label: "search.filter.all" },
+    ...filterTypes().map((type) => ({ type, label: entityTypes[type].labels.filter })),
+    { type: "RELATION", label: "search.types.relation" },
+  ];
+}
 
 type Props = { campaignId: string; opened: boolean; onClose: () => void };
 
@@ -82,41 +70,8 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
           params: { campaignId },
           search: { entity: result.relation.from.id, other: result.relation.to.id },
         });
-    } else if (result.type === "NPC") {
-      void navigate({
-        to: "/campaigns/$campaignId/npcs/{-$npcId}",
-        params: { campaignId, npcId: result.id },
-      });
-    } else if (result.type === "PC") {
-      void navigate({
-        to: "/campaigns/$campaignId/player-characters/{-$pcId}",
-        params: { campaignId, pcId: result.id },
-      });
-    } else if (result.type === "INFORMATION") {
-      void navigate({
-        to: "/campaigns/$campaignId/information/{-$infoId}",
-        params: { campaignId, infoId: result.id },
-      });
-    } else if (result.type === "ORGANIZATION") {
-      void navigate({
-        to: "/campaigns/$campaignId/organizations/{-$organizationId}",
-        params: { campaignId, organizationId: result.id },
-      });
-    } else if (result.type === "CHARACTER_CLASS") {
-      void navigate({
-        to: "/campaigns/$campaignId/character-classes/{-$classId}",
-        params: { campaignId, classId: result.id },
-      });
-    } else if (result.type === "WORLD_CONCEPT") {
-      void navigate({
-        to: "/campaigns/$campaignId/concepts/{-$conceptId}",
-        params: { campaignId, conceptId: result.id },
-      });
     } else {
-      void navigate({
-        to: "/campaigns/$campaignId/locations/{-$locationId}",
-        params: { campaignId, locationId: result.id },
-      });
+      void navigate(entityTypes[result.type].sheet(campaignId, result.id) as never);
     }
   };
 
@@ -155,7 +110,7 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
         onKeyDown={onKeyDown}
       />
       <Group gap="xs" role="group" aria-label={t("search.filter.label")}>
-        {TYPE_FILTERS.map((filter) => (
+        {typeFilters().map((filter) => (
           <Button
             key={filter.label}
             size="compact-sm"
@@ -254,7 +209,7 @@ function RelationResultRow({ result }: { result: Result }) {
 function ResultRow({ result, inactive }: { result: Result; inactive: boolean }) {
   const { t } = useTranslation();
   if (result.type === "RELATION") return <RelationResultRow result={result} />;
-  const badge = TYPE_BADGES[result.type] ?? TYPE_BADGES.LOCATION!;
+  const badge = entityTypes[result.type];
   const field = result.matchedField
     ? t(`search.fields.${result.matchedField}`, { defaultValue: result.matchedField })
     : null;
@@ -263,7 +218,7 @@ function ResultRow({ result, inactive }: { result: Result; inactive: boolean }) 
     <Stack gap={2}>
       <Group gap="xs" wrap="nowrap">
         <Badge size="sm" variant="light" color={badge.color}>
-          {t(badge.label)}
+          {t(badge.labels.name)}
         </Badge>
         <Text fw={500}>{npcLabel(result)}</Text>
         {inactive && <InactiveMark />}

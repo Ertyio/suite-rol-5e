@@ -18,41 +18,13 @@ import { useTranslation } from "react-i18next";
 import { apiClient } from "../api/client";
 import { parseProblem, problemMessageKey } from "../api/problems";
 import type { components } from "../api/schema";
+import { entityTypes } from "../entityTypes";
+import type { EntityType } from "../entityTypes/types";
 import { useInvalidateWorld } from "./useInvalidateWorld";
 
 type Impact = components["schemas"]["DeletionImpactDto"];
-type ConceptImpact = components["schemas"]["WorldConceptImpactDto"];
-
-/** A concept's impact is flat (spec 014 FR-008); the dialog reads it as the others: free relations and the
- * information items about it are links, its mentions are the texts that mention it. */
-function conceptImpact(flat: ConceptImpact): Impact {
-  return {
-    name: flat.name,
-    links: {
-      memberships: 0,
-      attitudes: 0,
-      frequents: 0,
-      operatesIn: 0,
-      about: flat.informationItems,
-      highlights: 0,
-      roles: 0,
-      freeRelations: flat.freeRelations,
-      specializations: 0,
-      informationItems: 0,
-    },
-    mentionedIn: flat.mentions,
-    commonKnowledgeCopies: flat.copiesKept,
-  };
-}
-
-export type DeletableKind =
-  | "npcs"
-  | "player-characters"
-  | "organizations"
-  | "locations"
-  | "information"
-  | "character-classes"
-  | "concepts";
+/** The entity types, by their API name (spec 015 FR-011). */
+export type DeletableKind = EntityType;
 type Mode = "delete" | "moveUp";
 
 const LINK_KINDS = [
@@ -67,8 +39,6 @@ const LINK_KINDS = [
   "specializations",
   "informationItems",
 ] as const;
-
-const PERSONAL: DeletableKind[] = ["npcs", "player-characters"];
 
 interface DialogProps {
   campaignId: string;
@@ -90,32 +60,35 @@ export function DeleteEntityDialog({ campaignId, kind, id, onClose, onDeleted }:
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
+  const entry = entityTypes[kind];
   const impact = useQuery({
     queryKey: [`/api/campaigns/{campaignId}/deletion-impact`, campaignId, kind, id, mode],
     gcTime: 0,
     staleTime: 0,
     queryFn: async (): Promise<Impact> => {
-      const query = kind === "locations" && mode ? { contained: mode } : undefined;
+      const type = entityTypes[kind];
+      const query = kind === "LOCATION" && mode ? { contained: mode } : undefined;
       const { data, error } = await apiClient.GET(
-        `/api/campaigns/{campaignId}/${kind}/{id}/deletion-impact` as never,
+        `/api/campaigns/{campaignId}/${type.resource}/{id}/deletion-impact` as never,
         { params: { path: { campaignId, id }, query } } as never,
       );
       if (error || !data) throw error ?? new Error("empty");
-      return kind === "concepts" ? conceptImpact(data as ConceptImpact) : (data as Impact);
+      return type.deletionImpact ? type.deletionImpact(data) : (data as Impact);
     },
   });
 
   const data = impact.data;
-  const contained = kind === "locations" ? (data?.contained ?? 0) : 0;
+  // Only a location contains others (the location hierarchy, spec 015 FR-004).
+  const contained = kind === "LOCATION" ? (data?.contained ?? 0) : 0;
   const choosing = contained > 0 && mode === null;
 
   async function confirm() {
     setPending(true);
     setFailure(null);
     try {
-      const query = kind === "locations" && contained > 0 && mode ? { contained: mode } : undefined;
+      const query = kind === "LOCATION" && contained > 0 && mode ? { contained: mode } : undefined;
       const { error } = await apiClient.DELETE(
-        `/api/campaigns/{campaignId}/${kind}/{id}` as never,
+        `/api/campaigns/{campaignId}/${entry.resource}/{id}` as never,
         { params: { path: { campaignId, id }, query } } as never,
       );
       if (error) throw error;
@@ -132,7 +105,7 @@ export function DeleteEntityDialog({ campaignId, kind, id, onClose, onDeleted }:
         key,
         // For an information item, its `about` links point to entities, not to other items.
         text: t(
-          `deletion.links.${kind === "information" && key === "about" ? "aboutEntities" : key}`,
+          `deletion.links.${kind === "INFORMATION" && key === "about" ? "aboutEntities" : key}`,
           {
             count: data.links[key],
           },
@@ -140,7 +113,7 @@ export function DeleteEntityDialog({ campaignId, kind, id, onClose, onDeleted }:
       }))
     : [];
   const title = data
-    ? t(PERSONAL.includes(kind) ? "deletion.titlePerson" : "deletion.title", { name: data.name })
+    ? t(entry.personal ? "deletion.titlePerson" : "deletion.title", { name: data.name })
     : t("deletion.loadingTitle");
 
   return (
@@ -175,9 +148,7 @@ export function DeleteEntityDialog({ campaignId, kind, id, onClose, onDeleted }:
                   <List.Item>
                     {t(
                       // A PC's own copies go with it; a source's copies stay with their PCs (FR-020).
-                      kind === "player-characters"
-                        ? "deletion.copiesDeleted"
-                        : "deletion.copiesKept",
+                      kind === "PC" ? "deletion.copiesDeleted" : "deletion.copiesKept",
                       { count: data.commonKnowledgeCopies },
                     )}
                   </List.Item>
@@ -237,40 +208,8 @@ export function DeleteEntityMenu({ campaignId, kind, id, onDeleted }: MenuProps)
 
   function closeSheet() {
     if (onDeleted) return onDeleted();
-    switch (kind) {
-      case "npcs":
-        return void navigate({
-          to: "/campaigns/$campaignId/npcs/{-$npcId}",
-          params: { campaignId, npcId: undefined },
-        });
-      case "player-characters":
-        return void navigate({
-          to: "/campaigns/$campaignId/player-characters/{-$pcId}",
-          params: { campaignId, pcId: undefined },
-        });
-      case "organizations":
-        return void navigate({
-          to: "/campaigns/$campaignId/organizations/{-$organizationId}",
-          params: { campaignId, organizationId: undefined },
-        });
-      case "character-classes":
-        return void navigate({
-          to: "/campaigns/$campaignId/character-classes/{-$classId}",
-          params: { campaignId, classId: undefined },
-        });
-      case "concepts":
-        return void navigate({
-          to: "/campaigns/$campaignId/concepts/{-$conceptId}",
-          params: { campaignId, conceptId: undefined },
-        });
-      case "locations":
-        return void navigate({
-          to: "/campaigns/$campaignId/locations/{-$locationId}",
-          params: { campaignId, locationId: undefined },
-        });
-      default:
-        return undefined;
-    }
+    // Back to the type's list, with no sheet open.
+    return void navigate(entityTypes[kind].sheet(campaignId, undefined) as never);
   }
 
   return (

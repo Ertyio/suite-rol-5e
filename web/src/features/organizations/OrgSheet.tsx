@@ -190,7 +190,7 @@ function OrgForm({
               <Text size="sm" c="green.9" role="status" aria-live="polite">
                 {justSaved ? t("organizations.sheet.saved") : ""}
               </Text>
-              <DeleteEntityMenu campaignId={campaignId} kind="organizations" id={organization.id} />
+              <DeleteEntityMenu campaignId={campaignId} kind="ORGANIZATION" id={organization.id} />
             </Group>
           </Group>
           {state.message && <Alert color="red">{state.message}</Alert>}

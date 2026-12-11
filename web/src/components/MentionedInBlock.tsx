@@ -1,19 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Alert, Badge, Button, Group, Text } from "@mantine/core";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../api/client";
 import { parseProblem, problemMessageKey } from "../api/problems";
-import type { components } from "../api/schema";
+import { entityTypes } from "../entityTypes";
+import { EntitySheetLink } from "../entityTypes/EntitySheetLink";
 import { InformationMarks } from "./InformationMarks";
 import { RowPortrait } from "./Portrait";
 import { SheetGroup } from "./SheetGroup";
 import { useInvalidateWorld } from "./useInvalidateWorld";
 import { useMentionedIn } from "./useMentionedIn";
 import { refLabel } from "./EntitySelect";
-
-type Row = components["schemas"]["MentionedInDto"];
 
 interface Props {
   campaignId: string;
@@ -23,73 +21,6 @@ interface Props {
   titled?: boolean;
   /** Shows the block also when no text mentions the entity (the PC tab). */
   showEmpty?: boolean;
-}
-
-/** The link that opens the sheet of one source, typed by its resource. */
-function SourceLink({ campaignId, source }: { campaignId: string; source: Row["source"] }) {
-  const label = refLabel(source);
-  switch (source.type) {
-    case "NPC":
-      return (
-        <Link to="/campaigns/$campaignId/npcs/{-$npcId}" params={{ campaignId, npcId: source.id }}>
-          {label}
-        </Link>
-      );
-    case "PC":
-      return (
-        <Link
-          to="/campaigns/$campaignId/player-characters/{-$pcId}"
-          params={{ campaignId, pcId: source.id }}
-        >
-          {label}
-        </Link>
-      );
-    case "ORGANIZATION":
-      return (
-        <Link
-          to="/campaigns/$campaignId/organizations/{-$organizationId}"
-          params={{ campaignId, organizationId: source.id }}
-        >
-          {label}
-        </Link>
-      );
-    case "INFORMATION":
-      return (
-        <Link
-          to="/campaigns/$campaignId/information/{-$infoId}"
-          params={{ campaignId, infoId: source.id }}
-        >
-          {label}
-        </Link>
-      );
-    case "CHARACTER_CLASS":
-      return (
-        <Link
-          to="/campaigns/$campaignId/character-classes/{-$classId}"
-          params={{ campaignId, classId: source.id }}
-        >
-          {label}
-        </Link>
-      );
-    case "WORLD_CONCEPT":
-      return (
-        <Link
-          to="/campaigns/$campaignId/concepts/{-$conceptId}"
-          params={{ campaignId, conceptId: source.id }}
-        >
-          {label}
-        </Link>
-      );
-    default:
-      return (
-        <Link
-          to="/campaigns/$campaignId/locations/{-$locationId}"
-          params={{ campaignId, locationId: source.id }}
-        >
-          {label}
-        </Link>
-      );
-  }
 }
 
 /**
@@ -149,14 +80,16 @@ export function MentionedInBlock({
       items={rows.map((row) => (
         <Group gap="xs" wrap="nowrap" key={`${row.source.id}:${row.field}`}>
           <Badge size="sm" variant="light">
-            {t(`search.types.${row.source.type.toLowerCase()}`)}
+            {t(entityTypes[row.source.type].labels.name)}
           </Badge>
           <RowPortrait
             campaignId={campaignId}
             type={row.source.type}
             imageId={row.source.portraitImageId}
           />
-          <SourceLink campaignId={campaignId} source={row.source} />
+          <EntitySheetLink campaignId={campaignId} type={row.source.type} id={row.source.id}>
+            {refLabel(row.source)}
+          </EntitySheetLink>
           {row.source.type !== "INFORMATION" && (
             <Text span size="sm" c="dimmed">
               {t(`mentions.fields.${row.field}`, { defaultValue: row.field })}

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ActionIcon, Group, Menu, Stack, Text, TextInput, UnstyledButton } from "@mantine/core";
-import { Link } from "@tanstack/react-router";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { imageUrl } from "../../components/Portrait";
 import type { Image } from "../../components/useImages";
+import { EntitySheetLink } from "../../entityTypes/EntitySheetLink";
 
 interface Props {
   campaignId: string;
@@ -88,20 +88,9 @@ export function ImageCard({ campaignId, image, name, onView, onDelete, onRename 
             {image.usedBy.map((user, index) => (
               <Fragment key={user.id}>
                 {index > 0 && ", "}
-                <Link
-                  to={
-                    user.type === "PC"
-                      ? "/campaigns/$campaignId/player-characters/{-$pcId}"
-                      : "/campaigns/$campaignId/npcs/{-$npcId}"
-                  }
-                  params={
-                    user.type === "PC"
-                      ? { campaignId, pcId: user.id }
-                      : { campaignId, npcId: user.id }
-                  }
-                >
+                <EntitySheetLink campaignId={campaignId} type={user.type} id={user.id}>
                   {user.name}
-                </Link>
+                </EntitySheetLink>
               </Fragment>
             ))}
           </>

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Badge } from "@mantine/core";
-import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { refLabel } from "../../components/EntitySelect";
+import { entityTypes } from "../../entityTypes";
+import { EntitySheetLink } from "../../entityTypes/EntitySheetLink";
 import { RowPortrait } from "../../components/Portrait";
 import type { RelationEnd } from "./relationText";
 
@@ -29,80 +30,21 @@ export function EntityLink({
       {portrait && (
         <RowPortrait campaignId={campaignId} type={entity.type} imageId={entity.portraitImageId} />
       )}
-      {link ? sheetLink(campaignId, entity, name) : <span>{name}</span>}
+      {link ? (
+        <EntitySheetLink campaignId={campaignId} type={entity.type} id={entity.id}>
+          {name}
+        </EntitySheetLink>
+      ) : (
+        <span>{name}</span>
+      )}
       {badge && (
         <>
           {" "}
           <Badge size="xs" variant="light" component="span">
-            {t(`entitySelect.types.${entity.type}`)}
+            {t(entityTypes[entity.type].labels.name)}
           </Badge>
         </>
       )}
     </>
   );
-}
-
-function sheetLink(campaignId: string, entity: RelationEnd, name: string) {
-  switch (entity.type) {
-    case "PC":
-      return (
-        <Link
-          to="/campaigns/$campaignId/player-characters/{-$pcId}"
-          params={{ campaignId, pcId: entity.id }}
-        >
-          {name}
-        </Link>
-      );
-    case "NPC":
-      return (
-        <Link to="/campaigns/$campaignId/npcs/{-$npcId}" params={{ campaignId, npcId: entity.id }}>
-          {name}
-        </Link>
-      );
-    case "ORGANIZATION":
-      return (
-        <Link
-          to="/campaigns/$campaignId/organizations/{-$organizationId}"
-          params={{ campaignId, organizationId: entity.id }}
-        >
-          {name}
-        </Link>
-      );
-    case "INFORMATION":
-      return (
-        <Link
-          to="/campaigns/$campaignId/information/{-$infoId}"
-          params={{ campaignId, infoId: entity.id }}
-        >
-          {name}
-        </Link>
-      );
-    case "CHARACTER_CLASS":
-      return (
-        <Link
-          to="/campaigns/$campaignId/character-classes/{-$classId}"
-          params={{ campaignId, classId: entity.id }}
-        >
-          {name}
-        </Link>
-      );
-    case "WORLD_CONCEPT":
-      return (
-        <Link
-          to="/campaigns/$campaignId/concepts/{-$conceptId}"
-          params={{ campaignId, conceptId: entity.id }}
-        >
-          {name}
-        </Link>
-      );
-    default:
-      return (
-        <Link
-          to="/campaigns/$campaignId/locations/{-$locationId}"
-          params={{ campaignId, locationId: entity.id }}
-        >
-          {name}
-        </Link>
-      );
-  }
 }

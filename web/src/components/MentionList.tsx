@@ -2,6 +2,8 @@
 import { Badge, Group, Paper, Text } from "@mantine/core";
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { entityTypes } from "../entityTypes";
+import { isEntityType } from "../entityTypes/orders";
 import { InformationMarks } from "./InformationMarks";
 
 /** One entity offered by the `@` suggestion. */
@@ -27,16 +29,6 @@ interface Props {
   query: string;
   command: (item: MentionItem) => void;
 }
-
-const TYPE_COLORS: Record<string, string> = {
-  NPC: "blue",
-  PC: "grape",
-  LOCATION: "teal",
-  ORGANIZATION: "orange",
-  CHARACTER_CLASS: "indigo",
-  WORLD_CONCEPT: "lime",
-  INFORMATION: "cyan",
-};
 
 /**
  * The list of the `@` suggestion (FR-001, FR-002): type badge, name, disambiguator and marks of each entity, and
@@ -123,9 +115,7 @@ export const MentionList = forwardRef<MentionListHandle, Props>(function Mention
               }}
             >
               <Group gap="xs" wrap="nowrap">
-                <Badge size="xs" variant="light" color={TYPE_COLORS[item.type] ?? "gray"}>
-                  {t(`search.types.${item.type.toLowerCase()}`)}
-                </Badge>
+                <TypeBadge type={item.type} />
                 <Text span size="sm" fw={500}>
                   {item.name}
                 </Text>
@@ -143,3 +133,14 @@ export const MentionList = forwardRef<MentionListHandle, Props>(function Mention
     </Paper>
   );
 });
+
+/** The type badge of a suggestion, with the colour and name of its registry entry. */
+function TypeBadge({ type }: { type: string }) {
+  const { t } = useTranslation();
+  const entry = isEntityType(type) ? entityTypes[type] : undefined;
+  return (
+    <Badge size="xs" variant="light" color={entry?.color ?? "gray"}>
+      {entry ? t(entry.labels.name) : type}
+    </Badge>
+  );
+}
