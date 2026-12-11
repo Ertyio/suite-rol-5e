@@ -29,6 +29,16 @@ class EntityTypeRegistryTest {
         override val census: EntityCensus get() = error("unused")
         override val knowledgeRole: KnowledgeRole = KnowledgeRole.NONE
         override val searchTraits: SearchTraits = SearchTraits()
+        override val packaging: PackageEntry =
+            PackageEntry(
+                type = type,
+                position = type.ordinal,
+                folder = type.name,
+                tipo = type.name,
+                label = type.name,
+                noun = type.name,
+                samples = listOf(PackageSample(type.name, 1, example = true) { error("unused") }),
+            )
     }
 
     private val definitions = EntityType.entries.map { FakeDefinition(it) }
@@ -71,5 +81,24 @@ class EntityTypeRegistryTest {
     fun `by default a type has no search trait`() {
         assertEquals(emptySet(), SearchTraits().weakFields)
         assertFalse(SearchTraits().namedBySummary)
+    }
+
+    @Test
+    fun `a package entry needs exactly one example sample`() {
+        fun sample(example: Boolean) = PackageSample("x", 1, example) { error("unused") }
+        for (samples in listOf(emptyList(), listOf(sample(false)), listOf(sample(true), sample(true)))) {
+            assertFailsWith<IllegalArgumentException> {
+                PackageEntry(
+                    EntityType.NPC,
+                    0,
+                    "f",
+                    "t",
+                    "L",
+                    "n",
+                    samples = samples,
+                )
+            }
+        }
+        PackageEntry(EntityType.NPC, 0, "f", "t", "L", "n", samples = listOf(sample(false), sample(true)))
     }
 }

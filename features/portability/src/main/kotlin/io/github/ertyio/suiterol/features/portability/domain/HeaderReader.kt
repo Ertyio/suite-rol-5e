@@ -5,6 +5,7 @@
 package io.github.ertyio.suiterol.features.portability.domain
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.PortableKey
 import io.github.ertyio.suiterol.core.entitygraph.PortableKind
 import io.github.ertyio.suiterol.core.entitygraph.PortableValue
@@ -35,6 +36,7 @@ class HeaderReader(
     private val path: String,
     private val sink: IssueSink,
     private val resolver: ReferenceResolver,
+    private val tipoOf: (EntityType) -> String,
 ) {
     /** The result of one value: [value] when it could be read; [failed] when an error was recorded for it. */
     private class Outcome(
@@ -193,8 +195,8 @@ class HeaderReader(
             }
 
             key.targets.isNotEmpty() && ref.type !in key.targets -> {
-                val allowed = key.targets.joinToString(", ") { PackageFolder.of(it).tipo }
-                val actual = PackageFolder.of(ref.type).tipo
+                val allowed = key.targets.joinToString(", ") { tipoOf(it) }
+                val actual = tipoOf(ref.type)
                 fail(node, "«${key.name}» no admite «${node.text}»: es de tipo «$actual». Tipos: $allowed")
             }
 

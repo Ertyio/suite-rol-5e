@@ -171,7 +171,10 @@ class SqliteRelationIndexStoreTest {
     fun `the relation index does not touch the entity index`() =
         withStore { store, _ ->
             store.replaceAll(listOf(brothers))
-            val entities = databases.withCampaign(campaign) { SqliteSearchIndexStore(it.database, it.driver) }
-            assertEquals(emptyList(), SearchEntities(entities)("hermano"))
+            val entities =
+                databases.withCampaign(
+                    campaign,
+                ) { SqliteSearchIndexStore(it.database, it.driver, testSearchRules) }
+            assertEquals(emptyList(), SearchEntities(entities, testSearchRules)("hermano"))
         }
 }

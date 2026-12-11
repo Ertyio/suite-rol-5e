@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.features.portability.domain
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.PackageEntry
 import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.PortableKey
 import io.github.ertyio.suiterol.core.entitygraph.PortablePart
@@ -14,7 +15,23 @@ import io.github.ertyio.suiterol.core.entitygraph.PortableValue
  */
 class FormatDeclarations(
     private val contributors: List<PortableContributor>,
+    packageEntries: List<PackageEntry>,
 ) {
+    /** How every type is placed in the package, in the order of the index and of the schema. */
+    val entries: List<PackageEntry> = packageEntries.sortedBy { it.position }
+
+    /** The placement of the entities of [type]. */
+    fun entry(type: EntityType): PackageEntry = entries.first { it.type == type }
+
+    /** The `tipo` of the files of [type]. */
+    fun tipoOf(type: EntityType): String = entry(type).tipo
+
+    /** The placement of the folder named [name] (`pnjs`), or null. */
+    fun entryInFolder(name: String): PackageEntry? = entries.firstOrNull { it.folder == name }
+
+    /** The placement of the files whose `tipo` is [tipo], or null. */
+    fun entryWithTipo(tipo: String): PackageEntry? = entries.firstOrNull { it.tipo == tipo }
+
     /** The header keys of the files of [type] (without `id` and `tipo`), in file order. */
     fun keys(type: EntityType): List<PortableKey> {
         val all = contributors.flatMap { it.keys(type) }.distinctBy { it.name }

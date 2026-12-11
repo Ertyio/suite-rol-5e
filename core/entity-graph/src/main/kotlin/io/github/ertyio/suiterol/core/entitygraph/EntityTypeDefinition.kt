@@ -25,6 +25,9 @@ interface EntityTypeDefinition {
 
     /** How the search treats the entities, when it differs from the rest. */
     val searchTraits: SearchTraits
+
+    /** Where the entities go in a portable package and what the format documents show of them. */
+    val packaging: PackageEntry
 }
 
 /**

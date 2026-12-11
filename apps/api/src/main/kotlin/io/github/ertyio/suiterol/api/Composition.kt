@@ -157,6 +157,7 @@ import io.github.ertyio.suiterol.features.search.application.RemoveDocument
 import io.github.ertyio.suiterol.features.search.application.ResultSummaries
 import io.github.ertyio.suiterol.features.search.application.SearchEntities
 import io.github.ertyio.suiterol.features.search.domain.RelationDocument
+import io.github.ertyio.suiterol.features.search.domain.TraitSearchRules
 import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.CampaignServices
 import io.github.ertyio.suiterol.rest.CampaignUseCases
@@ -241,6 +242,7 @@ class Composition internal constructor(
             CampaignPortingContext(
                 null,
                 detachedContributors(detachedTypes),
+                detachedTypes.all.map { it.packaging },
                 PackageImagesOver(null, null, CampaignImageFiles(dataDir)),
                 NoTransactions,
                 { _, _, _ -> error("a detached context has no campaign") },
@@ -379,7 +381,8 @@ private class CampaignWiring(
     wirings: List<EntityTypeWiring<*>>,
 ) : CampaignServices {
     private val plainText = MarkdownPlainText()
-    private val searchStore = SqliteSearchIndexStore(connection.database, connection.driver)
+    private val searchRules = TraitSearchRules { entityTypes[it].searchTraits }
+    private val searchStore = SqliteSearchIndexStore(connection.database, connection.driver, searchRules)
     private val index = IndexDocument(searchStore, plainText)
     private val removeDocument = RemoveDocument(searchStore)
     private val freeRelationRepository = SqliteFreeRelationRepository(connection.database)
@@ -471,7 +474,8 @@ private class CampaignWiring(
         RelationIndexing(indexRelations, relationDocuments, transactions) { searchStore.removeField("relations") }
     private val relationsChanged = RelationsChanged { a, b -> relationIndexing.between(a, b) }
 
-    override val search = SearchEntities(searchStore, ResultSummaries { entityTypes.summaries(it) }, relationStore)
+    override val search =
+        SearchEntities(searchStore, searchRules, ResultSummaries { entityTypes.summaries(it) }, relationStore)
     override val locations: LocationUseCases = wiredTypes.useCasesOf(LocationWiring)
     override val npcs: NpcUseCases = wiredTypes.useCasesOf(NpcWiring)
     override val playerCharacters: PcUseCases = wiredTypes.useCasesOf(PcWiring)
@@ -539,8 +543,13 @@ private class CampaignWiring(
             entityTypes.all.map { it.describer.porting } +
                 listOf(
                     LinksPorting(linkRepository, freeRelationRepository),
-                    KnowledgePorting(knowledgeRepository, entityTypes.knowledgeDirectory()),
+                    KnowledgePorting(
+                        knowledgeRepository,
+                        entityTypes.knowledgeDirectory(),
+                        entityTypes.knowledgeRoles(),
+                    ),
                 ),
+            entityTypes.all.map { it.packaging },
             PackageImagesOver(
                 ExportedImages(imageRepository, imageFiles),
                 ImportImage(imageRepository, imageFiles, transactions),

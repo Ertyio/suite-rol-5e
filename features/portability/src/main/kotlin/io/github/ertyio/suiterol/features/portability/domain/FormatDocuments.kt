@@ -4,7 +4,7 @@
 
 package io.github.ertyio.suiterol.features.portability.domain
 
-import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.PackageEntry
 import io.github.ertyio.suiterol.core.entitygraph.PortableKey
 import io.github.ertyio.suiterol.core.entitygraph.PortableKind
 import kotlinx.serialization.json.Json
@@ -33,7 +33,7 @@ class FormatDocuments(
         val defs =
             buildJsonObject {
                 put(CAMPAIGN_DEF, campaignDef())
-                for (folder in PackageFolder.entries) put(folder.tipo, entityDef(folder))
+                for (folder in declarations.entries) put(folder.tipo, entityDef(folder))
             }
         val root =
             buildJsonObject {
@@ -49,7 +49,7 @@ class FormatDocuments(
                 )
                 putJsonArray("oneOf") {
                     add(ref(CAMPAIGN_DEF))
-                    PackageFolder.entries.forEach { add(ref(it.tipo)) }
+                    declarations.entries.forEach { add(ref(it.tipo)) }
                 }
                 put("\$defs", defs)
             }
@@ -58,10 +58,10 @@ class FormatDocuments(
 
     /** `FORMATO.md`: the description of the format with one example per type. */
     fun description(): String {
-        val files = PackageRenderer(declarations, frontMatter).render(FormatSample.model())
+        val files = PackageRenderer(declarations, frontMatter).render(FormatSample.model(declarations.entries))
 
-        fun example(type: EntityType): String =
-            checkNotNull(files.first { it.entity == FormatSample.exampleOf(type) }.text)
+        fun example(entry: PackageEntry): String =
+            checkNotNull(files.first { it.entity == FormatSample.exampleOf(entry) }.text)
         return buildString {
             append(INTRODUCTION)
             append(layoutText())
@@ -71,7 +71,7 @@ class FormatDocuments(
             append(
                 "\nEl cuerpo de `Campaña.md` tiene `## Descripción` (la descripción de la campaña) y `## Índice` (generado).\n",
             )
-            for (folder in PackageFolder.entries) append(typeText(folder, example(folder.type)))
+            for (folder in declarations.entries) append(typeText(folder, example(folder)))
             append("\n### Ejemplo de `Campaña.md`\n\n").append(
                 fence(
                     files
@@ -93,27 +93,16 @@ class FormatDocuments(
             append(
                 "- `${PackageLayout.CAMPAIGN_FILE}`, `${PackageLayout.FORMAT_FILE}` y `${PackageLayout.SCHEMA_FILE}` en la raíz.\n",
             )
-            for (folder in PackageFolder.entries) {
-                append("- `${folder.folder}/`: un `.md` por ${folderNoun(folder)} (`tipo: ${folder.tipo}`).\n")
+            for (folder in declarations.entries) {
+                append("- `${folder.folder}/`: un `.md` por ${folder.noun} (`tipo: ${folder.tipo}`).\n")
             }
             append(
                 "- `${PackageLayout.IMAGES_FOLDER}/`: cada imagen con sus bytes originales y la extensión de su formato.\n",
             )
         }
 
-    private fun folderNoun(folder: PackageFolder): String =
-        when (folder) {
-            PackageFolder.PCS -> "personaje jugador"
-            PackageFolder.NPCS -> "personaje no jugador"
-            PackageFolder.LOCATIONS -> "ubicación"
-            PackageFolder.ORGANIZATIONS -> "organización"
-            PackageFolder.INFORMATION -> "elemento de información"
-            PackageFolder.CLASSES -> "clase u oficio"
-            PackageFolder.CONCEPTS -> "concepto del mundo"
-        }
-
     private fun typeText(
-        folder: PackageFolder,
+        folder: PackageEntry,
         example: String,
     ): String =
         buildString {
@@ -196,7 +185,7 @@ class FormatDocuments(
             ) { CampaignFile.KEYS.filter { it.required }.forEach { add(JsonPrimitive(it.name)) } }
         }
 
-    private fun entityDef(folder: PackageFolder): JsonObject {
+    private fun entityDef(folder: PackageEntry): JsonObject {
         val keys = declarations.keys(folder.type)
         return buildJsonObject {
             put("title", "Cabecera de un fichero de tipo ${folder.tipo}")

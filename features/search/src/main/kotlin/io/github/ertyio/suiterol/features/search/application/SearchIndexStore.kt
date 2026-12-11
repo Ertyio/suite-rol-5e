@@ -28,10 +28,10 @@ data class IndexHit(
     val strong: Boolean = false,
     /**
      * True when every field the entity matches in is weak (spec 008, the weak-field rule): the text of an information
-     * item or a common knowledge block. Weak hits go after every other (spec 007 FR-016). It defaults to the
-     * information-only rule of spec 007 for stores that only tell [strong].
+     * item or a common knowledge block. Weak hits go after every other (spec 007 FR-016). The store tells it, by the
+     * rule of [io.github.ertyio.suiterol.features.search.domain.SearchRules].
      */
-    val weak: Boolean = ref.type == EntityType.INFORMATION && !strong,
+    val weak: Boolean,
 )
 
 /** Port towards the full-text index of the open campaign (ADR-0010). */

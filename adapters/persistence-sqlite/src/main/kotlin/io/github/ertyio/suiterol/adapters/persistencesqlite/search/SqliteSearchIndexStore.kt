@@ -12,7 +12,7 @@ import io.github.ertyio.suiterol.features.search.application.SearchIndexStore
 import io.github.ertyio.suiterol.features.search.application.TermAlternative
 import io.github.ertyio.suiterol.features.search.domain.EMPHASIS_FIELDS
 import io.github.ertyio.suiterol.features.search.domain.FragmentPart
-import io.github.ertyio.suiterol.features.search.domain.isWeakField
+import io.github.ertyio.suiterol.features.search.domain.SearchRules
 import kotlin.uuid.Uuid
 
 private const val OPEN = '\u0001'
@@ -27,6 +27,7 @@ private const val CLOSE = '\u0002'
 class SqliteSearchIndexStore(
     database: SuiteDatabase,
     private val driver: SqlDriver,
+    private val rules: SearchRules,
 ) : SearchIndexStore {
     private val queries = database.searchQueries
 
@@ -75,6 +76,7 @@ class SqliteSearchIndexStore(
                     row,
                     row.field in nameFields,
                     row.field in EMPHASIS_FIELDS,
+                    rules.isWeakField(row.ref.type, row.field),
                 )
             }
         }
@@ -135,7 +137,7 @@ class SqliteSearchIndexStore(
         var strong = false
             private set
 
-        /** Every field a word matched in is weak (the text of an information item, a block): spec 008. */
+        /** Every field a word matched in is weak by the rules of the types (spec 008, spec 015 FR-009). */
         var weak = true
             private set
 
@@ -144,9 +146,10 @@ class SqliteSearchIndexStore(
             row: Row,
             nameRow: Boolean,
             emphasisRow: Boolean,
+            weakRow: Boolean,
         ) {
             if (nameRow || emphasisRow) strong = true
-            if (!isWeakField(row.ref.type, row.field)) weak = false
+            if (!weakRow) weak = false
             best[word] = minOf(best[word] ?: row.rank, row.rank)
             if (nameRow) {
                 inName[word] = true

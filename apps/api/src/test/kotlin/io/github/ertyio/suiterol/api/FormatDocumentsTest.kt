@@ -12,7 +12,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode
 import com.networknt.schema.JsonSchemaFactory
 import com.networknt.schema.SpecVersion
 import io.github.ertyio.suiterol.adapters.markdown.YamlFrontMatter
-import io.github.ertyio.suiterol.features.portability.domain.PackageFolder
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.portability.domain.YamlList
 import io.github.ertyio.suiterol.features.portability.domain.YamlMap
 import io.github.ertyio.suiterol.features.portability.domain.YamlNode
@@ -37,6 +37,7 @@ import kotlin.test.assertTrue
 class FormatDocumentsTest {
     private val folder: Path = Path.of(System.getProperty("user.dir")).resolve("../../$FORMAT_DIR").normalize()
     private val generated = generateFormatFiles()
+    private val folderOfTipo: Map<String, String> = packageFolders()
 
     @Test
     fun `generation is deterministic`() {
@@ -65,7 +66,7 @@ class FormatDocumentsTest {
     fun `every example of FORMATO md validates against esquema json`() {
         val schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(generated.schema)
         val examples = examplesOf(generated.description)
-        assertEquals(PackageFolder.entries.size + 1, examples.size, "one example per type and one of Campaña.md")
+        assertEquals(EntityType.entries.size + 1, examples.size, "one example per type and one of Campaña.md")
         for (example in examples) {
             val header = YamlFrontMatter().read(example).header
             val problems = schema.validate(toJson(header))
@@ -80,7 +81,7 @@ class FormatDocumentsTest {
         for (example in examples) {
             val header = YamlFrontMatter().read(example).header
             val values = header.entries.associate { it.key to (it.value as? YamlScalar)?.text }
-            val folderOf = values["tipo"]?.let { PackageFolder.withTipo(it)?.folder }
+            val folderOf = values["tipo"]?.let { folderOfTipo[it] }
             val name = values["nombre"] ?: values["titulo"] ?: "ejemplo"
             files[if (folderOf == null) "Campaña.md" else "$folderOf/$name.md"] = example.encodeToByteArray()
         }
@@ -136,5 +137,17 @@ class FormatDocumentsTest {
             node.text.toLongOrNull() != null -> mapper.nodeFactory.numberNode(node.text.toLong())
             else -> mapper.nodeFactory.textNode(node.text)
         }
+    }
+}
+
+/** The folder of each `tipo`, as the types declare them. */
+private fun packageFolders(): Map<String, String> {
+    val dataDir = Files.createTempDirectory("suite-rol-5e-folders")
+    try {
+        return Composition(dataDir).use { composition ->
+            composition.detached { context -> context.packageEntries.associate { it.tipo to it.folder } }
+        }
+    } finally {
+        dataDir.toFile().deleteRecursively()
     }
 }

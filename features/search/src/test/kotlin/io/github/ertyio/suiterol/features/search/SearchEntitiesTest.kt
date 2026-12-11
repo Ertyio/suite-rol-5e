@@ -80,7 +80,15 @@ internal class FakeStore : SearchIndexStore {
                 val strong = perWord.flatten().any { it.key in nameFields || it.key == "emphasis" }
                 val name = fields.firstOrNull { it.key == "name" }?.text.orEmpty()
                 val disambiguator = fields.firstOrNull { it.key == "disambiguator" }?.text
-                IndexHit(ref, name, disambiguator, row.key, listOf(FragmentPart(row.text, true)), strong)
+                IndexHit(
+                    ref,
+                    name,
+                    disambiguator,
+                    row.key,
+                    listOf(FragmentPart(row.text, true)),
+                    strong,
+                    weak = ref.type == EntityType.INFORMATION && !strong,
+                )
             }
         return hits
             .sortedWith(
@@ -104,7 +112,7 @@ internal class FakeStore : SearchIndexStore {
 class SearchEntitiesTest {
     private val store = FakeStore()
     private val index = IndexDocument(store)
-    private val search = EntitiesOnly(SearchEntities(store))
+    private val search = EntitiesOnly(SearchEntities(store, testRules))
 
     private fun add(
         name: String,

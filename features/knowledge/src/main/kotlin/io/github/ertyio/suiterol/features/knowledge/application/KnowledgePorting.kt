@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.knowledge.application
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.KnowledgeRole
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.PortableCopy
@@ -20,10 +21,10 @@ import io.github.ertyio.suiterol.core.entitygraph.moment
 import io.github.ertyio.suiterol.core.entitygraph.portableHeader
 import io.github.ertyio.suiterol.core.entitygraph.reference
 import io.github.ertyio.suiterol.core.entitygraph.text
-import io.github.ertyio.suiterol.features.knowledge.domain.BLOCK_SOURCE_TYPES
 import io.github.ertyio.suiterol.features.knowledge.domain.BLOCK_TEXT_MAX
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeBlock
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeCopy
+import io.github.ertyio.suiterol.features.knowledge.domain.KnowledgeRoles
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -48,19 +49,55 @@ private const val BLOCK_MODIFIED = "conocimiento_comun_modificado"
 class KnowledgePorting(
     private val repository: KnowledgeRepository,
     private val directory: KnowledgeDirectory,
+    private val roles: KnowledgeRoles,
 ) : PortableContributor {
+    private val copyKeys =
+        listOf(
+            PortableKey(
+                COPIES_KEY,
+                PortableKind.ENTRY_LIST,
+                entry =
+                    listOf(
+                        PortableKey(
+                            "origen",
+                            PortableKind.REFERENCE,
+                            targets = roles.sources,
+                            help = "Fichero de la ubicación, organización o clase de la que se copió.",
+                        ),
+                        PortableKey(
+                            "origen_id",
+                            PortableKind.TEXT,
+                            help = "Id del origen cuando ya no existe en la campaña (sin «origen»).",
+                        ),
+                        PortableKey(
+                            "nombre_origen",
+                            PortableKind.TEXT,
+                            required = true,
+                            help = "Nombre del origen cuando se hizo la copia.",
+                        ),
+                        PortableKey(
+                            "copiado",
+                            PortableKind.MOMENT,
+                            required = true,
+                            help = "Cuándo se hizo la copia (ISO 8601, UTC).",
+                        ),
+                    ),
+                help = "Copias que tiene el PJ; el texto está en la sección «$COPIES_HEADING».",
+            ),
+        )
+
     override fun keys(type: EntityType): List<PortableKey> =
-        when (type) {
-            in BLOCK_SOURCE_TYPES -> BLOCK_KEYS
-            EntityType.PC -> COPY_KEYS
-            else -> emptyList()
+        when (roles.roleOf(type)) {
+            KnowledgeRole.SOURCE -> BLOCK_KEYS
+            KnowledgeRole.HOLDER -> copyKeys
+            KnowledgeRole.NONE -> emptyList()
         }
 
     override fun sections(type: EntityType): List<PortableSection> =
-        when (type) {
-            in BLOCK_SOURCE_TYPES -> BLOCK_SECTIONS
-            EntityType.PC -> COPY_SECTIONS
-            else -> emptyList()
+        when (roles.roleOf(type)) {
+            KnowledgeRole.SOURCE -> BLOCK_SECTIONS
+            KnowledgeRole.HOLDER -> COPY_SECTIONS
+            KnowledgeRole.NONE -> emptyList()
         }
 
     override fun export(): List<PortablePart> {
@@ -87,10 +124,10 @@ class KnowledgePorting(
         val problems = mutableListOf<PortableProblem>()
         val idsInPackage = packageRefs.associateBy { it.id }
         for (part in parts) {
-            if (part.ref.type in BLOCK_SOURCE_TYPES && (part.body(BLOCK_HEADING)?.length ?: 0) > BLOCK_TEXT_MAX) {
+            if (part.ref.type in roles.sources && (part.body(BLOCK_HEADING)?.length ?: 0) > BLOCK_TEXT_MAX) {
                 problems += PortableProblem(part.ref, null, null, "el conocimiento común supera los 20 000 caracteres")
             }
-            if (part.ref.type in BLOCK_SOURCE_TYPES && part.body(BLOCK_HEADING).isNullOrBlank()) {
+            if (part.ref.type in roles.sources && part.body(BLOCK_HEADING).isNullOrBlank()) {
                 val line = part.header[BLOCK_MODIFIED]?.line
                 if (line != null) {
                     problems +=
@@ -113,7 +150,7 @@ class KnowledgePorting(
         now: Instant,
     ) {
         for (part in parts) {
-            if (part.ref.type in BLOCK_SOURCE_TYPES) {
+            if (part.ref.type in roles.sources) {
                 val text = part.body(BLOCK_HEADING)?.takeIf { it.isNotBlank() } ?: continue
                 repository.saveBlock(CommonKnowledgeBlock(part.ref, text, part.header.moment(BLOCK_MODIFIED) ?: now))
             } else if (part.ref.type == EntityType.PC) {
@@ -164,7 +201,7 @@ class KnowledgePorting(
         val subsections = subsectionsOf(part)
         val seen = mutableSetOf<Uuid>()
         for (origin in originsOf(part, idsInPackage)) {
-            problems += originProblems(part.ref, origin, seen, subsections)
+            problems += originProblems(part.ref, origin, seen, subsections, roles)
         }
         for (left in subsections) {
             val message = "La subsección «${left.sourceName}» de «$COPIES_HEADING» no está en «sabe»: se ignora"
@@ -204,41 +241,6 @@ class KnowledgePorting(
                     BLOCK_MODIFIED,
                     PortableKind.MOMENT,
                     help = "Cuándo se escribió por última vez (ISO 8601, UTC); si falta, la hora de importar.",
-                ),
-            )
-
-        val COPY_KEYS =
-            listOf(
-                PortableKey(
-                    COPIES_KEY,
-                    PortableKind.ENTRY_LIST,
-                    entry =
-                        listOf(
-                            PortableKey(
-                                "origen",
-                                PortableKind.REFERENCE,
-                                targets = BLOCK_SOURCE_TYPES,
-                                help = "Fichero de la ubicación, organización o clase de la que se copió.",
-                            ),
-                            PortableKey(
-                                "origen_id",
-                                PortableKind.TEXT,
-                                help = "Id del origen cuando ya no existe en la campaña (sin «origen»).",
-                            ),
-                            PortableKey(
-                                "nombre_origen",
-                                PortableKind.TEXT,
-                                required = true,
-                                help = "Nombre del origen cuando se hizo la copia.",
-                            ),
-                            PortableKey(
-                                "copiado",
-                                PortableKind.MOMENT,
-                                required = true,
-                                help = "Cuándo se hizo la copia (ISO 8601, UTC).",
-                            ),
-                        ),
-                    help = "Copias que tiene el PJ; el texto está en la sección «$COPIES_HEADING».",
                 ),
             )
 
@@ -314,6 +316,7 @@ private fun originProblems(
     origin: Origin,
     seen: MutableSet<Uuid>,
     subsections: MutableList<PortableCopy>,
+    roles: KnowledgeRoles,
 ): List<PortableProblem> {
     val sourceId = origin.ref?.id ?: origin.id
     val subsection = takeSubsection(subsections, origin)
@@ -331,7 +334,7 @@ private fun originProblems(
             listOfNotNull(
                 problem("«sabe» repite el mismo origen").takeIf { !seen.add(sourceId) },
                 problem("«origen» no puede tener conocimiento común")
-                    .takeIf { origin.ref != null && origin.ref.type !in BLOCK_SOURCE_TYPES },
+                    .takeIf { origin.ref != null && origin.ref.type !in roles.sources },
                 problem(
                     "No hay subsección de «$COPIES_HEADING» para la copia de «${origin.name}»: se ignora",
                     warning = true,

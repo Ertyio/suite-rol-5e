@@ -42,7 +42,7 @@ class ExportCampaignPackage(
 
     private fun build(context: PortingContext): ExportedPackage {
         val campaign = checkNotNull(context.campaign) { "export needs a campaign" }
-        val declarations = FormatDeclarations(context.contributors)
+        val declarations = FormatDeclarations(context.contributors, context.packageEntries)
         val parts = mergeParts(context.contributors.flatMap { it.export() })
         val names = parts.associate { it.ref to (declarations.nameOf(it) ?: fallbackName(it)) }
         val model = ExportModel(campaign.name, campaign.description, parts, names, context.images.all())
