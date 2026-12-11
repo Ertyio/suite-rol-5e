@@ -383,6 +383,22 @@ class ImportTest {
     }
 
     @Test
+    fun `a name that holds another entity's id is shown as written and not replaced again`() {
+        val eliraId = "0197a000-0000-7000-8000-000000000005"
+        val varoId = "0197a000-0000-7000-8000-000000000006"
+        val files = sampleFiles().edit("pnjs/Elira.md", "nombre: Elira", "nombre: $varoId")
+        target.contributors[0].problems = { parts ->
+            parts
+                .filter { it.header.text("nombre") == varoId }
+                .map { PortableProblem(it.ref, "nombre", null, "Choca $eliraId con $varoId") }
+        }
+
+        val report = check(files)
+
+        report.has("pnjs/Elira.md", message = "Choca $varoId con Varo")
+    }
+
+    @Test
     fun `an image that is not an image or is over 10 MiB is an error`() {
         val pdf = sampleFiles().also { it["imagenes/elira.png"] = "%PDF-1.4".encodeToByteArray() }
         val big = sampleFiles().also { it["imagenes/elira.png"] = FakeImages.PNG + ByteArray(10 * 1024 * 1024) }

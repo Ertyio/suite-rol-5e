@@ -68,8 +68,7 @@ fun Route.characterClassRoutes(gateway: CampaignGateway) {
      *
      * Responses:
      *  - 200 application/json [CharacterClassDto] The updated class.
-     *  - 400 application/problem+json [ValidationProblem] `validation-failed`: the name is empty or too long, or the
-     *    description is too long.
+     *  - 400 application/problem+json [ValidationProblem] `validation-failed`: the name or description is invalid.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or class.
      *  - 409 application/problem+json [DuplicateNameProblem] `duplicate-name`: the name is already used.
      */
