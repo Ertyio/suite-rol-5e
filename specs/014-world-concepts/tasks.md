@@ -173,4 +173,4 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/portability`, `features/links`, `features/concepts`, `adapters/persistence-sqlite`, `adapters/rest`, `apps/api`, `web`, then `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0
   - [ ] `git diff cp/014-world-concepts/plan-approved -- format/v1/` is empty
-- **Status:** todo
+- **Status:** done
