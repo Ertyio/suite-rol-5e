@@ -98,7 +98,8 @@ Característica: Información sobre conceptos y clases
     Cuando vinculo la información "Los herreros del norte no firman sus piezas" a la entidad de tipo "clase u oficio" "Herrero"
     Entonces la respuesta tiene el estado 204
     Y la información "Los herreros del norte no firman sus piezas" trata de la entidad de tipo "clase u oficio" "Herrero"
-    Cuando consulto la lista de información
+    Cuando consulto la lista de información con los filtros:
+      | Entidad | clase u oficio Herrero |
     Entonces la lista de información tiene 1 elementos
     Y en la lista de información, "Los herreros del norte no firman sus piezas" trata de "Herrero" de tipo "CHARACTER_CLASS"
     Cuando desvinculo la información "Los herreros del norte no firman sus piezas" de la entidad de tipo "clase u oficio" "Herrero"

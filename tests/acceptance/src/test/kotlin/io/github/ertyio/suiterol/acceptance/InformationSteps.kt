@@ -364,8 +364,11 @@ class InformationSteps {
             }
 
             "Entidad" -> {
-                val (kind, entity) = value.split(" ", limit = 2)
-                "entityId=" + entityId(kind, entity)
+                // A kind label may hold spaces ("clase u oficio"): take the longest label the value starts with.
+                val kind =
+                    ENTITY_FILTER_KINDS.filter { value.startsWith("$it ") }.maxByOrNull { it.length }
+                        ?: error("Entidad '$value' does not start with one of $ENTITY_FILTER_KINDS")
+                "entityId=" + entityId(kind, value.removePrefix("$kind "))
             }
 
             else -> {
@@ -389,5 +392,6 @@ class InformationSteps {
     private companion object {
         const val INFORMATION = "information"
         const val CLOCK_TICK_MS = 5L
+        val ENTITY_FILTER_KINDS = listOf("PNJ", "PJ", "ubicación", "organización", "clase u oficio", "concepto")
     }
 }
