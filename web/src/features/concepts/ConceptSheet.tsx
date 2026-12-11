@@ -153,8 +153,14 @@ function ConceptForm({
     typesRef.current = next;
     setTypes(next);
     // Send the latest list when the queued save runs, so quick changes are never lost.
+    const sent = next;
     void queue(async () => {
-      await send({ types: typesRef.current });
+      const updated = await send({ types: typesRef.current });
+      // Show the types as the server keeps them, unless a newer edit of the types is already waiting.
+      if (updated && typesRef.current === sent) {
+        typesRef.current = updated.types;
+        setTypes(updated.types);
+      }
     });
   }
 

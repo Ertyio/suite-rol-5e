@@ -84,15 +84,22 @@ export function ClassSpecializations({ campaignId, classId }: Props) {
     const params = {
       params: { path: { campaignId, classId: specializationId, parentId: generalId } },
     };
-    const result = remove
-      ? await apiClient.DELETE(
-          "/api/campaigns/{campaignId}/character-classes/{classId}/parents/{parentId}",
-          params,
-        )
-      : await apiClient.PUT(
-          "/api/campaigns/{campaignId}/character-classes/{classId}/parents/{parentId}",
-          params,
-        );
+    let result;
+    try {
+      result = remove
+        ? await apiClient.DELETE(
+            "/api/campaigns/{campaignId}/character-classes/{classId}/parents/{parentId}",
+            params,
+          )
+        : await apiClient.PUT(
+            "/api/campaigns/{campaignId}/character-classes/{classId}/parents/{parentId}",
+            params,
+          );
+    } catch {
+      // The request never got an answer (network error).
+      setMessage(t(problemMessageKey(null)));
+      return false;
+    }
     await invalidate();
     if (!result.error) return true;
     const problem = parseProblem(result.error);
@@ -108,9 +115,12 @@ export function ClassSpecializations({ campaignId, classId }: Props) {
   async function confirmRemoval() {
     if (!removal) return;
     setRemoving(true);
-    await write(removal.specialization.id, removal.general.id, true);
-    setRemoving(false);
-    setRemoval(null);
+    try {
+      await write(removal.specialization.id, removal.general.id, true);
+    } finally {
+      setRemoving(false);
+      setRemoval(null);
+    }
   }
 
   function group(side: Side) {

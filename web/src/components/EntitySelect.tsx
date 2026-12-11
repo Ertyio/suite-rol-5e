@@ -112,6 +112,7 @@ export function EntitySelect({
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState<{ kind: CreatableKind; name: string } | null>(null);
+  const [refused, setRefused] = useState<string | null>(null);
   const renderCreate = useCreateEntity();
   const path = { path: { campaignId } };
   const world = kind === "entity" || kind === "any";
@@ -270,8 +271,15 @@ export function EntitySelect({
       : [...reasons.values()].filter((option) => option.label.toLowerCase().includes(text));
   }, [reasons, typed]);
 
+  // An existing entity chosen in the duplicate-name flow obeys the same limits as the options of the list.
   function done(id: string) {
     setCreating(null);
+    const reason = disabledReasons?.[id];
+    if (excludeIds.includes(id) || reason) {
+      setRefused(reason ?? t("entitySelect.unavailable"));
+      return;
+    }
+    setRefused(null);
     onChange(id);
   }
 
@@ -296,6 +304,7 @@ export function EntitySelect({
           ];
         }}
         onChange={(next) => {
+          setRefused(null);
           if (next?.startsWith(CREATE_PREFIX)) {
             setCreating({ kind: next.slice(CREATE_PREFIX.length) as CreatableKind, name: typed });
             setSearch("");
@@ -325,7 +334,7 @@ export function EntitySelect({
             )}
           </Group>
         )}
-        error={error}
+        error={error ?? refused}
         ref={input}
       />
       <VisuallyHidden role="status" aria-live="polite" data-testid="option-reasons">

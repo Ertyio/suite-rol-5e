@@ -313,6 +313,7 @@ for (const { field, first, second, body } of [
       name: "Lengua de las Mareas",
     });
     const writes: unknown[] = [];
+    let reached = false;
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));
     // The first save reaches the server but its answer is held: the sheet is closed and opened meanwhile.
@@ -324,6 +325,7 @@ for (const { field, first, second, body } of [
         writes.push(route.request().postDataJSON());
         if (writes.length > 1) return route.fallback();
         const response = await route.fetch();
+        reached = true;
         await gate;
         return route.fulfill({ response });
       },
@@ -334,7 +336,8 @@ for (const { field, first, second, body } of [
     await before.click();
     await page.keyboard.type(first);
     await closeSheet(page);
-    await expect.poll(() => writes.length).toBe(1);
+    // The sheet is opened again only once the write has been stored; the browser's answer stays held.
+    await expect.poll(() => reached).toBe(true);
 
     await page
       .getByTestId("concept-list")

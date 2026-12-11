@@ -79,6 +79,8 @@ interface World {
   attitudes?: { pc: End; value: string; note: string | null }[];
   /** `GET /character-classes/{id}/specializations` answers by id. */
   lineage?: Record<string, { ancestorIds: string[]; descendantIds: string[] }>;
+  /** The answer of `GET /character-classes/{id}/specializations` for this class waits for the promise. */
+  lineageHold?: { classId: string; until: Promise<void> };
 }
 
 function stubApi(world: World = {}): Stub {
@@ -136,7 +138,8 @@ function stubApi(world: World = {}): Stub {
         ...world.locations[location],
       });
     const lineageOf = path.match(/\/character-classes\/([^/]+)\/specializations$/)?.[1];
-    if (lineageOf)
+    if (lineageOf) {
+      if (world.lineageHold?.classId === lineageOf) await world.lineageHold.until;
       return Response.json({
         parents: [],
         specializations: [],
@@ -144,6 +147,7 @@ function stubApi(world: World = {}): Stub {
         descendantIds: [],
         ...world.lineage?.[lineageOf],
       });
+    }
     if (path.endsWith("/attitudes")) return Response.json(world.attitudes ?? []);
     if (path === `${base}/npcs`) return Response.json([elira, varo]);
     if (path === `${base}/player-characters`) return Response.json([{ ...kael, active: true }]);
@@ -986,7 +990,39 @@ describe("Typed relations in the section", () => {
       open();
       const { dialog } = await openDialog("Forjador de ecos", "Herrero");
       await waitFor(() => expect(basics(dialog)).toEqual(["es especialización de"]));
-      expect(within(dialog).getByTestId("basic-category")).toHaveAttribute("aria-pressed", "true");
+      expect(
+        within(dialog).getByRole("button", { name: "es especialización de", pressed: true }),
+      ).toBeInTheDocument();
+    });
+
+    it("blocks Guardar while the lineage of the marked category is loading", async () => {
+      let release!: () => void;
+      const until = new Promise<void>((resolve) => (release = resolve));
+      const stub = stubApi({ rows: [], lineage, lineageHold: { classId: forjador.id, until } });
+      open();
+      const { user, dialog } = await openDialog("Grabador", "Forjador de ecos");
+      await user.click(
+        await within(dialog).findByRole("button", {
+          name: "es especialización de",
+          pressed: false,
+        }),
+      );
+      expect(within(dialog).getByRole("button", { name: "Guardar" })).toBeEnabled();
+
+      // Choosing the "Hacia" class as "Desde" swaps the ends: the lineage of the new "Desde" is read and the marked
+      // category is not offered meanwhile.
+      await pick(user, within(dialog).getByRole("combobox", { name: "Desde" }), /^Forjador/);
+      await waitFor(() =>
+        expect(within(dialog).getByRole("button", { name: "Guardar" })).toBeDisabled(),
+      );
+      await user.click(within(dialog).getByRole("button", { name: "Guardar" }));
+      expect(stub.writes).toEqual([]);
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+      release();
+      await waitFor(() =>
+        expect(within(dialog).getByRole("button", { name: "Guardar" })).toBeEnabled(),
+      );
     });
 
     it("creates the link on the route of the class and refuses nothing else", async () => {
@@ -995,9 +1031,7 @@ describe("Typed relations in the section", () => {
       const { user, dialog } = await openDialog("Grabador", "Forjador de ecos");
       await waitFor(() => expect(basics(dialog)).toContain("es especialización de"));
       await user.click(
-        within(dialog)
-          .getAllByTestId("basic-category")
-          .find((button) => button.textContent === "es especialización de")!,
+        within(dialog).getByRole("button", { name: "es especialización de", pressed: false }),
       );
       await save(user, dialog);
       await waitFor(() =>
