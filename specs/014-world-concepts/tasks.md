@@ -104,7 +104,7 @@ status: in-progress      # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/character-classes`, `scripts/test.sh features/links`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh adapters/rest`, `scripts/test.sh apps/api`, `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0; no `@T03` scenario is `@pending`
   - [ ] The report gives the local time of NFR-004
-- **Status:** todo
+- **Status:** done
 
 ## T04 — Web: world concepts
 
