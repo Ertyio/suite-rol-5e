@@ -369,7 +369,7 @@ class SearchPerformanceTest {
 
             suspend fun run(query: Query): Int = search(query).length
 
-            // The concept queries must find concepts (an empty `results` is a short body that would pass the length check).
+            // The concept queries must find concepts (an empty `results` is a short body that passes the length check).
             queries.filter { it.name.startsWith("concept") }.forEach { query ->
                 val results =
                     Json
