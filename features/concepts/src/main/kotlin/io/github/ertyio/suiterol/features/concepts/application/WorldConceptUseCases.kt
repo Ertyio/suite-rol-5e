@@ -112,7 +112,7 @@ class CreateWorldConcept(
                     valid.name,
                     valid.disambiguator,
                     mentions.sync(id, MentionField.DESCRIPTION, valid.description),
-                    valid.types.map { canonicalType(it, STARTING_TYPES + repository.allTypes().sorted()) },
+                    valid.types.map { canonicalType(it, STARTING_TYPES + repository.allTypes()) },
                     mentions.sync(id, MentionField.SECRET, valid.secret),
                     now,
                     now,
@@ -192,7 +192,7 @@ class UpdateWorldConcept(
         }
 
     private fun canonicalTypes(types: List<String>): List<String> {
-        val known = STARTING_TYPES + repository.allTypes().sorted()
+        val known = STARTING_TYPES + repository.allTypes()
         return types.map { canonicalType(it, known) }
     }
 

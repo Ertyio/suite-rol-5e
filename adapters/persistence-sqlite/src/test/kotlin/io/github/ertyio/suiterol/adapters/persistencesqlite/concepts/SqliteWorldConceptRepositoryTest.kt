@@ -51,6 +51,15 @@ class SqliteWorldConceptRepositoryTest {
         }
 
     @Test
+    fun `types come in order of first use, the oldest concept first`() =
+        withRepository { repository ->
+            val later = Instant.fromEpochMilliseconds(now.toEpochMilliseconds() + 1_000)
+            repository.insert(concept("Nuevo", listOf("Reliquia", "zeta")).copy(createdAt = later, updatedAt = later))
+            repository.insert(concept("Viejo", listOf("reliquia", "alfa")))
+            assertEquals(listOf("alfa", "reliquia", "Reliquia", "zeta"), repository.allTypes())
+        }
+
+    @Test
     fun `finds by name key, lists and counts`() =
         withRepository { repository ->
             val gremio = concept("Gremió", listOf("a")).also(repository::insert)

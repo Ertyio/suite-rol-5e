@@ -33,7 +33,9 @@ allTypeRows:
 SELECT concept_id, type FROM world_concept_type ORDER BY rowid;
 
 distinctTypes:
-SELECT DISTINCT type FROM world_concept_type;
+SELECT t.type FROM world_concept_type t JOIN world_concept c ON c.id = t.concept_id
+GROUP BY t.type
+ORDER BY MIN(c.created_at), MIN(c.id), t.type;
 
 deleteWorldConcept:
 DELETE FROM world_concept WHERE id = ?;

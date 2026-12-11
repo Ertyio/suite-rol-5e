@@ -5,8 +5,8 @@ import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 
 /**
  * Spec 014 FR-003: the starting types that start with [prefix] (ignoring case and accents), in their order, then the
- * [used] types that are not among them (by key), alphabetically by key with the first spelling kept; at most
- * [MAX_SUGGESTIONS].
+ * [used] types that are not among them (by key), alphabetically by key; of the variants of one key, the first in
+ * [used] (which comes in order of first use) is kept. At most [MAX_SUGGESTIONS].
  */
 fun suggestTypes(
     prefix: String,
@@ -19,7 +19,7 @@ fun suggestTypes(
         used
             .filter { NameKey.of(it) !in startingKeys && NameKey.of(it).value.startsWith(key) }
             .groupBy { NameKey.of(it) }
-            .map { (typeKey, variants) -> typeKey.value to variants.min() }
+            .map { (typeKey, variants) -> typeKey.value to variants.first() }
             .sortedBy { it.first }
             .map { it.second }
     return (starting + own).take(MAX_SUGGESTIONS)

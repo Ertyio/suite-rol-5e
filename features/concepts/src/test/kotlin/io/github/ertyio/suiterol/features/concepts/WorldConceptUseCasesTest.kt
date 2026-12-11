@@ -159,6 +159,16 @@ class WorldConceptUseCasesTest {
     }
 
     @Test
+    fun `variants of one type keep the first spelling used, in suggestions and in new writes`() {
+        create(NewWorldConcept("Ámbar negro", types = listOf("reliquia")))
+        val later = create(NewWorldConcept("Árbol del alba"))
+        // An imported package may bring another spelling of the same type.
+        repository.rows[later.id] = later.copy(types = listOf("Reliquia"))
+        assertEquals(listOf("reliquia"), SuggestWorldConceptTypes(repository)("rel"))
+        assertEquals(listOf("reliquia"), create(NewWorldConcept("Cáliz", types = listOf("RELIQUIA"))).types)
+    }
+
+    @Test
     fun `at most twenty suggestions`() {
         create(NewWorldConcept("A", types = (1..30).map { "tipo%02d".format(it) }))
         assertEquals(20, SuggestWorldConceptTypes(repository)("").size)

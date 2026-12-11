@@ -23,7 +23,10 @@ interface WorldConceptRepository {
     /** Every concept, in no particular order. */
     fun all(): List<WorldConcept>
 
-    /** The distinct types in use (case variants may repeat). */
+    /**
+     * The distinct types in use, in order of first use (the oldest concept that has a type first); case and accent
+     * variants of one type may repeat, as an imported package may bring them.
+     */
     fun allTypes(): List<String>
 
     /** Removes the concept and its types; its links and search document are removed by the caller. */
