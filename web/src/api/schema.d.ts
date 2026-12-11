@@ -5889,16 +5889,6 @@ export interface components {
             status: number;
             errors: components["schemas"]["FieldProblem"][];
         };
-        /** CampaignContentsDto */
-        CampaignContentsDto: {
-            pcs: number;
-            npcs: number;
-            locations: number;
-            organizations: number;
-            information: number;
-            characterClasses: number;
-            worldConcepts: number;
-        };
         /** CampaignDetailsDto */
         CampaignDetailsDto: {
             id: string;
@@ -5906,7 +5896,9 @@ export interface components {
             description?: string | null;
             createdAt: string;
             lastUsedAt: string;
-            contents: components["schemas"]["CampaignContentsDto"];
+            contents: {
+                [key: string]: number;
+            };
         };
         /** JsonElement */
         JsonElement: Record<string, never>;
@@ -6093,7 +6085,8 @@ export interface components {
         /** CopySourceDto */
         CopySourceDto: {
             id: string;
-            type: string;
+            /** @enum {string} */
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
             name: string;
             exists: boolean;
         };
@@ -6107,7 +6100,8 @@ export interface components {
         /** SourceStateDto */
         SourceStateDto: {
             sourceId: string;
-            type: string;
+            /** @enum {string} */
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
             state: string;
         };
         /** PcCommonKnowledgeDto */
@@ -6156,7 +6150,8 @@ export interface components {
         };
         /** MemberDto */
         MemberDto: {
-            type: string;
+            /** @enum {string} */
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
             id: string;
             name: string;
             disambiguator?: string | null;
@@ -6242,7 +6237,8 @@ export interface components {
         /** ClassHolderDto */
         ClassHolderDto: {
             id: string;
-            type: string;
+            /** @enum {string} */
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
             name: string;
             disambiguator?: string | null;
             portraitImageId?: string | null;
@@ -6250,7 +6246,8 @@ export interface components {
         /** BlockSourceDto */
         BlockSourceDto: {
             id: string;
-            type: string;
+            /** @enum {string} */
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
             name: string;
         };
         /** BlockAssigneeDto */
@@ -6278,7 +6275,8 @@ export interface components {
         /** AboutEntityDto */
         AboutEntityDto: {
             id: string;
-            type: string;
+            /** @enum {string} */
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
             name: string;
             disambiguator?: string | null;
             portraitImageId?: string | null;
@@ -6311,7 +6309,8 @@ export interface components {
         };
         /** MentionSourceDto */
         MentionSourceDto: {
-            type: string;
+            /** @enum {string} */
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
             id: string;
             name: string;
             disambiguator?: string | null;
@@ -6328,7 +6327,8 @@ export interface components {
         /** RelationEndDto */
         RelationEndDto: {
             id: string;
-            type: string;
+            /** @enum {string} */
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
             name: string;
             disambiguator?: string | null;
             portraitImageId?: string | null;
@@ -6414,7 +6414,8 @@ export interface components {
         } | null;
         /** SearchResultDto */
         SearchResultDto: {
-            type: string;
+            /** @enum {string} */
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "RELATION";
             id: string;
             name: string;
             disambiguator?: string | null;
@@ -6437,7 +6438,8 @@ export interface components {
         /** ImageUserDto */
         ImageUserDto: {
             id: string;
-            type: string;
+            /** @enum {string} */
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
             name: string;
             disambiguator?: string | null;
         };

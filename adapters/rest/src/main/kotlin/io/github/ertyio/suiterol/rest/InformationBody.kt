@@ -3,6 +3,7 @@ package io.github.ertyio.suiterol.rest
 
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
 import io.github.ertyio.suiterol.features.information.application.InfoItemNotFound
 import io.github.ertyio.suiterol.features.information.application.InfoItemView
@@ -21,7 +22,7 @@ import kotlin.uuid.Uuid
 data class AboutEntityDto(
     val id: String,
     /** `PC`, `NPC`, `LOCATION`, `ORGANIZATION`, `CHARACTER_CLASS` or `WORLD_CONCEPT`. */
-    val type: String,
+    val type: EntityType,
     val name: String,
     val disambiguator: String? = null,
     /** The image of the portrait of an NPC or a PC; absent when there is none or the entity is of another type. */
@@ -71,7 +72,7 @@ data class CreateInfoItemRequest(
 )
 
 private fun EntitySummary.toAboutDto() =
-    AboutEntityDto(ref.id.toString(), ref.type.name, name, disambiguator, portraitImageId?.toString())
+    AboutEntityDto(ref.id.toString(), ref.type, name, disambiguator, portraitImageId?.toString())
 
 internal fun InfoItemView.toDto() =
     InfoItemDto(

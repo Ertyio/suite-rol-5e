@@ -54,7 +54,7 @@ function stubApi(extra: Handler = () => undefined) {
         name: "La Costa Rota",
         createdAt: "x",
         lastUsedAt: "x",
-        contents: { npcs: 0, locations: 3 },
+        contents: { NPC: 0, LOCATION: 3 },
       });
     if (url.pathname === `${base}/locations` && request.method === "GET")
       return Response.json(tree);

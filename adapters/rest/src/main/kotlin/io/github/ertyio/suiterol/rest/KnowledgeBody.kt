@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.rest
 
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.knowledge.application.BlockAssignee
 import io.github.ertyio.suiterol.features.knowledge.application.BlockView
 import io.github.ertyio.suiterol.features.knowledge.application.CopyNotFound
@@ -22,7 +23,7 @@ import io.github.ertyio.suiterol.features.knowledge.application.PcNotFound as Kn
 @Serializable
 data class BlockSourceDto(
     val id: String,
-    val type: String,
+    val type: EntityType,
     val name: String,
 )
 
@@ -64,7 +65,7 @@ data class CopyToPcsRequest(
 @Serializable
 data class CopySourceDto(
     val id: String,
-    val type: String,
+    val type: EntityType,
     val name: String,
     val exists: Boolean,
 )
@@ -84,7 +85,7 @@ data class CommonKnowledgeCopyDto(
 @Serializable
 data class SourceStateDto(
     val sourceId: String,
-    val type: String,
+    val type: EntityType,
     /** `MISSING`, `OUTDATED` or `UP_TO_DATE`. */
     val state: String,
 )
@@ -100,7 +101,7 @@ private fun BlockAssignee.toDto() = BlockAssigneeDto(pcId.toString(), name, stat
 
 internal fun BlockView.toDto() =
     CommonKnowledgeBlockDto(
-        BlockSourceDto(source.id.toString(), source.type.name, sourceName),
+        BlockSourceDto(source.id.toString(), source.type, sourceName),
         text,
         updatedAt?.toString(),
         assignees.map { it.toDto() },
@@ -108,13 +109,13 @@ internal fun BlockView.toDto() =
 
 private fun CopyView.toDto() =
     CommonKnowledgeCopyDto(
-        CopySourceDto(source.ref.id.toString(), source.ref.type.name, source.name, source.exists),
+        CopySourceDto(source.ref.id.toString(), source.ref.type, source.name, source.exists),
         text,
         copiedAt.toString(),
         outdated,
     )
 
-private fun SourceStateView.toDto() = SourceStateDto(source.id.toString(), source.type.name, state.name)
+private fun SourceStateView.toDto() = SourceStateDto(source.id.toString(), source.type, state.name)
 
 internal fun PcCommonKnowledgeView.toDto() = PcCommonKnowledgeDto(copies.map { it.toDto() }, sources.map { it.toDto() })
 

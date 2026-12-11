@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.rest
 
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.links.application.FreeRelationView
 import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
 import io.github.ertyio.suiterol.features.links.domain.LabelSuggestion
@@ -14,7 +15,7 @@ import kotlin.uuid.Uuid
 data class RelationEndDto(
     val id: String,
     /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`, `CHARACTER_CLASS` or `WORLD_CONCEPT`. */
-    val type: String,
+    val type: EntityType,
     val name: String,
     val disambiguator: String? = null,
     /** The image of the portrait of an NPC or a PC; absent when there is none or the entity is of another type. */
@@ -75,7 +76,7 @@ data class CreateFreeRelationRequest(
 )
 
 internal fun EntitySummary.toEndDto() =
-    RelationEndDto(ref.id.toString(), ref.type.name, name, disambiguator, portraitImageId?.toString())
+    RelationEndDto(ref.id.toString(), ref.type, name, disambiguator, portraitImageId?.toString())
 
 internal fun FreeRelationView.toDto() =
     FreeRelationDto(

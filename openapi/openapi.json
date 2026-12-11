@@ -6608,42 +6608,6 @@
           }
         }
       },
-      "CampaignContentsDto": {
-        "type": "object",
-        "title": "CampaignContentsDto",
-        "required": [
-          "pcs",
-          "npcs",
-          "locations",
-          "organizations",
-          "information",
-          "characterClasses",
-          "worldConcepts"
-        ],
-        "properties": {
-          "pcs": {
-            "type": "integer"
-          },
-          "npcs": {
-            "type": "integer"
-          },
-          "locations": {
-            "type": "integer"
-          },
-          "organizations": {
-            "type": "integer"
-          },
-          "information": {
-            "type": "integer"
-          },
-          "characterClasses": {
-            "type": "integer"
-          },
-          "worldConcepts": {
-            "type": "integer"
-          }
-        }
-      },
       "CampaignDetailsDto": {
         "type": "object",
         "title": "CampaignDetailsDto",
@@ -6674,7 +6638,10 @@
             "type": "string"
           },
           "contents": {
-            "$ref": "#/components/schemas/CampaignContentsDto"
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
           }
         }
       },
@@ -7445,7 +7412,16 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "NPC",
+              "LOCATION",
+              "PC",
+              "ORGANIZATION",
+              "INFORMATION",
+              "CHARACTER_CLASS",
+              "WORLD_CONCEPT"
+            ]
           },
           "name": {
             "type": "string"
@@ -7492,7 +7468,16 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "NPC",
+              "LOCATION",
+              "PC",
+              "ORGANIZATION",
+              "INFORMATION",
+              "CHARACTER_CLASS",
+              "WORLD_CONCEPT"
+            ]
           },
           "state": {
             "type": "string"
@@ -7694,7 +7679,16 @@
         ],
         "properties": {
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "NPC",
+              "LOCATION",
+              "PC",
+              "ORGANIZATION",
+              "INFORMATION",
+              "CHARACTER_CLASS",
+              "WORLD_CONCEPT"
+            ]
           },
           "id": {
             "type": "string"
@@ -8031,7 +8025,16 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "NPC",
+              "LOCATION",
+              "PC",
+              "ORGANIZATION",
+              "INFORMATION",
+              "CHARACTER_CLASS",
+              "WORLD_CONCEPT"
+            ]
           },
           "name": {
             "type": "string"
@@ -8063,7 +8066,16 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "NPC",
+              "LOCATION",
+              "PC",
+              "ORGANIZATION",
+              "INFORMATION",
+              "CHARACTER_CLASS",
+              "WORLD_CONCEPT"
+            ]
           },
           "name": {
             "type": "string"
@@ -8161,7 +8173,16 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "NPC",
+              "LOCATION",
+              "PC",
+              "ORGANIZATION",
+              "INFORMATION",
+              "CHARACTER_CLASS",
+              "WORLD_CONCEPT"
+            ]
           },
           "name": {
             "type": "string"
@@ -8293,7 +8314,16 @@
         ],
         "properties": {
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "NPC",
+              "LOCATION",
+              "PC",
+              "ORGANIZATION",
+              "INFORMATION",
+              "CHARACTER_CLASS",
+              "WORLD_CONCEPT"
+            ]
           },
           "id": {
             "type": "string"
@@ -8356,7 +8386,16 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "NPC",
+              "LOCATION",
+              "PC",
+              "ORGANIZATION",
+              "INFORMATION",
+              "CHARACTER_CLASS",
+              "WORLD_CONCEPT"
+            ]
           },
           "name": {
             "type": "string"
@@ -8717,7 +8756,17 @@
         ],
         "properties": {
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "NPC",
+              "LOCATION",
+              "PC",
+              "ORGANIZATION",
+              "INFORMATION",
+              "CHARACTER_CLASS",
+              "WORLD_CONCEPT",
+              "RELATION"
+            ]
           },
           "id": {
             "type": "string"
@@ -8801,7 +8850,16 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "NPC",
+              "LOCATION",
+              "PC",
+              "ORGANIZATION",
+              "INFORMATION",
+              "CHARACTER_CLASS",
+              "WORLD_CONCEPT"
+            ]
           },
           "name": {
             "type": "string"

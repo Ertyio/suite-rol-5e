@@ -46,7 +46,7 @@ function stubApi(
         name: "La Costa Rota",
         createdAt: "x",
         lastUsedAt: "x",
-        contents: { npcs: npcs.length, locations: 0 },
+        contents: { NPC: npcs.length, LOCATION: 0 },
       });
     if (url.pathname === `${base}/npcs` && request.method === "GET")
       return Response.json(
