@@ -30,6 +30,9 @@ actual en cuanto a las cuestiones de diseño en él planteadas". Doc 51 was answ
 | Doc 51 Q6 / C1: "Seguir recomendación" / "Me parece bien un ADR nuevo" (ADR-0017, accepted with its assumptions: no button per concept on the PC's sheet; deleting a concept behaves like deleting any other source) | FR-010, FR-011, FR-008 |
 | Doc 51 Q8: "Seguir recomendación" (20 000 characters, in the concepts spec); doc 50 L02: "deberíamos aumentar el límite para ese campo" | FR-012 |
 | Doc 51 Q7: "Sí, seguir recomendación" (spec order: 014 `world-concepts` holds concepts, "Trata de", class description and specialization, format v2, block limit) | §2 Scope |
+| Review finding 1 (2026-12-11): "Ajustar la spec (Recomendado)" (the relation dialog does not offer "es especialización de" for a cycle-closing pair; the reason is shown in the class-sheet selectors) | FR-017 |
+| Review finding 5 (2026-12-11): "La recomendada, pero apúntalo para la revisión al final de M1a" (keep the first spelling used among variants of a type) | FR-003 |
+| CodeRabbit review of PR #23 (2026-12-11): "Sigo la recomendación" (fix the items new in this spec as T06; note the text length after mention rewriting for the end-of-M1a review) | T06 (no FR change) |
 
 No two answers clash. Doc 49 §5.1 lists objects among the targets of "Trata de"; objects do not exist until spec 015,
 which adds them there (§3).
