@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.rest
 
+import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassChanges
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassNotFound
 import io.github.ertyio.suiterol.features.characterclasses.application.DuplicateCharacterClassName
 import io.github.ertyio.suiterol.features.characterclasses.domain.CharacterClass
@@ -25,11 +27,13 @@ data class CharacterClassRefDto(
     val name: String,
 )
 
-/** A class or trade: only a name, unique in the campaign. */
+/** A class or trade: a name, unique in the campaign, and an optional description. */
 @Serializable
 data class CharacterClassDto(
     val id: String,
     val name: String,
+    /** Optional description (at most 10,000 characters, with mentions); absent when the class has none. */
+    val description: String? = null,
     /** ISO-8601 instant. */
     val createdAt: String,
     /** ISO-8601 instant. */
@@ -62,24 +66,31 @@ internal fun EntitySummary.toClassRefDto() = CharacterClassRefDto(ref.id.toStrin
 
 internal fun CharacterClassRef.toDto() = CharacterClassRefDto(id.toString(), name)
 
-internal fun CharacterClass.toDto() = CharacterClassDto(id.toString(), name, createdAt.toString(), updatedAt.toString())
+internal fun CharacterClass.toDto() =
+    CharacterClassDto(id.toString(), name, description, createdAt.toString(), updatedAt.toString())
 
 /** The `{classId}` path parameter as an id; a malformed one throws [MalformedPathId] (404 `not-found`). */
 internal fun ApplicationCall.classIdOrNotFound(): Uuid =
     parameters["classId"]?.let { runCatching { Uuid.parse(it) }.getOrNull() }
         ?: throw MalformedPathId("classId")
 
-/** The new name of a PATCH body: null when `name` is absent, [MalformedBody] when it is not text. */
-internal fun JsonObject.newClassName(): String? =
-    when (val value = this["name"]) {
-        null -> null
-        JsonNull -> ""
+private fun JsonObject.optionalText(key: String): String? =
+    when (val value = this[key]) {
+        null, JsonNull -> null
         is JsonPrimitive -> if (value.isString) value.content else throw MalformedBody()
         else -> throw MalformedBody()
     }
 
+/** Reads the PATCH body of a class: an absent member is unchanged, `null` clears the description (spec 014 FR-015). */
+internal fun JsonObject.toCharacterClassChanges(): CharacterClassChanges =
+    CharacterClassChanges(
+        name = if ("name" in this) Change.Set(optionalText("name").orEmpty()) else Change.Keep,
+        description = if ("description" in this) Change.Set(optionalText("description")) else Change.Keep,
+    )
+
 /** Maps the errors of the classes to problems; called by [installProblemDetails]. */
 internal fun StatusPagesConfig.characterClassProblems() {
+    specializationProblems()
     exception<CharacterClassNotFound> { call, _ ->
         call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
     }

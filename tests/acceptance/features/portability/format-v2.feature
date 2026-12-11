@@ -36,7 +36,7 @@ Característica: El paquete de campaña en formato 2
     Y el fichero "esquema.json" contiene "tipos"
     Y el fichero "esquema.json" es un JSON con la clave "$defs"
 
-  @api @FR-021 @FR-023 @T03 @pending
+  @api @FR-021 @FR-023 @T03
   Escenario: Los documentos del formato 2 describen las clases
     Dado que existe la clase u oficio "Herrero"
     Cuando exporto la campaña "La Costa Rota"
@@ -388,7 +388,7 @@ Característica: El paquete de campaña en formato 2
 
   # --- Clases con descripción y especializaciones (FR-023) ---
 
-  @api @FR-023 @T03 @pending
+  @api @FR-023 @T03
   Escenario: Clases con descripción y especializaciones
     Dado que existe la clase u oficio "Herrero"
     Y que existe la clase u oficio "Grabador"
@@ -421,7 +421,7 @@ Característica: El paquete de campaña en formato 2
     Y las secciones de "clases/Herrero.md" son, en este orden:
       | Vínculos (generado: se ignora al importar) |
 
-  @api @FR-023 @FR-024 @T03 @pending
+  @api @FR-023 @FR-024 @T03
   Escenario: Una especialización escrita a mano se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -491,7 +491,7 @@ Característica: El paquete de campaña en formato 2
 
   # --- Errores de importación (FR-024) ---
 
-  @api @FR-024 @T03 @pending
+  @api @FR-024 @T03
   Escenario: Un ciclo en el paquete no se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -527,7 +527,7 @@ Característica: El paquete de campaña en formato 2
     Y entre los errors hay uno de "clases/Herrero.md" en la línea de "especializacion_de" con el mensaje "«especializacion_de» forma un ciclo: Herrero → Forjador de ecos → Herrero"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-024 @T03 @pending
+  @api @FR-024 @T03
   Escenario: Una clase que es especialización de sí misma no se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -552,7 +552,7 @@ Característica: El paquete de campaña en formato 2
     Y entre los errors hay uno de "clases/Herrero.md" en la línea de "especializacion_de" con el mensaje "«especializacion_de» no puede apuntar a la propia clase"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-024 @T03 @pending
+  @api @FR-024 @T03
   Escenario: Una especialización hacia algo que no es una clase
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -584,7 +584,7 @@ Característica: El paquete de campaña en formato 2
     Y entre los errors hay uno de "clases/Forjador de ecos.md" en la línea de "especializacion_de" con el mensaje "«especializacion_de» debe apuntar a una clase"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-024 @T03 @pending
+  @api @FR-024 @T03
   Escenario: Una información que trata de un tipo que no admite no se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -618,7 +618,7 @@ Característica: El paquete de campaña en formato 2
     Y entre los errors hay uno de "informacion/Un dato.md" en la línea de "sobre" que dice "«sobre» no admite"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-024 @T03 @pending
+  @api @FR-024 @T03
   Escenario: Una especialización hacia un fichero ausente es un aviso
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -646,7 +646,7 @@ Característica: El paquete de campaña en formato 2
 
   # --- Ida y vuelta con clases (FR-025) ---
 
-  @api @FR-025 @T03 @pending
+  @api @FR-025 @T03
   Escenario: Importar y reexportar con especializaciones da lo mismo
     Dado que existe la clase u oficio "Herrero"
     Y que existe la clase u oficio "Grabador"

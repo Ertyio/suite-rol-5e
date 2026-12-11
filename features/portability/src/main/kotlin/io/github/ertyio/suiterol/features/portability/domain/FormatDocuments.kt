@@ -317,7 +317,7 @@ class FormatDocuments(
             - Cada vínculo y cada relación se escribe una vez, en la cabecera de su origen. Cuando un PJ destaca un vínculo,
               se escribe como una entrada con `destino` y `destacada_por`.
             - Cada entrada de una lista de vínculos (`conoce`, `frecuenta`, `miembro_de`, `opera_en`, `sobre`, `clases`,
-              `actitudes`, `relaciones`) empieza por `id`, el UUID del vínculo. Si falta (o la entrada es solo una ruta), la
+              `especializacion_de`, `actitudes`, `relaciones`) empieza por `id`, el UUID del vínculo. Si falta (o la entrada es solo una ruta), la
               importación crea uno; un `id` repetido en el paquete es un error de los ficheros que lo tienen.
 
             ## Cuerpo
@@ -346,7 +346,8 @@ class FormatDocuments(
             - **Acepta** todo lo que dice el paquete, editado a mano o no: textos, claves, vínculos y relaciones. Un fichero
               sin `id` es una entidad nueva; un fichero que falta es una entidad que no existe. Siempre crea una campaña
               nueva (si ya hay una con ese nombre, `<nombre> (importada)`, `(importada 2)`…). Lee las versiones 1 y 2 del
-              formato; la 2 añade el tipo `concepto` (carpeta `conceptos/`).
+              formato; la 2 añade el tipo `concepto` (carpeta `conceptos/`), la descripción de las clases y la clave
+              `especializacion_de` de una clase.
             - **Ignora con aviso**: una clave desconocida, un fichero fuera de la estructura o que no sea `.md` en una
               carpeta de entidades, una referencia a algo ausente, dos imágenes con los mismos bytes (se importa una) y
               `alcance: parcial`.
@@ -354,8 +355,10 @@ class FormatDocuments(
             - **Rechaza** (no se crea nada, y se listan todos los errores con fichero y línea): un fichero que no es `.zip`
               o está dañado, la falta de `Campaña.md`, una versión del formato más nueva, una cabecera que no es YAML
               válido, una clave obligatoria que falta o un valor no admitido, dos ficheros con el mismo id, dos entidades
-              de un tipo con el mismo nombre y distintivo, una imagen que no es PNG, JPEG o WebP o pasa de 10 MB, una ruta
-              que sale del paquete y un paquete de más de 1 GB.
+              de un tipo con el mismo nombre y distintivo, una clase que es especialización de sí misma o de algo que no
+              es una clase, especializaciones que forman un ciclo, un `sobre` que apunta a un tipo que no admite, un
+              bloque de conocimiento común de más de 20 000 caracteres, una imagen que no es PNG, JPEG o WebP o pasa de
+              10 MB, una ruta que sale del paquete y un paquete de más de 1 GB.
             """.trimIndent() + "\n"
     }
 }

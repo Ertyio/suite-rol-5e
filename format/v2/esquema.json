@@ -1210,6 +1210,33 @@
                     "type": "string",
                     "description": "Nombre de la clase u oficio."
                 },
+                "especializacion_de": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Clases de las que esta clase es especialización; solo se escribe en el fichero de la especialización. Una ruta o una entrada con «id» y «destino»."
+                },
                 "relaciones": {
                     "type": "array",
                     "items": {

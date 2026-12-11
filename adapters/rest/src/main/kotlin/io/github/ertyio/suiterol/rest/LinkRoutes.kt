@@ -6,6 +6,7 @@ import io.github.ertyio.suiterol.features.links.application.AboutTargetNotFound
 import io.github.ertyio.suiterol.features.links.application.EntityNotFound
 import io.github.ertyio.suiterol.features.links.application.LinkNotFound
 import io.github.ertyio.suiterol.features.links.application.MentionedInEntry
+import io.github.ertyio.suiterol.features.links.application.SpecializationNotFound
 import io.github.ertyio.suiterol.features.links.domain.FrequentedLocation
 import io.github.ertyio.suiterol.features.links.domain.NpcAtLocation
 import io.github.ertyio.suiterol.features.npcs.application.NewNpc
@@ -102,6 +103,9 @@ internal fun StatusPagesConfig.linkProblems() {
         call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
     }
     exception<LinkNotFound> { call, _ ->
+        call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
+    }
+    exception<SpecializationNotFound> { call, _ ->
         call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
     }
 }

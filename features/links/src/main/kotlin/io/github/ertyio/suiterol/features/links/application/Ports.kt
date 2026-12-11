@@ -110,6 +110,12 @@ interface LinkRepository {
         entityId: Uuid?,
     ): List<Link>
 
+    /**
+     * Every `SPECIALIZES` link of the campaign as (specialization, more general class) ids, in one query (spec 014
+     * plan 2.5); the cycle check walks them in memory.
+     */
+    fun specializationEdges(): List<Pair<Uuid, Uuid>>
+
     /** Every link, of any kind, that starts or ends at [entityId], oldest first. */
     fun involving(entityId: Uuid): List<Link>
 

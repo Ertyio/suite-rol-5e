@@ -39,6 +39,25 @@ class SqliteCharacterClassRepositoryTest {
         }
 
     @Test
+    fun `the description is stored, replaced and cleared`() =
+        withRepository { repository ->
+            val smith = characterClass("Herrero").copy(description = "Templan el metal con @[Puerto](entity:x)")
+            repository.insert(smith)
+            assertEquals(smith, repository.find(smith.id))
+            assertNull(repository.find(Uuid.random()))
+            val changed = smith.copy(description = "Otra cosa", updatedAt = Instant.fromEpochMilliseconds(77))
+            repository.update(changed)
+            assertEquals(changed, repository.find(smith.id))
+            repository.update(changed.copy(description = null))
+            assertNull(repository.find(smith.id)?.description)
+            assertNull(repository.insertWithoutDescription(repository).description)
+        }
+
+    private fun CharacterClassRepository.insertWithoutDescription(
+        repository: CharacterClassRepository,
+    ): CharacterClass = characterClass("Sin descripción").also(repository::insert).let { checkNotNull(find(it.id)) }
+
+    @Test
     fun `update replaces the name and the update instant`() =
         withRepository { repository ->
             val rogue = characterClass("Pícaro").also(repository::insert)

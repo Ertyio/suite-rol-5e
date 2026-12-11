@@ -21,7 +21,7 @@ Característica: Descripción y especializaciones de clases y oficios
 
   # --- La descripción (FR-015) ---
 
-  @api @FR-015 @T03 @pending
+  @api @FR-015 @T03
   Escenario: Descripción de una clase u oficio
     Dado que existe la clase u oficio "Herrero"
     Y que existe la ubicación "Puerto Gris"
@@ -46,7 +46,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Y el problema es "validation-failed"
     Y el problema indica el campo "description" como "too-long"
 
-  @api @FR-015 @T03 @pending
+  @api @FR-015 @T03
   Escenario: Copiar el bloque no copia la descripción
     Dado que existe la clase u oficio "Herrero"
     Y que existe el PJ "Kael"
@@ -61,7 +61,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Cuando consulto el conocimiento común del elemento de tipo "clase u oficio" "Herrero"
     Entonces el campo "text" de la respuesta es "Conocen el hierro y el fuego."
 
-  @api @FR-015 @T03 @pending
+  @api @FR-015 @T03
   Escenario: Buscar una clase por su descripción
     Dado que existe la clase u oficio "Herrero"
     Y que el elemento de tipo "clase u oficio" "Herrero" tiene la descripción "Herreros que templan el metal con canciones"
@@ -87,7 +87,7 @@ Característica: Descripción y especializaciones de clases y oficios
 
   # --- Es especialización de (FR-016) ---
 
-  @api @FR-016 @T03 @pending
+  @api @FR-016 @T03
   Escenario: Una especialización con dos padres
     Dado que existe la clase u oficio "Herrero"
     Y que existe la clase u oficio "Grabador"
@@ -115,7 +115,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Cuando consulto las relaciones de la sección
     Entonces la respuesta tiene 2 filas
 
-  @api @FR-016 @T03 @pending
+  @api @FR-016 @T03
   Escenario: Las especializaciones de una clase van por orden alfabético sin distinguir mayúsculas ni tildes
     Dado que existe la clase u oficio "Herrero"
     Y que existe la clase u oficio "Pulidor"
@@ -130,7 +130,7 @@ Característica: Descripción y especializaciones de clases y oficios
       | forjador de ecos |
       | Pulidor          |
 
-  @api @FR-016 @T03 @pending
+  @api @FR-016 @T03
   Escenario: Quitar una especialización
     Dado que existe la clase u oficio "Herrero"
     Y que existe la clase u oficio "Grabador"
@@ -149,7 +149,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Cuando consulto la lista de clases y oficios
     Entonces la respuesta tiene 3 elementos
 
-  @api @FR-016 @T03 @pending
+  @api @FR-016 @T03
   Escenario: Una especialización exige dos clases
     Dado que existe la clase u oficio "Forjador de ecos"
     Y que existe el PNJ "Elira"
@@ -192,7 +192,7 @@ Característica: Descripción y especializaciones de clases y oficios
 
   # --- Sin ciclos (FR-017) ---
 
-  @api @FR-017 @T03 @pending
+  @api @FR-017 @T03
   Escenario: No es especialización de sí misma
     Dado que existe la clase u oficio "Herrero"
     Cuando indico que la clase u oficio "Herrero" es especialización de sí misma
@@ -203,7 +203,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Entonces los padres de la respuesta son ""
     Y las especializaciones de la respuesta son ""
 
-  @api @FR-017 @T03 @pending
+  @api @FR-017 @T03
   Escenario: Un ciclo directo se rechaza
     Dado que existe la clase u oficio "Herrero"
     Y que existe la clase u oficio "Forjador de ecos"
@@ -220,7 +220,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Cuando consulto las especializaciones de la clase u oficio "Forjador de ecos"
     Entonces los padres de la respuesta son "Herrero;Grabador"
 
-  @api @FR-017 @T03 @pending
+  @api @FR-017 @T03
   Escenario: Un ciclo indirecto se rechaza
     Dado que existe la clase u oficio "Metalúrgico"
     Y que existe la clase u oficio "Herrero"
@@ -238,7 +238,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Cuando consulto las especializaciones de la clase u oficio "Forjador de ecos"
     Entonces los ascendientes de la respuesta son "Herrero;Metalúrgico"
 
-  @api @FR-017 @T03 @pending
+  @api @FR-017 @T03
   Escenario: Dos caminos hasta la misma clase no son un ciclo
     Dado que existe la clase u oficio "Artesano"
     Y que existe la clase u oficio "Herrero"
@@ -284,7 +284,7 @@ Característica: Descripción y especializaciones de clases y oficios
 
   # --- La sección Relaciones (FR-018) ---
 
-  @api @FR-018 @T03 @pending
+  @api @FR-018 @T03
   Escenario: La sección Relaciones lista las especializaciones
     Dado que existe la clase u oficio "Herrero"
     Y que existe la clase u oficio "Grabador"
@@ -309,7 +309,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Entonces la respuesta tiene 1 filas
     Y hay una fila de "clase u oficio: Forjador de ecos" hacia "clase u oficio: Herrero" solo con la relación de ficha "es especialización de"
 
-  @api @FR-018 @T03 @pending
+  @api @FR-018 @T03
   Escenario: Buscar una especialización
     Dado que existe la clase u oficio "Herrero"
     Y que existe la clase u oficio "Forjador de ecos"
@@ -328,7 +328,7 @@ Característica: Descripción y especializaciones de clases y oficios
 
   # --- Nada se hereda (FR-019) ---
 
-  @api @FR-019 @T03 @pending
+  @api @FR-019 @T03
   Escenario: Un PJ con una especialización no recibe nada del oficio general
     Dado que existe la clase u oficio "Herrero"
     Y que existe la clase u oficio "Forjador de ecos"
@@ -360,7 +360,7 @@ Característica: Descripción y especializaciones de clases y oficios
 
   # --- Eliminar (FR-020) ---
 
-  @api @FR-020 @T03 @pending
+  @api @FR-020 @T03
   Escenario: Eliminar una clase quita sus especializaciones
     Dado que existe la clase u oficio "Artesano"
     Y que existe la clase u oficio "Herrero"

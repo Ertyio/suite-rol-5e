@@ -46,7 +46,7 @@ Un `.zip` con estos ficheros; una carpeta sin nada que guardar no se incluye.
 - Cada vínculo y cada relación se escribe una vez, en la cabecera de su origen. Cuando un PJ destaca un vínculo,
   se escribe como una entrada con `destino` y `destacada_por`.
 - Cada entrada de una lista de vínculos (`conoce`, `frecuenta`, `miembro_de`, `opera_en`, `sobre`, `clases`,
-  `actitudes`, `relaciones`) empieza por `id`, el UUID del vínculo. Si falta (o la entrada es solo una ruta), la
+  `especializacion_de`, `actitudes`, `relaciones`) empieza por `id`, el UUID del vínculo. Si falta (o la entrada es solo una ruta), la
   importación crea uno; un `id` repetido en el paquete es un error de los ficheros que lo tienen.
 
 ## Cuerpo
@@ -75,7 +75,8 @@ Un `.zip` con estos ficheros; una carpeta sin nada que guardar no se incluye.
 - **Acepta** todo lo que dice el paquete, editado a mano o no: textos, claves, vínculos y relaciones. Un fichero
   sin `id` es una entidad nueva; un fichero que falta es una entidad que no existe. Siempre crea una campaña
   nueva (si ya hay una con ese nombre, `<nombre> (importada)`, `(importada 2)`…). Lee las versiones 1 y 2 del
-  formato; la 2 añade el tipo `concepto` (carpeta `conceptos/`).
+  formato; la 2 añade el tipo `concepto` (carpeta `conceptos/`), la descripción de las clases y la clave
+  `especializacion_de` de una clase.
 - **Ignora con aviso**: una clave desconocida, un fichero fuera de la estructura o que no sea `.md` en una
   carpeta de entidades, una referencia a algo ausente, dos imágenes con los mismos bytes (se importa una) y
   `alcance: parcial`.
@@ -83,8 +84,10 @@ Un `.zip` con estos ficheros; una carpeta sin nada que guardar no se incluye.
 - **Rechaza** (no se crea nada, y se listan todos los errores con fichero y línea): un fichero que no es `.zip`
   o está dañado, la falta de `Campaña.md`, una versión del formato más nueva, una cabecera que no es YAML
   válido, una clave obligatoria que falta o un valor no admitido, dos ficheros con el mismo id, dos entidades
-  de un tipo con el mismo nombre y distintivo, una imagen que no es PNG, JPEG o WebP o pasa de 10 MB, una ruta
-  que sale del paquete y un paquete de más de 1 GB.
+  de un tipo con el mismo nombre y distintivo, una clase que es especialización de sí misma o de algo que no
+  es una clase, especializaciones que forman un ciclo, un `sobre` que apunta a un tipo que no admite, un
+  bloque de conocimiento común de más de 20 000 caracteres, una imagen que no es PNG, JPEG o WebP o pasa de
+  10 MB, una ruta que sale del paquete y un paquete de más de 1 GB.
 
 ## Campaña.md
 
@@ -581,10 +584,18 @@ Claves de la cabecera, además de `id` (UUID; si falta, la importación crea uno
 | Clave | Tipo | Obligatoria | Valores | Descripción |
 |---|---|---|---|---|
 | `nombre` | texto | sí |  | Nombre de la clase u oficio. |
+| `especializacion_de` | lista de referencias | no |  | Clases de las que esta clase es especialización; solo se escribe en el fichero de la especialización. Una ruta o una entrada con «id» y «destino». |
 | `relaciones` | lista de entradas | no |  | Relaciones libres con otras entidades, escritas en el fichero de su origen. |
 | `conocimiento_comun_modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se escribió por última vez (ISO 8601, UTC); si falta, la hora de importar. |
 | `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
 | `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación. |
+
+Campos de cada entrada de `especializacion_de`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
 
 Campos de cada entrada de `relaciones`:
 
@@ -605,6 +616,7 @@ Campos de cada entrada de `relaciones`:
 
 Secciones del cuerpo, en este orden:
 
+- `## Descripción`: Descripción de la clase u oficio.
 - `## Conocimiento común`: Lo que sabe todo el mundo de esta ubicación, organización, clase o concepto.
 - `## Vínculos (generado: se ignora al importar)`: generada; se ignora al importar.
 
@@ -612,21 +624,28 @@ Secciones del cuerpo, en este orden:
 
 ```markdown
 ---
-id: 0197a000-0000-7000-8000-000000000001
+id: 0197a000-0000-7000-8000-000000000011
 tipo: clase
-nombre: Herrero
+nombre: Forjador de ecos
+especializacion_de:
+  - id: 0197a000-0000-7000-8000-000000000031
+    destino: clases/Herrero.md
 conocimiento_comun_modificado: 2026-02-01T18:30:00Z
 creado: 2026-01-10T10:00:00Z
 modificado: 2026-02-01T18:30:00Z
 ---
 
+## Descripción
+
+Herreros que templan el metal con canciones.
+
 ## Conocimiento común
 
-Conocen el hierro y el fuego.
+Cantan al forjar.
 
 ## Vínculos (generado: se ignora al importar)
 
-- la tienen: [Elira (la herrera)](../pnjs/Elira.md)
+- es especialización de: [Herrero](Herrero.md)
 ```
 
 ## `tipo: concepto` (carpeta `conceptos/`)
@@ -748,6 +767,7 @@ Una costa de naufragios y gremios.
 
 ### Clases
 
+- [Forjador de ecos](<clases/Forjador de ecos.md>)
 - [Herrero](clases/Herrero.md)
 
 ### Conceptos del mundo

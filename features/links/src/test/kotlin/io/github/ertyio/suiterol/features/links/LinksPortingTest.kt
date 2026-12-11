@@ -103,7 +103,7 @@ class LinksPortingTest {
         assertEquals(listOf("relaciones"), names(EntityType.LOCATION))
         assertEquals(listOf("opera_en", "relaciones"), names(EntityType.ORGANIZATION))
         assertEquals(listOf("sobre", "relaciones"), names(EntityType.INFORMATION))
-        assertEquals(listOf("relaciones"), names(EntityType.CHARACTER_CLASS))
+        assertEquals(listOf("especializacion_de", "relaciones"), names(EntityType.CHARACTER_CLASS))
         assertTrue(porting.sections(EntityType.NPC).isEmpty())
     }
 
@@ -276,6 +276,121 @@ class LinksPortingTest {
         assertTrue(problems.all { "repetido" in it.message && !it.warning })
         val bad = entry(2, "id" to text("no-es-uuid"), "destino" to reference(port))
         assertEquals(1, porting.check(listOf(partOf(lyra, "conoce", bad)), emptySet()).size)
+    }
+
+    private val grabador = EntityRef(EntityType.CHARACTER_CLASS, Uuid.generateV7())
+    private val forjador = EntityRef(EntityType.CHARACTER_CLASS, Uuid.generateV7())
+
+    private fun classPart(
+        ref: EntityRef,
+        name: String,
+        vararg parents: PortableValue,
+    ) = PortablePart(
+        ref,
+        buildMap {
+            put("nombre", text(name))
+            if (parents.isNotEmpty()) put("especializacion_de", list(*parents))
+        },
+    )
+
+    @Test
+    fun `a specialization is written only in the file of the specialization, with its id and no highlights`() {
+        val parent = link(LinkKind.SPECIALIZES, forjador, smith, n = 1)
+        link(LinkKind.SPECIALIZES, forjador, grabador, n = 2)
+        val parts = porting.export().associateBy { it.ref }
+        val entries = parts.getValue(forjador).header.entries("especializacion_de")
+        assertEquals(listOf(reference(smith), reference(grabador)), entries.map { it.fields["destino"] })
+        assertEquals(text(parent.id.toString()), entries.first().fields["id"])
+        assertNull(parts[smith])
+        assertNull(parts[grabador])
+        val key = porting.keys(EntityType.CHARACTER_CLASS).first { it.name == "especializacion_de" }
+        assertEquals(PortableKind.REFERENCE_LIST, key.kind)
+        assertEquals("es especialización de", key.reading?.fromSource)
+        assertEquals("tiene como especialización", key.reading?.fromTarget)
+        assertEquals(listOf("id", "destino"), key.entry.map { it.name })
+        assertTrue(key.targets.isEmpty())
+        assertTrue(porting.keys(EntityType.NPC).none { it.name == "especializacion_de" })
+    }
+
+    @Test
+    fun `the specializations survive export and import with their ids and order`() {
+        val first = link(LinkKind.SPECIALIZES, forjador, smith, n = 1)
+        val second = link(LinkKind.SPECIALIZES, forjador, grabador, n = 2)
+        val exported = porting.export()
+        val otherLinks = FakeLinks()
+        val other = LinksPorting(otherLinks, FakeFreeRelations(otherLinks))
+        other.import(exported, now)
+        val imported = otherLinks.rows.filter { it.kind == LinkKind.SPECIALIZES }
+        assertEquals(listOf(first.id, second.id), imported.map { it.id })
+        assertEquals(listOf(smith, grabador), imported.map { it.target })
+        assertTrue(imported.zipWithNext().all { (a, b) -> a.createdAt < b.createdAt })
+        assertEquals(exported, other.export())
+    }
+
+    @Test
+    fun `a class that specializes itself is an error on the line of the reference`() {
+        val part = classPart(smith, "Herrero", reference(smith, line = 4))
+        val problems = porting.check(listOf(part), emptySet())
+        assertEquals(listOf("«especializacion_de» no puede apuntar a la propia clase"), problems.map { it.message })
+        assertEquals(listOf(4), problems.map { it.line })
+        assertTrue(problems.none { it.warning })
+    }
+
+    @Test
+    fun `a cycle is one error on the file that closes it and names the classes in order`() {
+        val parts =
+            listOf(
+                classPart(forjador, "Forjador de ecos", reference(smith, line = 3)),
+                classPart(smith, "Herrero", reference(forjador, line = 5)),
+            )
+        val problems = porting.check(parts, emptySet())
+        assertEquals(1, problems.size)
+        assertEquals(smith, problems.single().ref)
+        assertEquals(5, problems.single().line)
+        assertEquals(
+            "«especializacion_de» forma un ciclo: Herrero → Forjador de ecos → Herrero",
+            problems.single().message,
+        )
+        val indirect =
+            listOf(
+                classPart(grabador, "Grabador", reference(forjador)),
+                classPart(forjador, "Forjador de ecos", reference(smith)),
+                classPart(smith, "Herrero", reference(grabador)),
+            )
+        assertEquals(
+            "«especializacion_de» forma un ciclo: Herrero → Grabador → Forjador de ecos → Herrero",
+            porting.check(indirect, emptySet()).single().message,
+        )
+    }
+
+    @Test
+    fun `several parents, a diamond and a repeated parent are not cycles`() {
+        val artisan = EntityRef(EntityType.CHARACTER_CLASS, Uuid.generateV7())
+        val parts =
+            listOf(
+                classPart(smith, "Herrero", reference(artisan)),
+                classPart(grabador, "Grabador", reference(artisan)),
+                classPart(forjador, "Forjador de ecos", reference(smith), reference(grabador), reference(artisan)),
+                classPart(artisan, "Artesano"),
+            )
+        assertTrue(porting.check(parts, emptySet()).isEmpty())
+        val repeated = classPart(forjador, "Forjador de ecos", reference(smith, 3), reference(smith, 4))
+        assertEquals(
+            listOf(4),
+            porting.check(listOf(repeated, classPart(smith, "Herrero")), emptySet()).map { it.line },
+        )
+    }
+
+    @Test
+    fun `a specialization of something that is not a class is an error and the destinations of sobre admit classes`() {
+        val part = classPart(forjador, "Forjador de ecos", reference(elira, line = 6))
+        assertEquals(
+            listOf("«especializacion_de» debe apuntar a una clase"),
+            porting.check(listOf(part), emptySet()).map { it.message },
+        )
+        val about =
+            partOf(rumor, "sobre", reference(smith, line = 3), reference(lyra, line = 4), reference(rumor, line = 5))
+        assertEquals(listOf(5), porting.check(listOf(about), emptySet()).map { it.line })
     }
 
     @Test

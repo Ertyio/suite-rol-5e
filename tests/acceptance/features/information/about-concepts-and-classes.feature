@@ -91,19 +91,21 @@ Característica: Información sobre conceptos y clases
 
   # --- Clases y oficios (FR-013, FR-014) ---
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Escenario: Una información trata de una clase u oficio
     Dado que existe la clase u oficio "Herrero"
     Y que existe la información "Los herreros del norte no firman sus piezas"
     Cuando vinculo la información "Los herreros del norte no firman sus piezas" a la entidad de tipo "clase u oficio" "Herrero"
     Entonces la respuesta tiene el estado 204
     Y la información "Los herreros del norte no firman sus piezas" trata de la entidad de tipo "clase u oficio" "Herrero"
+    Cuando consulto la lista de información
+    Entonces la lista de información tiene 1 elementos
     Y en la lista de información, "Los herreros del norte no firman sus piezas" trata de "Herrero" de tipo "CHARACTER_CLASS"
     Cuando desvinculo la información "Los herreros del norte no firman sus piezas" de la entidad de tipo "clase u oficio" "Herrero"
     Entonces la respuesta tiene el estado 204
     Y la información "Los herreros del norte no firman sus piezas" trata de 0 entidades
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Esquema del escenario: Una información puede tratar de seis tipos de ficha
     Dado que existe el elemento de tipo "<tipo>" "<nombre>"
     Y que existe la información "Se habla de ello en el puerto"
@@ -120,7 +122,7 @@ Característica: Información sobre conceptos y clases
       | clase u oficio | Herrero              |
       | concepto       | Lengua de las Mareas |
 
-  @api @FR-014 @T03 @pending
+  @api @FR-014 @T03
   Escenario: Una información sobre una clase u oficio no implica nada más
     Dado que existe la clase u oficio "Herrero"
     Y que existe el PJ "Kael"
@@ -136,7 +138,7 @@ Característica: Información sobre conceptos y clases
     Cuando consulto el conocimiento común del PJ "Kael"
     Entonces la lista "copies" de la respuesta está vacía
 
-  @api @FR-014 @T03 @pending
+  @api @FR-014 @T03
   Escenario: Eliminar la clase conserva la información
     Dado que existe la clase u oficio "Herrero"
     Y que existe la información "Los herreros del norte no firman sus piezas"

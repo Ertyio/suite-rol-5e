@@ -211,6 +211,8 @@ data class LinkImpact(
     val roles: Int,
     /** `FREE_RELATION` links of the entity, in either direction (spec 009 FR-019). */
     val freeRelations: Int,
+    /** `SPECIALIZES` links of the entity, in either direction (spec 014 FR-020). */
+    val specializations: Int,
 )
 
 /** FR-011: the counts the deletion impact shows. */
@@ -238,6 +240,7 @@ class LinkCounts(
             mentionedIn = links.count { it.kind == LinkKind.MENTION && it.target.id == target.id },
             roles = count(LinkKind.HAS_CLASS),
             freeRelations = count(LinkKind.FREE_RELATION),
+            specializations = count(LinkKind.SPECIALIZES),
         )
     }
 }

@@ -497,21 +497,29 @@ internal class PackageReader(
         if (parts.isEmpty()) return
         val paths = texts.associate { (entity, _) -> entity.raw.ref to entity.raw.path }
         val refs = parts.map { it.ref }.toSet()
+        val names = namesOf(texts.map { it.first })
         for (contributor in context.contributors) {
             for (problem in contributor.check(partsFor(contributor, parts), refs)) {
                 val path = paths[problem.ref] ?: PackageLayout.CAMPAIGN_FILE
+                val message = namedIds(problem.message, names)
                 if (problem.warning) {
-                    sink.warning(
-                        path,
-                        problem.line,
-                        problem.message,
-                    )
+                    sink.warning(path, problem.line, message)
                 } else {
-                    sink.error(path, problem.line, problem.message)
+                    sink.error(path, problem.line, message)
                 }
             }
         }
     }
+
+    /** A check that cannot see names writes the ids of the package's entities; they are shown by name. */
+    private fun namedIds(
+        message: String,
+        names: Map<EntityRef, String>,
+    ): String =
+        names.entries
+            .filter {
+                it.value.isNotBlank()
+            }.fold(message) { text, (ref, name) -> text.replace(ref.id.toString(), name) }
 
     // --- Images ---
 

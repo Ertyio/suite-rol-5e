@@ -34,6 +34,10 @@ data class LinkCountsDto(
     val roles: Int,
     /** The free relations of the entity, in either direction (spec 009 FR-019); every type has them. */
     val freeRelations: Int,
+    /** Classes only: the specialization links in either direction (spec 014 FR-020); 0 for other types. */
+    val specializations: Int,
+    /** Classes only: the information items about it, which stay (spec 014 FR-014); 0 for other types. */
+    val informationItems: Int,
 )
 
 /** What deleting an entity takes with it. */
@@ -66,9 +70,22 @@ private fun impact(
     contained: Int? = null,
     roles: Int = 0,
     copies: Int = 0,
+    specializations: Int = 0,
+    informationItems: Int = 0,
 ) = DeletionImpactDto(
     name,
-    LinkCountsDto(memberships, attitudes, frequents, operatesIn, about, highlights, roles, freeRelations = 0),
+    LinkCountsDto(
+        memberships,
+        attitudes,
+        frequents,
+        operatesIn,
+        about,
+        highlights,
+        roles,
+        freeRelations = 0,
+        specializations = specializations,
+        informationItems = informationItems,
+    ),
     mentionedIn,
     copies,
     contained,
@@ -88,7 +105,22 @@ private fun OrganizationImpact.toDto() =
     }
 
 private fun CharacterClassImpact.toDto() =
-    with(ties) { impact(name, 0, 0, 0, 0, 0, 0, mentionedIn, roles = roles, copies = copiesKept) }
+    with(ties) {
+        impact(
+            name,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            mentionedIn,
+            roles = roles,
+            copies = copiesKept,
+            specializations = specializations,
+            informationItems = informationItems,
+        )
+    }
 
 private fun InfoImpact.toDto() =
     with(ties) { impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn) }
@@ -294,8 +326,9 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
     }
 
     /*
-     * What deleting a class or trade takes with it: the characters that have it (`links.roles`), the texts that
-     * mention it and the copies of its block that PCs keep. Changes nothing.
+     * What deleting a class or trade takes with it: the characters that have it (`links.roles`), its specialization
+     * links (`links.specializations`), the texts that mention it and the copies of its block that PCs keep, and the
+     * information items about it, which stay (`links.informationItems`). Changes nothing.
      *
      * Tag: Deletion
      *
@@ -314,8 +347,9 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
     }
 
     /*
-     * Delete a class or trade, its block, its role links and its search document; the texts that mention it keep its
-     * last name as plain text and the PCs keep their copies of its block.
+     * Delete a class or trade, its block, its role, "Sobre" and specialization links and its search document; the
+     * texts that mention it keep its last name as plain text, the PCs keep their copies of its block and the
+     * information items about it stay.
      *
      * Tag: Deletion
      *
