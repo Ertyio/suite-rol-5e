@@ -26,6 +26,10 @@ const launcher = process.platform === "win32" ? "api.bat" : "api";
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // The backend keeps one campaign database open and switches under one lock; each test has its own campaign, so
+  // many local workers (half the cores by default) queue a sheet's requests past the 5 s expectations. CI keeps
+  // Playwright's default.
+  workers: process.env.CI ? undefined : 4,
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
   use: { baseURL: `http://127.0.0.1:${port}` },
