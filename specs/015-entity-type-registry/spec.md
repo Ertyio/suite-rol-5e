@@ -139,4 +139,6 @@ Both go to `docs/discussion/glossary.md` ("Mesa, reglas e infraestructura").
 - 2026-12-11 — approved by the owner
 - 2026-12-11 — FR-004: two exempt rules added (ends of typed links; copy of a deleted source), approved by the owner with
   the plan; the 14 `.feature` steps that name a field of `contents` take the new names of FR-006
+- 2026-12-11 — NFR-001: the import error of a `sabe.origen` of the wrong type lists the allowed types in registration
+  order (class, location, organization, concept) instead of organization, location, class, concept (owner, report T02)
 - 2026-12-11 — NFR-005: the 10 ms are measured warm (owner; cold it took 4-12 ms, report T01)
