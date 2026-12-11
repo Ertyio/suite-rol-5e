@@ -145,7 +145,7 @@ in the same transaction (CLAUDE.md); groups, URLs and back/forward of spec 011.
 | NFR-005 | Everything new is usable with the keyboard only: the section, the creation dialog, "Tipos", the groups' "Añadir…" and "×", and the disabled options of FR-017, which are announced with their reason. |
 | NFR-006 | Works offline (ADR-0004). No new dependency is expected; any one, its licence and whether it ships are named in the plan and reports and pass the licence check (ADR-0008). |
 | NFR-007 | `scripts/test.sh all` and `scripts/test.sh e2e` pass locally and in CI. |
-| NFR-008 | Before the review, the owner runs a manual test that covers every FR, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. |
+| NFR-008 | Before the review, the owner runs a manual test that covers every FR, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. **Result (2026-12-11):** the owner ran the script of every FR and every step passes; the owner accepts the test. Two improvements seen during the test are noted for the end-of-M1a review (the "Tipos" suggestions after adding a type, the order and noise of fuzzy search). |
 
 ## 6. Acceptance
 
@@ -228,3 +228,4 @@ No new term.
 
 - 2026-12-10 — created (draft) from US-035, US-037, doc 49 (§3.1, §3.3, §5.1, §6, §9), doc 51 (Q6-Q8) and ADR-0017
 - 2026-12-10 — approved by the owner, with the DM walkthrough and the **New** assumptions of §8 as written
+- 2026-12-11 — owner's manual test (NFR-008): passes; improvements noted for the end-of-M1a review
