@@ -115,7 +115,7 @@ where it reaches an internal that moved, and the report lists each changed test 
   - [ ] The whole `scripts/test.sh e2e` exits 0 with no change under `web/e2e/`
   - [ ] Removing one line of the registry makes the type check fail (tried and reported, not committed)
   - [ ] Report written with `scripts/new-doc.sh report 015-entity-type-registry T04`
-- **Status:** todo
+- **Status:** done
 
 ## T05 — Architecture rule and documentation
 
