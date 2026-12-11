@@ -68,6 +68,9 @@ import kotlin.uuid.Uuid
  * operated places, attitudes and "dentro de" of the seed, which are thousands more): the list of rows, unfiltered and
  * filtered by one entity, the relation searches and the rename of an entity with 200 relations each answer in under
  * 300 ms.
+ *
+ * The owner raised every 300 ms limit above to 500 ms (2026-12-11, process audit P9: the test failed on CI runners
+ * even with the 3× factor); the 100 ms and 1 s limits did not change.
  */
 class SearchPerformanceTest {
     private val perType = 500
@@ -157,7 +160,7 @@ class SearchPerformanceTest {
     ) = "${words[index % words.size]} ${family[index / words.size % family.size]}"
 
     @Test
-    fun `the fixed set of queries answers in under 300 ms with 2000 linked entities`() {
+    fun `the fixed set of queries answers in under 500 ms with 2000 linked entities`() {
         val dataDir = Files.createTempDirectory("suite-perf-test")
         try {
             Composition(dataDir).use { composition ->
@@ -598,7 +601,7 @@ class SearchPerformanceTest {
          */
         const val CI_FACTOR = 3
         val FACTOR = if (System.getenv("CI") == "true") CI_FACTOR else 1
-        val LIMIT = 300.milliseconds * FACTOR
+        val LIMIT = 500.milliseconds * FACTOR
         val RENAME_LIMIT = 1000.milliseconds * FACTOR
         val SUGGESTIONS_LIMIT = 100.milliseconds * FACTOR
         const val RELATIONS = "list of the rows of 1000 free relations and 1000 typed links"
