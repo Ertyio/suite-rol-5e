@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityTypeDefinition
 import io.github.ertyio.suiterol.core.entitygraph.KnowledgeRole
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.MentionTexts
+import io.github.ertyio.suiterol.core.entitygraph.PackageEntry
 import io.github.ertyio.suiterol.core.entitygraph.SearchTraits
 import kotlin.uuid.Uuid
 
@@ -50,4 +51,6 @@ class CharacterClassType(
     override val knowledgeRole: KnowledgeRole = KnowledgeRole.SOURCE
 
     override val searchTraits: SearchTraits = SearchTraits()
+
+    override val packaging: PackageEntry = characterClassPackaging()
 }

@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityTypeDefinition
 import io.github.ertyio.suiterol.core.entitygraph.KnowledgeRole
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.MentionTexts
+import io.github.ertyio.suiterol.core.entitygraph.PackageEntry
 import io.github.ertyio.suiterol.core.entitygraph.SearchTraits
 import kotlin.uuid.Uuid
 
@@ -51,4 +52,6 @@ class InfoItemType(
     override val knowledgeRole: KnowledgeRole = KnowledgeRole.NONE
 
     override val searchTraits: SearchTraits = SearchTraits(weakFields = setOf("text"), namedBySummary = true)
+
+    override val packaging: PackageEntry = infoItemPackaging()
 }
