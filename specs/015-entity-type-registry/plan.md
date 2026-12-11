@@ -60,8 +60,9 @@ rewrite a text (the feature's `RewriteText` use case, passed lazily because the 
 - `Composition.kt` keeps the non-entity features (links, knowledge, free relations, images, search, portability) and
   one `override val` per service that `CampaignServices` exposes to the routes. That line belongs to the type's REST
   routes (NFR-003), not to its wiring.
-- Start-up check: `Composition` builds the registry from the `detached` definitions when it is created, so a missing
-  type stops the application before any campaign is opened (FR-002).
+- Start-up check: each wiring declares its `type` and `Composition` checks those types when it is created, before it
+  opens any file, so a missing type stops the application (FR-002). The `detached` registry is built on first use:
+  building it at start cost about 80 ms on a cold JVM (T01). A test proves that declared and defined types match.
 - Orders that must not change: package contributors follow the registration order; reindexing after an import follows
   `EntityType.entries` (today's order; the row order of the index can break ties in results); the package index
   follows `position`.
