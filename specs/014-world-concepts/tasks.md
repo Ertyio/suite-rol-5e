@@ -123,7 +123,7 @@ status: in-progress      # draft | approved | in-progress | done
   - `tests/acceptance/features/concepts/`, `tests/acceptance/features/knowledge/concept-knowledge.feature`, `tests/acceptance/features/information/about-concepts-and-classes.feature`, `tests/acceptance/features/journeys/world-concepts.feature`
 - **Done when:**
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T04` scenario is `@pending`
-- **Status:** todo
+- **Status:** done
 
 ## T05 — Web: class description, specializations, relations section
 
