@@ -84,6 +84,12 @@ function stubApi(options: { duplicateOnCreate?: boolean } = {}) {
         commonKnowledgeCopies: 0,
       });
     if (url.pathname.endsWith("/mentioned-in")) return Response.json([]);
+    if (url.pathname === `${base}/information`)
+      return Response.json(
+        url.searchParams.get("entityId") === picaro.id
+          ? [{ id: "i1", displayName: "Los pícaros no firman", draft: false, rumor: false }]
+          : [],
+      );
     return Response.json({ type: "about:blank", title: "x", status: 404 }, { status: 404 });
   });
   return calls;
@@ -146,6 +152,17 @@ describe("CharacterClassesPage", () => {
         `/campaigns/${campaignId}/character-classes/${picaro.id}`,
       ),
     );
+  });
+
+  it("shows the information about the class with the way to link more (spec 014 FR-013)", async () => {
+    stubApi();
+    renderAt(`/campaigns/${campaignId}/character-classes/${picaro.id}`);
+
+    const group = await screen.findByRole("region", { name: "Información" });
+    expect(await within(group).findByRole("link", { name: "Los pícaros no firman" })).toBeVisible();
+    expect(
+      within(group).getByRole("button", { name: "Vincular información existente" }),
+    ).toBeVisible();
   });
 
   it("shows who has the class, saves the name on blur and counts roles when deleting", async () => {

@@ -175,6 +175,7 @@ class RelationSectionSteps {
                 "dentro de" to "INSIDE",
                 "actitud hacia" to "ATTITUDE_TOWARDS",
                 "rol" to "ROLE",
+                "es especialización de" to "SPECIALIZES",
             )
         val VALIDITIES =
             mapOf("Vigente" to "CURRENT", "Pasada" to "PAST", "Futura" to "FUTURE", "Sin indicar" to "UNSPECIFIED")
@@ -190,6 +191,7 @@ class RelationSectionSteps {
                 "INSIDE" to "dentro de",
                 "ATTITUDE_TOWARDS" to "actitud hacia",
                 "ROLE" to "tiene el rol",
+                "SPECIALIZES" to "es especialización de",
             )
 
         fun typedKind(chip: String): String =
@@ -200,7 +202,7 @@ class RelationSectionSteps {
     }
 }
 
-private val END = Regex("""(PNJ|PJ|ubicación|organización|clase u oficio|información): (.+)""")
+private val END = Regex("""(PNJ|PJ|ubicación|organización|clase u oficio|concepto|información): (.+)""")
 
 /** `PNJ: Elira` -> the id of that entity in the current campaign. */
 internal fun entityEnd(end: String): String {

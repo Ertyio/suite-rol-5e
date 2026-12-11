@@ -251,7 +251,7 @@ test("the class filter survives going back (FR-004)", async ({ page, request }) 
   expect(new URL(page.url()).search).toBe("?kind=typed");
   // With "De ficha" the category filter offers only the typed kinds.
   await page.getByRole("combobox", { name: "Categoría", exact: true }).click();
-  await expect(page.getByRole("option")).toHaveCount(7);
+  await expect(page.getByRole("option")).toHaveCount(8);
   await page.keyboard.press("Escape");
 
   await row(page, "Elira — miembro de → Gremio").getByRole("link", { name: "Elira" }).click();

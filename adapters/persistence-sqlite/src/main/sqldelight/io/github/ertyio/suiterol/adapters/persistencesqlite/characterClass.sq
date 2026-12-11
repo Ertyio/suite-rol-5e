@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 
 insertCharacterClass:
-INSERT INTO character_class(id, name, name_key, created_at, updated_at) VALUES (?, ?, ?, ?, ?);
+INSERT INTO character_class(id, name, name_key, created_at, updated_at, description) VALUES (?, ?, ?, ?, ?, ?);
 
 updateCharacterClass:
-UPDATE character_class SET name = ?, name_key = ?, updated_at = ? WHERE id = ?;
+UPDATE character_class SET name = ?, name_key = ?, updated_at = ?, description = ? WHERE id = ?;
 
 selectById:
 SELECT * FROM character_class WHERE id = ?;

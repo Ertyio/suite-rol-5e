@@ -48,7 +48,7 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 8 | `contextual-navigation` (**hecha**) | US-020 | M |
 | 9 | `campaign-images` (**hecha**; talla S → M al escribir la spec: dos módulos nuevos, migración, diálogo y sección) | US-016 | M |
 | 10 | `portability` (**hecha**) | US-022, US-023 | L |
-| 11 | `world-concepts` (ADR-0017) | US-035, US-037 | L |
+| 11 | `world-concepts` (ADR-0017) (**hecha**) | US-035, US-037 | L |
 | 12 | `objects` | US-036 | M |
 | 13 | `aliases-and-filters` (ADR-0018) | US-038, US-039, US-040 | L |
 | 14 | `test-campaigns` | Campaña de pruebas (mundo de Elira ampliado), formato v2 y contrato para IA completos, generador determinista de campañas (herramientas de pruebas, sin historia propia) | M |

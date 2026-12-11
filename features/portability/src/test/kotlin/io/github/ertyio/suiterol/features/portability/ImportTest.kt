@@ -257,7 +257,7 @@ class ImportTest {
     fun `a newer format version is the only error`() {
         val files =
             sampleFiles()
-                .edit("Campaña.md", "formato: 1", "formato: 2")
+                .edit("Campaña.md", "formato: 2", "formato: 3")
                 .edit("pnjs/Elira.md", "estado_narrativo: vivo", "estado_narrativo: perdida")
 
         val errors = rejected(files)
@@ -380,6 +380,22 @@ class ImportTest {
         assertEquals(setOf("pnjs/Elira.md", "pnjs/Otra Elira.md"), errors.map { it.path }.toSet())
         assertEquals(setOf(3, 4), errors.map { it.line }.toSet())
         assertNothingCreated()
+    }
+
+    @Test
+    fun `a name that holds another entity's id is shown as written and not replaced again`() {
+        val eliraId = "0197a000-0000-7000-8000-000000000005"
+        val varoId = "0197a000-0000-7000-8000-000000000006"
+        val files = sampleFiles().edit("pnjs/Elira.md", "nombre: Elira", "nombre: $varoId")
+        target.contributors[0].problems = { parts ->
+            parts
+                .filter { it.header.text("nombre") == varoId }
+                .map { PortableProblem(it.ref, "nombre", null, "Choca $eliraId con $varoId") }
+        }
+
+        val report = check(files)
+
+        report.has("pnjs/Elira.md", message = "Choca $varoId con Varo")
     }
 
     @Test

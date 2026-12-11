@@ -17,6 +17,7 @@
     "duplicate-name": "Ya existe un elemento con ese nombre.",
     "campaign-name-taken": "Ya existe otra campaña con ese nombre.",
     "campaign-newer-version": "Esta campaña se creó con una versión más nueva de la aplicación; actualízala para abrirla",
+    "specialization-cycle": "Esa especialización crearía un ciclo entre las clases u oficios.",
     "location-cycle": "Una ubicación no puede estar dentro de sí misma ni de una de las ubicaciones que contiene.",
     "deletion-not-confirmed": "El nombre escrito no coincide con el de la campaña.",
     "not-found": "No se encontró lo que buscas.",
@@ -87,11 +88,13 @@
       "confirm": "Escribe el nombre de la campaña para confirmar",
       "submit": "Eliminar definitivamente",
       "cancel": "Cancelar",
-      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}}, {{organizations}}, {{classes}} y {{information}}.",
+      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}}, {{organizations}}, {{classes}}, {{concepts}} y {{information}}.",
       "information_one": "{{count}} información",
       "information_other": "{{count}} informaciones",
       "classes_one": "{{count}} clase u oficio",
-      "classes_other": "{{count}} clases u oficios"
+      "classes_other": "{{count}} clases u oficios",
+      "concepts_one": "{{count}} concepto del mundo",
+      "concepts_other": "{{count}} conceptos del mundo"
     }
   },
   "shell": {
@@ -110,6 +113,7 @@
     "information": "Información",
     "relations": "Relaciones",
     "classes": "Clases y oficios",
+    "concepts": "Conceptos del mundo",
     "images": "Imágenes"
   },
   "npcs": {
@@ -381,6 +385,13 @@
         "already": "ya tiene el rol",
         "alreadyTarget": "ya es el rol de"
       },
+      "SPECIALIZES": {
+        "chip": "es especialización de",
+        "source": "es especialización de",
+        "target": "tiene como especialización",
+        "already": "ya es especialización de",
+        "alreadyTarget": "ya tiene como especialización a"
+      },
       "chipWithValue": "{{name}} · {{value}}",
       "chipLabel": "Relación de ficha: {{name}}"
     },
@@ -491,6 +502,7 @@
       "organization": "Organización",
       "information": "Información",
       "character_class": "Clase u oficio",
+      "world_concept": "Concepto",
       "relation": "Relaciones"
     },
     "badges": {
@@ -522,11 +534,13 @@
   },
   "entitySelect": {
     "clear": "Quitar la selección",
+    "unavailable": "Esa entidad no se puede elegir aquí.",
     "create": {
       "npc": "Crear PNJ «{{name}}»",
       "pc": "Crear PJ «{{name}}»",
       "organization": "Crear organización «{{name}}»",
-      "location": "Crear ubicación «{{name}}»"
+      "location": "Crear ubicación «{{name}}»",
+      "class": "Crear clase u oficio «{{name}}»"
     },
     "nothingFound": {
       "location": "No hay ubicaciones que coincidan.",
@@ -534,6 +548,7 @@
       "pc": "No hay PJs que coincidan.",
       "organization": "No hay organizaciones que coincidan.",
       "member": "No hay PNJs ni PJs que coincidan.",
+      "class": "No hay clases ni oficios que coincidan.",
       "entity": "No hay entidades que coincidan.",
       "any": "No hay entidades que coincidan."
     },
@@ -543,7 +558,8 @@
       "LOCATION": "Ubicación",
       "ORGANIZATION": "Organización",
       "INFORMATION": "Información",
-      "CHARACTER_CLASS": "Clase u oficio"
+      "CHARACTER_CLASS": "Clase u oficio",
+      "WORLD_CONCEPT": "Concepto"
     }
   },
   "common": {
@@ -857,7 +873,11 @@
       "roles_one": "{{count}} personaje la tiene en sus roles",
       "roles_other": "{{count}} personajes la tienen en sus roles",
       "freeRelations_one": "{{count}} relación libre",
-      "freeRelations_other": "{{count}} relaciones libres"
+      "freeRelations_other": "{{count}} relaciones libres",
+      "specializations_one": "{{count}} vínculo de especialización",
+      "specializations_other": "{{count}} vínculos de especialización",
+      "informationItems_one": "{{count}} información sobre ella, que se conserva",
+      "informationItems_other": "{{count}} informaciones sobre ella, que se conservan"
     },
     "mentionedIn_one": "mencionada en {{count}} texto",
     "mentionedIn_other": "mencionada en {{count}} textos",
@@ -893,7 +913,8 @@
       "cancel": "Cancelar"
     },
     "fields": {
-      "name": "Nombre"
+      "name": "Nombre",
+      "description": "Descripción"
     },
     "sheet": {
       "label": "Ficha de {{name}}",
@@ -909,6 +930,27 @@
       "error": "No se pudo cargar quién la tiene.",
       "empty": "Nadie la tiene todavía."
     },
+    "specializations": {
+      "parentsTitle": "Es especialización de",
+      "childrenTitle": "Especializaciones",
+      "add": "Añadir…",
+      "parentSelect": "Clase u oficio de la que es especialización",
+      "childSelect": "Clase u oficio que es especialización de esta",
+      "placeholder": "Busca una clase u oficio…",
+      "cancel": "Cancelar",
+      "remove": "Quitar {{name}}",
+      "loading": "Cargando las especializaciones…",
+      "error": "No se pudieron cargar las especializaciones.",
+      "cycleReason": "Crearía un ciclo: «{{specialization}}» ya es especialización de «{{general}}»",
+      "cycle": "Crearía un ciclo: {{path}}",
+      "writeError": "No se pudo cambiar la especialización.",
+      "confirm": {
+        "title": "Quitar la especialización",
+        "text": "«{{specialization}}» dejará de ser especialización de «{{general}}». Las dos clases u oficios se conservan.",
+        "cancel": "Cancelar",
+        "submit": "Quitar"
+      }
+    },
     "duplicate": {
       "title": "Ya existe una clase u oficio con ese nombre",
       "intro": "Ya hay una clase u oficio que se llama así. Puedes abrirla o cambiar el nombre.",
@@ -922,6 +964,47 @@
       "remove": "Quitar la clase u oficio {{name}}",
       "open": "Abrir la ficha de {{name}}",
       "error": "No se pudo cambiar la clase u oficio."
+    }
+  },
+  "concepts": {
+    "title": "Conceptos del mundo",
+    "list": {
+      "label": "Lista de conceptos del mundo",
+      "loading": "Cargando los conceptos…",
+      "error": "No se pudieron cargar los conceptos.",
+      "empty": "Todavía no hay conceptos. Crea el primero."
+    },
+    "create": {
+      "open": "Nuevo concepto",
+      "title": "Nuevo concepto",
+      "submit": "Crear",
+      "cancel": "Cancelar"
+    },
+    "fields": {
+      "name": "Nombre",
+      "disambiguator": "Distintivo",
+      "description": "Descripción",
+      "types": "Tipos",
+      "typesHelp": "Escribe un tipo y pulsa Intro. Se sugieren los de partida y los ya usados en la campaña.",
+      "removeType": "Quitar el tipo {{type}}"
+    },
+    "sheet": {
+      "label": "Ficha de {{name}}",
+      "none": "Elige un concepto de la lista o crea uno nuevo.",
+      "loading": "Cargando la ficha…",
+      "notFound": "No se encontró ese concepto.",
+      "error": "No se pudo cargar la ficha.",
+      "saved": "Guardado"
+    },
+    "duplicate": {
+      "title": "Ya existe un concepto con ese nombre",
+      "intro": "Estos conceptos ya se llaman así. Puedes abrir uno de ellos o continuar y añadir un distintivo al nuevo.",
+      "open": "Abrir",
+      "openNamed": "Abrir {{name}}",
+      "disambiguator": "Distintivo del concepto",
+      "disambiguatorHelp": "Por ejemplo, «de la costa norte».",
+      "confirm": "Continuar con este distintivo",
+      "cancel": "Cancelar"
     }
   },
   "commonKnowledge": {

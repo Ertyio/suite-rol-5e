@@ -23,6 +23,9 @@ import io.github.ertyio.suiterol.features.locations.domain.Location
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
+/** The section of the common knowledge block, owned by `knowledge` (spec 008). */
+private const val COMMON_KNOWLEDGE_HEADING = "Conocimiento común"
+
 private const val DESCRIPTION = "Descripción"
 private const val SECRET = "Secreto (solo DM)"
 
@@ -175,7 +178,8 @@ class LocationPorting(
         tooLong("nombre", TextRules.NAME_MAX, part.header.text("nombre"))
         tooLong("distintivo", TextRules.DISAMBIGUATOR_MAX, part.header.text("distintivo"))
         part.header.textList("tipos").forEach { tooLong("tipos", TextRules.TAG_MAX, it) }
-        for (text in part.texts) {
+        // The block is checked by `knowledge` with its own limit of 20 000 (spec 014 FR-012, FR-024).
+        for (text in part.texts.filter { it.heading != COMMON_KNOWLEDGE_HEADING }) {
             if (text.markdown.length > TextRules.LONG_TEXT_MAX) {
                 val message = "La sección «${text.heading}» admite como máximo ${TextRules.LONG_TEXT_MAX} caracteres"
                 problems += PortableProblem(part.ref, null, null, message)

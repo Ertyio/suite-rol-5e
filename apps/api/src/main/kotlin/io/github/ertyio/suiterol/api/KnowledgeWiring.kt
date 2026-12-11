@@ -17,7 +17,8 @@ import io.github.ertyio.suiterol.features.characterclasses.application.CreateCha
 import io.github.ertyio.suiterol.features.characterclasses.application.DeleteCharacterClass
 import io.github.ertyio.suiterol.features.characterclasses.application.GetCharacterClass
 import io.github.ertyio.suiterol.features.characterclasses.application.ListCharacterClasses
-import io.github.ertyio.suiterol.features.characterclasses.application.RenameCharacterClass
+import io.github.ertyio.suiterol.features.characterclasses.application.RewriteCharacterClassText
+import io.github.ertyio.suiterol.features.characterclasses.application.UpdateCharacterClass
 import io.github.ertyio.suiterol.features.knowledge.application.BlockStore
 import io.github.ertyio.suiterol.features.knowledge.application.CopiesKept
 import io.github.ertyio.suiterol.features.knowledge.application.CopiesOf
@@ -43,6 +44,9 @@ import kotlin.uuid.Uuid
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassCommonKnowledge as ClassBlockText
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassKnowledge as ClassKnowledge
 import io.github.ertyio.suiterol.features.characterclasses.application.EntityRenamed as ClassEntityRenamed
+import io.github.ertyio.suiterol.features.characterclasses.application.TextMentions as ClassTextMentions
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptCommonKnowledge as ConceptBlockText
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptKnowledge as ConceptKnowledgeCalls
 import io.github.ertyio.suiterol.features.knowledge.application.TextMentions as KnowledgeTextMentions
 import io.github.ertyio.suiterol.features.locations.application.LocationCommonKnowledge as LocationBlockText
 import io.github.ertyio.suiterol.features.locations.application.LocationKnowledge as LocationKnowledgeCalls
@@ -52,14 +56,15 @@ import io.github.ertyio.suiterol.features.playercharacters.application.PcKnowled
 
 /**
  * The block of a source as its search document reads it (spec 008 FR-019): the Markdown and the plain text of its bold
- * spans. One class serves the three sources, which each declare the same port (ADR-0002: no feature imports another).
+ * spans. One class serves the four sources, which each declare the same port (ADR-0002: no feature imports another).
  */
 internal class BlockSearchText(
     private val blocks: BlockStore,
     private val plainText: MarkdownPlainText,
 ) : OrganizationBlockText,
     LocationBlockText,
-    ClassBlockText {
+    ClassBlockText,
+    ConceptBlockText {
     override fun text(id: Uuid): String? = blocks.findBlock(id)?.text
 
     override fun emphasis(id: Uuid): String? = text(id)?.let(plainText::emphasis)?.takeIf { it.isNotBlank() }
@@ -73,7 +78,8 @@ internal class SourceKnowledge(
     private val knowledgeProvider: () -> KnowledgeUseCases,
 ) : OrganizationKnowledgeCalls,
     LocationKnowledgeCalls,
-    ClassKnowledge {
+    ClassKnowledge,
+    ConceptKnowledgeCalls {
     private val knowledge get() = knowledgeProvider()
 
     override fun copiesKept(id: Uuid): Int = knowledge.copiesKept(id)
@@ -103,6 +109,7 @@ internal fun classUseCases(
     knowledge: SourceKnowledge,
     indexer: CharacterClassSearchIndexer,
     entityRenamed: ClassEntityRenamed,
+    mentions: ClassTextMentions,
     links: EntityDeletion,
     documents: CharacterClassDocumentRemover,
     transactions: TransactionRunner,
@@ -111,7 +118,9 @@ internal fun classUseCases(
     val deletionLinks =
         object : CharacterClassDeletionLinks {
             override fun ties(entityId: Uuid) =
-                links.impact(entityId).run { CharacterClassLinkTies(roles, mentionedIn) }
+                links.impact(entityId).run {
+                    CharacterClassLinkTies(roles, mentionedIn, specializations, informationItems = about)
+                }
 
             override fun removeAll(entityId: Uuid) = links.removeAll(entityId)
         }
@@ -119,7 +128,8 @@ internal fun classUseCases(
         create = CreateCharacterClass(repository, indexer, blockText, transactions, clock),
         get = GetCharacterClass(repository),
         list = ListCharacterClasses(repository),
-        rename = RenameCharacterClass(repository, indexer, blockText, entityRenamed, transactions, clock),
+        update = UpdateCharacterClass(repository, indexer, blockText, mentions, entityRenamed, transactions, clock),
+        rewriteText = RewriteCharacterClassText(repository, indexer, blockText, transactions),
         delete = DeleteCharacterClass(repository, deletionLinks, knowledge, documents, transactions),
         deletionImpact = CharacterClassDeletionImpact(repository, deletionLinks, knowledge),
     )

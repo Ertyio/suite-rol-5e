@@ -237,4 +237,49 @@ class SqliteLinkRepositoryTest {
                 repository.allHighlights(),
             )
         }
+
+    private fun specialization(
+        child: Uuid,
+        parent: Uuid,
+    ) = Link(
+        Uuid.generateV7(),
+        LinkKind.SPECIALIZES,
+        EntityRef(EntityType.CHARACTER_CLASS, child),
+        EntityRef(EntityType.CHARACTER_CLASS, parent),
+        now,
+    )
+
+    @Test
+    fun `reads every specialization edge in one list and stores a pair once`() =
+        withRepository { repository ->
+            val smith = Uuid.generateV7()
+            val engraver = Uuid.generateV7()
+            val echoForger = Uuid.generateV7()
+            assertEquals(emptyList(), repository.specializationEdges())
+            assertTrue(repository.insertIfAbsent(specialization(echoForger, smith)))
+            assertTrue(repository.insertIfAbsent(specialization(echoForger, engraver)))
+            assertFalse(repository.insertIfAbsent(specialization(echoForger, smith)))
+            repository.insertIfAbsent(frequents(Uuid.generateV7(), Uuid.generateV7()))
+            assertEquals(
+                setOf(echoForger to smith, echoForger to engraver),
+                repository.specializationEdges().toSet(),
+            )
+            assertEquals(2, repository.specializationEdges().size)
+            assertTrue(repository.delete(LinkKind.SPECIALIZES, echoForger, smith))
+            assertEquals(listOf(echoForger to engraver), repository.specializationEdges())
+        }
+
+    @Test
+    fun `a thousand classes and two thousand specializations are read in one go`() =
+        withRepository { repository ->
+            val classes = List(1_000) { Uuid.generateV7() }
+            val edges = mutableSetOf<Pair<Uuid, Uuid>>()
+            for (i in 1 until classes.size) {
+                edges += classes[i] to classes[i / 2]
+                if (i > 2) edges += classes[i] to classes[i / 3]
+            }
+            repository.specializationEdges()
+            edges.forEach { (child, parent) -> repository.insertIfAbsent(specialization(child, parent)) }
+            assertEquals(edges, repository.specializationEdges().toSet())
+        }
 }

@@ -13,7 +13,7 @@ import kotlin.uuid.Uuid
 @Serializable
 data class RelationEndDto(
     val id: String,
-    /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION` or `CHARACTER_CLASS`. */
+    /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`, `CHARACTER_CLASS` or `WORLD_CONCEPT`. */
     val type: String,
     val name: String,
     val disambiguator: String? = null,

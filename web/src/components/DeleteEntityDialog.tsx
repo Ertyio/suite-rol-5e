@@ -21,6 +21,29 @@ import type { components } from "../api/schema";
 import { useInvalidateWorld } from "./useInvalidateWorld";
 
 type Impact = components["schemas"]["DeletionImpactDto"];
+type ConceptImpact = components["schemas"]["WorldConceptImpactDto"];
+
+/** A concept's impact is flat (spec 014 FR-008); the dialog reads it as the others: free relations and the
+ * information items about it are links, its mentions are the texts that mention it. */
+function conceptImpact(flat: ConceptImpact): Impact {
+  return {
+    name: flat.name,
+    links: {
+      memberships: 0,
+      attitudes: 0,
+      frequents: 0,
+      operatesIn: 0,
+      about: flat.informationItems,
+      highlights: 0,
+      roles: 0,
+      freeRelations: flat.freeRelations,
+      specializations: 0,
+      informationItems: 0,
+    },
+    mentionedIn: flat.mentions,
+    commonKnowledgeCopies: flat.copiesKept,
+  };
+}
 
 export type DeletableKind =
   | "npcs"
@@ -28,7 +51,8 @@ export type DeletableKind =
   | "organizations"
   | "locations"
   | "information"
-  | "character-classes";
+  | "character-classes"
+  | "concepts";
 type Mode = "delete" | "moveUp";
 
 const LINK_KINDS = [
@@ -40,6 +64,8 @@ const LINK_KINDS = [
   "highlights",
   "roles",
   "freeRelations",
+  "specializations",
+  "informationItems",
 ] as const;
 
 const PERSONAL: DeletableKind[] = ["npcs", "player-characters"];
@@ -75,7 +101,7 @@ export function DeleteEntityDialog({ campaignId, kind, id, onClose, onDeleted }:
         { params: { path: { campaignId, id }, query } } as never,
       );
       if (error || !data) throw error ?? new Error("empty");
-      return data as Impact;
+      return kind === "concepts" ? conceptImpact(data as ConceptImpact) : (data as Impact);
     },
   });
 
@@ -231,6 +257,11 @@ export function DeleteEntityMenu({ campaignId, kind, id, onDeleted }: MenuProps)
         return void navigate({
           to: "/campaigns/$campaignId/character-classes/{-$classId}",
           params: { campaignId, classId: undefined },
+        });
+      case "concepts":
+        return void navigate({
+          to: "/campaigns/$campaignId/concepts/{-$conceptId}",
+          params: { campaignId, conceptId: undefined },
         });
       case "locations":
         return void navigate({

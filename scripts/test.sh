@@ -14,6 +14,9 @@
 # Output: one line per step, `PASS|FAIL|SKIP <step> (<seconds>s)`, then `OK` or `FAILED: <steps>`.
 # Exit 0 only if no step failed. A step whose entry point does not exist yet prints SKIP, so later
 # tasks add entry points (Gradle tasks, npm scripts, config files) without editing this script.
+# Before the first web step, `npm ci` runs in web/ (step `web-deps`) when web/node_modules is missing
+# or older than web/package-lock.json; it fails, and the web steps are skipped, unless the Node major
+# matches .nvmrc. Up-to-date dependencies print no line.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -69,9 +72,36 @@ npm_script_exists() {
     'process.exit(require("./web/package.json").scripts?.[process.argv[1]] ? 0 : 1)' "$1" 2>/dev/null
 }
 
+# web-deps: install web dependencies once per run when web/node_modules is missing or older than
+# web/package-lock.json (npm writes node_modules/.package-lock.json on every install).
+WEB_DEPS="" # "" = not checked yet, ok, failed
+
+install_web_deps() {
+  local expected found
+  expected="$(tr -d 'v \r\n' < .nvmrc 2>/dev/null)"; expected="${expected%%.*}"
+  found="$(node --version 2>/dev/null)"; found="${found#v}"; found="${found%%.*}"
+  if [[ -z "$expected" || "$found" != "$expected" ]]; then
+    echo "web-deps: Node major ${found:-none} found, ${expected:-unknown} expected (.nvmrc); use nvm," \
+      "then rerun (web dependencies were not installed)"
+    return 1
+  fi
+  npm --prefix web ci
+}
+
+ensure_web_deps() {
+  [[ -n "$WEB_DEPS" ]] && { [[ "$WEB_DEPS" == ok ]]; return; }
+  WEB_DEPS=ok
+  [[ -f web/package-lock.json ]] || return 0
+  [[ -f web/node_modules/.package-lock.json && \
+     ! web/package-lock.json -nt web/node_modules/.package-lock.json ]] && return 0
+  run_step web-deps install_web_deps
+  [[ "${FAILED[*]:-}" == *web-deps* ]] && WEB_DEPS=failed
+  [[ "$WEB_DEPS" == ok ]]
+}
+
 npm_step() { # step script [required-file]
   local step="$1" script="$2" required="${3:-web/package.json}"
-  if [[ -f "$required" ]] && npm_script_exists "$script"; then
+  if [[ -f "$required" ]] && npm_script_exists "$script" && ensure_web_deps; then
     run_step "$step" npm --prefix web run --silent "$script"
   else
     skip "$step"

@@ -4,10 +4,15 @@ package io.github.ertyio.suiterol.features.characterclasses.application
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import kotlin.uuid.Uuid
 
-/** What a class is tied to: the characters that have it in their roles and the texts that mention it (FR-004). */
+/**
+ * What a class is tied to: the characters that have it in their roles, the texts that mention it (FR-004), its
+ * specialization links in both directions (spec 014 FR-020) and the information items about it (FR-014).
+ */
 data class CharacterClassLinkTies(
     val roles: Int,
     val mentionedIn: Int,
+    val specializations: Int = 0,
+    val informationItems: Int = 0,
 )
 
 /** The links of a class for its deletion; wired to the `links` use cases in `apps/api` (ADR-0002). */
@@ -45,8 +50,8 @@ class CharacterClassDeletionImpact(
 }
 
 /**
- * FR-004: deletes the class, its block, its role links, its mentions (turned into text) and its search document,
- * atomically. The copies stay (FR-010, FR-016).
+ * FR-004: deletes the class, its block, its role, "Sobre" and specialization links, its mentions (turned into text)
+ * and its search document, atomically. The copies stay (FR-010, FR-016) and so do the information items (FR-014).
  */
 class DeleteCharacterClass(
     private val repository: CharacterClassRepository,

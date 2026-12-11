@@ -81,3 +81,6 @@ SELECT * FROM link WHERE kind IN :kinds ORDER BY created_at, id;
 
 selectOfKindsInvolving:
 SELECT * FROM link WHERE kind IN :kinds AND (source_id = :id OR target_id = :id) ORDER BY created_at, id;
+
+selectSpecializationEdges:
+SELECT source_id, target_id FROM link WHERE kind = 'SPECIALIZES';

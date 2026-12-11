@@ -24,7 +24,7 @@ fun Route.informationRoutes(gateway: CampaignGateway) {
      *  - canon [query] `CANON` (not drafts) or `DRAFT` (drafts only); absent for both.
      *  - rumor [query] `true` for rumours only, `false` for no rumours; absent for both.
      *  - linked [query] `true` for items about some entity, `false` for items about none; absent for both.
-     *  - entityId [query] Only the items about this PC, NPC, location or organization.
+     *  - entityId [query] Only the items about this PC, NPC, location, organization, class or concept.
      *
      * Responses:
      *  - 200 application/json The items, without their text.
@@ -107,15 +107,15 @@ fun Route.informationRoutes(gateway: CampaignGateway) {
     }
 
     /*
-     * Say that an information item is about a PC, NPC, location or organization. Doing it again changes nothing. A
-     * new link moves the item to the top of the view and keeps its marks.
+     * Say that an information item is about a PC, NPC, location, organization, class or world concept. Doing it
+     * again changes nothing. A new link moves the item to the top of the view and keeps its marks.
      *
      * Tag: Information
      *
      * Responses:
      *  - 204 The item is about the entity.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or item, or the id is not a PC,
-     *    NPC, location or organization of the campaign.
+     *    NPC, location, organization, class or world concept of the campaign.
      */
     put("/api/campaigns/{campaignId}/information/{infoId}/about/{entityId}") {
         val id = call.campaignIdOrNotFound()

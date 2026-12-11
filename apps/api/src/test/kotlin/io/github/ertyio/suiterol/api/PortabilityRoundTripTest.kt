@@ -31,6 +31,14 @@ class PortabilityRoundTripTest {
                 val first = exportOf(composition, world.campaign.value)
                 val imported = composition.portability.importPackage(inputOf(first))
                 val second = exportOf(composition, imported.campaignId)
+                val forjador =
+                    PortabilityFixtures
+                        .readZip(
+                            first,
+                        ).getValue("clases/Forjador de ecos.md")
+                        .decodeToString()
+                assertTrue(forjador.contains("especializacion_de"), "the specialization is in the file")
+                assertTrue(forjador.contains("## Descripción"), "the class description is in the file")
                 val before = PortabilityFixtures.readZip(first)
                 val after = PortabilityFixtures.readZip(second)
                 assertEquals(before.keys.toList(), after.keys.toList(), "files and their order")
@@ -47,6 +55,65 @@ class PortabilityRoundTripTest {
                     after.getValue("Campaña.md").decodeToString(),
                 )
                 assertSameEntities(composition, world.campaign, CampaignId(imported.campaignId), world)
+            }
+        } finally {
+            dataDir.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `a package in format 1, without concepts, still imports`() {
+        val dataDir = Files.createTempDirectory("suite-portability-v1")
+        try {
+            Composition(dataDir).use { composition ->
+                val world = PortabilityFixtures.seed(composition)
+                val files = PortabilityFixtures.readZip(exportOf(composition, world.campaign.value))
+                assertTrue(files.keys.any { it.startsWith("conceptos/") }, "the export has concepts")
+                assertTrue(files.getValue("Campaña.md").decodeToString().contains("formato: 2"))
+                val v1 = LinkedHashMap<String, ByteArray>()
+                for ((path, bytes) in files) {
+                    if (path.startsWith("conceptos/")) continue
+                    v1[path] =
+                        if (path == "Campaña.md") {
+                            bytes.decodeToString().replace("formato: 2", "formato: 1").encodeToByteArray()
+                        } else {
+                            bytes
+                        }
+                }
+                val imported = composition.portability.importPackage(inputOf(PortabilityFixtures.zipOf(v1)))
+                val copy = CampaignId(imported.campaignId)
+                assertEquals(
+                    emptyList(),
+                    composition.inCampaign(copy) { it.concepts.list() },
+                    "a format 1 package has no concepts",
+                )
+                assertEquals(
+                    composition.inCampaign(world.campaign) { it.npcs.get(world.elira) },
+                    composition.inCampaign(copy) { it.npcs.get(world.elira) },
+                )
+            }
+        } finally {
+            dataDir.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `a package in a newer format than 2 is refused`() {
+        val dataDir = Files.createTempDirectory("suite-portability-v3")
+        try {
+            Composition(dataDir).use { composition ->
+                val world = PortabilityFixtures.seed(composition)
+                val files = PortabilityFixtures.readZip(exportOf(composition, world.campaign.value))
+                files["Campaña.md"] =
+                    files
+                        .getValue(
+                            "Campaña.md",
+                        ).decodeToString()
+                        .replace("formato: 2", "formato: 3")
+                        .encodeToByteArray()
+                val result =
+                    runCatching { composition.portability.importPackage(inputOf(PortabilityFixtures.zipOf(files))) }
+                assertTrue(result.isFailure)
             }
         } finally {
             dataDir.toFile().deleteRecursively()
@@ -74,6 +141,11 @@ class PortabilityRoundTripTest {
         assertEquals(relationsA, relationsB)
         val (membersA, membersB) = both { it.links.membersOfOrganization(world.gremio).map { member -> member.member } }
         assertEquals(membersA, membersB)
+        val (conceptA, conceptB) = both { it.concepts.get(world.lenguaMareas) }
+        assertEquals(conceptA, conceptB)
+        assertEquals(listOf("idioma", "tradición"), conceptA.types)
+        val (blockA, blockB) = both { it.knowledge.getBlock(world.lenguaMareas) }
+        assertEquals(blockA, blockB)
         val (infoA, infoB) = both { it.information.list().map { item -> item.item } }
         assertEquals(infoA, infoB)
         val (copiesA, copiesB) = both { it.knowledge.pcCommonKnowledge(world.kael) }

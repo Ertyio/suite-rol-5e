@@ -24,6 +24,7 @@ const TYPE_FILTERS = [
   { type: "LOCATION", label: "search.types.location" },
   { type: "ORGANIZATION", label: "search.types.organization" },
   { type: "CHARACTER_CLASS", label: "search.types.character_class" },
+  { type: "WORLD_CONCEPT", label: "search.types.world_concept" },
   { type: "INFORMATION", label: "search.types.information" },
   { type: "RELATION", label: "search.types.relation" },
 ] as const;
@@ -34,6 +35,7 @@ const TYPE_BADGES: Record<string, { label: string; color: string }> = {
   LOCATION: { label: "search.types.location", color: "teal" },
   ORGANIZATION: { label: "search.types.organization", color: "orange" },
   CHARACTER_CLASS: { label: "search.types.character_class", color: "indigo" },
+  WORLD_CONCEPT: { label: "search.types.world_concept", color: "lime" },
   INFORMATION: { label: "search.types.information", color: "cyan" },
 };
 
@@ -104,6 +106,11 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
       void navigate({
         to: "/campaigns/$campaignId/character-classes/{-$classId}",
         params: { campaignId, classId: result.id },
+      });
+    } else if (result.type === "WORLD_CONCEPT") {
+      void navigate({
+        to: "/campaigns/$campaignId/concepts/{-$conceptId}",
+        params: { campaignId, conceptId: result.id },
       });
     } else {
       void navigate({

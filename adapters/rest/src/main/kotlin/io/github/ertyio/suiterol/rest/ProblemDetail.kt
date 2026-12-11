@@ -89,6 +89,7 @@ fun Application.installProblemDetails() {
         linkProblems()
         pcProblems()
         organizationProblems()
+        conceptProblems()
         informationProblems()
         characterClassProblems()
         knowledgeProblems()
@@ -110,6 +111,7 @@ object ProblemSlug {
     const val CAMPAIGN_NAME_TAKEN = "campaign-name-taken"
     const val CAMPAIGN_NEWER_VERSION = "campaign-newer-version"
     const val LOCATION_CYCLE = "location-cycle"
+    const val SPECIALIZATION_CYCLE = "specialization-cycle"
     const val DELETION_NOT_CONFIRMED = "deletion-not-confirmed"
     const val NOT_FOUND = "not-found"
     const val NO_COMMON_KNOWLEDGE = "no-common-knowledge"

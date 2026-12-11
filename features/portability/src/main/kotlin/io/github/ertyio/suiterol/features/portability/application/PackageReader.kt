@@ -497,20 +497,34 @@ internal class PackageReader(
         if (parts.isEmpty()) return
         val paths = texts.associate { (entity, _) -> entity.raw.ref to entity.raw.path }
         val refs = parts.map { it.ref }.toSet()
+        val names = namesOf(texts.map { it.first })
         for (contributor in context.contributors) {
             for (problem in contributor.check(partsFor(contributor, parts), refs)) {
                 val path = paths[problem.ref] ?: PackageLayout.CAMPAIGN_FILE
+                val message = namedIds(problem.message, names)
                 if (problem.warning) {
-                    sink.warning(
-                        path,
-                        problem.line,
-                        problem.message,
-                    )
+                    sink.warning(path, problem.line, message)
                 } else {
-                    sink.error(path, problem.line, problem.message)
+                    sink.error(path, problem.line, message)
                 }
             }
         }
+    }
+
+    /**
+     * A check that cannot see names writes the ids of the package's entities; they are shown by name. One pass over
+     * the ids of the original message: an inserted name is never scanned again.
+     */
+    private fun namedIds(
+        message: String,
+        names: Map<EntityRef, String>,
+    ): String {
+        if (names.isEmpty()) return message
+        val byId = HashMap<String, String>()
+        for ((ref, name) in names) {
+            if (name.isNotBlank()) byId.putIfAbsent(ref.id.toString(), name)
+        }
+        return UUID_TEXT.replace(message) { found -> byId[found.value.lowercase()] ?: found.value }
     }
 
     // --- Images ---
@@ -628,6 +642,7 @@ internal class PackageReader(
 
     private companion object {
         const val PACKAGE_FILE = "paquete"
+        val UUID_TEXT = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
         const val UNSAFE_PATH = "la ruta no es válida: sale del paquete, es absoluta, usa «\\» o es un enlace simbólico"
     }
 }

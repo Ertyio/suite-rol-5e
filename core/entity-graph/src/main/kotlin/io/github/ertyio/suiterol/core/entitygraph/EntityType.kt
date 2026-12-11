@@ -20,4 +20,7 @@ enum class EntityType {
 
     /** A class or a trade (a rogue, a blacksmith) that PCs and NPCs can have in their roles (spec 008). */
     CHARACTER_CLASS,
+
+    /** A concept of the world: a language, a culture, a people, a material, a doctrine, a creature... (ADR-0017). */
+    WORLD_CONCEPT,
 }

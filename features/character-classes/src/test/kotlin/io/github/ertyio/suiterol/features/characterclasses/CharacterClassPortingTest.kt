@@ -4,7 +4,9 @@ package io.github.ertyio.suiterol.features.characterclasses
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.PortablePart
+import io.github.ertyio.suiterol.core.entitygraph.PortableText
 import io.github.ertyio.suiterol.core.entitygraph.PortableValue
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassPorting
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassRepository
@@ -48,10 +50,42 @@ class CharacterClassPortingTest {
         )
 
     @Test
-    fun `owns the clase keys and no section`() {
+    fun `owns the clase keys and the description section`() {
         assertEquals(listOf("nombre", "creado", "modificado"), porting.keys(EntityType.CHARACTER_CLASS).map { it.name })
-        assertTrue(porting.sections(EntityType.CHARACTER_CLASS).isEmpty())
+        val sections = porting.sections(EntityType.CHARACTER_CLASS)
+        assertEquals(listOf("Descripción"), sections.map { it.heading })
+        assertEquals(listOf(MentionField.DESCRIPTION), sections.map { it.field })
         assertTrue(porting.keys(EntityType.PC).isEmpty())
+        assertTrue(porting.sections(EntityType.PC).isEmpty())
+    }
+
+    @Test
+    fun `exports and imports the description of a class`() {
+        val smith = CharacterClass(Uuid.generateV7(), "Herrero", created, now, "Templan el metal con canciones")
+        val plain = CharacterClass(Uuid.generateV7(), "Pícaro", created, now)
+        store.insert(smith)
+        store.insert(plain)
+        val exported = porting.export()
+        assertEquals(
+            listOf("Descripción"),
+            exported.first { it.ref.id == smith.id }.texts.map { it.heading },
+        )
+        assertTrue(exported.first { it.ref.id == plain.id }.texts.isEmpty())
+        val other = PortingClassStore()
+        CharacterClassPorting(other).import(exported, now)
+        assertEquals(smith, other.find(smith.id))
+        assertEquals(plain, other.find(plain.id))
+    }
+
+    @Test
+    fun `a description over 10 000 characters is an error and a long block is not this contributor's business`() {
+        fun withText(
+            heading: String,
+            size: Int,
+        ) = part("Herrero").copy(texts = listOf(PortableText(heading, "x".repeat(size))))
+        assertEquals(1, porting.check(listOf(withText("Descripción", 10_001)), emptySet()).size)
+        assertTrue(porting.check(listOf(withText("Descripción", 10_000)), emptySet()).isEmpty())
+        assertTrue(porting.check(listOf(withText("Conocimiento común", 20_000)), emptySet()).isEmpty())
     }
 
     @Test

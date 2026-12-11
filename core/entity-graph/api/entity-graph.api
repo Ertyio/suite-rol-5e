@@ -51,6 +51,7 @@ public final class io/github/ertyio/suiterol/core/entitygraph/EntityType : java/
 	public static final field NPC Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static final field ORGANIZATION Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static final field PC Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
+	public static final field WORLD_CONCEPT Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static fun values ()[Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
@@ -65,6 +66,7 @@ public final class io/github/ertyio/suiterol/core/entitygraph/LinkKind : java/la
 	public static final field MEMBER_OF Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
 	public static final field MENTION Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
 	public static final field OPERATES_IN Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
+	public static final field SPECIALIZES Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
 	public final fun admits (Lio/github/ertyio/suiterol/core/entitygraph/EntityType;Lio/github/ertyio/suiterol/core/entitygraph/EntityType;)Z
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public final fun getSourceTypes ()Ljava/util/Set;

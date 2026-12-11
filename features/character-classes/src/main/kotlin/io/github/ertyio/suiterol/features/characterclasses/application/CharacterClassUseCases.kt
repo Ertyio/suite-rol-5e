@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.features.characterclasses.application
 
+import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.campaign.domain.TextRules
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.characterclasses.domain.CharacterClass
 import io.github.ertyio.suiterol.features.characterclasses.domain.CharacterClassRef
@@ -11,11 +13,13 @@ import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 /** The bundle of use cases the REST layer receives. */
+@Suppress("LongParameterList")
 class CharacterClassUseCases(
     val create: CreateCharacterClass,
     val get: GetCharacterClass,
     val list: ListCharacterClasses,
-    val rename: RenameCharacterClass,
+    val update: UpdateCharacterClass,
+    val rewriteText: RewriteCharacterClassText,
     val delete: DeleteCharacterClass,
     val deletionImpact: CharacterClassDeletionImpact,
 )
@@ -69,36 +73,89 @@ class ListCharacterClasses(
     operator fun invoke(): List<CharacterClassRef> = repository.all().map { it.toRef() }.sortedWith(characterClassOrder)
 }
 
-/** FR-001: changes the name of a class; the texts that mention it carry the new name. */
-class RenameCharacterClass(
+/** Requested changes of a class; a [Change.Keep] field is left as it is (patch semantics, spec 014 FR-015). */
+data class CharacterClassChanges(
+    val name: Change<String> = Change.Keep,
+    val description: Change<String?> = Change.Keep,
+)
+
+/**
+ * FR-001, spec 014 FR-015: changes the name or the description of a class; the texts that mention it carry the new
+ * name, and the mentions of its description are synchronised.
+ */
+@Suppress("LongParameterList")
+class UpdateCharacterClass(
     private val repository: CharacterClassRepository,
     private val indexer: CharacterClassSearchIndexer,
     private val knowledge: CharacterClassCommonKnowledge,
+    private val mentions: TextMentions,
     private val entityRenamed: EntityRenamed,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
     /**
      * Throws `InvalidFields`, [CharacterClassNotFound] or [DuplicateCharacterClassName]; nothing changes then.
-     * Writing the same name again changes nothing, not even `updatedAt`.
+     * Writing the same values again changes nothing, not even `updatedAt`. A description that is set is stored
+     * canonical; a blank one clears it.
      */
     operator fun invoke(
         id: Uuid,
-        name: String,
+        changes: CharacterClassChanges,
     ): CharacterClass {
-        val valid = validName(name)
+        val (newName, newDescription) =
+            TextRules.validate {
+                val name = (changes.name as? Change.Set)?.let { required("name", it.value, TextRules.NAME_MAX) }
+                val description =
+                    (changes.description as? Change.Set)?.let {
+                        optional("description", it.value, TextRules.LONG_TEXT_MAX)
+                    }
+                name to description
+            }
         return transactions.inTransaction {
             val current = repository.find(id) ?: throw CharacterClassNotFound(id)
-            if (current.name == valid) return@inTransaction current
-            if (NameKey.of(current.name) != NameKey.of(valid)) {
-                val matches = repository.sameNameAs(valid, except = id)
+            val name = newName ?: current.name
+            if (name != current.name && NameKey.of(current.name) != NameKey.of(name)) {
+                val matches = repository.sameNameAs(name, except = id)
                 if (matches.isNotEmpty()) throw DuplicateCharacterClassName(matches)
             }
-            val updated = current.copy(name = valid, updatedAt = clock.now())
+            val description =
+                if (changes.description is Change.Set) {
+                    mentions.sync(id, MentionField.DESCRIPTION, newDescription)
+                } else {
+                    current.description
+                }
+            if (name == current.name && description == current.description) return@inTransaction current
+            val updated = current.copy(name = name, description = description, updatedAt = clock.now())
             repository.update(updated)
             indexer.index(searchDocumentOf(updated, knowledge))
-            entityRenamed.renamed(id)
+            if (name != current.name) entityRenamed.renamed(id)
             updated
+        }
+    }
+}
+
+/**
+ * FR-013 of spec 007: stores a description rewritten because a mention changed (a rename or a deletion), without
+ * touching `updatedAt`, and reindexes the class. The links do not change.
+ */
+class RewriteCharacterClassText(
+    private val repository: CharacterClassRepository,
+    private val indexer: CharacterClassSearchIndexer,
+    private val knowledge: CharacterClassCommonKnowledge,
+    private val transactions: TransactionRunner,
+) {
+    /** Throws [CharacterClassNotFound], or [IllegalArgumentException] for a [field] a class has no text for. */
+    operator fun invoke(
+        id: Uuid,
+        field: MentionField,
+        markdown: String,
+    ) {
+        require(field == MentionField.DESCRIPTION) { "A class has no text '${field.stored}'" }
+        transactions.inTransaction {
+            val current = repository.find(id) ?: throw CharacterClassNotFound(id)
+            val rewritten = current.copy(description = markdown)
+            repository.update(rewritten)
+            indexer.index(searchDocumentOf(rewritten, knowledge))
         }
     }
 }

@@ -36,7 +36,7 @@ object CampaignFile {
                 "formato",
                 PortableKind.TEXT,
                 required = true,
-                help = "Versión del formato; esta aplicación escribe y lee la 1.",
+                help = "Versión del formato; esta aplicación escribe la 2 y lee la 1 y la 2.",
             ),
             PortableKey(
                 "alcance",

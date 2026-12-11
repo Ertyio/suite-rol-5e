@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Detekt thresholds are tuned for application code; this file is a format table or a parser.
-@file:Suppress("LongMethod", "MagicNumber")
+@file:Suppress("LongMethod", "MagicNumber", "TooManyFunctions")
 
 package io.github.ertyio.suiterol.features.portability.domain
 
@@ -16,7 +16,8 @@ import kotlin.uuid.Uuid
 
 /**
  * A fixed sample campaign, written in the terms of the format, whose export gives the examples of `FORMATO.md` (spec
- * 013 FR-012). It has an entity of every type, a link of every kind and a copy of common knowledge.
+ * 013 FR-012). It has an entity of every type, a link of every kind, a class that specializes another with its
+ * description (spec 014 FR-023) and a copy of common knowledge.
  */
 object FormatSample {
     private val CREATED = Instant.parse("2026-01-10T10:00:00Z")
@@ -34,6 +35,8 @@ object FormatSample {
     private val kael = EntityRef(EntityType.PC, id(7))
     private val faroApagado = EntityRef(EntityType.INFORMATION, id(8))
     private val retrato = id(9)
+    private val lenguaMareas = EntityRef(EntityType.WORLD_CONCEPT, id(10))
+    private val forjadorDeEcos = EntityRef(EntityType.CHARACTER_CLASS, id(11))
 
     /** The entity whose file is the example of the type [type]. */
     fun exampleOf(type: EntityType): EntityRef =
@@ -43,7 +46,8 @@ object FormatSample {
             EntityType.LOCATION -> faroViejo
             EntityType.ORGANIZATION -> gremio
             EntityType.INFORMATION -> faroApagado
-            EntityType.CHARACTER_CLASS -> herrero
+            EntityType.CHARACTER_CLASS -> forjadorDeEcos
+            EntityType.WORLD_CONCEPT -> lenguaMareas
         }
 
     /** The sample as an export model. */
@@ -55,6 +59,7 @@ object FormatSample {
             names =
                 mapOf(
                     herrero to "Herrero",
+                    forjadorDeEcos to "Forjador de ecos",
                     puertoGris to "Puerto Gris",
                     faroViejo to "Faro Viejo",
                     gremio to "Gremio de Mercaderes",
@@ -62,6 +67,7 @@ object FormatSample {
                     varo to "Varo",
                     kael to "Kael",
                     faroApagado to "El faro apagado",
+                    lenguaMareas to "Lengua de las Mareas",
                 ),
             images = listOf(PackageImage(retrato, "elira", "png", CREATED)),
         )
@@ -97,6 +103,7 @@ object FormatSample {
                     mapOf("conocimiento_comun_modificado" to PortableValue.Moment(MODIFIED)),
                 listOf(PortableText("Conocimiento común", "Conocen el hierro y el fuego.")),
             ),
+            forjadorPart(),
             PortablePart(
                 puertoGris,
                 portableHeader {
@@ -157,14 +164,55 @@ object FormatSample {
                 listOf(PortableText("Descripción", "Hermano de ${mention(elira, "Elira")}.")),
             ),
             kaelPart(),
+            conceptPart(),
             PortablePart(
                 faroApagado,
                 portableHeader {
                     text("titulo", "El faro apagado")
                     flag("rumor", true)
-                    items("sobre", listOf(link(24, elira)))
+                    items("sobre", listOf(link(24, elira), link(29, lenguaMareas)))
                 } + times(),
                 listOf(PortableText(null, "Dicen que ${mention(elira, "Elira")} sabe por qué se apagó el faro.")),
+            ),
+        )
+
+    private fun forjadorPart(): PortablePart =
+        PortablePart(
+            forjadorDeEcos,
+            portableHeader {
+                text("nombre", "Forjador de ecos")
+                items("especializacion_de", listOf(link(31, herrero)))
+            } + times() + mapOf("conocimiento_comun_modificado" to PortableValue.Moment(MODIFIED)),
+            listOf(
+                PortableText("Descripción", "Herreros que templan el metal con canciones."),
+                PortableText("Conocimiento común", "Cantan al forjar."),
+            ),
+        )
+
+    private fun conceptPart(): PortablePart =
+        PortablePart(
+            lenguaMareas,
+            portableHeader {
+                text("nombre", "Lengua de las Mareas")
+                textList("tipos", listOf("idioma"))
+                items(
+                    "relaciones",
+                    listOf(
+                        PortableValue.Entry(
+                            mapOf(
+                                "id" to PortableValue.Text(id(30).toString()),
+                                "destino" to ref(puertoGris),
+                                "etiqueta" to PortableValue.Text("se habla en"),
+                                "etiqueta_inversa" to PortableValue.Text("lengua de"),
+                            ),
+                        ),
+                    ),
+                )
+            } + times() + mapOf("conocimiento_comun_modificado" to PortableValue.Moment(MODIFIED)),
+            listOf(
+                PortableText("Descripción", "Idioma de los pescadores de ${mention(puertoGris, "Puerto Gris")}."),
+                PortableText("Conocimiento común", "Se habla en toda la costa."),
+                PortableText("Secreto (solo DM)", "Los contrabandistas lo usan como clave."),
             ),
         )
 

@@ -9,7 +9,8 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 /**
- * [CharacterClassRepository] over the `character_class` table of a campaign database (plan 008 section 3).
+ * [CharacterClassRepository] over the `character_class` table of a campaign database (plan 008 section 3, with the
+ * description of spec 014 FR-015).
  * Writes join the transaction opened by the use case; instants are epoch millis.
  */
 class SqliteCharacterClassRepository(
@@ -24,6 +25,7 @@ class SqliteCharacterClassRepository(
             NameKey.of(characterClass.name).value,
             characterClass.createdAt.toEpochMilliseconds(),
             characterClass.updatedAt.toEpochMilliseconds(),
+            characterClass.description,
         )
     }
 
@@ -32,6 +34,7 @@ class SqliteCharacterClassRepository(
             characterClass.name,
             NameKey.of(characterClass.name).value,
             characterClass.updatedAt.toEpochMilliseconds(),
+            characterClass.description,
             characterClass.id.toString(),
         )
     }
@@ -51,16 +54,18 @@ class SqliteCharacterClassRepository(
 }
 
 // Maps the columns of the generated queries; the key column is derived from the name.
-@Suppress("UnusedParameter")
+@Suppress("LongParameterList", "UnusedParameter")
 private fun row(
     id: String,
     name: String,
     nameKey: String,
     createdAt: Long,
     updatedAt: Long,
+    description: String?,
 ) = CharacterClass(
     id = Uuid.parse(id),
     name = name,
     createdAt = Instant.fromEpochMilliseconds(createdAt),
     updatedAt = Instant.fromEpochMilliseconds(updatedAt),
+    description = description,
 )

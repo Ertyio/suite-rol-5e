@@ -153,8 +153,12 @@ function RelationForm({ campaignId, relation, typedEnds, initialSourceId, onClos
   const unmarked = existing.filter((link) => !marked.includes(existingKey(link)));
   // The label is optional while the typed links change: one marked or an existing one unmarked (spec 010 FR-007).
   const labelRequired = editing || (marked.length === 0 && unmarked.length === 0);
+  // A marked category that is not offered (the lineage of a class is still loading after the ends changed) cannot be
+  // saved: it would be skipped and the dialog would close as if it had been written.
+  const unresolved = marked.some((key) => !typedPair.options.some((option) => option.key === key));
   const canSave =
     sourceId !== null &&
+    !unresolved &&
     targetId !== null &&
     (label.trim() !== "" || !labelRequired) &&
     (!attitudeMarked || attitude.value !== "");
@@ -243,7 +247,7 @@ function RelationForm({ campaignId, relation, typedEnds, initialSourceId, onClos
       }
       for (const key of marked) {
         const option = typedPair.options.find((candidate) => candidate.key === key);
-        if (!option) continue;
+        if (!option) throw new Error(`the category ${key} cannot be resolved`);
         const stored = existing.find((link) => existingKey(link) === key);
         const changedAttitude = option.kind === "ATTITUDE_TOWARDS" && attitudeEdit !== null;
         if (stored && !changedAttitude) continue;

@@ -14,10 +14,12 @@ import io.github.ertyio.suiterol.features.links.application.AddFrequents
 import io.github.ertyio.suiterol.features.links.application.AddMember
 import io.github.ertyio.suiterol.features.links.application.AddOperatesIn
 import io.github.ertyio.suiterol.features.links.application.AddPcFrequents
+import io.github.ertyio.suiterol.features.links.application.AddSpecialization
 import io.github.ertyio.suiterol.features.links.application.AttitudesOfNpc
 import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
 import io.github.ertyio.suiterol.features.links.application.CategorySuggestions
 import io.github.ertyio.suiterol.features.links.application.ClassHolders
+import io.github.ertyio.suiterol.features.links.application.ClassLineage
 import io.github.ertyio.suiterol.features.links.application.ClassesOf
 import io.github.ertyio.suiterol.features.links.application.CountFreeRelations
 import io.github.ertyio.suiterol.features.links.application.CreateFreeRelation
@@ -62,6 +64,7 @@ import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
 import io.github.ertyio.suiterol.features.links.application.RemoveMember
 import io.github.ertyio.suiterol.features.links.application.RemoveOperatesIn
 import io.github.ertyio.suiterol.features.links.application.RemovePcFrequents
+import io.github.ertyio.suiterol.features.links.application.RemoveSpecialization
 import io.github.ertyio.suiterol.features.links.application.SetAttitude
 import io.github.ertyio.suiterol.features.links.application.SetClass
 import io.github.ertyio.suiterol.features.links.application.SyncMentions
@@ -183,6 +186,9 @@ class FakeLinks : LinkRepository {
         rows
             .filter { it.kind in kinds && (entityId == null || it.source.id == entityId || it.target.id == entityId) }
             .sortedBy { it.createdAt }
+
+    override fun specializationEdges(): List<Pair<Uuid, Uuid>> =
+        rows.filter { it.kind == LinkKind.SPECIALIZES }.map { it.source.id to it.target.id }
 
     override fun involving(entityId: Uuid): List<Link> =
         rows.filter { it.source.id == entityId || it.target.id == entityId } +
@@ -486,6 +492,9 @@ class World {
     val classesOf = ClassesOf(links, entities)
     val classHolders = ClassHolders(links, entities)
     val knowledgeSources = KnowledgeSourcesOf(links)
+    val addSpecialization = AddSpecialization(links, entities, transactions, FixedClock, relationsChanged)
+    val removeSpecialization = RemoveSpecialization(links, transactions, relationsChanged)
+    val classLineage = ClassLineage(links, entities)
     val freeRelations = FakeFreeRelations(links)
     val createFreeRelation =
         CreateFreeRelation(freeRelations, entities, transactions, FixedClock, relationsChanged)

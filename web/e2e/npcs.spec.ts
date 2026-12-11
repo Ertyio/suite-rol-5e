@@ -43,7 +43,10 @@ test("roles are suggested while typing and a new role is accepted (FR-012)", asy
 
   await roles.fill("cartógrafa");
   await roles.press("Enter");
-  await expect(page.getByText("cartógrafa", { exact: true })).toBeVisible();
+  // The pill, not the dropdown option that may still be open with the same text.
+  await expect(
+    page.locator(".mantine-Pill-label").getByText("cartógrafa", { exact: true }),
+  ).toBeVisible();
 
   await expect(page.getByRole("status").filter({ hasText: "Guardado" })).toBeVisible();
   const saved = await (await request.get(`/api/campaigns/${campaignId}/npcs/${npcId}`)).json();

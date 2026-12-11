@@ -272,7 +272,7 @@ class PortabilityRoutesTest {
                         .getValue("name")
                         .jsonPrimitive.content
                 }
-            assertEquals(setOf("Elira", "Faro Viejo"), sources.toSet())
+            assertEquals(setOf("Elira", "Faro Viejo", "Forjador de ecos", "Lengua de las Mareas"), sources.toSet())
         }
 
     @Test

@@ -1,14 +1,14 @@
 ---
 id: US-037
 title: describir clases u oficios y relacionar sus especializaciones
-status: draft            # draft | ready | in-spec | done | discarded
+status: done             # draft | ready | in-spec | done | discarded
 priority: should         # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
 value_level: 1           # 1 memoria narrativa | 2 perspectivas del mundo | 3 asistencia — introduction.md > Niveles de valor
 product_features: [F10, F11]
 milestone: M1a
-spec: null
+spec: "014"
 features: []
 created: 2026-12-10
 ---

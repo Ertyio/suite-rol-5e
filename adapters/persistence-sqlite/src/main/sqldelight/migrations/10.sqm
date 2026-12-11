@@ -1,0 +1,27 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Schema changes of spec 014 (plan 014 section 3): world concepts and their types, the description of a class and the
+-- unique pair of a specialization. 1.sqm-9.sqm stay untouched. The common knowledge block has no length column, so its
+-- 20 000 characters need no change (NFR-002).
+CREATE TABLE world_concept (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL,
+    disambiguator TEXT,
+    disambiguator_key TEXT,
+    description TEXT,
+    secret TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX world_concept_name_key ON world_concept(name_key);
+
+CREATE TABLE world_concept_type (
+    concept_id TEXT NOT NULL REFERENCES world_concept(id),
+    type TEXT NOT NULL,
+    type_key TEXT NOT NULL,
+    PRIMARY KEY (concept_id, type_key)
+);
+
+ALTER TABLE character_class ADD COLUMN description TEXT;
+
+CREATE UNIQUE INDEX link_specializes_unique ON link(source_id, target_id) WHERE kind = 'SPECIALIZES';

@@ -8,7 +8,10 @@ import kotlin.uuid.Uuid
 
 /** The entity types that can have a common knowledge block (spec 008 FR-008). */
 val BLOCK_SOURCE_TYPES: Set<EntityType> =
-    setOf(EntityType.ORGANIZATION, EntityType.LOCATION, EntityType.CHARACTER_CLASS)
+    setOf(EntityType.ORGANIZATION, EntityType.LOCATION, EntityType.CHARACTER_CLASS, EntityType.WORLD_CONCEPT)
+
+/** The longest block of any source, in characters; every other long text keeps 10 000 (spec 014 FR-012). */
+const val BLOCK_TEXT_MAX = 20_000
 
 /**
  * The common knowledge block of a [source]: its Markdown [text] (never blank, canonical mentions) and when it was

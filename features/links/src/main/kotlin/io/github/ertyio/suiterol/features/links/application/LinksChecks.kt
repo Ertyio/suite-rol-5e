@@ -16,7 +16,9 @@ import io.github.ertyio.suiterol.features.links.domain.NOTE_MAX
 import io.github.ertyio.suiterol.features.links.domain.RELATION_CATEGORY_MAX
 import io.github.ertyio.suiterol.features.links.domain.RELATION_DESCRIPTION_MAX
 import io.github.ertyio.suiterol.features.links.domain.RELATION_LABEL_MAX
+import io.github.ertyio.suiterol.features.links.domain.SpecializationGraph
 import io.github.ertyio.suiterol.features.links.domain.relationKey
+import kotlin.uuid.Uuid
 
 /** The checks of the links read from a package: what only `links` can see (spec 013 plan 2.2). */
 internal object LinksChecks {
@@ -30,9 +32,57 @@ internal object LinksChecks {
             if (part.ref.type in ATTITUDE_SOURCES) checkAttitudes(part, problems)
             checkRelations(part, problems)
         }
+        checkSpecializations(parts, problems)
         checkIds(parts, problems)
         return problems
     }
+
+    /**
+     * Spec 014 FR-024: a class that is a specialization of itself, and specializations that close a cycle. The links
+     * are added in file order, as the application would add them; the one that closes a cycle is the error, with the
+     * classes named in order from its file (a repeated pair is not a cycle).
+     */
+    private fun checkSpecializations(
+        parts: List<PortablePart>,
+        problems: MutableList<PortableProblem>,
+    ) {
+        val classes = parts.filter { it.ref.type == EntityType.CHARACTER_CLASS }
+        val names = classes.associate { it.ref.id to nameOf(it) }
+        val graph = SpecializationGraph()
+        val added = mutableSetOf<Pair<Uuid, Uuid>>()
+        val items =
+            classes.flatMap { part ->
+                itemsOf(part.header.items(SPECIALIZATION_KEY))
+                    .filter { it.target.type == EntityType.CHARACTER_CLASS }
+                    .map { part to it }
+            }
+        for ((part, item) in items) {
+            val edge = part.ref.id to item.target.id
+            if (edge in added) continue
+            val message = specializationMessage(edge, graph, names)
+            if (message != null) {
+                problems += PortableProblem(part.ref, SPECIALIZATION_KEY, item.line, message)
+            } else {
+                added += edge
+                graph.add(edge.first, edge.second)
+            }
+        }
+    }
+
+    private fun specializationMessage(
+        edge: Pair<Uuid, Uuid>,
+        graph: SpecializationGraph,
+        names: Map<Uuid, String>,
+    ): String? =
+        graph.cycleIfAdded(edge.first, edge.second)?.let { cycle ->
+            if (edge.first == edge.second) {
+                "«$SPECIALIZATION_KEY» no puede apuntar a la propia clase"
+            } else {
+                "«$SPECIALIZATION_KEY» forma un ciclo: " + cycle.joinToString(" → ") { names[it] ?: it.toString() }
+            }
+        }
+
+    private fun nameOf(part: PortablePart): String = part.header.text("nombre") ?: part.ref.id.toString()
 
     /** A malformed link id, and a link id that two entries of the package carry (each file that holds it gets it). */
     private fun checkIds(
@@ -74,7 +124,9 @@ internal object LinksChecks {
         val seen = mutableSetOf<EntityRef>()
         for (item in itemsOf(values)) {
             if (!kind.admits(part.ref.type, item.target.type)) {
-                problems += PortableProblem(part.ref, key, item.line, "«$key» no admite un destino de ese tipo")
+                val message = FIXED_KEYS.first { it.name == key }.ownTargetMessage
+                problems +=
+                    PortableProblem(part.ref, key, item.line, message ?: "«$key» no admite un destino de ese tipo")
             } else if (!seen.add(item.target)) {
                 problems += PortableProblem(part.ref, key, item.line, "«$key» repite el mismo destino")
             }

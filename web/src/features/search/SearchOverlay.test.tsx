@@ -252,6 +252,26 @@ describe("SearchOverlay", () => {
     );
   });
 
+  it("filters by and badges a world concept, and opens its own sheet (spec 014 FR-006)", async () => {
+    stub([{ type: "WORLD_CONCEPT", id: "w1", name: "Lengua de las Mareas", approximate: false }]);
+    const user = userEvent.setup();
+    const { router } = renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Concepto" }));
+    await user.type(screen.getByRole("combobox", { name: es.search.input }), "marea");
+    await waitFor(() => expect(typesSeen).toContain("WORLD_CONCEPT"));
+    const options = await findResults();
+    expect(options[0]!).toHaveTextContent("Concepto");
+    expect(options[0]!).toHaveTextContent("Lengua de las Mareas");
+
+    await user.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/concepts/w1`),
+    );
+  });
+
   it("names the field of a match in a common knowledge block (spec 008 FR-019)", async () => {
     stub([
       {

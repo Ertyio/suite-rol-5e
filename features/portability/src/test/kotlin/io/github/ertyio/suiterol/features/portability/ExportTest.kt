@@ -62,7 +62,9 @@ class ExportTest {
                 "ubicaciones/Puerto Gris.md",
                 "organizaciones/Gremio de Mercaderes.md",
                 "informacion/El faro apagado.md",
+                "clases/Forjador de ecos.md",
                 "clases/Herrero.md",
+                "conceptos/Lengua de las Mareas.md",
                 "imagenes/elira.png",
             ),
             files,
@@ -145,7 +147,7 @@ class ExportTest {
         assertEquals(
             """
             ---
-            formato: 1
+            formato: 2
             alcance: completa
             nombre: La Costa Rota
             imagenes:
@@ -185,7 +187,12 @@ class ExportTest {
 
             ### Clases
 
+            - [Forjador de ecos](<clases/Forjador de ecos.md>)
             - [Herrero](clases/Herrero.md)
+
+            ### Conceptos del mundo
+
+            - [Lengua de las Mareas](<conceptos/Lengua de las Mareas.md>)
 
             """.trimIndent(),
             h.exportTexts().getValue("Campaña.md"),

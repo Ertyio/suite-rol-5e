@@ -107,6 +107,16 @@ class LocationPortingTest {
     }
 
     @Test
+    fun `a common knowledge block of up to 20 000 characters is not a length problem of the location`() {
+        val block = PortableText("Conocimiento común", "a".repeat(20_000))
+        val long = PortableText("Descripción", "a".repeat(10_001))
+        val withBlock = part(Uuid.generateV7(), "Costa").copy(texts = listOf(block))
+        val withLongDescription = part(Uuid.generateV7(), "Faro").copy(texts = listOf(long))
+        assertTrue(porting.check(listOf(withBlock), emptySet()).isEmpty())
+        assertEquals(1, porting.check(listOf(withLongDescription), emptySet()).size)
+    }
+
+    @Test
     fun `names only locations`() {
         val part = part(Uuid.generateV7(), "Costa")
         assertEquals("Costa", porting.nameOf(part))

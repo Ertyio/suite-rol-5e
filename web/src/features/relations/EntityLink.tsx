@@ -86,6 +86,15 @@ function sheetLink(campaignId: string, entity: RelationEnd, name: string) {
           {name}
         </Link>
       );
+    case "WORLD_CONCEPT":
+      return (
+        <Link
+          to="/campaigns/$campaignId/concepts/{-$conceptId}"
+          params={{ campaignId, conceptId: entity.id }}
+        >
+          {name}
+        </Link>
+      );
     default:
       return (
         <Link

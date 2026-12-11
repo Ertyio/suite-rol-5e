@@ -9,6 +9,7 @@ import io.github.ertyio.suiterol.core.campaign.application.OpenCampaign
 import io.github.ertyio.suiterol.core.campaign.application.UpdateCampaign
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassUseCases
+import io.github.ertyio.suiterol.features.concepts.application.WorldConceptUseCases
 import io.github.ertyio.suiterol.features.images.application.ImageUseCases
 import io.github.ertyio.suiterol.features.information.application.InformationUseCases
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeUseCases
@@ -54,6 +55,9 @@ interface CampaignServices {
 
     /** The organizations of the campaign. */
     val organizations: OrganizationUseCases
+
+    /** The world concepts of the campaign. */
+    val concepts: WorldConceptUseCases
 
     /** The information items of the campaign. */
     val information: InformationUseCases

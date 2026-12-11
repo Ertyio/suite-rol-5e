@@ -34,6 +34,10 @@ data class LinkCountsDto(
     val roles: Int,
     /** The free relations of the entity, in either direction (spec 009 FR-019); every type has them. */
     val freeRelations: Int,
+    /** Classes only: the specialization links in either direction (spec 014 FR-020); 0 for other types. */
+    val specializations: Int,
+    /** Classes only: the information items about it, which stay (spec 014 FR-014); 0 for other types. */
+    val informationItems: Int,
 )
 
 /** What deleting an entity takes with it. */
@@ -45,8 +49,8 @@ data class DeletionImpactDto(
     /** The long texts of other entities that mention it; they keep its last name as plain text. */
     val mentionedIn: Int,
     /**
-     * Sources (organizations, locations, classes): how many PCs keep a copy of their common knowledge, which survives
-     * the deletion. PCs: how many copies are deleted with them. 0 for other types (spec 008 FR-020).
+     * Sources (organizations, locations, classes, concepts): how many PCs keep a copy of their common knowledge,
+     * which survives the deletion. PCs: how many copies are deleted with them. 0 for other types (spec 008 FR-020).
      */
     val commonKnowledgeCopies: Int,
     /** Locations only: how many locations are inside it, at every level; absent for other types. */
@@ -66,9 +70,22 @@ private fun impact(
     contained: Int? = null,
     roles: Int = 0,
     copies: Int = 0,
+    specializations: Int = 0,
+    informationItems: Int = 0,
 ) = DeletionImpactDto(
     name,
-    LinkCountsDto(memberships, attitudes, frequents, operatesIn, about, highlights, roles, freeRelations = 0),
+    LinkCountsDto(
+        memberships,
+        attitudes,
+        frequents,
+        operatesIn,
+        about,
+        highlights,
+        roles,
+        freeRelations = 0,
+        specializations = specializations,
+        informationItems = informationItems,
+    ),
     mentionedIn,
     copies,
     contained,
@@ -88,7 +105,22 @@ private fun OrganizationImpact.toDto() =
     }
 
 private fun CharacterClassImpact.toDto() =
-    with(ties) { impact(name, 0, 0, 0, 0, 0, 0, mentionedIn, roles = roles, copies = copiesKept) }
+    with(ties) {
+        impact(
+            name,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            mentionedIn,
+            roles = roles,
+            copies = copiesKept,
+            specializations = specializations,
+            informationItems = informationItems,
+        )
+    }
 
 private fun InfoImpact.toDto() =
     with(ties) { impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn) }
@@ -250,8 +282,53 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
     }
 
     /*
-     * What deleting a class or trade takes with it: the characters that have it (`links.roles`), the texts that
-     * mention it and the copies of its block that PCs keep. Changes nothing.
+     * What deleting a world concept takes with it: the information items about it (`links.about`), its free
+     * relations, the texts that mention it and the copies of its block that PCs keep. Changes nothing.
+     *
+     * Tag: Deletion
+     *
+     * Responses:
+     *  - 200 application/json [WorldConceptImpactDto] The counts.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or concept.
+     */
+    get("/api/campaigns/{campaignId}/concepts/{conceptId}/deletion-impact") {
+        val id = call.campaignIdOrNotFound()
+        val conceptId = call.conceptIdOrNotFound()
+        call.respond(
+            gateway.inCampaign(id) {
+                val impact = it.concepts.deletionImpact(conceptId)
+                WorldConceptImpactDto(
+                    impact.name,
+                    impact.ties.mentionedIn,
+                    it.freeRelations.count(listOf(conceptId)),
+                    impact.ties.informationItems,
+                    impact.copiesKept,
+                )
+            },
+        )
+    }
+
+    /*
+     * Delete a world concept, its block, its links and its search document; the texts that mention it keep its last
+     * name as plain text, the information items about it stay and the PCs keep their copies of its block.
+     *
+     * Tag: Deletion
+     *
+     * Responses:
+     *  - 204 The concept is deleted.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or concept.
+     */
+    delete("/api/campaigns/{campaignId}/concepts/{conceptId}") {
+        val id = call.campaignIdOrNotFound()
+        val conceptId = call.conceptIdOrNotFound()
+        gateway.inCampaign(id) { it.concepts.delete(conceptId) }
+        call.respond(HttpStatusCode.NoContent)
+    }
+
+    /*
+     * What deleting a class or trade takes with it: the characters that have it (`links.roles`), its specialization
+     * links (`links.specializations`), the texts that mention it and the copies of its block that PCs keep, and the
+     * information items about it, which stay (`links.informationItems`). Changes nothing.
      *
      * Tag: Deletion
      *
@@ -270,8 +347,9 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
     }
 
     /*
-     * Delete a class or trade, its block, its role links and its search document; the texts that mention it keep its
-     * last name as plain text and the PCs keep their copies of its block.
+     * Delete a class or trade, its block, its role, "Sobre" and specialization links and its search document; the
+     * texts that mention it keep its last name as plain text, the PCs keep their copies of its block and the
+     * information items about it stay.
      *
      * Tag: Deletion
      *

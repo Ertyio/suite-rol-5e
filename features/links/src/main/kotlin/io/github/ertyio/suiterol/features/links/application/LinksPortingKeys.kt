@@ -23,6 +23,7 @@ internal const val DESTINATION = "destino"
 internal const val HIGHLIGHTED_BY = "destacada_por"
 internal const val ATTITUDES = "actitudes"
 internal const val RELATIONS = "relaciones"
+internal const val SPECIALIZATION_KEY = "especializacion_de"
 
 /** The values of an attitude in the portable format (the interface's labels, lowercase). */
 internal val ATTITUDE_VALUES =
@@ -53,17 +54,38 @@ internal val FIXED_KINDS =
         LinkKind.ATTITUDE_TOWARDS,
         LinkKind.ABOUT,
         LinkKind.HAS_CLASS,
+        LinkKind.SPECIALIZES,
     )
 
-/** A header key that holds fixed links of one [kind] from the entities of [sources] to those of [targets]. */
-internal class FixedKey(
+/**
+ * A header key that holds fixed links of one [kind] from the entities of [sources] to those of [targets]. A key with an
+ * [ownTargetMessage] declares no targets to the reader and answers a wrong target with that message (spec 014
+ * FR-024); one that is not [highlights] has no `destacada_por`, because no PC is an end of its links.
+ */
+internal open class FixedKey(
     val name: String,
     val kind: LinkKind,
     val sources: Set<EntityType>,
     val targets: Set<EntityType>,
     val reading: LinkReading,
     val help: String,
-)
+) {
+    open val ownTargetMessage: String? = null
+    open val highlights: Boolean = true
+}
+
+/** The specializations of a class (spec 014 FR-023): written only in the specialization's file. */
+internal object SpecializationKey : FixedKey(
+    SPECIALIZATION_KEY,
+    LinkKind.SPECIALIZES,
+    setOf(EntityType.CHARACTER_CLASS),
+    setOf(EntityType.CHARACTER_CLASS),
+    LinkReading("es especialización de", "tiene como especialización"),
+    "Clases de las que esta clase es especialización; solo se escribe en el fichero de la especialización.",
+) {
+    override val ownTargetMessage: String = "«$SPECIALIZATION_KEY» debe apuntar a una clase"
+    override val highlights: Boolean = false
+}
 
 internal val FIXED_KEYS =
     listOf(
@@ -103,7 +125,7 @@ internal val FIXED_KEYS =
             "sobre",
             LinkKind.ABOUT,
             setOf(EntityType.INFORMATION),
-            setOf(EntityType.PC, EntityType.NPC, EntityType.LOCATION, EntityType.ORGANIZATION),
+            LinkKind.ABOUT.targetTypes,
             LinkReading("sobre", "información"),
             "Entidades sobre las que trata la información.",
         ),
@@ -115,6 +137,7 @@ internal val FIXED_KEYS =
             LinkReading("clase", "la tienen"),
             "Clases u oficios del personaje.",
         ),
+        SpecializationKey,
     )
 
 /** One target of a link as written in a header, with the PCs that highlighted it. */
@@ -159,7 +182,18 @@ internal fun oneLineOf(text: String): String = text.trim().replace(Regex("\\s*[\
 
 /** The keys this contributor declares, in file order (plan 013 section 3). */
 internal object LinksKeys {
-    private val ORDER = listOf("conoce", "frecuenta", "miembro_de", "opera_en", "sobre", "clases", ATTITUDES, RELATIONS)
+    private val ORDER =
+        listOf(
+            "conoce",
+            "frecuenta",
+            "miembro_de",
+            "opera_en",
+            "sobre",
+            "clases",
+            SPECIALIZATION_KEY,
+            ATTITUDES,
+            RELATIONS,
+        )
 
     /** The keys of the files of [type]. */
     fun of(type: EntityType): List<PortableKey> =
@@ -169,15 +203,23 @@ internal object LinksKeys {
             add(relationsKey())
         }.sortedBy { ORDER.indexOf(it.name) }
 
-    private fun referenceKey(definition: FixedKey): PortableKey =
-        PortableKey(
+    private fun referenceKey(definition: FixedKey): PortableKey {
+        val declared = if (definition.ownTargetMessage == null) definition.targets else emptySet()
+        val fields =
+            if (definition.highlights) {
+                "«$LINK_ID», «$DESTINATION» y «$HIGHLIGHTED_BY»"
+            } else {
+                "«$LINK_ID» y «$DESTINATION»"
+            }
+        return PortableKey(
             definition.name,
             PortableKind.REFERENCE_LIST,
-            targets = definition.targets,
-            entry = listOf(idKey(), destinationKey(definition.targets), holdersKey()),
+            targets = declared,
+            entry = listOfNotNull(idKey(), destinationKey(declared), holdersKey().takeIf { definition.highlights }),
             reading = definition.reading,
-            help = definition.help + " Una ruta o una entrada con «$LINK_ID», «$DESTINATION» y «$HIGHLIGHTED_BY».",
+            help = definition.help + " Una ruta o una entrada con $fields.",
         )
+    }
 
     private fun attitudesKey(): PortableKey =
         PortableKey(

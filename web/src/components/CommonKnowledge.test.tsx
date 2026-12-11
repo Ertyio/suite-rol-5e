@@ -438,6 +438,47 @@ describe("common knowledge", () => {
       expect(button).toBeDisabled();
     });
 
+    it("keeps the roles button off when only a concept is pending: it acts on classes only (spec 014 FR-010)", async () => {
+      await openSheet(
+        world({
+          pc: {
+            copies: [
+              copyOf(puertoId, "Lengua de las Mareas", "WORLD_CONCEPT", "La usan al cantar", true),
+            ],
+            sources: [{ sourceId: puertoId, type: "WORLD_CONCEPT", state: "OUTDATED" }],
+          },
+        }),
+      );
+      // The count shows that the knowledge of the PC was read: the button is disabled while it loads too.
+      await screen.findByRole("button", { name: /Conocimiento común \(1\)/ });
+      const button = await screen.findByRole("button", { name: "Actualizar conocimiento común" });
+      expect(button).toBeDisabled();
+    });
+
+    it("names the copy of a concept's block with the mark Concepto and the out-of-date one Desactualizado (spec 014 FR-009)", async () => {
+      const w = world({
+        pc: {
+          copies: [
+            copyOf(puertoId, "Lengua de las Mareas", "WORLD_CONCEPT", "La usan al cantar", false),
+            copyOf(orgId, "Mareas Vivas", "WORLD_CONCEPT", "Texto viejo", true),
+          ],
+          sources: [],
+        },
+      });
+      const { user } = await openSheet(w);
+      await user.click(await screen.findByRole("button", { name: /Conocimiento común \(2\)/ }));
+      const tabs = await screen.findAllByRole("tab", { name: /Lengua de las Mareas|Mareas Vivas/ });
+      expect(tabs.map((tab) => tab.textContent)).toEqual([
+        "Lengua de las MareasConcepto",
+        "Mareas VivasConcepto",
+      ]);
+      const panel = screen.getByRole("tabpanel", { name: /Lengua de las Mareas/ });
+      expect(panel).toHaveTextContent("La usan al cantar");
+      expect(within(panel).queryByText("Desactualizado")).toBeNull();
+      await user.click(screen.getByRole("tab", { name: /Mareas Vivas/ }));
+      expect(await screen.findByText("Desactualizado")).toBeInTheDocument();
+    });
+
     it("says that nothing is registered, folded by default", async () => {
       const { user } = await openSheet(world());
       const toggle = await screen.findByRole("button", { name: /Conocimiento común \(0\)/ });
