@@ -1,3 +1,8 @@
+public abstract interface class io/github/ertyio/suiterol/core/entitygraph/EntityCensus {
+	public abstract fun count ()I
+	public abstract fun refs ()Ljava/util/List;
+}
+
 public abstract interface class io/github/ertyio/suiterol/core/entitygraph/EntityDescriber {
 	public abstract fun getPorting ()Lio/github/ertyio/suiterol/core/entitygraph/PortableContributor;
 	public abstract fun getType ()Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
@@ -57,6 +62,39 @@ public final class io/github/ertyio/suiterol/core/entitygraph/EntityType : java/
 	public static fun values ()[Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 }
 
+public abstract interface class io/github/ertyio/suiterol/core/entitygraph/EntityTypeDefinition {
+	public abstract fun getCensus ()Lio/github/ertyio/suiterol/core/entitygraph/EntityCensus;
+	public abstract fun getDescriber ()Lio/github/ertyio/suiterol/core/entitygraph/EntityDescriber;
+	public abstract fun getKnowledgeRole ()Lio/github/ertyio/suiterol/core/entitygraph/KnowledgeRole;
+	public abstract fun getSearchTraits ()Lio/github/ertyio/suiterol/core/entitygraph/SearchTraits;
+	public abstract fun getTexts ()Lio/github/ertyio/suiterol/core/entitygraph/MentionTexts;
+	public fun getType ()Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
+}
+
+public final class io/github/ertyio/suiterol/core/entitygraph/EntityTypeDefinition$DefaultImpls {
+	public static fun getType (Lio/github/ertyio/suiterol/core/entitygraph/EntityTypeDefinition;)Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
+}
+
+public final class io/github/ertyio/suiterol/core/entitygraph/EntityTypeRegistry {
+	public static final field Companion Lio/github/ertyio/suiterol/core/entitygraph/EntityTypeRegistry$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun get (Lio/github/ertyio/suiterol/core/entitygraph/EntityType;)Lio/github/ertyio/suiterol/core/entitygraph/EntityTypeDefinition;
+	public final fun getAll ()Ljava/util/List;
+}
+
+public final class io/github/ertyio/suiterol/core/entitygraph/EntityTypeRegistry$Companion {
+	public final fun requireOneOfEach (Ljava/util/List;)V
+}
+
+public final class io/github/ertyio/suiterol/core/entitygraph/KnowledgeRole : java/lang/Enum {
+	public static final field HOLDER Lio/github/ertyio/suiterol/core/entitygraph/KnowledgeRole;
+	public static final field NONE Lio/github/ertyio/suiterol/core/entitygraph/KnowledgeRole;
+	public static final field SOURCE Lio/github/ertyio/suiterol/core/entitygraph/KnowledgeRole;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/ertyio/suiterol/core/entitygraph/KnowledgeRole;
+	public static fun values ()[Lio/github/ertyio/suiterol/core/entitygraph/KnowledgeRole;
+}
+
 public final class io/github/ertyio/suiterol/core/entitygraph/LinkKind : java/lang/Enum {
 	public static final field ABOUT Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
 	public static final field ATTITUDE_TOWARDS Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
@@ -103,6 +141,11 @@ public final class io/github/ertyio/suiterol/core/entitygraph/MentionField : jav
 
 public final class io/github/ertyio/suiterol/core/entitygraph/MentionField$Companion {
 	public final fun fromStored (Ljava/lang/String;)Lio/github/ertyio/suiterol/core/entitygraph/MentionField;
+}
+
+public abstract interface class io/github/ertyio/suiterol/core/entitygraph/MentionTexts {
+	public abstract fun read (Lkotlin/uuid/Uuid;Lio/github/ertyio/suiterol/core/entitygraph/MentionField;)Ljava/lang/String;
+	public abstract fun rewrite (Lkotlin/uuid/Uuid;Lio/github/ertyio/suiterol/core/entitygraph/MentionField;Ljava/lang/String;)V
 }
 
 public abstract interface class io/github/ertyio/suiterol/core/entitygraph/PortableContributor {
@@ -400,6 +443,21 @@ public final class io/github/ertyio/suiterol/core/entitygraph/SearchField {
 	public final fun getMarkdown ()Z
 	public final fun getSecret ()Z
 	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ertyio/suiterol/core/entitygraph/SearchTraits {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;Z)V
+	public synthetic fun <init> (Ljava/util/Set;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/Set;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/util/Set;Z)Lio/github/ertyio/suiterol/core/entitygraph/SearchTraits;
+	public static synthetic fun copy$default (Lio/github/ertyio/suiterol/core/entitygraph/SearchTraits;Ljava/util/Set;ZILjava/lang/Object;)Lio/github/ertyio/suiterol/core/entitygraph/SearchTraits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNamedBySummary ()Z
+	public final fun getWeakFields ()Ljava/util/Set;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
