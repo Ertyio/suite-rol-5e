@@ -5,7 +5,6 @@ import io.github.ertyio.suiterol.adapters.markdown.YamlFrontMatter
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.portability.domain.FormatDeclarations
 import io.github.ertyio.suiterol.features.portability.domain.FormatDocuments
-import io.github.ertyio.suiterol.features.portability.domain.PackageFolder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -14,8 +13,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class FormatDocumentsTest {
+    private val entries = SampleFixture.entries()
     private val contributors = fakeContributors()
-    private val declarations = FormatDeclarations(contributors)
+    private val declarations = FormatDeclarations(contributors, entries)
     private val documents = FormatDocuments(declarations, YamlFrontMatter())
 
     @Test
@@ -24,7 +24,7 @@ class FormatDocumentsTest {
 
         assertTrue("\$schema" in schema)
         val defs = schema.getValue("\$defs").jsonObject
-        assertEquals(PackageFolder.entries.size + 1, defs.size)
+        assertEquals(entries.size + 1, defs.size)
     }
 
     @Test
@@ -37,7 +37,7 @@ class FormatDocumentsTest {
                 .jsonObject
         val all = schema.values.map { (it as JsonObject).toString() }.joinToString("\n")
 
-        for (folder in PackageFolder.entries) {
+        for (folder in entries) {
             for (key in declarations.keys(folder.type)) {
                 assertTrue("\"${key.name}\"" in all, "key ${key.name} of ${folder.type} is not in the schema")
             }
@@ -49,7 +49,7 @@ class FormatDocumentsTest {
         val text = documents.description()
 
         assertTrue(text.startsWith("# "))
-        for (folder in PackageFolder.entries) {
+        for (folder in entries) {
             assertTrue("tipo: ${folder.tipo}" in text, "no example of ${folder.type}")
             assertEquals(1, Regex("(?m)^tipo: ${folder.tipo}$").findAll(text).count(), "one example of ${folder.type}")
             for (key in declarations.keys(
@@ -64,7 +64,7 @@ class FormatDocumentsTest {
 
     @Test
     fun `the same declarations give the same documents`() {
-        val other = FormatDocuments(FormatDeclarations(fakeContributors()), YamlFrontMatter())
+        val other = FormatDocuments(FormatDeclarations(fakeContributors(), entries), YamlFrontMatter())
 
         assertEquals(documents.schema(), other.schema())
         assertEquals(documents.description(), other.description())

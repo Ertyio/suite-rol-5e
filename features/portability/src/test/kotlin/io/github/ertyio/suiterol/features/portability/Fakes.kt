@@ -38,6 +38,7 @@ import java.nio.file.Path
 import java.security.MessageDigest
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import io.github.ertyio.suiterol.core.entitygraph.PackageEntry as TypePlacement
 
 /** A fake contributor that stores the parts it is given and gives them back (its declarations are plan 013 section 3). */
 class FakeContributor(
@@ -362,6 +363,7 @@ class FakePorting(
     private val contributors: List<PortableContributor>,
     private val images: FakeImages = FakeImages(),
     private val campaign: CampaignInfo = CampaignInfo("La Costa Rota", "Una costa de naufragios y gremios."),
+    private val packageEntries: List<TypePlacement> = SampleFixture.entries(),
 ) : CampaignPorting {
     val synced = mutableListOf<Triple<EntityRef, MentionField, String>>()
     var rebuilt = 0
@@ -371,6 +373,7 @@ class FakePorting(
         object : PortingContext {
             override val campaign: CampaignInfo? = this@FakePorting.campaign.takeIf { withCampaign }
             override val contributors: List<PortableContributor> = this@FakePorting.contributors
+            override val packageEntries: List<TypePlacement> = this@FakePorting.packageEntries
             override val images: PackageImages = this@FakePorting.images
             override val transactions =
                 object : TransactionRunner {

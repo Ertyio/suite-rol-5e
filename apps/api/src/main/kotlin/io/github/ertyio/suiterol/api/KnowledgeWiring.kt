@@ -24,6 +24,7 @@ import io.github.ertyio.suiterol.features.knowledge.application.SaveBlock
 import io.github.ertyio.suiterol.features.knowledge.application.SourceReindex
 import io.github.ertyio.suiterol.features.knowledge.application.SourceRemoved
 import io.github.ertyio.suiterol.features.knowledge.application.UpdatePcClasses
+import io.github.ertyio.suiterol.features.knowledge.domain.KnowledgeRoles
 import io.github.ertyio.suiterol.features.links.domain.KnowledgeSources
 import kotlin.time.Clock
 import io.github.ertyio.suiterol.features.knowledge.application.TextMentions as KnowledgeTextMentions
@@ -43,6 +44,7 @@ internal fun knowledgeUseCases(
     clock: Clock,
 ): KnowledgeUseCases {
     val directory = types.knowledgeDirectory()
+    val roles = types.knowledgeRoles()
     val sourceTypes = types.all.filter { it.knowledgeRole == KnowledgeRole.SOURCE }
     val mentions =
         KnowledgeTextMentions { id, field, text ->
@@ -51,9 +53,9 @@ internal fun knowledgeUseCases(
         }
     val pcView = PcCommonKnowledge(repository, directory, sources)
     return KnowledgeUseCases(
-        saveBlock = SaveBlock(repository, directory, mentions, reindex, transactions, clock),
-        getBlock = GetBlock(repository, directory),
-        copyToPcs = CopyToPcs(repository, directory, transactions, clock),
+        saveBlock = SaveBlock(repository, directory, roles, mentions, reindex, transactions, clock),
+        getBlock = GetBlock(repository, directory, roles),
+        copyToPcs = CopyToPcs(repository, directory, roles, transactions, clock),
         updatePcClasses = UpdatePcClasses(repository, directory, sources, pcView, transactions, clock),
         pcCommonKnowledge = pcView,
         removeCopy = RemoveCopy(repository, directory, transactions),
@@ -68,6 +70,9 @@ internal fun knowledgeUseCases(
 /** The entities as `knowledge` finds them: by id, whatever their type. */
 internal fun EntityTypeRegistry.knowledgeDirectory() =
     KnowledgeDirectory { id -> EntityType.entries.firstNotNullOfOrNull { this[it].describer.summary(id) } }
+
+/** What each type is for the common knowledge, as its owner declares it, in registration order. */
+internal fun EntityTypeRegistry.knowledgeRoles() = KnowledgeRoles(all.associate { it.type to it.knowledgeRole })
 
 /** The `links` answer as `knowledge` reads it (ADR-0002: no feature imports another). */
 internal fun KnowledgeSources.toPcSources() = PcSources(organizations, locations, classes)

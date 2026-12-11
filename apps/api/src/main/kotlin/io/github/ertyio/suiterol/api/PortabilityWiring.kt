@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.campaign.application.PublishImportedCampai
 import io.github.ertyio.suiterol.core.campaign.domain.Campaign
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityTypeRegistry
+import io.github.ertyio.suiterol.core.entitygraph.PackageEntry
 import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.images.application.ExportedImages
@@ -31,10 +32,15 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-/** The context of one campaign, or of none (spec 013 plan 2.7): contributors, images and the rebuilds of an import. */
+/**
+ * The context of one campaign, or of none (spec 013 plan 2.7): contributors, how each type is placed in the package,
+ * images and the rebuilds of an import.
+ */
+@Suppress("LongParameterList")
 internal class CampaignPortingContext(
     override val campaign: CampaignInfo?,
     override val contributors: List<PortableContributor>,
+    override val packageEntries: List<PackageEntry>,
     override val images: PackageImages,
     override val transactions: TransactionRunner,
     override val mentions: MentionLinks,
@@ -94,7 +100,7 @@ internal fun detachedContributors(types: EntityTypeRegistry): List<PortableContr
     types.all.map { it.describer.porting } +
         listOf(
             LinksPorting(unavailable(), unavailable()),
-            KnowledgePorting(unavailable(), KnowledgeDirectory { null }),
+            KnowledgePorting(unavailable(), KnowledgeDirectory { null }, types.knowledgeRoles()),
         )
 
 /** A transaction runner for a context that has no database. */

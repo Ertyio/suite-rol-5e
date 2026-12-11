@@ -6,6 +6,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.search.domain.FragmentPart
 import io.github.ertyio.suiterol.features.search.domain.NAME_GROUP
+import io.github.ertyio.suiterol.features.search.domain.SearchRules
 import io.github.ertyio.suiterol.features.search.domain.displayedField
 import io.github.ertyio.suiterol.features.search.domain.fuzzyCandidates
 import io.github.ertyio.suiterol.features.search.domain.minimumTermLength
@@ -81,6 +82,7 @@ class RemoveDocument(
  */
 class SearchEntities(
     private val store: SearchIndexStore,
+    private val rules: SearchRules,
     private val summaries: ResultSummaries = ResultSummaries { emptyMap() },
     private val relationStore: RelationIndexStore? = null,
 ) {
@@ -149,11 +151,11 @@ class SearchEntities(
     }
 
     /**
-     * Takes the name and the marks of information items from their summaries, in one batch: an untitled item has
-     * no `name` row in the index. Other entities are not looked up.
+     * Takes the name and the marks from the summary of the results whose type is named by it (an untitled information
+     * item has no `name` row in the index), in one batch. Other entities are not looked up.
      */
     private fun withSummaries(results: List<EntityResult>): List<EntityResult> {
-        val refs = results.filter { it.ref.type == EntityType.INFORMATION }.map { it.ref }
+        val refs = results.filter { rules.namedBySummary(it.ref.type) }.map { it.ref }
         if (refs.isEmpty()) return results
         val found = summaries.of(refs)
         return results.map { result ->

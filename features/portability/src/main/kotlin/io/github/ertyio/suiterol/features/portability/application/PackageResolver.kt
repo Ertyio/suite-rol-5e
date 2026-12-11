@@ -2,7 +2,6 @@
 package io.github.ertyio.suiterol.features.portability.application
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
-import io.github.ertyio.suiterol.features.portability.domain.PackageFolder
 import io.github.ertyio.suiterol.features.portability.domain.PackageLayout
 import io.github.ertyio.suiterol.features.portability.domain.PackagePaths
 import io.github.ertyio.suiterol.features.portability.domain.ReferenceResolver
@@ -16,6 +15,7 @@ internal class PackageResolver(
     private val entityPaths: Map<String, EntityRef>,
     private val imagePaths: Map<String, Uuid>,
     private val imageIds: Map<Uuid, Uuid>,
+    private val folders: Set<String>,
 ) : ReferenceResolver {
     private val entityIds: Map<Uuid, EntityRef> = entityPaths.values.associateBy { it.id }
 
@@ -53,7 +53,7 @@ internal class PackageResolver(
     ): Boolean {
         val path = PackagePaths.resolve(from, clean(destination)) ?: return false
         val parts = path.split('/')
-        return parts.size == 2 && PackageFolder.named(parts[0]) != null &&
+        return parts.size == 2 && parts[0] in folders &&
             parts[1].endsWith(PackageLayout.ENTITY_EXTENSION)
     }
 

@@ -2,15 +2,18 @@
 // Detekt thresholds are tuned for application code; this file is a format table or a parser.
 @file:Suppress("LongMethod", "MagicNumber", "TooManyFunctions")
 
-package io.github.ertyio.suiterol.features.portability.domain
+package io.github.ertyio.suiterol.features.portability
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.PackageEntry
+import io.github.ertyio.suiterol.core.entitygraph.PackageSample
 import io.github.ertyio.suiterol.core.entitygraph.PortableCopy
 import io.github.ertyio.suiterol.core.entitygraph.PortablePart
 import io.github.ertyio.suiterol.core.entitygraph.PortableText
 import io.github.ertyio.suiterol.core.entitygraph.PortableValue
 import io.github.ertyio.suiterol.core.entitygraph.portableHeader
+import io.github.ertyio.suiterol.features.portability.domain.StoredMentions
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -19,7 +22,7 @@ import kotlin.uuid.Uuid
  * 013 FR-012). It has an entity of every type, a link of every kind, a class that specializes another with its
  * description (spec 014 FR-023) and a copy of common knowledge.
  */
-object FormatSample {
+object SampleFixture {
     private val CREATED = Instant.parse("2026-01-10T10:00:00Z")
     private val MODIFIED = Instant.parse("2026-02-01T18:30:00Z")
     private val COPIED = Instant.parse("2026-01-20T21:15:00Z")
@@ -38,38 +41,112 @@ object FormatSample {
     private val lenguaMareas = EntityRef(EntityType.WORLD_CONCEPT, id(10))
     private val forjadorDeEcos = EntityRef(EntityType.CHARACTER_CLASS, id(11))
 
-    /** The entity whose file is the example of the type [type]. */
-    fun exampleOf(type: EntityType): EntityRef =
-        when (type) {
-            EntityType.PC -> kael
-            EntityType.NPC -> elira
-            EntityType.LOCATION -> faroViejo
-            EntityType.ORGANIZATION -> gremio
-            EntityType.INFORMATION -> faroApagado
-            EntityType.CHARACTER_CLASS -> forjadorDeEcos
-            EntityType.WORLD_CONCEPT -> lenguaMareas
-        }
+    /** The placement of every type, as the owners declare it, with samples that return the parts of this fixture. */
+    fun entries(): List<PackageEntry> {
+        val byName = parts().associateBy { names().getValue(it.ref) }
 
-    /** The sample as an export model. */
-    fun model(): ExportModel =
-        ExportModel(
-            campaignName = "La Costa Rota",
-            description = "Una costa de naufragios y gremios.",
-            parts = parts(),
-            names =
-                mapOf(
-                    herrero to "Herrero",
-                    forjadorDeEcos to "Forjador de ecos",
-                    puertoGris to "Puerto Gris",
-                    faroViejo to "Faro Viejo",
-                    gremio to "Gremio de Mercaderes",
-                    elira to "Elira",
-                    varo to "Varo",
-                    kael to "Kael",
-                    faroApagado to "El faro apagado",
-                    lenguaMareas to "Lengua de las Mareas",
-                ),
-            images = listOf(PackageImage(retrato, "elira", "png", CREATED)),
+        fun entry(
+            type: EntityType,
+            position: Int,
+            folder: String,
+            tipo: String,
+            label: String,
+            noun: String,
+            example: EntityRef,
+            vararg samples: EntityRef,
+            titleKey: String? = null,
+        ) = PackageEntry(
+            type = type,
+            position = position,
+            folder = folder,
+            tipo = tipo,
+            label = label,
+            noun = noun,
+            titleKey = titleKey,
+            samples =
+                samples.map { ref ->
+                    val name = names().getValue(ref)
+                    PackageSample(
+                        name,
+                        ref.id
+                            .toString()
+                            .takeLast(12)
+                            .toInt(),
+                        ref == example,
+                    ) { byName.getValue(name) }
+                },
+        )
+        return listOf(
+            entry(
+                EntityType.CHARACTER_CLASS,
+                5,
+                "clases",
+                "clase",
+                "Clases",
+                "clase u oficio",
+                forjadorDeEcos,
+                herrero,
+                forjadorDeEcos,
+            ),
+            entry(
+                EntityType.LOCATION,
+                2,
+                "ubicaciones",
+                "ubicacion",
+                "Ubicaciones",
+                "ubicación",
+                faroViejo,
+                puertoGris,
+                faroViejo,
+            ),
+            entry(
+                EntityType.ORGANIZATION,
+                3,
+                "organizaciones",
+                "organizacion",
+                "Organizaciones",
+                "organización",
+                gremio,
+                gremio,
+            ),
+            entry(EntityType.NPC, 1, "pnjs", "pnj", "PNJs", "personaje no jugador", elira, elira, varo),
+            entry(EntityType.PC, 0, "pjs", "pj", "PJs", "personaje jugador", kael, kael),
+            entry(
+                EntityType.INFORMATION,
+                4,
+                "informacion",
+                "informacion",
+                "Información",
+                "elemento de información",
+                faroApagado,
+                faroApagado,
+                titleKey = "titulo",
+            ),
+            entry(
+                EntityType.WORLD_CONCEPT,
+                6,
+                "conceptos",
+                "concepto",
+                "Conceptos del mundo",
+                "concepto del mundo",
+                lenguaMareas,
+                lenguaMareas,
+            ),
+        )
+    }
+
+    private fun names() =
+        mapOf(
+            herrero to "Herrero",
+            forjadorDeEcos to "Forjador de ecos",
+            puertoGris to "Puerto Gris",
+            faroViejo to "Faro Viejo",
+            gremio to "Gremio de Mercaderes",
+            elira to "Elira",
+            varo to "Varo",
+            kael to "Kael",
+            faroApagado to "El faro apagado",
+            lenguaMareas to "Lengua de las Mareas",
         )
 
     private fun mention(

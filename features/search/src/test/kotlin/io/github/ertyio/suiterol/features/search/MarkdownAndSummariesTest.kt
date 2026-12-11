@@ -66,7 +66,7 @@ class MarkdownAndSummariesTest {
                     titled to EntitySummary(titled, "Mapas viejos", rumor = true),
                 )
             }
-        val results = EntitiesOnly(SearchEntities(store, summaries))("mapas").associateBy { it.ref }
+        val results = EntitiesOnly(SearchEntities(store, testRules, summaries))("mapas").associateBy { it.ref }
         assertEquals(1, requests.size)
         assertEquals(setOf(untitled, titled), requests.single().toSet())
         assertEquals("Valther vende mapas", results.getValue(untitled).name)
@@ -82,7 +82,7 @@ class MarkdownAndSummariesTest {
         index(SearchDocument(npc, listOf(SearchField("name", "Elira", false))))
         var calls = 0
         val summaries = ResultSummaries { calls++.let { emptyMap() } }
-        SearchEntities(store, summaries)("elira")
+        SearchEntities(store, testRules, summaries)("elira")
         assertEquals(0, calls)
     }
 }

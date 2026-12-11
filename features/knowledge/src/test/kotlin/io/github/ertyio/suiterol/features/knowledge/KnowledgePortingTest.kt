@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.knowledge
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.KnowledgeRole
 import io.github.ertyio.suiterol.core.entitygraph.PortableCopy
 import io.github.ertyio.suiterol.core.entitygraph.PortablePart
 import io.github.ertyio.suiterol.core.entitygraph.PortableText
@@ -20,6 +21,7 @@ import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeReposit
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeBlock
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeCopy
 import io.github.ertyio.suiterol.features.knowledge.domain.CopyState
+import io.github.ertyio.suiterol.features.knowledge.domain.KnowledgeRoles
 import io.github.ertyio.suiterol.features.knowledge.domain.copyStateOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -84,7 +86,7 @@ private class PortingKnowledgeStore :
 class KnowledgePortingTest {
     private val store = PortingKnowledgeStore()
     private val known = mutableMapOf<Uuid, EntitySummary>()
-    private val porting = KnowledgePorting(store, KnowledgeDirectory { known[it] })
+    private val porting = KnowledgePorting(store, KnowledgeDirectory { known[it] }, testRoles)
     private val now = Instant.parse("2026-12-08T10:00:00Z")
     private val at = { n: Long -> Instant.fromEpochMilliseconds(1_700_000_000_000 + n * 1_000) }
 
@@ -114,6 +116,35 @@ class KnowledgePortingTest {
         val entry = porting.keys(EntityType.PC).single().entry
         assertEquals(listOf("origen", "origen_id", "nombre_origen", "copiado"), entry.map { it.name })
         assertEquals(listOf(false, false, true, true), entry.map { it.required })
+    }
+
+    private fun portingWith(
+        type: EntityType,
+        role: KnowledgeRole,
+    ) = KnowledgePorting(store, KnowledgeDirectory { known[it] }, KnowledgeRoles(mapOf(type to role)))
+
+    @Test
+    fun `a source type has the keys and the section of the block`() {
+        val source = portingWith(EntityType.NPC, KnowledgeRole.SOURCE)
+
+        assertEquals(listOf("conocimiento_comun_modificado"), source.keys(EntityType.NPC).map { it.name })
+        assertEquals(listOf("Conocimiento común"), source.sections(EntityType.NPC).map { it.heading })
+    }
+
+    @Test
+    fun `a holder type has the keys and the section of the copies`() {
+        val holder = portingWith(EntityType.NPC, KnowledgeRole.HOLDER)
+
+        assertEquals(listOf("sabe"), holder.keys(EntityType.NPC).map { it.name })
+        assertTrue(holder.sections(EntityType.NPC).single().copies)
+    }
+
+    @Test
+    fun `a type with no role has no keys and no sections`() {
+        val none = portingWith(EntityType.INFORMATION, KnowledgeRole.NONE)
+
+        assertTrue(none.keys(EntityType.INFORMATION).isEmpty())
+        assertTrue(none.sections(EntityType.INFORMATION).isEmpty())
     }
 
     @Test
@@ -154,14 +185,14 @@ class KnowledgePortingTest {
         store.saveCopy(CommonKnowledgeCopy(lyra.id, gone, "Orden antigua", "De la orden", at(4)))
         val exported = porting.export()
         val other = PortingKnowledgeStore()
-        KnowledgePorting(other, KnowledgeDirectory { known[it] }).import(exported, now)
+        KnowledgePorting(other, KnowledgeDirectory { known[it] }, testRoles).import(exported, now)
         assertEquals(store.blocks, other.blocks)
         assertEquals(store.copies, other.copies)
         assertEquals(
             CopyState.OUTDATED,
             copyStateOf(other.findCopy(lyra.id, port.id), other.findBlock(port.id)),
         )
-        assertEquals(exported, KnowledgePorting(other, KnowledgeDirectory { known[it] }).export())
+        assertEquals(exported, KnowledgePorting(other, KnowledgeDirectory { known[it] }, testRoles).export())
     }
 
     @Test

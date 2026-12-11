@@ -26,13 +26,13 @@ import io.github.ertyio.suiterol.features.portability.domain.LinkLookup
 import io.github.ertyio.suiterol.features.portability.domain.LinkResolver
 import io.github.ertyio.suiterol.features.portability.domain.MarkdownBody
 import io.github.ertyio.suiterol.features.portability.domain.NamedEntity
-import io.github.ertyio.suiterol.features.portability.domain.PackageFolder
 import io.github.ertyio.suiterol.features.portability.domain.PackageLayout
 import io.github.ertyio.suiterol.features.portability.domain.PackagePaths
 import io.github.ertyio.suiterol.features.portability.domain.ParsedBody
 import io.github.ertyio.suiterol.features.portability.domain.YamlMap
 import io.github.ertyio.suiterol.features.portability.domain.YamlScalar
 import kotlin.uuid.Uuid
+import io.github.ertyio.suiterol.core.entitygraph.PackageEntry as TypePlacement
 
 /** The largest image of a package: 10 MiB (spec 012 FR-002, spec 013 FR-017). */
 internal const val IMAGE_LIMIT = 10L * 1024 * 1024
@@ -41,7 +41,7 @@ private const val TEXT_LIMIT_LABEL = "10 MB"
 
 /** The entry paths of a package by what they are. */
 private class Scan(
-    val entities: List<Pair<String, PackageFolder>>,
+    val entities: List<Pair<String, TypePlacement>>,
     val images: Set<String>,
     val hasCampaign: Boolean,
 )
@@ -91,7 +91,7 @@ internal class PackageReader(
     private val received: ReceivedPackage,
 ) {
     private val sink = IssueSink()
-    private val declarations = FormatDeclarations(context.contributors)
+    private val declarations = FormatDeclarations(context.contributors, context.packageEntries)
 
     /** Reads the whole package. */
     fun read(): ReadResult {
@@ -100,7 +100,12 @@ internal class PackageReader(
         val raws = parseEntities(scan)
         val images = readImages(campaign, scan)
         val resolver =
-            PackageResolver(raws.associate { it.path to it.ref }, images.byPath, images.byId)
+            PackageResolver(
+                raws.associate { it.path to it.ref },
+                images.byPath,
+                images.byId,
+                declarations.entries.map { it.folder }.toSet(),
+            )
         val entities = readEntities(raws, resolver)
         val texts = convertTexts(entities, resolver)
         check(texts)
@@ -118,7 +123,7 @@ internal class PackageReader(
                 sink.error(PACKAGE_FILE, null, e.message)
                 return null
             }
-        val entities = mutableListOf<Pair<String, PackageFolder>>()
+        val entities = mutableListOf<Pair<String, TypePlacement>>()
         val images = mutableSetOf<String>()
         val seen = mutableSetOf<String>()
         var campaign = false
@@ -138,11 +143,11 @@ internal class PackageReader(
 
     private fun classify(
         path: String,
-        entities: MutableList<Pair<String, PackageFolder>>,
+        entities: MutableList<Pair<String, TypePlacement>>,
         images: MutableSet<String>,
     ) {
         val parts = path.split('/')
-        val folder = if (parts.size == 2) PackageFolder.named(parts[0]) else null
+        val folder = if (parts.size == 2) declarations.entryInFolder(parts[0]) else null
         when {
             folder != null && parts[1].endsWith(PackageLayout.ENTITY_EXTENSION) -> entities += path to folder
             parts.size == 2 && parts[0] == PackageLayout.IMAGES_FOLDER -> images += path
@@ -193,7 +198,7 @@ internal class PackageReader(
             )
             return null
         }
-        val header = HeaderReader(path, sink, NoReferences).read(CampaignFile.KEYS, front.header)
+        val header = HeaderReader(path, sink, NoReferences, declarations::tipoOf).read(CampaignFile.KEYS, front.header)
         checkVersion(front.header, header)
         if (header.text("alcance") == CampaignFile.SCOPE_PARTIAL) {
             sink.warning(
@@ -273,19 +278,19 @@ internal class PackageReader(
 
     private fun checkTipo(
         path: String,
-        folder: PackageFolder,
+        folder: TypePlacement,
         header: YamlMap,
     ): String? {
         val entry = header.entries.firstOrNull { it.key == "tipo" }
         val tipo = (entry?.value as? YamlScalar)?.takeUnless { it.isNull }?.text
-        val known = PackageFolder.entries.joinToString(", ") { it.tipo }
+        val known = declarations.entries.joinToString(", ") { it.tipo }
         return when {
             tipo == null -> {
                 sink.error(path, null, "falta la clave «tipo». Valores: $known")
                 null
             }
 
-            PackageFolder.withTipo(tipo) == null -> {
+            declarations.entryWithTipo(tipo) == null -> {
                 sink.error(path, entry.keyLine, "«tipo» no admite «$tipo». Valores: $known")
                 null
             }
@@ -339,7 +344,7 @@ internal class PackageReader(
         raws.map { raw ->
             val type = raw.ref.type
             val header =
-                HeaderReader(raw.path, sink, resolver)
+                HeaderReader(raw.path, sink, resolver, declarations::tipoOf)
                     .read(declarations.keys(type), raw.front.header, setOf("id", "tipo"))
             val body =
                 MarkdownBody.parse(

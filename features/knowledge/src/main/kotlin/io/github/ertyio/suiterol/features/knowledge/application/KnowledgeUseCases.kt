@@ -7,11 +7,11 @@ import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
-import io.github.ertyio.suiterol.features.knowledge.domain.BLOCK_SOURCE_TYPES
 import io.github.ertyio.suiterol.features.knowledge.domain.BLOCK_TEXT_MAX
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeBlock
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeCopy
 import io.github.ertyio.suiterol.features.knowledge.domain.CopyState
+import io.github.ertyio.suiterol.features.knowledge.domain.KnowledgeRoles
 import io.github.ertyio.suiterol.features.knowledge.domain.KnowledgeText
 import io.github.ertyio.suiterol.features.knowledge.domain.copyStateOf
 import kotlin.time.Clock
@@ -34,9 +34,12 @@ class KnowledgeUseCases(
 )
 
 /** The source [id] when it exists and can have a block: throws [SourceNotFound] or [UnsupportedSourceType]. */
-private fun KnowledgeDirectory.requireSource(id: Uuid): EntitySummary {
+private fun KnowledgeDirectory.requireSource(
+    id: Uuid,
+    roles: KnowledgeRoles,
+): EntitySummary {
     val summary = find(id) ?: throw SourceNotFound(id)
-    if (summary.ref.type !in BLOCK_SOURCE_TYPES) throw UnsupportedSourceType(summary.ref.type)
+    if (summary.ref.type !in roles.sources) throw UnsupportedSourceType(summary.ref.type)
     return summary
 }
 
@@ -66,9 +69,11 @@ private fun viewOf(
 class GetBlock(
     private val repository: KnowledgeRepository,
     private val directory: KnowledgeDirectory,
+    private val roles: KnowledgeRoles,
 ) {
     /** Throws [SourceNotFound] or [UnsupportedSourceType]. */
-    operator fun invoke(sourceId: Uuid): BlockView = viewOf(directory.requireSource(sourceId), repository, directory)
+    operator fun invoke(sourceId: Uuid): BlockView =
+        viewOf(directory.requireSource(sourceId, roles), repository, directory)
 }
 
 /** FR-008, FR-019: writes, replaces or removes (a blank text) the block of a source. */
@@ -76,6 +81,7 @@ class GetBlock(
 class SaveBlock(
     private val repository: KnowledgeRepository,
     private val directory: KnowledgeDirectory,
+    private val roles: KnowledgeRoles,
     private val mentions: TextMentions,
     private val reindex: SourceReindex,
     private val transactions: TransactionRunner,
@@ -91,7 +97,7 @@ class SaveBlock(
         markdown: String?,
     ): BlockView =
         transactions.inTransaction {
-            val source = directory.requireSource(sourceId)
+            val source = directory.requireSource(sourceId, roles)
             val valid = TextRules.validate { optional("text", markdown, BLOCK_TEXT_MAX) }
             val canonical = mentions.sync(sourceId, MentionField.COMMON_KNOWLEDGE, valid)?.takeIf { it.isNotBlank() }
             if (canonical == null) {
@@ -128,6 +134,7 @@ private fun KnowledgeRepository.copyIfNeeded(
 class CopyToPcs(
     private val repository: KnowledgeRepository,
     private val directory: KnowledgeDirectory,
+    private val roles: KnowledgeRoles,
     private val transactions: TransactionRunner,
     private val clock: Clock,
 ) {
@@ -140,7 +147,7 @@ class CopyToPcs(
         pcIds: List<Uuid>,
     ): BlockView =
         transactions.inTransaction {
-            val source = directory.requireSource(sourceId)
+            val source = directory.requireSource(sourceId, roles)
             val pcs = pcIds.distinct()
             pcs.forEach(directory::requirePc)
             val block = repository.findBlock(sourceId) ?: throw NoCommonKnowledge(sourceId)
