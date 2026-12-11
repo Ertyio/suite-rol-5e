@@ -128,7 +128,7 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `scripts/ci-changes.sh [--base <ref>] [--branch <name>] [<commit>]` — prints `docs-only` or `full` for CI (ADR-0012); `scripts/tests/ci-changes.test.sh` tests it
 - `scripts/setup.sh` — verifies JDK 21 / Node (`.nvmrc`), `npm ci`, Playwright Chromium, sets `core.hooksPath=.githooks`; run once per clone
 - `scripts/dev.sh` — backend (:4815) + Vite (:5173), Ctrl+C or SIGTERM stops both
-- `scripts/test.sh [level]` — prints `PASS|FAIL|SKIP <step>`, exit 0 only if none failed. Levels: none (fast: `check`, web check, licences, Claude hook tests, CI script tests, SPDX, docs), `core`, `<module path>`/`web`, `acceptance`, `e2e`, `mutation`, `all`. Redirect its output to a log and check `$?`; do not pipe it.
+- `scripts/test.sh [level]` — prints `PASS|FAIL|SKIP <step>`, exit 0 only if none failed. Levels: none (fast: `check`, web check, licences, Claude hook tests, CI script tests, SPDX, docs), `core`, `<module path>`/`web`, `acceptance`, `e2e`, `mutation`, `all`. Redirect its output to a log and check `$?`; do not pipe it. It runs `npm ci` in `web/` itself (step `web-deps`) when `web/node_modules` is missing or older than `web/package-lock.json`; that step fails if Node is not the `.nvmrc` major.
 - Git hooks (`.githooks/`): commit-msg (Conventional Commits), pre-commit (gitleaks, SPDX, format, docs). Never bypass them.
 - `.claude/agents/` (implementer, researcher, reviewer, test-writer) and `.claude/hooks/` (guard: LICENSE, accepted ADRs, existing migrations; format on edit).
 - CI: `.github/workflows/ci.yml` (every push, calls these scripts), `nightly.yml` (mutation, report only).
