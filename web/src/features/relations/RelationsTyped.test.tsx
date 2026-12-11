@@ -20,6 +20,8 @@ const gremio = { id: id(4), type: "ORGANIZATION", name: "Gremio" };
 const puerto = { id: id(5), type: "LOCATION", name: "Puerto Gris" };
 const faro = { id: id(6), type: "LOCATION", name: "Faro" };
 const herrero = { id: id(7), type: "CHARACTER_CLASS", name: "Herrero" };
+const forjador = { id: id(8), type: "CHARACTER_CLASS", name: "Forjador de ecos" };
+const grabador = { id: id(9), type: "CHARACTER_CLASS", name: "Grabador" };
 
 type End = typeof elira;
 
@@ -75,6 +77,8 @@ interface World {
   /** `GET /locations/{id}` answers by id. */
   locations?: Record<string, { parentId: string | null; path: End[] }>;
   attitudes?: { pc: End; value: string; note: string | null }[];
+  /** `GET /character-classes/{id}/specializations` answers by id. */
+  lineage?: Record<string, { ancestorIds: string[]; descendantIds: string[] }>;
 }
 
 function stubApi(world: World = {}): Stub {
@@ -131,13 +135,22 @@ function stubApi(world: World = {}): Stub {
         children: [],
         ...world.locations[location],
       });
+    const lineageOf = path.match(/\/character-classes\/([^/]+)\/specializations$/)?.[1];
+    if (lineageOf)
+      return Response.json({
+        parents: [],
+        specializations: [],
+        ancestorIds: [],
+        descendantIds: [],
+        ...world.lineage?.[lineageOf],
+      });
     if (path.endsWith("/attitudes")) return Response.json(world.attitudes ?? []);
     if (path === `${base}/npcs`) return Response.json([elira, varo]);
     if (path === `${base}/player-characters`) return Response.json([{ ...kael, active: true }]);
     if (path === `${base}/locations`)
       return Response.json([puerto, faro].map((place) => ({ ...place, children: [] })));
     if (path === `${base}/organizations`) return Response.json([gremio]);
-    if (path === `${base}/character-classes`) return Response.json([herrero]);
+    if (path === `${base}/character-classes`) return Response.json([herrero, forjador, grabador]);
     if (path === `${base}/relation-categories`) return Response.json(["parentesco"]);
     return Response.json([]);
   });
@@ -339,7 +352,7 @@ describe("Typed relations in the section", () => {
       expect(screen.getByRole("combobox", { name: "Clase" })).toHaveValue("Libres");
     });
 
-    it("lists the seven kinds first with their icon, then the free categories, with no group heading", async () => {
+    it("lists the eight kinds first with their icon, then the free categories, with no group heading", async () => {
       const stub = stubApi();
       const router = open();
       const user = userEvent.setup();
@@ -355,10 +368,11 @@ describe("Typed relations in the section", () => {
         "dentro de",
         "actitud hacia",
         "rol",
+        "es especialización de",
         "parentesco",
       ]);
       expect(screen.queryByText("De ficha", { selector: ".mantine-Select-groupLabel" })).toBeNull();
-      expect(within(list).getAllByTestId("typed-chip-icon")).toHaveLength(7);
+      expect(within(list).getAllByTestId("typed-chip-icon")).toHaveLength(8);
       await user.click(within(list).getByRole("option", { name: "dentro de", hidden: true }));
       await waitFor(() => expect(router.state.location.search).toEqual({ typedKind: "INSIDE" }));
       await waitFor(() => expect(stub.lists.at(-1)).toContain("typedKind=INSIDE"));
@@ -382,6 +396,7 @@ describe("Typed relations in the section", () => {
         "dentro de",
         "actitud hacia",
         "rol",
+        "es especialización de",
       ]);
       await user.click(within(typedList).getByRole("option", { name: "rol", hidden: true }));
       await waitFor(() =>
@@ -930,6 +945,68 @@ describe("Typed relations in the section", () => {
         path: "/relations/free-vive%20cerca%20de",
         body: null,
       });
+    });
+  });
+  describe("specializations (spec 014 FR-018, FR-017)", () => {
+    // Forjador de ecos is a specialization of Herrero; Grabador is unrelated.
+    const lineage = {
+      [herrero.id]: { ancestorIds: [], descendantIds: [forjador.id] },
+      [forjador.id]: { ancestorIds: [herrero.id], descendantIds: [] },
+      [grabador.id]: { ancestorIds: [], descendantIds: [] },
+    };
+    const existing = typed("SPECIALIZES", forjador, herrero);
+
+    it("reads the chip from the specialization", async () => {
+      stubApi({ rows: [typedRow(existing)], lineage });
+      open();
+      const element = await findRow("Forjador de ecos — es especialización de → Herrero");
+      expect(within(element).getByTestId("typed-chip")).toHaveTextContent("es especialización de");
+    });
+
+    it("reads the chip from the parent when the list is filtered by it", async () => {
+      stubApi({ rows: [typedRow(existing)], lineage });
+      open(`?entity=${herrero.id}`);
+      const element = await findRow("Herrero — tiene como especialización → Forjador de ecos");
+      expect(within(element).getByTestId("typed-chip")).toHaveTextContent(
+        "tiene como especialización",
+      );
+    });
+
+    it("offers the category in both directions between two unrelated classes", async () => {
+      stubApi({ rows: [], lineage });
+      open();
+      const { dialog } = await openDialog("Forjador de ecos", "Grabador");
+      await waitFor(() =>
+        expect(basics(dialog)).toEqual(["es especialización de", "tiene como especialización"]),
+      );
+    });
+
+    it("does not offer to close a cycle, in either direction, and keeps the stored link", async () => {
+      stubApi({ rows: [typedRow(existing)], lineage });
+      open();
+      const { dialog } = await openDialog("Forjador de ecos", "Herrero");
+      await waitFor(() => expect(basics(dialog)).toEqual(["es especialización de"]));
+      expect(within(dialog).getByTestId("basic-category")).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("creates the link on the route of the class and refuses nothing else", async () => {
+      const stub = stubApi({ rows: [], lineage });
+      open();
+      const { user, dialog } = await openDialog("Grabador", "Forjador de ecos");
+      await waitFor(() => expect(basics(dialog)).toContain("es especialización de"));
+      await user.click(
+        within(dialog)
+          .getAllByTestId("basic-category")
+          .find((button) => button.textContent === "es especialización de")!,
+      );
+      await save(user, dialog);
+      await waitFor(() =>
+        expect(stub.writes).toContainEqual({
+          method: "PUT",
+          path: `/character-classes/${grabador.id}/parents/${forjador.id}`,
+          body: null,
+        }),
+      );
     });
   });
 });

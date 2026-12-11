@@ -64,6 +64,8 @@ const LINK_KINDS = [
   "highlights",
   "roles",
   "freeRelations",
+  "specializations",
+  "informationItems",
 ] as const;
 
 const PERSONAL: DeletableKind[] = ["npcs", "player-characters"];

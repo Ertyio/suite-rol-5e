@@ -73,7 +73,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Cuando busco "canciones" filtrando por los tipos "clase u oficio"
     Entonces los resultados incluyen a "Herrero"
 
-  @ui @FR-015 @T05 @pending
+  @ui @FR-015 @T05
   Escenario: Cerrar la ficha de la clase con un guardado pendiente y volver a abrirla muestra lo guardado
     Dado que abro la campaña "La Costa Rota" con la clase u oficio "Herrero"
     Cuando abro la ficha de "Herrero"
@@ -162,7 +162,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Cuando consulto las especializaciones de la clase u oficio "Forjador de ecos"
     Entonces los padres de la respuesta son ""
 
-  @ui @FR-016 @T05 @pending
+  @ui @FR-016 @T05
   Escenario: Crear un oficio desde Es especialización de
     Dado que abro la campaña "La Costa Rota" con la clase u oficio "Herrero"
     Cuando abro la ficha de "Herrero"
@@ -176,7 +176,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Entonces el grupo "Es especialización de" lista "Herrero"
     Y el grupo "Especializaciones" no lista nada
 
-  @ui @FR-016 @T05 @pending
+  @ui @FR-016 @T05
   Escenario: Quitar una especialización pide confirmación
     Dado que abro la campaña "La Costa Rota" con las clases u oficios "Herrero" y "Forjador de ecos" y "Forjador de ecos" es especialización de "Herrero"
     Cuando abro la ficha de "Herrero"
@@ -255,7 +255,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Entonces los padres de la respuesta son "Herrero;Grabador;Artesano"
     Y los ascendientes de la respuesta son "Herrero;Grabador;Artesano"
 
-  @ui @FR-017 @T05 @pending
+  @ui @FR-017 @T05
   Escenario: El selector desactiva lo que crearía un ciclo
     Dado que abro la campaña "La Costa Rota" con las clases u oficios "Herrero" y "Forjador de ecos" y "Forjador de ecos" es especialización de "Herrero"
     Cuando abro la ficha de "Herrero"
@@ -266,7 +266,7 @@ Característica: Descripción y especializaciones de clases y oficios
     Y no se puede elegir "Forjador de ecos"
     Y el selector no ofrece "Herrero"
 
-  @ui @FR-018 @T05 @pending
+  @ui @FR-018 @T05
   Escenario: Categoría básica es especialización de
     Dado que abro la campaña "La Costa Rota" con las clases u oficios "Herrero", "Forjador de ecos" y "Grabador" y "Forjador de ecos" es especialización de "Herrero"
     Cuando voy a la sección "Relaciones"
@@ -389,7 +389,7 @@ Característica: Descripción y especializaciones de clases y oficios
 
   # --- Teclado (NFR-005) ---
 
-  @ui @NFR-005 @FR-003 @FR-016 @FR-017 @T05 @pending
+  @ui @NFR-005 @FR-003 @FR-016 @FR-017 @T05
   Escenario: Conceptos y especializaciones solo con el teclado
     Dado que abro la campaña "La Costa Rota" con las clases u oficios "Herrero" y "Forjador de ecos" y "Forjador de ecos" es especialización de "Herrero"
     Cuando uso solo el teclado para ir a la sección "Conceptos del mundo"

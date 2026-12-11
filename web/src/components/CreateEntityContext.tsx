@@ -2,7 +2,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 /** Entity types a selector can create (FR-027). */
-export type CreatableKind = "npc" | "pc" | "organization" | "location";
+export type CreatableKind = "npc" | "pc" | "organization" | "location" | "class";
 
 /** What a selector asks for when the game master chooses "Crear <tipo> «texto»". */
 export interface CreateEntityRequest {

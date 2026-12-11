@@ -9,6 +9,7 @@ const KNOWN_SLUGS = [
   "campaign-name-taken",
   "campaign-newer-version",
   "location-cycle",
+  "specialization-cycle",
   "deletion-not-confirmed",
   "not-found",
   "package-rejected",
