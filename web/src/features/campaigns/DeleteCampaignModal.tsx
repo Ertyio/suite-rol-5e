@@ -65,6 +65,7 @@ export function DeleteCampaignModal({
                   count: contents.organizations,
                 }),
                 classes: t("campaigns.deleteDialog.classes", { count: contents.characterClasses }),
+                concepts: t("campaigns.deleteDialog.concepts", { count: contents.worldConcepts }),
                 information: t("campaigns.deleteDialog.information", {
                   count: contents.information,
                 }),

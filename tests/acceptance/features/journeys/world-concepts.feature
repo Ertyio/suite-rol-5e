@@ -16,7 +16,7 @@ Característica: Un viaje por los conceptos del mundo y las especializaciones
   Como DM
   Quiero crear un concepto, repartir su conocimiento común y relacionar oficios sin que nada se herede
 
-  @ui @FR-002 @FR-003 @FR-004 @FR-006 @FR-009 @FR-013 @T04 @pending
+  @ui @FR-002 @FR-003 @FR-004 @FR-006 @FR-009 @FR-013 @T04
   Escenario: La Lengua de las Mareas
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris", el PNJ "Elira" y los PJs activos "Kael" y "Mira"
     Cuando voy a la sección "Conceptos del mundo"
@@ -45,7 +45,7 @@ Característica: Un viaje por los conceptos del mundo y las especializaciones
     Y abro la ficha de "Lengua de las Mareas"
     Entonces "Información" lista "La lengua ya no se habla en la costa"
 
-  @ui @FR-005 @FR-009 @FR-011 @T04 @pending
+  @ui @FR-005 @FR-009 @FR-011 @T04
   Escenario: Una relación libre no enseña nada
     Dado que abro la campaña "La Costa Rota" con los PJs activos "Kael" y "Mira" y el concepto "Lengua de las Mareas" con el conocimiento común "Los marineros de la costa la usan para cantar las mareas." copiado a "Kael" y a "Mira"
     Cuando voy a la sección "Relaciones"

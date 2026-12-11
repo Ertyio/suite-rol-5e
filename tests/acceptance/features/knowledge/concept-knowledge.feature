@@ -97,7 +97,7 @@ Característica: Conocimiento común de los conceptos del mundo
     Y el PJ no tiene copia del elemento de tipo "concepto" "Lengua de las Mareas"
     Y la fuente del elemento de tipo "concepto" "Lengua de las Mareas" no figura
 
-  @ui @FR-009 @T04 @pending
+  @ui @FR-009 @T04
   Escenario: La copia lleva la marca Concepto
     Dado que abro la campaña "La Costa Rota" con el PJ "Kael" y el concepto "Lengua de las Mareas" con el conocimiento común "Los marineros de la costa la usan para cantar las mareas."
     Y que "Kael" tiene la copia del conocimiento común de "Lengua de las Mareas"

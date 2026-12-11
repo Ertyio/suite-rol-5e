@@ -105,7 +105,7 @@ Característica: Conceptos del mundo
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @ui @FR-002 @T04 @pending
+  @ui @FR-002 @T04
   Escenario: Sin conceptos la sección invita a crear el primero
     Dado que abro la campaña "La Costa Rota"
     Cuando voy a la sección "Conceptos del mundo"
@@ -115,7 +115,7 @@ Característica: Conceptos del mundo
     Cuando escribo "Lengua de las Mareas" en "Nombre" y pulso "Crear"
     Entonces se abre la ficha de "Lengua de las Mareas"
 
-  @ui @FR-002 @T04 @pending
+  @ui @FR-002 @T04
   Escenario: La sección lista los conceptos con sus tipos
     Dado que abro la campaña "La Costa Rota" con el concepto "Lengua de las Mareas" de tipos "idioma" y "tradición" y el concepto "Ámbar Antiguo"
     Entonces la barra lateral muestra "Conceptos del mundo" justo después de "Clases y oficios"
@@ -195,7 +195,7 @@ Característica: Conceptos del mundo
     Y la lista "types" de la respuesta contiene exactamente "Costumbre; tradición; idioma"
     Y la lista "types" de la respuesta tiene 3 elementos
 
-  @ui @FR-003 @T04 @pending
+  @ui @FR-003 @T04
   Escenario: Escribir tipos con sugerencias y quitarlos
     Dado que abro la campaña "La Costa Rota" con el concepto "Lengua de las Mareas"
     Cuando abro la ficha de "Lengua de las Mareas"
@@ -234,7 +234,7 @@ Característica: Conceptos del mundo
     Y consulto el concepto "Lengua de las Mareas"
     Entonces el campo "secret" de la respuesta no existe
 
-  @ui @FR-004 @FR-005 @T04 @pending
+  @ui @FR-004 @FR-005 @T04
   Escenario: La ficha del concepto
     Dado que abro la campaña "La Costa Rota" con el PJ "Mira" y el concepto "Lengua de las Mareas" que tiene una parte secreta
     Y existe la relación "habla" de "Mira" hacia "Lengua de las Mareas"
@@ -245,7 +245,7 @@ Característica: Conceptos del mundo
     Cuando recargo la página
     Entonces sigue abierta la ficha de "Lengua de las Mareas"
 
-  @ui @FR-004 @T04 @pending
+  @ui @FR-004 @T04
   Esquema del escenario: Cerrar la ficha con un guardado pendiente y volver a abrirla muestra lo guardado
     Dado que abro la campaña "La Costa Rota" con el concepto "Lengua de las Mareas"
     Cuando abro la ficha de "Lengua de las Mareas"
@@ -369,7 +369,7 @@ Característica: Conceptos del mundo
     Y busco "tesoro"
     Entonces los resultados no incluyen a "Lengua de las Mareas"
 
-  @ui @FR-006 @T04 @pending
+  @ui @FR-006 @T04
   Escenario: Buscar un concepto en el buscador
     Dado que abro la campaña "La Costa Rota" con el concepto "Lengua de las Mareas" y el PNJ "Mareo"
     Cuando abro el buscador y escribo "marea"

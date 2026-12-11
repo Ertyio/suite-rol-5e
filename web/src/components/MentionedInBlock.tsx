@@ -71,6 +71,15 @@ function SourceLink({ campaignId, source }: { campaignId: string; source: Row["s
           {label}
         </Link>
       );
+    case "WORLD_CONCEPT":
+      return (
+        <Link
+          to="/campaigns/$campaignId/concepts/{-$conceptId}"
+          params={{ campaignId, conceptId: source.id }}
+        >
+          {label}
+        </Link>
+      );
     default:
       return (
         <Link
