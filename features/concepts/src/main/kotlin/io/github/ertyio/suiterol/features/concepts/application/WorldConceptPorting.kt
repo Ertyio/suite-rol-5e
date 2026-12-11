@@ -64,7 +64,12 @@ class WorldConceptPorting(
         val own = parts.filter { it.ref.type == EntityType.WORLD_CONCEPT }
         val problems = own.flatMap { lengthProblems(it) }.toMutableList()
         own
-            .filter { it.header.text("nombre") != null }
+            .filter { it.header.text("nombre")?.isBlank() == true }
+            .forEach { part ->
+                problems += PortableProblem(part.ref, "nombre", part.header["nombre"]?.line, "falta la clave «nombre»")
+            }
+        own
+            .filter { it.header.text("nombre")?.isNotBlank() == true }
             .groupBy {
                 NameKey.of(checkNotNull(it.header.text("nombre"))) to NameKey.of(it.header.text("distintivo").orEmpty())
             }.values
@@ -109,7 +114,7 @@ class WorldConceptPorting(
                             ?.trim()
                             ?.ifEmpty { null },
                     description = part.body(DESCRIPTION),
-                    types = part.header.textList("tipos"),
+                    types = importedTypes(part.header.textList("tipos")),
                     secret = part.body(SECRET),
                     createdAt = created,
                     updatedAt = part.header.moment("modificado") ?: created,
@@ -117,6 +122,13 @@ class WorldConceptPorting(
             )
         }
     }
+
+    /** The types as the application keeps them: trimmed, no blank ones, the first spelling of each (by name key). */
+    private fun importedTypes(types: List<String>): List<String> =
+        types
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinctBy { NameKey.of(it) }
 
     override fun nameOf(part: PortablePart): String? =
         if (part.ref.type == EntityType.WORLD_CONCEPT) part.header.text("nombre") else null

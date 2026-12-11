@@ -58,10 +58,12 @@ internal object LinksChecks {
             }
         for ((part, item) in items) {
             val edge = part.ref.id to item.target.id
-            val message = specializationMessage(edge, graph, names).takeIf { edge !in added }
+            if (edge in added) continue
+            val message = specializationMessage(edge, graph, names)
             if (message != null) {
                 problems += PortableProblem(part.ref, SPECIALIZATION_KEY, item.line, message)
-            } else if (added.add(edge)) {
+            } else {
+                added += edge
                 graph.add(edge.first, edge.second)
             }
         }

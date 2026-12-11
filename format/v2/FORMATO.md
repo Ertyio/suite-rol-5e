@@ -93,7 +93,7 @@ Un `.zip` con estos ficheros; una carpeta sin nada que guardar no se incluye.
 
 | Clave | Tipo | Obligatoria | Valores | Descripción |
 |---|---|---|---|---|
-| `formato` | texto | sí |  | Versión del formato; esta aplicación escribe y lee la 1. |
+| `formato` | texto | sí |  | Versión del formato; esta aplicación escribe la 2 y lee la 1 y la 2. |
 | `alcance` | uno de los valores | no | `completa`, `parcial` | «completa» (toda la campaña) o «parcial»; se importa igual, con un aviso si es parcial. |
 | `nombre` | texto | sí |  | Nombre de la campaña. |
 | `imagenes` | lista de entradas | no |  | Las imágenes de la campaña, usadas o no. |

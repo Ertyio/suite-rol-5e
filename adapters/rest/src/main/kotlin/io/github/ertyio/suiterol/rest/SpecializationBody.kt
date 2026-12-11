@@ -92,9 +92,7 @@ internal fun Route.specializationRoutes(gateway: CampaignGateway) {
      * Responses:
      *  - 204 The class is a specialization of the parent.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign, class or parent.
-     *  - 409 application/problem+json [SpecializationCycleProblem] `specialization-cycle`: the class would be a
-     *    specialization of itself or the parent already is one of it, directly or through others; `cycle` names the
-     *    classes in order.
+     *  - 409 application/problem+json [SpecializationCycleProblem] `specialization-cycle`: it would make a cycle.
      */
     put("/api/campaigns/{campaignId}/character-classes/{classId}/parents/{parentId}") {
         val id = call.campaignIdOrNotFound()

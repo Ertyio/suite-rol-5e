@@ -442,11 +442,15 @@ describe("common knowledge", () => {
       await openSheet(
         world({
           pc: {
-            copies: [],
+            copies: [
+              copyOf(puertoId, "Lengua de las Mareas", "WORLD_CONCEPT", "La usan al cantar", true),
+            ],
             sources: [{ sourceId: puertoId, type: "WORLD_CONCEPT", state: "OUTDATED" }],
           },
         }),
       );
+      // The count shows that the knowledge of the PC was read: the button is disabled while it loads too.
+      await screen.findByRole("button", { name: /Conocimiento común \(1\)/ });
       const button = await screen.findByRole("button", { name: "Actualizar conocimiento común" });
       expect(button).toBeDisabled();
     });

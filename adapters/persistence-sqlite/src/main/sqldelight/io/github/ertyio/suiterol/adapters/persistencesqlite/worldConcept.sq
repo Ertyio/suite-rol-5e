@@ -32,6 +32,9 @@ INSERT INTO world_concept_type(concept_id, type, type_key) VALUES (?, ?, ?);
 allTypeRows:
 SELECT concept_id, type FROM world_concept_type ORDER BY rowid;
 
+typesOfConcept:
+SELECT type FROM world_concept_type WHERE concept_id = ? ORDER BY rowid;
+
 distinctTypes:
 SELECT t.type FROM world_concept_type t JOIN world_concept c ON c.id = t.concept_id
 GROUP BY t.type

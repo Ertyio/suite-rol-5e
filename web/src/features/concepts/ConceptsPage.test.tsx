@@ -63,6 +63,9 @@ function stubApi({ concepts = [ambar, lengua], impact }: Options = {}) {
           copiesKept: 2,
         },
       );
+    // The server keeps the first spelling of a type: "cultura" is saved as the one it already knows.
+    if (url.pathname === `${base}/concepts/${lengua.id}` && request.method === "PATCH")
+      return Response.json({ ...lengua, types: ["idioma", "tradición", "Cultura"] });
     if (url.pathname === `${base}/concepts/${lengua.id}`) return Response.json(lengua);
     if (url.pathname === `${base}/concept-types`) return Response.json(STARTING);
     if (url.pathname === `${base}/common-knowledge/blocks/${lengua.id}`)
@@ -170,6 +173,17 @@ describe("ConceptsPage", () => {
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
     expect(screen.getByRole("button", { name: /Parte secreta/ })).toBeInTheDocument();
     expect(screen.getByText("tradición", { selector: ".mantine-Pill-label" })).toBeInTheDocument();
+  });
+
+  it("shows the types the server returned after saving them (FR-003)", async () => {
+    const user = userEvent.setup();
+    stubApi();
+    renderAt(`/campaigns/${campaignId}/concepts/${lengua.id}`);
+
+    await user.type(await screen.findByRole("textbox", { name: "Tipos" }), "cultura{Enter}");
+
+    expect(await screen.findByText("Cultura", { selector: ".mantine-Pill-label" })).toBeVisible();
+    expect(screen.queryByText("cultura", { selector: ".mantine-Pill-label" })).toBeNull();
   });
 
   it("suggests the ten starting types, in order, on focusing an empty Tipos (FR-003)", async () => {

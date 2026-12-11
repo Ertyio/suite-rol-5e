@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.api
 import io.github.ertyio.suiterol.features.links.application.SpecializationCycle
 import java.nio.file.Files
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -22,13 +23,12 @@ class SpecializationPerformanceTest {
             Composition(dataDir).use { composition ->
                 val campaign = composition.campaigns.create("Clases", null).id
                 val classes = mutableListOf<Uuid>()
+                var links = 0
                 composition.inCampaignTransaction(campaign) { services ->
                     repeat(CLASSES) { i -> classes += services.characterClasses.create("Clase $i").id }
-                    // Class i specializes the classes i/2 and i/3 (both smaller than i, so there are no cycles).
-                    var links = 0
+                    // Class i specializes the classes i/2, i/3 and i-1 (all smaller than i, so there are no cycles).
                     for (i in 1 until CLASSES) {
-                        val parents = setOf(i / 2, i / 3)
-                        for (p in parents) {
+                        for (p in linkedSetOf(i / 2, i / 3, i - 1)) {
                             if (links < LINKS) {
                                 services.links.addSpecialization(classes[i], classes[p])
                                 links++
@@ -36,6 +36,7 @@ class SpecializationPerformanceTest {
                         }
                     }
                 }
+                assertEquals(LINKS, links, "the campaign should hold exactly $LINKS specialization links")
                 val limit = if (System.getenv("CI") == "true") LIMIT_MS * 3 else LIMIT_MS
                 // Warm up the code paths on a different pair, then measure a valid one and a cycle.
                 composition.inCampaign(campaign) { it.links.addSpecialization(classes[CLASSES - 1], classes[5]) }

@@ -4006,7 +4006,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description description is too long. */
+                /** @description The updated class. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4015,7 +4015,7 @@ export interface paths {
                         "application/json": components["schemas"]["CharacterClassDto"];
                     };
                 };
-                /** @description `validation-failed`: the name is empty or too long, or the */
+                /** @description `validation-failed`: the name or description is invalid. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4071,13 +4071,6 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description classes in order. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
                 /** @description The class is a specialization of the parent. */
                 204: {
                     headers: {
@@ -4094,7 +4087,7 @@ export interface paths {
                         "application/problem+json": components["schemas"]["ProblemDetail"];
                     };
                 };
-                /** @description `specialization-cycle`: the class would be a */
+                /** @description `specialization-cycle`: it would make a cycle. */
                 409: {
                     headers: {
                         [name: string]: unknown;

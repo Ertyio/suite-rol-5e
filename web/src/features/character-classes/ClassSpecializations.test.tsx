@@ -20,10 +20,19 @@ interface Call {
 }
 
 /** Herrero has Forjador de ecos as its only specialization. */
-function stubApi(options: { cycleOnPut?: boolean; impact?: Record<string, number> } = {}) {
+function stubApi(
+  options: {
+    cycleOnPut?: boolean;
+    duplicateOnCreate?: boolean;
+    networkErrorOnDelete?: boolean;
+    impact?: Record<string, number>;
+  } = {},
+) {
   const calls: Call[] = [];
   vi.stubGlobal("fetch", async (request: Request) => {
     const url = new URL(request.url);
+    if (options.networkErrorOnDelete && request.method === "DELETE")
+      throw new TypeError("Failed to fetch");
     const text = request.method === "GET" ? "" : await request.text();
     calls.push({
       method: request.method,
@@ -38,6 +47,16 @@ function stubApi(options: { cycleOnPut?: boolean; impact?: Record<string, number
         lastUsedAt: "x",
         contents: {},
       });
+    if (url.pathname === `${base}/character-classes` && request.method === "POST")
+      return Response.json(
+        {
+          type: "urn:suite-rol-5e:problem:duplicate-name",
+          title: "Duplicate",
+          status: 409,
+          matches: [herrero],
+        },
+        { status: 409 },
+      );
     if (url.pathname === `${base}/character-classes`)
       return Response.json([forjador, grabador, herrero]);
     if (url.pathname === `${base}/character-classes/${herrero.id}/specializations`)
@@ -231,6 +250,39 @@ describe("class sheet: description and specializations (spec 014)", () => {
       expect(calls.find((call) => call.method === "DELETE")?.path).toBe(
         `${base}/character-classes/${forjador.id}/parents/${herrero.id}`,
       ),
+    );
+  });
+
+  it("does not accept the class itself chosen from the duplicate-name dialog (FR-017)", async () => {
+    const user = userEvent.setup();
+    const calls = stubApi({ duplicateOnCreate: true });
+    renderAt(sheet);
+
+    const parents = await screen.findByRole("region", { name: "Es especialización de" });
+    await user.click(within(parents).getByRole("button", { name: "Añadir…" }));
+    await user.keyboard("Herrero");
+    await user.click(
+      await screen.findByRole("option", { name: "Crear clase u oficio «Herrero»", hidden: true }),
+    );
+    await user.click(await screen.findByRole("button", { name: "Crear" }));
+    await user.click(await screen.findByRole("button", { name: "Abrir Herrero" }));
+
+    expect(await screen.findByText(es.entitySelect.unavailable)).toBeVisible();
+    expect(calls.some((call) => call.method === "PUT")).toBe(false);
+  });
+
+  it("shows an error and closes the confirmation when the removal never gets an answer (FR-016)", async () => {
+    const user = userEvent.setup();
+    stubApi({ networkErrorOnDelete: true });
+    renderAt(sheet);
+
+    const children = await screen.findByRole("region", { name: "Especializaciones" });
+    await user.click(within(children).getByRole("button", { name: "Quitar Forjador de ecos" }));
+    await user.click(await screen.findByRole("button", { name: /^Quitar$/ }));
+
+    expect(await screen.findByText(es.problems.unknown)).toBeVisible();
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Quitar la especialización" })).toBeNull(),
     );
   });
 

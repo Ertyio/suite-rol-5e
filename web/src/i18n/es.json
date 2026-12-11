@@ -534,6 +534,7 @@
   },
   "entitySelect": {
     "clear": "Quitar la selección",
+    "unavailable": "Esa entidad no se puede elegir aquí.",
     "create": {
       "npc": "Crear PNJ «{{name}}»",
       "pc": "Crear PJ «{{name}}»",

@@ -121,6 +121,7 @@ test("closing the class's sheet with a pending save and opening it again shows w
   const campaignId = await createCampaign(request);
   const herrero = await create(request, campaignId, "character-classes", { name: "Herrero" });
   const writes: Record<string, unknown>[] = [];
+  let reached = false;
   let release!: () => void;
   const gate = new Promise<void>((resolve) => (release = resolve));
   // The first save reaches the server but its answer is held: the sheet is closed and opened meanwhile.
@@ -129,6 +130,7 @@ test("closing the class's sheet with a pending save and opening it again shows w
     writes.push(route.request().postDataJSON());
     if (writes.length > 1) return route.fallback();
     const response = await route.fetch();
+    reached = true;
     await gate;
     return route.fulfill({ response });
   });
@@ -138,7 +140,8 @@ test("closing the class's sheet with a pending save and opening it again shows w
   await before.click();
   await page.keyboard.type("Templan el metal con canciones");
   await closeSheet(page);
-  await expect.poll(() => writes.length).toBe(1);
+  // The sheet is opened again only once the write has been stored; the browser's answer stays held.
+  await expect.poll(() => reached).toBe(true);
 
   await openFromList(page, "Herrero");
   const after = page.getByRole("textbox", { name: "Descripción", exact: true });
@@ -274,10 +277,8 @@ test("the relation dialog offers 'es especialización de' where no cycle is clos
     await found.click();
   };
   // "Offered" is a category that can be marked: the stored link of a pair is shown pressed, not offered.
-  const offered = dialog.locator('[data-testid="basic-category"][aria-pressed="false"]', {
-    hasText: /^es especialización de$/,
-  });
-  const stored = dialog.locator('[data-testid="basic-category"][aria-pressed="true"]');
+  const offered = dialog.getByRole("button", { name: "es especialización de", pressed: false });
+  const stored = dialog.getByRole("button", { name: /especialización/, pressed: true });
 
   await choose("Desde", "Forjador de ecos");
   await choose("Hacia", "Grabador");

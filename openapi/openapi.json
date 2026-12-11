@@ -4407,7 +4407,7 @@
         },
         "responses": {
           "200": {
-            "description": "description is too long.",
+            "description": "The updated class.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4417,7 +4417,7 @@
             }
           },
           "400": {
-            "description": "`validation-failed`: the name is empty or too long, or the",
+            "description": "`validation-failed`: the name or description is invalid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4496,7 +4496,7 @@
             }
           },
           "409": {
-            "description": "`specialization-cycle`: the class would be a",
+            "description": "`specialization-cycle`: it would make a cycle.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4504,9 +4504,6 @@
                 }
               }
             }
-          },
-          "200": {
-            "description": "classes in order."
           }
         }
       },

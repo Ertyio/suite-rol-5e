@@ -51,7 +51,7 @@ class SqliteWorldConceptRepository(
         queries
             .selectById(id.toString(), ::row)
             .executeAsOneOrNull()
-            ?.let { withTypes(listOf(it)).single() }
+            ?.let { it.copy(types = queries.typesOfConcept(id.toString()).executeAsList()) }
 
     override fun findByNameKey(key: NameKey): List<WorldConcept> {
         val rows = queries.selectByNameKey(key.value, ::row).executeAsList()
