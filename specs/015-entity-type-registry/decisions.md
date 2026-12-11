@@ -12,6 +12,7 @@
 | Chat, 2026-12-11: "Sí, ADR nuevo y sin recorrido @ui" | ADR-0019; §6 (no `@ui` walkthrough) |
 | Chat, 2026-12-11: "Sí a la 015, opción a" (spec 015; backend and web in this spec, with a registry per type in the web) | FR-009, FR-010, FR-011 |
 | Chat, 2026-12-11: "Aceptado, sin historia" (ADR-0019 accepted; no user story) | FR-001-FR-008, FR-012; front matter `stories: []` |
+| Chat, 2026-12-11: "Sí, apruebo el plan con las dos excepciones, lanza T01" (plan §9: two more exempt rules; 14 `.feature` steps renamed) | FR-004, FR-006 |
 | `process-audit.md` §5, P11: the generic "simple entity" kernel waits for the end-of-M1a review | §3 Out of scope |
 
 ## DM walkthrough

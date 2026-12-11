@@ -1,6 +1,6 @@
 ---
 spec: "015"
-status: draft            # draft | approved | in-progress | done
+status: in-progress      # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 015 Entity type registry
@@ -35,7 +35,7 @@ where it reaches an internal that moved, and the report lists each changed test 
   - [ ] `scripts/test.sh acceptance` exits 0 with no change under `tests/`
   - [ ] No `EntityType` value is named in `Composition.kt`, `KnowledgeWiring.kt` or `PortabilityWiring.kt`
   - [ ] Report written with `scripts/new-doc.sh report 015-entity-type-registry T01`
-- **Status:** todo
+- **Status:** in-progress
 
 ## T02 — Backend consumers: knowledge, portability, search
 

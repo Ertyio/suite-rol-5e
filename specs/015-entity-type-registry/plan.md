@@ -1,6 +1,6 @@
 ---
 spec: "015"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded (owner, 2026-12-11)
 ---
 
 # Plan — Spec 015 Entity type registry
@@ -161,10 +161,9 @@ No `@Tnn` scenarios: the spec has no new `.feature` (spec §6). "Verification" r
 | FR-011 only the API name; groups stay | Web unit | Existing suites; review of the grep | T04 | `web/src/` |
 | FR-012 `CLAUDE.md`, `modules.md` | Review | Checklist | T05 | both files |
 
-## 9. Points for the owner
+## 9. Points for the owner (both approved, 2026-12-11)
 
-1. **Exempt list (FR-004) is missing three places** that the inventory did not separate. They need the owner's
-   approval, and then a line in FR-004:
+1. **Exempt list (FR-004):** two rules the inventory did not separate, now in FR-004, and one place to name:
    - the ends of each typed link in `links`: `LinkUseCases`, `AboutUseCases` and `MembershipUseCases` build the
      reference of "the NPC", "the location"… of a link and put NPCs before PCs among the members. ADR-0019 point 5
      already exempts rules of a link kind; the list of the spec names only admission;
