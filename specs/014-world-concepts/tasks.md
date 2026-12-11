@@ -143,3 +143,34 @@ status: in-progress      # draft | approved | in-progress | done
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0; no `@T05` scenario is `@pending`
   - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-014` scenario
 - **Status:** done
+
+## T06 — Fixes from the CodeRabbit review of PR #23
+
+- **Branch / worktree:** `task/014-world-concepts/06-coderabbit-fixes` (create with `scripts/branch.sh task 014-world-concepts 06-coderabbit-fixes`)
+- **Agent / model tier:** implementer · Sonnet
+- **Depends on:** T01-T05 (merged); added after the review, owner's choice (2026-12-11: "Sigo la recomendación")
+- **Read first:** spec 014 FR-003, FR-016-FR-018, FR-021-FR-024, NFR-004; plan 014 §2.6, §3; the files named in each item below and their tests
+- **Scope** (each item: fix + a test that fails without the fix, unless it is a test-only item):
+  1. `features/portability/.../application/PackageReader.kt` `namedIds`: replace the ids of a message in one pass over the ids found in the original message (a regex over UUIDs and a map lookup); never scan an inserted name again, and do not walk the whole name map for a message with no id. Test: names that contain other entities' ids give a bounded message
+  2. OpenAPI metadata: `PUT /character-classes/{classId}/parents/{parentId}` declares only its real responses (no `200`; the "classes in order." text belongs to the `409`), and the `PATCH /character-classes/{classId}` `200` gets its own description (not "description is too long."); see the route KDoc in `adapters/rest/.../CharacterClassRoutes.kt` and `SpecializationBody.kt`. Regenerate `openapi/openapi.json` and `web/src/api/schema.d.ts`
+  3. `features/portability/.../domain/CampaignFile.kt`: the help of `formato` says the application writes 2 and reads 1 and 2; regenerate `format/v2/` (`formatUpdate`); `format/v1/` unchanged
+  4. `features/links/.../application/LinksChecks.kt` (around line 49-83): skip an `especializacion_de` edge already seen before running the cycle search; keep the duplicate-target errors
+  5. `features/concepts/.../application/WorldConceptPorting.kt`: on import, trim and drop repeated types by `NameKey` keeping the first spelling (as the app does); `check()` reports a name that is blank after trimming as an error (message like the existing "nombre" required error)
+  6. `apps/api/src/test/.../SpecializationPerformanceTest.kt`: the campaign holds exactly 2 000 specialization links before timing (assert the count); `SearchPerformanceTest.kt`: the new concept queries assert that `results` is non-empty before timing
+  7. `adapters/persistence-sqlite/.../concepts/SqliteWorldConceptRepository.kt` `find`: read only the requested concept's types (a filtered query in `worldConcept.sq`; no migration); `all()` keeps its single batched read
+  8. `web/src/features/concepts/ConceptSheet.tsx`: after a successful types save, show the types the server returned (e.g. "IDIOMA" becomes "idioma"; "tradicion" beside "tradición" leaves one pill), unless a newer types edit is pending
+  9. `web/src/features/character-classes/ClassSpecializations.tsx`: a rejected request (network error) shows an error, and the removal's loading state is cleared in a `finally`
+  10. `web/src/features/relations/typedPair.ts` / `RelationDialog.tsx`: "Guardar" is blocked while a marked specialization cannot be resolved (lineage still loading); the save never closes the dialog silently without sending a marked category
+  11. `web/src/components/EntitySelect.tsx` (and `ClassCreateModal.tsx`): an existing entity chosen from the duplicate-name dialog obeys `excludeIds` and `disabledReasons` as the option list does
+  12. Tests: in `web/e2e/concepts.spec.ts` (pending-save test, ~l.320-345) and `web/e2e/specializations.spec.ts` (~l.125-145), reopen the sheet only after the intercepted write has reached the server (`await route.fetch()` resolved), keeping the browser response gated; in `web/src/components/CommonKnowledge.test.tsx` (~l.450) wait for the knowledge data before asserting the concept case is disabled; in `web/src/features/relations/RelationsTyped.test.tsx` (~l.989-1000) and `web/e2e/specializations.spec.ts` (~l.277-280) find the category buttons by role and accessible name (and `aria-pressed`) instead of `data-testid`
+- **Out of scope:** the length of texts after mention rewriting (noted for the end-of-M1a review); organizations, locations and other features' porting; any behaviour change not listed; step definitions.
+- **Allowed files:**
+  - `features/portability/src/`, `features/links/src/`, `features/concepts/src/`, `features/character-classes/src/`
+  - `adapters/rest/src/`, `adapters/persistence-sqlite/src/main/kotlin/`, `adapters/persistence-sqlite/src/main/sqldelight/io/`, `adapters/persistence-sqlite/src/test/`
+  - `apps/api/src/`
+  - `format/v2/`, `openapi/openapi.json`
+  - `web/src/`, `web/e2e/`
+- **Done when:**
+  - [ ] `scripts/test.sh features/portability`, `features/links`, `features/concepts`, `adapters/persistence-sqlite`, `adapters/rest`, `apps/api`, `web`, then `scripts/test.sh`, `scripts/test.sh acceptance` and `scripts/test.sh e2e` exit 0
+  - [ ] `git diff cp/014-world-concepts/plan-approved -- format/v1/` is empty
+- **Status:** todo
