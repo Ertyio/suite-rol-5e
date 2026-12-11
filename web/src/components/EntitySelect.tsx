@@ -9,14 +9,15 @@ import {
   type ComboboxItem,
   type ComboboxParsedItem,
 } from "@mantine/core";
+import { useQueries } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { $api } from "../api/client";
-import type { components } from "../api/schema";
+import { entityTypes } from "../entityTypes";
+import { registeredTypes } from "../entityTypes/orders";
+import { kindShowsBadges, kindTypes, type EntityKind } from "../entityTypes/selectorKinds";
+import type { EntityType } from "../entityTypes/types";
 import { useCreateEntity, type CreatableKind } from "./CreateEntityContext";
 import { InactiveMark } from "./InactiveMark";
-
-type Node = components["schemas"]["LocationNodeDto"];
 
 /** Name with its disambiguator next to it (FR-014): `Puerto Gris (de la costa norte)`. */
 export function refLabel(ref: { name: string; disambiguator?: string | null }): string {
@@ -28,35 +29,33 @@ export function pathLabel(path: { name: string; disambiguator?: string | null }[
   return path.map(refLabel).join(" › ");
 }
 
-/** What an `EntitySelect` offers: one kind of entity, NPCs and PCs together (organization members), any of the
- * six entities of the world (`entity`: PCs, NPCs, locations, organizations, classes or trades and world concepts,
- * spec 014 FR-013) or those plus information items (`any`, spec 009 FR-011). In `entity` and `any` each option
- * shows its type badge. `class` offers only classes and trades (spec 014 FR-016). */
-export type EntityKind =
-  "location" | "npc" | "pc" | "organization" | "member" | "class" | "entity" | "any";
+/** What an `EntitySelect` offers: one entity type (by its API name) or a group of types (`member`, `entity`, `any`).
+ * In `entity` and `any` each option shows its type badge. */
+export type { EntityKind } from "../entityTypes/selectorKinds";
 
 /** Types a selector can create from the typed text (FR-027). */
 export type { CreatableKind } from "./CreateEntityContext";
 
 const CREATE_PREFIX = "__create:";
 
+/** "No hay … que coincidan": a group's own text, or the one of the single type offered. */
+function nothingFoundKey(kind: EntityKind): string {
+  return kind === "member" || kind === "entity" || kind === "any"
+    ? `entitySelect.nothingFound.${kind}`
+    : (entityTypes[kind].labels.nothingFound ?? "entitySelect.nothingFound.entity");
+}
+
 interface Option extends ComboboxItem {
   inactive?: boolean;
   /** Why the option cannot be chosen (spec 014 FR-017); its presence disables it. */
   reason?: string;
   /** API type (`NPC`...), shown as a badge in the `entity` selector. */
-  type?: string;
+  type?: EntityType;
 }
 
-/** Every location of the tree as an option labelled with its full path, in tree order. */
-function locationOptions(nodes: Node[], parents: string[]): Option[] {
-  const options: Option[] = [];
-  for (const node of nodes) {
-    const path = [...parents, refLabel(node)];
-    options.push({ value: node.id, label: path.join(" › ") });
-    options.push(...locationOptions(node.children, path));
-  }
-  return options;
+/** The data of each type's list, in registration order (a stable `combine` keeps the array while nothing changes). */
+function listData(results: { data: unknown }[]): unknown[] {
+  return results.map((result) => result.data);
 }
 
 interface Props {
@@ -114,50 +113,15 @@ export function EntitySelect({
   const [creating, setCreating] = useState<{ kind: CreatableKind; name: string } | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   const renderCreate = useCreateEntity();
-  const path = { path: { campaignId } };
-  const world = kind === "entity" || kind === "any";
-  const locations = $api.useQuery(
-    "get",
-    "/api/campaigns/{campaignId}/locations",
-    { params: path },
-    { enabled: kind === "location" || world },
-  );
-  const npcs = $api.useQuery(
-    "get",
-    "/api/campaigns/{campaignId}/npcs",
-    { params: path },
-    { enabled: kind === "npc" || kind === "member" || world },
-  );
-  const pcs = $api.useQuery(
-    "get",
-    "/api/campaigns/{campaignId}/player-characters",
-    { params: path },
-    { enabled: kind === "pc" || kind === "member" || world },
-  );
-  const organizations = $api.useQuery(
-    "get",
-    "/api/campaigns/{campaignId}/organizations",
-    { params: path },
-    { enabled: kind === "organization" || world },
-  );
-  const information = $api.useQuery(
-    "get",
-    "/api/campaigns/{campaignId}/information",
-    { params: path },
-    { enabled: kind === "any" },
-  );
-  const classes = $api.useQuery(
-    "get",
-    "/api/campaigns/{campaignId}/character-classes",
-    { params: path },
-    { enabled: world || kind === "class" },
-  );
-  const concepts = $api.useQuery(
-    "get",
-    "/api/campaigns/{campaignId}/concepts",
-    { params: path },
-    { enabled: world },
-  );
+  const types = useMemo(() => kindTypes(kind), [kind]);
+  // One query per registered type, with the keys of the types' own pages; only those of the kind are enabled.
+  const lists = useQueries({
+    queries: registeredTypes().map((type) => ({
+      ...entityTypes[type].list(campaignId).query,
+      enabled: types.includes(type),
+    })),
+    combine: listData,
+  });
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (focusOnMount) input.current?.focus();
@@ -166,67 +130,26 @@ export function EntitySelect({
   const excludedKey = excludeIds.join(",");
   const options = useMemo(() => {
     const excluded = new Set(excludedKey ? excludedKey.split(",") : []);
-    const plain = (list: { id: string; name: string; disambiguator?: string | null }[]) =>
-      list.map((entity): Option => ({ value: entity.id, label: refLabel(entity) }));
-    const pcOptions = (list: components["schemas"]["PlayerCharacterRefDto"][]) => [
-      ...list
-        .filter((pc) => pc.active)
-        .map((pc): Option => ({ value: pc.id, label: refLabel(pc) })),
-      ...list
-        .filter((pc) => !pc.active)
-        .map((pc): Option => ({ value: pc.id, label: refLabel(pc), inactive: true })),
-    ];
-    const typed = (list: Option[], type: string) => list.map((option) => ({ ...option, type }));
-    let all: Option[] = [];
-    if (world) {
-      all = [
-        ...typed(pcOptions(pcs.data ?? []), "PC"),
-        ...typed(plain(npcs.data ?? []), "NPC"),
-        ...typed(locationOptions(locations.data ?? [], []), "LOCATION"),
-        ...typed(plain(organizations.data ?? []), "ORGANIZATION"),
-      ];
-      if (kind === "any")
-        all.push(
-          ...typed(
-            (information.data ?? []).map((item): Option => ({
-              value: item.id,
-              label: item.displayName,
-            })),
-            "INFORMATION",
-          ),
-        );
-      all.push(
-        ...typed(plain(classes.data ?? []), "CHARACTER_CLASS"),
-        ...typed(plain(concepts.data ?? []), "WORLD_CONCEPT"),
+    const badges = kindShowsBadges(kind, typeBadges);
+    const registered = registeredTypes();
+    const all = types.flatMap((type) => {
+      const data = lists[registered.indexOf(type)];
+      return (data === undefined ? [] : entityTypes[type].list(campaignId).rows(data)).map(
+        (row): Option => ({
+          value: row.id,
+          label: row.label,
+          ...(row.inactive ? { inactive: true } : {}),
+          ...(badges ? { type } : {}),
+        }),
       );
-    } else if (kind === "location") all = locationOptions(locations.data ?? [], []);
-    else if (kind === "npc") all = plain(npcs.data ?? []);
-    else if (kind === "pc") all = pcOptions(pcs.data ?? []);
-    else if (kind === "organization") all = plain(organizations.data ?? []);
-    else if (kind === "class") all = plain(classes.data ?? []);
-    else if (typeBadges)
-      all = [...typed(plain(npcs.data ?? []), "NPC"), ...typed(pcOptions(pcs.data ?? []), "PC")];
-    else all = [...plain(npcs.data ?? []), ...pcOptions(pcs.data ?? [])];
+    });
     return all
       .filter((option) => !excluded.has(option.value))
       .map((option) => {
         const reason = disabledReasons?.[option.value];
         return reason ? { ...option, disabled: true, reason } : option;
       });
-  }, [
-    disabledReasons,
-    kind,
-    world,
-    typeBadges,
-    excludedKey,
-    locations.data,
-    npcs.data,
-    pcs.data,
-    organizations.data,
-    information.data,
-    classes.data,
-    concepts.data,
-  ]);
+  }, [disabledReasons, kind, types, typeBadges, excludedKey, campaignId, lists]);
   const inactive = useMemo(
     () => new Set(options.filter((option) => option.inactive).map((option) => option.value)),
     [options],
@@ -240,7 +163,7 @@ export function EntitySelect({
     [options],
   );
 
-  const types = useMemo(
+  const badgeTypes = useMemo(
     () =>
       new Map(
         options.flatMap((option) => (option.type ? [[option.value, option.type] as const] : [])),
@@ -250,15 +173,17 @@ export function EntitySelect({
 
   const typed = search.trim();
   // Without a provider of the creation dialogs, nothing is offered for creation.
-  const createKey = renderCreate ? creatable.join(",") : "";
+  const createKey = renderCreate
+    ? creatable.filter((type) => entityTypes[type].createDialog).join(",")
+    : "";
   // Create entries only with typed text, after the matching entities (FR-027).
   const data = useMemo(() => {
     if (typed === "" || createKey === "") return options;
     return [
       ...options,
-      ...createKey.split(",").map((kind): Option => ({
-        value: `${CREATE_PREFIX}${kind}`,
-        label: t(`entitySelect.create.${kind}`, { name: typed }),
+      ...(createKey.split(",") as CreatableKind[]).map((type): Option => ({
+        value: `${CREATE_PREFIX}${type}`,
+        label: t(entityTypes[type].labels.create ?? "", { name: typed }),
       })),
     ];
   }, [options, typed, createKey, t]);
@@ -317,7 +242,7 @@ export function EntitySelect({
         disabled={disabled}
         clearButtonProps={{ "aria-label": t("entitySelect.clear") }}
         placeholder={placeholder}
-        nothingFoundMessage={t(`entitySelect.nothingFound.${kind}`)}
+        nothingFoundMessage={t(nothingFoundKey(kind))}
         renderOption={({ option }) => (
           <Group gap="xs" wrap="nowrap">
             <span>{option.label}</span>
@@ -327,9 +252,9 @@ export function EntitySelect({
                 {reasons.get(option.value)?.reason}
               </Text>
             )}
-            {types.get(option.value) && (
+            {badgeTypes.get(option.value) && (
               <Badge size="xs" variant="light">
-                {t(`entitySelect.types.${types.get(option.value)}`)}
+                {t(entityTypes[badgeTypes.get(option.value)!].labels.name)}
               </Badge>
             )}
           </Group>

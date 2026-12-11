@@ -77,24 +77,10 @@
       "title": "Eliminar campaña",
       "warning": "Se eliminará la campaña «{{name}}» con todo su contenido. No se puede deshacer.",
       "loading": "Comprobando el contenido de la campaña…",
-      "pcs_one": "{{count}} PJ",
-      "pcs_other": "{{count}} PJs",
-      "npcs_one": "{{count}} PNJ",
-      "npcs_other": "{{count}} PNJs",
-      "locations_one": "{{count}} ubicación",
-      "locations_other": "{{count}} ubicaciones",
-      "organizations_one": "{{count}} organización",
-      "organizations_other": "{{count}} organizaciones",
       "confirm": "Escribe el nombre de la campaña para confirmar",
       "submit": "Eliminar definitivamente",
       "cancel": "Cancelar",
-      "contents": "Contiene {{pcs}}, {{npcs}}, {{locations}}, {{organizations}}, {{classes}}, {{concepts}} y {{information}}.",
-      "information_one": "{{count}} información",
-      "information_other": "{{count}} informaciones",
-      "classes_one": "{{count}} clase u oficio",
-      "classes_other": "{{count}} clases u oficios",
-      "concepts_one": "{{count}} concepto del mundo",
-      "concepts_other": "{{count}} conceptos del mundo"
+      "contents": "Contiene {{list}} y {{last}}."
     }
   },
   "shell": {
@@ -496,13 +482,6 @@
     "error": "No se pudo buscar.",
     "approximate": "(aproximado)",
     "types": {
-      "npc": "PNJ",
-      "pc": "PJ",
-      "location": "Ubicación",
-      "organization": "Organización",
-      "information": "Información",
-      "character_class": "Clase u oficio",
-      "world_concept": "Concepto",
       "relation": "Relaciones"
     },
     "badges": {
@@ -535,31 +514,64 @@
   "entitySelect": {
     "clear": "Quitar la selección",
     "unavailable": "Esa entidad no se puede elegir aquí.",
-    "create": {
-      "npc": "Crear PNJ «{{name}}»",
-      "pc": "Crear PJ «{{name}}»",
-      "organization": "Crear organización «{{name}}»",
-      "location": "Crear ubicación «{{name}}»",
-      "class": "Crear clase u oficio «{{name}}»"
-    },
     "nothingFound": {
-      "location": "No hay ubicaciones que coincidan.",
-      "npc": "No hay PNJs que coincidan.",
-      "pc": "No hay PJs que coincidan.",
-      "organization": "No hay organizaciones que coincidan.",
       "member": "No hay PNJs ni PJs que coincidan.",
-      "class": "No hay clases ni oficios que coincidan.",
       "entity": "No hay entidades que coincidan.",
       "any": "No hay entidades que coincidan."
+    }
+  },
+  "entityTypes": {
+    "NPC": {
+      "name": "PNJ",
+      "filter": "PNJ",
+      "count_one": "{{count}} PNJ",
+      "count_other": "{{count}} PNJs",
+      "create": "Crear PNJ «{{name}}»",
+      "nothingFound": "No hay PNJs que coincidan."
     },
-    "types": {
-      "PC": "PJ",
-      "NPC": "PNJ",
-      "LOCATION": "Ubicación",
-      "ORGANIZATION": "Organización",
-      "INFORMATION": "Información",
-      "CHARACTER_CLASS": "Clase u oficio",
-      "WORLD_CONCEPT": "Concepto"
+    "PC": {
+      "name": "PJ",
+      "filter": "PJ",
+      "count_one": "{{count}} PJ",
+      "count_other": "{{count}} PJs",
+      "create": "Crear PJ «{{name}}»",
+      "nothingFound": "No hay PJs que coincidan."
+    },
+    "LOCATION": {
+      "name": "Ubicación",
+      "filter": "Ubicación",
+      "count_one": "{{count}} ubicación",
+      "count_other": "{{count}} ubicaciones",
+      "create": "Crear ubicación «{{name}}»",
+      "nothingFound": "No hay ubicaciones que coincidan."
+    },
+    "ORGANIZATION": {
+      "name": "Organización",
+      "filter": "Organización",
+      "count_one": "{{count}} organización",
+      "count_other": "{{count}} organizaciones",
+      "create": "Crear organización «{{name}}»",
+      "nothingFound": "No hay organizaciones que coincidan."
+    },
+    "INFORMATION": {
+      "name": "Información",
+      "filter": "Información",
+      "count_one": "{{count}} información",
+      "count_other": "{{count}} informaciones"
+    },
+    "CHARACTER_CLASS": {
+      "name": "Clase u oficio",
+      "filter": "Clase u oficio",
+      "count_one": "{{count}} clase u oficio",
+      "count_other": "{{count}} clases u oficios",
+      "create": "Crear clase u oficio «{{name}}»",
+      "nothingFound": "No hay clases ni oficios que coincidan."
+    },
+    "WORLD_CONCEPT": {
+      "name": "Concepto",
+      "filter": "Concepto",
+      "count_one": "{{count}} concepto del mundo",
+      "count_other": "{{count}} conceptos del mundo"
     }
   },
   "common": {

@@ -7,6 +7,7 @@ import { $api } from "../../api/client";
 import { EntitySelect } from "../../components/EntitySelect";
 import { InformationCreateModal } from "../../components/InformationCreateModal";
 import { InformationMarks } from "../../components/InformationMarks";
+import { entityTypes } from "../../entityTypes";
 import { InformationSheet } from "./InformationSheet";
 
 interface Filters {
@@ -164,7 +165,7 @@ export function InformationPage() {
                       {item.about
                         .map(
                           (entity) =>
-                            `${entity.name}${entity.disambiguator ? ` (${entity.disambiguator})` : ""} · ${t(`entitySelect.types.${entity.type}`)}`,
+                            `${entity.name}${entity.disambiguator ? ` (${entity.disambiguator})` : ""} · ${t(entityTypes[entity.type].labels.name)}`,
                         )
                         .join(", ")}
                     </Text>

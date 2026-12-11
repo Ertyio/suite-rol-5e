@@ -19,6 +19,7 @@ import type { components } from "../../api/schema";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { usePcCommonKnowledge } from "../../components/useCommonKnowledge";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
+import { entityTypes } from "../../entityTypes";
 
 type Copy = components["schemas"]["CommonKnowledgeCopyDto"];
 
@@ -76,9 +77,7 @@ export function PcCommonKnowledge({
                     </span>
                     {copy.source.exists && (
                       <Badge size="xs" variant="light">
-                        {t(`search.types.${copy.source.type.toLowerCase()}`, {
-                          defaultValue: copy.source.type,
-                        })}
+                        {t(entityTypes[copy.source.type].labels.name)}
                       </Badge>
                     )}
                   </Group>

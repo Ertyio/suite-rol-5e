@@ -216,7 +216,7 @@ function NpcForm({
                   <Text size="sm" c="green.9" role="status" aria-live="polite">
                     {justSaved ? t("npcs.sheet.saved") : ""}
                   </Text>
-                  <DeleteEntityMenu campaignId={campaignId} kind="npcs" id={npc.id} />
+                  <DeleteEntityMenu campaignId={campaignId} kind="NPC" id={npc.id} />
                 </Group>
               </Group>
               {state.message && <Alert color="red">{state.message}</Alert>}

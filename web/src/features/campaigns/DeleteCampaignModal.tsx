@@ -2,12 +2,26 @@
 import { Alert, Button, Group, Loader, Modal, Stack, Text, TextInput } from "@mantine/core";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { $api } from "../../api/client";
 import type { components } from "../../api/schema";
 import { parseProblem, problemMessageKey } from "../../api/problems";
+import { entityTypes } from "../../entityTypes";
+import { contentsTypes } from "../../entityTypes/orders";
 import { useInvalidateCampaigns } from "./useCampaignMutations";
 
 type Campaign = components["schemas"]["CampaignDto"];
+
+/** "Contiene 2 PJs, 3 PNJs… y 1 información.": one count per type, in the order of the sentence. */
+function contentsSentence(contents: Record<string, number>, t: TFunction): string {
+  const counts = contentsTypes().map((type) =>
+    t(entityTypes[type].labels.count, { count: contents[type] }),
+  );
+  return t("campaigns.deleteDialog.contents", {
+    list: counts.slice(0, -1).join(", "),
+    last: counts.at(-1),
+  });
+}
 
 /** Deletion with typed confirmation (FR-008): the button enables only on the exact, case-sensitive name. */
 export function DeleteCampaignModal({
@@ -55,23 +69,7 @@ export function DeleteCampaignModal({
               <Text>{t("campaigns.deleteDialog.loading")}</Text>
             </Group>
           )}
-          {contents && (
-            <Text data-testid="delete-contents">
-              {t("campaigns.deleteDialog.contents", {
-                pcs: t("campaigns.deleteDialog.pcs", { count: contents.PC }),
-                npcs: t("campaigns.deleteDialog.npcs", { count: contents.NPC }),
-                locations: t("campaigns.deleteDialog.locations", { count: contents.LOCATION }),
-                organizations: t("campaigns.deleteDialog.organizations", {
-                  count: contents.ORGANIZATION,
-                }),
-                classes: t("campaigns.deleteDialog.classes", { count: contents.CHARACTER_CLASS }),
-                concepts: t("campaigns.deleteDialog.concepts", { count: contents.WORLD_CONCEPT }),
-                information: t("campaigns.deleteDialog.information", {
-                  count: contents.INFORMATION,
-                }),
-              })}
-            </Text>
-          )}
+          {contents && <Text data-testid="delete-contents">{contentsSentence(contents, t)}</Text>}
           {message && <Alert color="red">{message}</Alert>}
           <TextInput
             label={t("campaigns.deleteDialog.confirm")}

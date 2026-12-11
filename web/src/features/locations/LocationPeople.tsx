@@ -31,7 +31,7 @@ interface Props {
 
 /** The NPC or PC of a row whose "×" waits for the confirmation. */
 interface Removing {
-  kind: "npc" | "pc";
+  kind: "NPC" | "PC";
   id: string;
   name: string;
 }
@@ -129,8 +129,8 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
     if (!removing) return;
     const target = removing;
     setRemoving(null);
-    void write(target.kind === "pc" ? "pcs" : "npcs", () =>
-      target.kind === "pc"
+    void write(target.kind === "PC" ? "pcs" : "npcs", () =>
+      target.kind === "PC"
         ? removePc.mutateAsync({ params: { path: { campaignId, pcId: target.id, locationId } } })
         : removeNpc.mutateAsync({ params: { path: { campaignId, npcId: target.id, locationId } } }),
     );
@@ -217,7 +217,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
                 color="red"
                 size="sm"
                 aria-label={t("locations.npcs.remove", { name: refLabel(entry.npc) })}
-                onClick={() => ask({ kind: "npc", id: entry.npc.id, name: refLabel(entry.npc) })}
+                onClick={() => ask({ kind: "NPC", id: entry.npc.id, name: refLabel(entry.npc) })}
               >
                 {"×"}
               </ActionIcon>
@@ -259,7 +259,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
                 color="red"
                 size="sm"
                 aria-label={t("locations.pcs.remove", { name: refLabel(entry.pc) })}
-                onClick={() => ask({ kind: "pc", id: entry.pc.id, name: refLabel(entry.pc) })}
+                onClick={() => ask({ kind: "PC", id: entry.pc.id, name: refLabel(entry.pc) })}
               >
                 {"×"}
               </ActionIcon>

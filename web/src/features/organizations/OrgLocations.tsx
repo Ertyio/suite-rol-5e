@@ -69,8 +69,8 @@ export function OrgLocations({ campaignId, organizationId }: Props) {
               <div style={{ flex: 1 }}>
                 <EntitySelect
                   campaignId={campaignId}
-                  kind="location"
-                  creatable={["location"]}
+                  kind="LOCATION"
+                  creatable={["LOCATION"]}
                   label={t("organizations.locations.select")}
                   placeholder={t("organizations.locations.placeholder")}
                   excludeIds={(data ?? []).map((entry) => entry.location.id)}
