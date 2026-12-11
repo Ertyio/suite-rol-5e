@@ -165,6 +165,11 @@ class SqliteLinkRepository(
         }
     }
 
+    override fun specializationEdges(): List<Pair<Uuid, Uuid>> =
+        queries
+            .selectSpecializationEdges { sourceId, targetId -> Uuid.parse(sourceId) to Uuid.parse(targetId) }
+            .executeAsList()
+
     override fun involving(entityId: Uuid): List<Link> =
         queries.selectInvolving(entityId.toString(), ::row).executeAsList()
 

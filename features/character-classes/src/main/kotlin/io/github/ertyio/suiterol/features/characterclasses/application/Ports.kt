@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.features.characterclasses.application
 
 import io.github.ertyio.suiterol.core.campaign.domain.NameKey
+import io.github.ertyio.suiterol.core.entitygraph.MentionField
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
 import io.github.ertyio.suiterol.features.characterclasses.domain.CharacterClass
 import kotlin.uuid.Uuid
@@ -30,6 +31,19 @@ interface CharacterClassRepository {
 /** Keeps the search document of a class in sync; wired to the search feature in `apps/api`. */
 fun interface CharacterClassSearchIndexer {
     fun index(document: SearchDocument)
+}
+
+/**
+ * Synchronises the mentions of the description of a class and returns the canonical text to store (spec 007 FR-003,
+ * FR-004); wired to `links` in `apps/api`. Called inside the write transaction, before indexing.
+ */
+fun interface TextMentions {
+    /** [markdown] null means no text. */
+    fun sync(
+        entityId: Uuid,
+        field: MentionField,
+        markdown: String?,
+    ): String?
 }
 
 /**

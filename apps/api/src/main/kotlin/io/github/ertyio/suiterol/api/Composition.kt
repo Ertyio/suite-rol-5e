@@ -100,10 +100,12 @@ import io.github.ertyio.suiterol.features.links.application.AddFrequents
 import io.github.ertyio.suiterol.features.links.application.AddMember
 import io.github.ertyio.suiterol.features.links.application.AddOperatesIn
 import io.github.ertyio.suiterol.features.links.application.AddPcFrequents
+import io.github.ertyio.suiterol.features.links.application.AddSpecialization
 import io.github.ertyio.suiterol.features.links.application.AttitudesOfNpc
 import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
 import io.github.ertyio.suiterol.features.links.application.CategorySuggestions
 import io.github.ertyio.suiterol.features.links.application.ClassHolders
+import io.github.ertyio.suiterol.features.links.application.ClassLineage
 import io.github.ertyio.suiterol.features.links.application.ClassesOf
 import io.github.ertyio.suiterol.features.links.application.CountFreeRelations
 import io.github.ertyio.suiterol.features.links.application.CreateFreeRelation
@@ -152,6 +154,7 @@ import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
 import io.github.ertyio.suiterol.features.links.application.RemoveMember
 import io.github.ertyio.suiterol.features.links.application.RemoveOperatesIn
 import io.github.ertyio.suiterol.features.links.application.RemovePcFrequents
+import io.github.ertyio.suiterol.features.links.application.RemoveSpecialization
 import io.github.ertyio.suiterol.features.links.application.SetAttitude
 import io.github.ertyio.suiterol.features.links.application.SetClass
 import io.github.ertyio.suiterol.features.links.application.SyncMentions
@@ -255,6 +258,7 @@ import java.nio.file.Path
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 import io.github.ertyio.suiterol.features.characterclasses.application.EntityRenamed as ClassEntityRenamed
+import io.github.ertyio.suiterol.features.characterclasses.application.TextMentions as ClassTextMentions
 import io.github.ertyio.suiterol.features.concepts.application.EntityRenamed as ConceptEntityRenamed
 import io.github.ertyio.suiterol.features.concepts.application.TextMentions as ConceptTextMentions
 import io.github.ertyio.suiterol.features.information.application.EntityRenamed as InfoEntityRenamed
@@ -704,6 +708,7 @@ private class CampaignWiring(
             organizationRepository,
             infoItemRepository,
             conceptRepository,
+            characterClassRepository,
             knowledgeRepository,
         )
 
@@ -722,6 +727,7 @@ private class CampaignWiring(
             sourceKnowledge,
             CharacterClassSearchIndexer(indexEntity),
             ClassEntityRenamed { renamed(EntityType.CHARACTER_CLASS, it) },
+            ClassTextMentions { id, field, text -> sync(EntityType.CHARACTER_CLASS, id, field, text) },
             deletion(EntityType.CHARACTER_CLASS),
             CharacterClassDocumentRemover(remover(EntityType.CHARACTER_CLASS)),
             transactions,
@@ -944,6 +950,9 @@ private class CampaignWiring(
             classesOf = ClassesOf(linkRepository, directory),
             classHolders = ClassHolders(linkRepository, directory),
             knowledgeSourcesOf = KnowledgeSourcesOf(linkRepository),
+            addSpecialization = AddSpecialization(linkRepository, directory, transactions, clock, relationsChanged),
+            removeSpecialization = RemoveSpecialization(linkRepository, transactions, relationsChanged),
+            classLineage = ClassLineage(linkRepository, directory),
         )
 
     private fun npcUseCases(clock: Clock): NpcUseCases {
@@ -1217,7 +1226,7 @@ private class LinkedAbout(
     override fun itemsAbout(entityId: Uuid) = links.aboutSources(entityId)
 }
 
-/** The repositories of the owners of long texts (six entities and the common knowledge blocks), for reading them. */
+/** The repositories of the owners of long texts (the entities and the common knowledge blocks), for reading them. */
 @Suppress("LongParameterList")
 private class TextRepositories(
     val npcs: SqliteNpcRepository,
@@ -1226,6 +1235,7 @@ private class TextRepositories(
     val organizations: SqliteOrganizationRepository,
     val information: SqliteInfoItemRepository,
     val concepts: SqliteWorldConceptRepository,
+    val classes: SqliteCharacterClassRepository,
     val blocks: BlockStore,
 )
 
@@ -1285,9 +1295,11 @@ private class OwnedTexts(
                     ?.takeIf { field == MentionField.TEXT }
             }
 
-            // A class has no text of its own: its block is read above.
             EntityType.CHARACTER_CLASS -> {
-                null
+                repositories.classes
+                    .find(source.id)
+                    ?.description
+                    ?.takeIf { field == MentionField.DESCRIPTION }
             }
         }
 
@@ -1320,7 +1332,7 @@ private class OwnedTexts(
             EntityType.WORLD_CONCEPT -> services.concepts.rewriteText(source.id, field, markdown)
             EntityType.PC -> services.playerCharacters.rewriteText(source.id, field, markdown)
             EntityType.INFORMATION -> services.information.rewriteText(source.id, field, markdown)
-            EntityType.CHARACTER_CLASS -> Unit // A class has no text of its own: its block is written above.
+            EntityType.CHARACTER_CLASS -> services.characterClasses.rewriteText(source.id, field, markdown)
         }
     }
 }

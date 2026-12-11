@@ -52,6 +52,24 @@ class RelationSearchDocumentsTest {
     }
 
     @Test
+    fun `a specialization is searched by its two readings from either class`() {
+        val herrero = entities.characterClass("Herrero")
+        val forjador = entities.characterClass("Forjador de ecos")
+        world.addSpecialization(forjador, herrero)
+        val expected = "Forjador de ecos|es especialización de|tiene como especialización|Herrero"
+        assertEquals(listOf(expected), world.relationDocuments.involving(herrero).map { it.describe() })
+        assertEquals(
+            listOf(expected),
+            world.relationDocuments
+                .between(
+                    EntityRef(EntityType.CHARACTER_CLASS, herrero),
+                    EntityRef(EntityType.CHARACTER_CLASS, forjador),
+                ).map { it.describe() },
+        )
+        assertEquals(true, expected in world.relationDocuments.all().map { it.describe() })
+    }
+
+    @Test
     fun `a typed link is searched by its two readings and keeps its link id as key`() {
         world.addMember(gremio, elira)
         world.setAttitude(elira, kael, AttitudeValue.HOSTILE, null)

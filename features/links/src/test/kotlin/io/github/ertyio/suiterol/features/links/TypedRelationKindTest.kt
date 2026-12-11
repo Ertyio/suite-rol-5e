@@ -26,6 +26,7 @@ class TypedRelationKindTest {
                 TypedRelationKind.INSIDE to ("dentro de" to "contiene"),
                 TypedRelationKind.ATTITUDE_TOWARDS to ("actitud hacia" to "actitud de"),
                 TypedRelationKind.ROLE to ("tiene el rol" to "es rol de"),
+                TypedRelationKind.SPECIALIZES to ("es especialización de" to "tiene como especialización"),
             )
         assertEquals(TypedRelationKind.entries.toSet(), table.keys)
         table.forEach { (kind, readings) ->
@@ -55,6 +56,9 @@ class TypedRelationKindTest {
         assertTrue(admits(TypedRelationKind.ROLE, EntityType.NPC, EntityType.CHARACTER_CLASS))
         assertTrue(admits(TypedRelationKind.ROLE, EntityType.PC, EntityType.CHARACTER_CLASS))
         assertFalse(admits(TypedRelationKind.ROLE, EntityType.ORGANIZATION, EntityType.CHARACTER_CLASS))
+        assertTrue(admits(TypedRelationKind.SPECIALIZES, EntityType.CHARACTER_CLASS, EntityType.CHARACTER_CLASS))
+        assertFalse(admits(TypedRelationKind.SPECIALIZES, EntityType.NPC, EntityType.CHARACTER_CLASS))
+        assertFalse(admits(TypedRelationKind.SPECIALIZES, EntityType.CHARACTER_CLASS, EntityType.WORLD_CONCEPT))
     }
 
     @Test
@@ -99,6 +103,10 @@ class TypedRelationKindTest {
             TypedRelationKind.ROLE,
             kindOf(link(LinkKind.HAS_CLASS, EntityType.PC, EntityType.CHARACTER_CLASS)),
         )
+        assertEquals(
+            TypedRelationKind.SPECIALIZES,
+            kindOf(link(LinkKind.SPECIALIZES, EntityType.CHARACTER_CLASS, EntityType.CHARACTER_CLASS)),
+        )
     }
 
     @Test
@@ -113,6 +121,7 @@ class TypedRelationKindTest {
                 LinkKind.OPERATES_IN,
                 LinkKind.ATTITUDE_TOWARDS,
                 LinkKind.HAS_CLASS,
+                LinkKind.SPECIALIZES,
             ),
             TypedRelationKind.storedLinkKinds,
         )

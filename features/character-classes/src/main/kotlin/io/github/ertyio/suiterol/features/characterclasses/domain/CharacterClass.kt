@@ -16,20 +16,22 @@ const val COMMON_KNOWLEDGE_FIELD = "commonKnowledge"
 const val COMMON_KNOWLEDGE_EMPHASIS_FIELD = "commonKnowledgeEmphasis"
 
 /**
- * A class or a trade (spec 008 FR-001): only a [name], unique in the campaign ignoring case and accents. It has no
- * description and no secret part; its common knowledge block belongs to `features/knowledge`.
+ * A class or a trade (spec 008 FR-001): a [name], unique in the campaign ignoring case and accents, and an optional
+ * [description] (spec 014 FR-015, Markdown with mentions). It has no disambiguator and no secret part; its common
+ * knowledge block belongs to `features/knowledge`.
  */
 data class CharacterClass(
     val id: Uuid,
     val name: String,
     val createdAt: Instant,
     val updatedAt: Instant,
+    val description: String? = null,
 ) {
     fun toRef(): CharacterClassRef = CharacterClassRef(id, name)
 
     /**
-     * The search document (FR-003): the name and, when the class has a block, its Markdown [commonKnowledge] and the
-     * plain text of its bold spans [commonKnowledgeEmphasis] (FR-019).
+     * The search document (FR-003): the name, the description (spec 014 FR-015) and, when the class has a block, its
+     * Markdown [commonKnowledge] and the plain text of its bold spans [commonKnowledgeEmphasis] (FR-019).
      */
     fun toSearchDocument(
         commonKnowledge: String?,
@@ -39,6 +41,9 @@ data class CharacterClass(
             EntityRef(EntityType.CHARACTER_CLASS, id),
             buildList {
                 add(SearchField("name", name, secret = false))
+                description?.takeIf { it.isNotBlank() }?.let {
+                    add(SearchField("description", it, secret = false, markdown = true))
+                }
                 commonKnowledge?.takeIf { it.isNotBlank() }?.let {
                     add(SearchField(COMMON_KNOWLEDGE_FIELD, it, secret = false, markdown = true))
                 }

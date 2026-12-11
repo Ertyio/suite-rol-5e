@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassChanges
 import io.github.ertyio.suiterol.features.concepts.application.NewWorldConcept
 import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
@@ -73,6 +74,11 @@ internal object PortabilityFixtures {
                         ),
                     ).location.id
             val herrero = services.characterClasses.create("Herrero").id
+            val forjador = services.characterClasses.create("Forjador de ecos").id
+            services.characterClasses.update(
+                forjador,
+                CharacterClassChanges(Change.Keep, Change.Set("Forja con ${mention("Puerto Gris", puerto)}.")),
+            )
             val gremio =
                 services.organizations
                     .create(
@@ -114,6 +120,8 @@ internal object PortabilityFixtures {
             services.links.addOperatesIn(gremio, puerto)
             services.links.setAttitude(varo, kael, AttitudeValue.entries.first(), "Le debe un favor.")
             services.links.setClass(EntityRef(EntityType.NPC, elira), herrero)
+            services.links.addSpecialization(forjador, herrero)
+            services.information.create(NewInfoItem("Se hereda.", "Sobre el forjador", forjador))
             services.links.addPcFrequents(kael, puerto)
             services.freeRelations.create(
                 NewFreeRelation(

@@ -4289,7 +4289,7 @@
         "tags": [
           "Deletion"
         ],
-        "summary": "Delete a class or trade, its block, its role links and its search document; the texts that mention it keep its\nlast name as plain text and the PCs keep their copies of its block.",
+        "summary": "Delete a class or trade, its block, its role, \"Sobre\" and specialization links and its search document; the\ntexts that mention it keep its last name as plain text, the PCs keep their copies of its block and the\ninformation items about it stay.",
         "parameters": [
           {
             "name": "campaignId",
@@ -4374,7 +4374,7 @@
         "tags": [
           "Character"
         ],
-        "summary": "Rename a class or trade. The body is a JSON object with an optional `name`; the texts that mention it carry\nthe new name.",
+        "summary": "Change a class or trade. The body is a JSON object with an optional `name` and an optional `description` (at",
         "parameters": [
           {
             "name": "campaignId",
@@ -4407,7 +4407,7 @@
         },
         "responses": {
           "200": {
-            "description": "The updated class.",
+            "description": "description is too long.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4417,7 +4417,7 @@
             }
           },
           "400": {
-            "description": "`validation-failed`: the name is empty or too long.",
+            "description": "`validation-failed`: the name is empty or too long, or the",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4442,6 +4442,163 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/character-classes/{classId}/parents/{parentId}": {
+      "put": {
+        "tags": [
+          "Character"
+        ],
+        "summary": "Say that a class or trade is a specialization of another (the parent). Doing it again changes nothing; a class\nmay have several parents. Nothing is inherited.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "parentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The class is a specialization of the parent."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign, class or parent.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`specialization-cycle`: the class would be a",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecializationCycleProblem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "classes in order."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Character"
+        ],
+        "summary": "Say that a class or trade is no longer a specialization of another.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "parentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The class is no longer a specialization of the parent."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or no such specialization.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/character-classes/{classId}/specializations": {
+      "get": {
+        "tags": [
+          "Character"
+        ],
+        "summary": "The parents and the specializations of a class or trade, and the ids of all its ancestors and descendants, from\nwhich a selector can disable the classes that would close a cycle.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The lineage.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassLineageDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or class.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -6972,7 +7129,9 @@
           "about",
           "highlights",
           "roles",
-          "freeRelations"
+          "freeRelations",
+          "specializations",
+          "informationItems"
         ],
         "properties": {
           "memberships": {
@@ -6997,6 +7156,12 @@
             "type": "integer"
           },
           "freeRelations": {
+            "type": "integer"
+          },
+          "specializations": {
+            "type": "integer"
+          },
+          "informationItems": {
             "type": "integer"
           }
         }
@@ -7763,11 +7928,96 @@
           "name": {
             "type": "string"
           },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "createdAt": {
             "type": "string"
           },
           "updatedAt": {
             "type": "string"
+          }
+        }
+      },
+      "ClassNameDto": {
+        "type": "object",
+        "title": "ClassNameDto",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SpecializationCycleProblem": {
+        "type": "object",
+        "title": "SpecializationCycleProblem",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "cycle"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "cycle": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassNameDto"
+            }
+          }
+        }
+      },
+      "ClassLineageDto": {
+        "type": "object",
+        "title": "ClassLineageDto",
+        "required": [
+          "parents",
+          "specializations",
+          "ancestorIds",
+          "descendantIds"
+        ],
+        "properties": {
+          "parents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassNameDto"
+            }
+          },
+          "specializations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassNameDto"
+            }
+          },
+          "ancestorIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "descendantIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

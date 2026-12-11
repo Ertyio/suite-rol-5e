@@ -62,6 +62,7 @@ class ExportTest {
                 "ubicaciones/Puerto Gris.md",
                 "organizaciones/Gremio de Mercaderes.md",
                 "informacion/El faro apagado.md",
+                "clases/Forjador de ecos.md",
                 "clases/Herrero.md",
                 "conceptos/Lengua de las Mareas.md",
                 "imagenes/elira.png",
@@ -186,6 +187,7 @@ class ExportTest {
 
             ### Clases
 
+            - [Forjador de ecos](<clases/Forjador de ecos.md>)
             - [Herrero](clases/Herrero.md)
 
             ### Conceptos del mundo

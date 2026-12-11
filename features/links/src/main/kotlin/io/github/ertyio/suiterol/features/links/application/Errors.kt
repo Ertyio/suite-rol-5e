@@ -2,6 +2,7 @@
 package io.github.ertyio.suiterol.features.links.application
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
+import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import kotlin.uuid.Uuid
 
 sealed class LinkError(
@@ -42,3 +43,17 @@ class NoInverseLabel(
 class FreeRelationNotFound(
     val relationId: Uuid,
 ) : LinkError("free relation $relationId not found")
+
+/**
+ * Spec 014 FR-017: a specialization from a class to itself, or one that would close a cycle. [path] names the
+ * classes in order, from the would-be specialization through the would-be parent back to it (`[C, C]` for itself).
+ */
+class SpecializationCycle(
+    val path: List<EntitySummary>,
+) : LinkError("the specialization would close the cycle ${path.joinToString(" -> ") { it.name }}")
+
+/** Spec 014 FR-016: the class [childId] is not a specialization of [parentId], so the link cannot be removed. */
+class SpecializationNotFound(
+    val childId: Uuid,
+    val parentId: Uuid,
+) : LinkError("class $childId is not a specialization of $parentId")

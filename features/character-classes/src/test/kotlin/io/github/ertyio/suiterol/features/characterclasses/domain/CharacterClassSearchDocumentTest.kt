@@ -17,6 +17,17 @@ class CharacterClassSearchDocumentTest {
     }
 
     @Test
+    fun `the description is a Markdown field after the name and a blank one is left out`() {
+        val described = characterClass.copy(description = "Templan **el metal**")
+        val fields = described.toSearchDocument("Bloque", null).fields
+        assertEquals(listOf("name", "description", "commonKnowledge"), fields.map { it.key })
+        assertEquals(listOf(false, true, true), fields.map { it.markdown })
+        assertEquals(listOf(false, false, false), fields.map { it.secret })
+        val blank = characterClass.copy(description = "  ").toSearchDocument(null, null)
+        assertEquals(listOf("name"), blank.fields.map { it.key })
+    }
+
+    @Test
     fun `the block is Markdown and its emphasis plain text`() {
         val fields = characterClass.toSearchDocument("Hola **mundo**", "mundo").fields
         assertEquals(listOf("name", "commonKnowledge", "commonKnowledgeEmphasis"), fields.map { it.key })

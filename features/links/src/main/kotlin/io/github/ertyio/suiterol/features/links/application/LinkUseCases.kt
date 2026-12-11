@@ -50,6 +50,9 @@ class LinkUseCases(
     val classesOf: ClassesOf,
     val classHolders: ClassHolders,
     val knowledgeSourcesOf: KnowledgeSourcesOf,
+    val addSpecialization: AddSpecialization,
+    val removeSpecialization: RemoveSpecialization,
+    val classLineage: ClassLineage,
 )
 
 internal fun EntityDirectory.require(ref: EntityRef): EntitySummary = summary(ref) ?: throw EntityNotFound(ref)

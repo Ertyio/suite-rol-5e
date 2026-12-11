@@ -31,6 +31,14 @@ class PortabilityRoundTripTest {
                 val first = exportOf(composition, world.campaign.value)
                 val imported = composition.portability.importPackage(inputOf(first))
                 val second = exportOf(composition, imported.campaignId)
+                val forjador =
+                    PortabilityFixtures
+                        .readZip(
+                            first,
+                        ).getValue("clases/Forjador de ecos.md")
+                        .decodeToString()
+                assertTrue(forjador.contains("especializacion_de"), "the specialization is in the file")
+                assertTrue(forjador.contains("## Descripción"), "the class description is in the file")
                 val before = PortabilityFixtures.readZip(first)
                 val after = PortabilityFixtures.readZip(second)
                 assertEquals(before.keys.toList(), after.keys.toList(), "files and their order")

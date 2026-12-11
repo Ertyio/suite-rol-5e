@@ -31,6 +31,7 @@ class ListRelationRowsTest {
     private val gremio = entities.organization("Gremio")
     private val puerto = entities.location("Puerto")
     private val herrero = entities.characterClass("Herrero")
+    private val forjador = entities.characterClass("Forjador de ecos")
 
     @Suppress("LongParameterList")
     private fun free(
@@ -65,6 +66,7 @@ class ListRelationRowsTest {
         world.addOperatesIn(gremio, puerto)
         world.setAttitude(elira, kael, AttitudeValue.TRUSTS, "Le debe un favor")
         world.setClass(EntityRef(EntityType.NPC, elira), herrero)
+        world.addSpecialization(forjador, herrero)
         val listed = rows()
         assertEquals(
             setOf(
@@ -75,10 +77,11 @@ class ListRelationRowsTest {
                 TypedRelationKind.INSIDE,
                 TypedRelationKind.ATTITUDE_TOWARDS,
                 TypedRelationKind.ROLE,
+                TypedRelationKind.SPECIALIZES,
             ),
             listed.flatMap { it.typed }.map { it.kind }.toSet(),
         )
-        assertEquals(7, listed.size)
+        assertEquals(8, listed.size)
         assertEquals(setOf(null), listed.map { it.relation }.toSet())
         assertEquals(listOf(1), listed.map { it.typed.size }.distinct())
         val inside = listed.single { it.typed.single().kind == TypedRelationKind.INSIDE }
@@ -95,6 +98,23 @@ class ListRelationRowsTest {
                 .id,
             attitude.linkId,
         )
+    }
+
+    @Test
+    fun `a specialization is a typed row between two classes, found by kind and by either class`() {
+        world.addSpecialization(forjador, herrero)
+        world.setClass(EntityRef(EntityType.NPC, elira), herrero)
+        val specialization = rows(RelationRowFilter(typedKind = TypedRelationKind.SPECIALIZES))
+        assertEquals(listOf("Forjador de ecos|null|Herrero|SPECIALIZES"), specialization.map { it.describe() })
+        assertEquals(
+            listOf("Forjador de ecos|null|Herrero|SPECIALIZES"),
+            rows(RelationRowFilter(entityId = forjador)).map { it.describe() },
+        )
+        assertEquals(
+            setOf("Forjador de ecos|null|Herrero|SPECIALIZES", "Elira|null|Herrero|ROLE"),
+            rows(RelationRowFilter(entityId = herrero)).map { it.describe() }.toSet(),
+        )
+        assertEquals(emptyList(), rows(RelationRowFilter(typedKind = TypedRelationKind.ROLE, entityId = forjador)))
     }
 
     @Test

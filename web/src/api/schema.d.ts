@@ -3951,8 +3951,9 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Delete a class or trade, its block, its role links and its search document; the texts that mention it keep its
-         *     last name as plain text and the PCs keep their copies of its block.
+         * Delete a class or trade, its block, its role, "Sobre" and specialization links and its search document; the
+         *     texts that mention it keep its last name as plain text, the PCs keep their copies of its block and the
+         *     information items about it stay.
          */
         delete: {
             parameters: {
@@ -3986,10 +3987,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /**
-         * Rename a class or trade. The body is a JSON object with an optional `name`; the texts that mention it carry
-         *     the new name.
-         */
+        /** Change a class or trade. The body is a JSON object with an optional `name` and an optional `description` (at */
         patch: {
             parameters: {
                 query?: never;
@@ -4008,7 +4006,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description The updated class. */
+                /** @description description is too long. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4017,7 +4015,7 @@ export interface paths {
                         "application/json": components["schemas"]["CharacterClassDto"];
                     };
                 };
-                /** @description `validation-failed`: the name is empty or too long. */
+                /** @description `validation-failed`: the name is empty or too long, or the */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4046,6 +4044,154 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/character-classes/{classId}/parents/{parentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Say that a class or trade is a specialization of another (the parent). Doing it again changes nothing; a class
+         *     may have several parents. Nothing is inherited.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    classId: string;
+                    parentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description classes in order. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The class is a specialization of the parent. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign, class or parent. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `specialization-cycle`: the class would be a */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["SpecializationCycleProblem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Say that a class or trade is no longer a specialization of another. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    classId: string;
+                    parentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The class is no longer a specialization of the parent. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign or no such specialization. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/character-classes/{classId}/specializations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The parents and the specializations of a class or trade, and the ids of all its ancestors and descendants, from
+         *     which a selector can disable the classes that would close a cycle.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    classId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The lineage. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClassLineageDto"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or class. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/campaigns/{campaignId}/character-classes/{classId}/holders": {
@@ -5880,6 +6026,8 @@ export interface components {
             highlights: number;
             roles: number;
             freeRelations: number;
+            specializations: number;
+            informationItems: number;
         };
         /** DeletionImpactDto */
         DeletionImpactDto: {
@@ -6075,8 +6223,28 @@ export interface components {
         CharacterClassDto: {
             id: string;
             name: string;
+            description?: string | null;
             createdAt: string;
             updatedAt: string;
+        };
+        /** ClassNameDto */
+        ClassNameDto: {
+            id: string;
+            name: string;
+        };
+        /** SpecializationCycleProblem */
+        SpecializationCycleProblem: {
+            type: string;
+            title: string;
+            status: number;
+            cycle: components["schemas"]["ClassNameDto"][];
+        };
+        /** ClassLineageDto */
+        ClassLineageDto: {
+            parents: components["schemas"]["ClassNameDto"][];
+            specializations: components["schemas"]["ClassNameDto"][];
+            ancestorIds: string[];
+            descendantIds: string[];
         };
         /** ClassHolderDto */
         ClassHolderDto: {

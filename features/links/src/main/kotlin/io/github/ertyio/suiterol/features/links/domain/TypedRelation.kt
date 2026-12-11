@@ -9,9 +9,10 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 /**
- * The typed kinds of the section (spec 010 section 4): each reads as [sourceReading] from its source and as
- * [targetReading] from its target. [linkKind] is the stored link, null for [INSIDE], which is a location's parent.
- * `FREQUENTS` is the `FREQUENTS` link from an NPC and `KNOWS` the same link from a PC.
+ * The typed kinds of the section (spec 010 section 4, plus [SPECIALIZES] from spec 014 FR-018): each reads as
+ * [sourceReading] from its source and as [targetReading] from its target. [linkKind] is the stored link, null for
+ * [INSIDE], which is a location's parent. `FREQUENTS` is the `FREQUENTS` link from an NPC and `KNOWS` the same link
+ * from a PC.
  */
 enum class TypedRelationKind(
     val sourceReading: String,
@@ -69,6 +70,13 @@ enum class TypedRelationKind(
         setOf(EntityType.CHARACTER_CLASS),
         LinkKind.HAS_CLASS,
     ),
+    SPECIALIZES(
+        "es especialización de",
+        "tiene como especialización",
+        setOf(EntityType.CHARACTER_CLASS),
+        setOf(EntityType.CHARACTER_CLASS),
+        LinkKind.SPECIALIZES,
+    ),
     ;
 
     /** True when a link of this kind may go from an entity of type [source] to one of type [target]. */
@@ -92,6 +100,7 @@ enum class TypedRelationKind(
                 LinkKind.OPERATES_IN -> OPERATES_IN
                 LinkKind.ATTITUDE_TOWARDS -> ATTITUDE_TOWARDS
                 LinkKind.HAS_CLASS -> ROLE
+                LinkKind.SPECIALIZES -> SPECIALIZES
                 else -> null
             }
     }

@@ -9,7 +9,8 @@ import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
 import kotlinx.serialization.json.JsonObject
 
-/** Routes of the classes and trades of a campaign (spec 008 FR-001); errors are mapped by [installProblemDetails]. */
+/** Routes of the classes and trades of a campaign (spec 008 FR-001, spec 014 FR-015); errors are mapped by
+ * [installProblemDetails]. */
 fun Route.characterClassRoutes(gateway: CampaignGateway) {
     /*
      * The classes and trades of the campaign, ordered alphabetically ignoring case and accents.
@@ -59,25 +60,25 @@ fun Route.characterClassRoutes(gateway: CampaignGateway) {
     }
 
     /*
-     * Rename a class or trade. The body is a JSON object with an optional `name`; the texts that mention it carry
-     * the new name.
+     * Change a class or trade. The body is a JSON object with an optional `name` and an optional `description` (at
+     * most 10,000 characters, with mentions): a missing member is left as it is and a `null` description clears it.
+     * The texts that mention the class carry its new name.
      *
      * Tag: Character classes
      *
      * Responses:
      *  - 200 application/json [CharacterClassDto] The updated class.
-     *  - 400 application/problem+json [ValidationProblem] `validation-failed`: the name is empty or too long.
+     *  - 400 application/problem+json [ValidationProblem] `validation-failed`: the name is empty or too long, or the
+     *    description is too long.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or class.
      *  - 409 application/problem+json [DuplicateNameProblem] `duplicate-name`: the name is already used.
      */
     patch("/api/campaigns/{campaignId}/character-classes/{classId}") {
         val id = call.campaignIdOrNotFound()
         val classId = call.classIdOrNotFound()
-        val name = call.receiveEntityBody<JsonObject>().newClassName()
-        val updated =
-            gateway.inCampaign(id) {
-                if (name == null) it.characterClasses.get(classId) else it.characterClasses.rename(classId, name)
-            }
-        call.respond(updated.toDto())
+        val changes = call.receiveEntityBody<JsonObject>().toCharacterClassChanges()
+        call.respond(gateway.inCampaign(id) { it.characterClasses.update(classId, changes) }.toDto())
     }
+
+    specializationRoutes(gateway)
 }

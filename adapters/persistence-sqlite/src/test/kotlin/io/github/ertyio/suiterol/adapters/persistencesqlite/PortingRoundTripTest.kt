@@ -63,8 +63,9 @@ class PortingRoundTripTest {
     private val t = { n: Long -> Instant.fromEpochMilliseconds(1_700_000_000_000 + n * 1_000) }
     private val now = Instant.parse("2026-12-08T10:00:00Z")
 
-    private val heria = CharacterClass(Uuid.generateV7(), "Herrera", t(1), t(2))
+    private val heria = CharacterClass(Uuid.generateV7(), "Herrera", t(1), t(2), "Trabajan el hierro")
     private val bardo = CharacterClass(Uuid.generateV7(), "Bardo", t(1), t(1))
+    private val forjador = CharacterClass(Uuid.generateV7(), "Forjador de ecos", t(1), t(3), "Templan con canciones")
     private val costa =
         Location(
             Uuid.generateV7(),
@@ -160,7 +161,7 @@ class PortingRoundTripTest {
     }
 
     private fun fillEntities(db: SuiteDatabase) {
-        listOf(heria, bardo).forEach(SqliteCharacterClassRepository(db)::insert)
+        listOf(heria, bardo, forjador).forEach(SqliteCharacterClassRepository(db)::insert)
         SqliteLocationRepository(db).apply {
             insert(costa)
             insert(puerto)
@@ -206,6 +207,10 @@ class PortingRoundTripTest {
         link(LinkKind.MEMBER_OF, pc(lyra), org)
         link(LinkKind.HAS_CLASS, pc(lyra), EntityRef(EntityType.CHARACTER_CLASS, bardo.id))
         link(LinkKind.OPERATES_IN, org, place(costa))
+        val forjadorRef = EntityRef(EntityType.CHARACTER_CLASS, forjador.id)
+        link(LinkKind.SPECIALIZES, forjadorRef, EntityRef(EntityType.CHARACTER_CLASS, heria.id))
+        link(LinkKind.SPECIALIZES, forjadorRef, EntityRef(EntityType.CHARACTER_CLASS, bardo.id))
+        link(LinkKind.ABOUT, EntityRef(EntityType.INFORMATION, rumor.id), forjadorRef)
         link(LinkKind.ABOUT, EntityRef(EntityType.INFORMATION, rumor.id), pc(lyra))
         link(LinkKind.ABOUT, EntityRef(EntityType.INFORMATION, rumor.id), place(puerto))
         link(
@@ -215,6 +220,13 @@ class PortingRoundTripTest {
         )
         links.addHighlight(attitude.id, lyra.id, t(60))
         links.addHighlight(knows.id, lyra.id, t(61))
+        fillRelations(db, links)
+    }
+
+    private fun fillRelations(
+        db: SuiteDatabase,
+        links: SqliteLinkRepository,
+    ) {
         val relations = SqliteFreeRelationRepository(db)
         val rival =
             FreeRelation(
@@ -316,12 +328,40 @@ class PortingRoundTripTest {
             assertEquals(gremio, SqliteOrganizationRepository(db).find(gremio.id))
             assertEquals(lengua, SqliteWorldConceptRepository(db).find(lengua.id))
             assertEquals(rumor, SqliteInfoItemRepository(db).find(rumor.id))
-            assertEquals(listOf(bardo, heria).toSet(), SqliteCharacterClassRepository(db).all().toSet())
+            assertEquals(listOf(bardo, heria, forjador).toSet(), SqliteCharacterClassRepository(db).all().toSet())
             val copies = SqliteKnowledgeRepository(db).copiesOfPc(lyra.id)
             assertEquals(2, copies.size)
             assertEquals(
                 "Ya no existe",
                 copies.first { it.source.id == gone }.text,
+            )
+        }
+    }
+
+    @Test
+    fun `specializations keep their ids, order and direction through the round trip`() {
+        val directory = directoryOf()
+        val parts =
+            databases.withCampaign(source) { connection ->
+                fill(connection)
+                contributors(connection, directory).map { it.export() }
+            }
+        val original =
+            databases.withCampaign(source) {
+                SqliteLinkRepository(it.database).fromSource(LinkKind.SPECIALIZES, forjador.id)
+            }
+        databases.withCampaign(target) { connection ->
+            val contributors = contributors(connection, directory)
+            contributors.forEachIndexed { index, contributor -> contributor.import(parts[index], now) }
+            val links = SqliteLinkRepository(connection.database)
+            val imported = links.fromSource(LinkKind.SPECIALIZES, forjador.id)
+            assertEquals(original.map { it.id }, imported.map { it.id })
+            assertEquals(listOf(heria.id, bardo.id), imported.map { it.target.id })
+            assertEquals(listOf(forjador.id to heria.id, forjador.id to bardo.id), links.specializationEdges())
+            assertEquals(emptyList(), links.fromSource(LinkKind.SPECIALIZES, heria.id))
+            assertEquals(
+                "Templan con canciones",
+                SqliteCharacterClassRepository(connection.database).find(forjador.id)?.description,
             )
         }
     }
