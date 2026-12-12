@@ -437,7 +437,7 @@ class FreeRelationSteps {
 
     private companion object {
         const val CLOCK_TICK_MS = 5L
-        val END = Regex("""(PNJ|PJ|ubicación|organización|clase u oficio|concepto|información): (.+)""")
+        val END = Regex("""(PNJ|PJ|ubicación|organización|clase u oficio|concepto|objeto|información): (.+)""")
         val VALIDITIES =
             mapOf("Vigente" to "CURRENT", "Pasada" to "PAST", "Futura" to "FUTURE", "Sin indicar" to "UNSPECIFIED")
         val CATEGORIES =

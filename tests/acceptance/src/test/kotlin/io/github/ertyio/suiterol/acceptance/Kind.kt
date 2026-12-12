@@ -22,6 +22,7 @@ enum class Kind(
     ORGANIZATION("organization", "organizations"),
     CHARACTER_CLASS("class", "character-classes"),
     WORLD_CONCEPT("concept", "concepts"),
+    ITEM("item", "items"),
     ;
 
     companion object {
@@ -51,10 +52,14 @@ enum class Kind(
                     WORLD_CONCEPT
                 }
 
+                "objeto" -> {
+                    ITEM
+                }
+
                 else -> {
                     error(
                         "unknown entity type '$word' " +
-                            "(expected PNJ, PJ, ubicación, organización, clase u oficio, concepto)",
+                            "(expected PNJ, PJ, ubicación, organización, clase u oficio, concepto, objeto)",
                     )
                 }
             }
