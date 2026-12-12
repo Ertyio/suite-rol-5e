@@ -1,7 +1,7 @@
 # adapters/persistence-sqlite — SQLite persistence
 
-Adds to the root `CLAUDE.md` (ADR-0010). Sub-agents working in a worktree do not load this file by themselves: briefs
-list it under "Read first".
+Adds to the root `CLAUDE.md` (ADR-0010). Sub-agents working in a worktree do not load this file by themselves: their
+brief tells them to read it (`docs/templates/agent-brief.md`).
 
 - The only module that knows SQLDelight or SQL. Each `Sqlite<Name>Repository` implements a port of its feature, in a
   package named after the feature; `apps/api` wires it.

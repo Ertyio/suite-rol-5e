@@ -1,7 +1,7 @@
 # tests/acceptance — BDD scenarios
 
-Adds to the root `CLAUDE.md`. Sub-agents working in a worktree do not load this file by themselves: briefs list it
-under "Read first".
+Adds to the root `CLAUDE.md`. Sub-agents working in a worktree do not load this file by themselves: their
+brief tells them to read it (`docs/templates/agent-brief.md`).
 
 - **Features:** `features/<area>/<name>.feature`, in Spanish Gherkin (`# language: es`). `features/journeys/` holds
   the walkthroughs that cross areas. Copy the tag header comment of an existing file.

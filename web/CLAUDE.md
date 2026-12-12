@@ -1,7 +1,7 @@
 # web/ — the DM's web app
 
-Adds to the root `CLAUDE.md`. Sub-agents working in a worktree do not load this file by themselves: briefs list it
-under "Read first".
+Adds to the root `CLAUDE.md`. Sub-agents working in a worktree do not load this file by themselves: their
+brief tells them to read it (`docs/templates/agent-brief.md`).
 
 - **Stack:** React, TypeScript, Mantine, TanStack Router and Query. API calls go through the `openapi-fetch` client
   typed by `src/api/schema.d.ts`, which is generated: never edit it. After `./gradlew openApiUpdate`, run
