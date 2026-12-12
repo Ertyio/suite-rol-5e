@@ -43,7 +43,7 @@ data class NpcAtLocationDto(
 /** The entity whose text mentions another one. */
 @Serializable
 data class MentionSourceDto(
-    /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`, `CHARACTER_CLASS` or `WORLD_CONCEPT`. */
+    /** The name of an `EntityType`. */
     val type: EntityType,
     val id: String,
     val name: String,

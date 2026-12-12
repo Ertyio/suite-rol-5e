@@ -21,7 +21,7 @@ import kotlin.uuid.Uuid
 @Serializable
 data class AboutEntityDto(
     val id: String,
-    /** `PC`, `NPC`, `LOCATION`, `ORGANIZATION`, `CHARACTER_CLASS` or `WORLD_CONCEPT`. */
+    /** The name of an `EntityType` other than `INFORMATION`: an information item is not about another one. */
     val type: EntityType,
     val name: String,
     val disambiguator: String? = null,

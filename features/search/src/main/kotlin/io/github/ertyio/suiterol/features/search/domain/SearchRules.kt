@@ -4,7 +4,7 @@ package io.github.ertyio.suiterol.features.search.domain
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchTraits
 
-/** What the search needs to know of each entity type (spec 015 FR-009); the owners of the types declare it. */
+/** What the search needs to know of each entity type (spec 015 FR-001); the owners of the types declare it. */
 interface SearchRules {
     /**
      * The weak-field rule (spec 008 plan section 2.3, replacing the information-only rule of spec 007 FR-016): a field

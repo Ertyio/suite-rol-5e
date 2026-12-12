@@ -9,7 +9,7 @@ import { InformationMarks } from "./InformationMarks";
 /** One entity offered by the `@` suggestion. */
 export interface MentionItem {
   id: string;
-  /** API type: `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `CHARACTER_CLASS`, `WORLD_CONCEPT` or `INFORMATION`. */
+  /** The API name of an entity type. */
   type: string;
   name: string;
   disambiguator?: string | null;

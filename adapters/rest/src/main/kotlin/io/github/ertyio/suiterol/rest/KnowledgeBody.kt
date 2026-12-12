@@ -19,7 +19,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlin.uuid.Uuid
 import io.github.ertyio.suiterol.features.knowledge.application.PcNotFound as KnowledgePcNotFound
 
-/** The source of a block: its type (`ORGANIZATION`, `LOCATION`, `CHARACTER_CLASS` or `WORLD_CONCEPT`), id and name. */
+/** The source of a block: its type (one whose knowledge role is a source, spec 015 FR-007), id and name. */
 @Serializable
 data class BlockSourceDto(
     val id: String,

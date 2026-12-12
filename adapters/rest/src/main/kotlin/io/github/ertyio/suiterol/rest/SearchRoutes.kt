@@ -58,7 +58,7 @@ internal object SearchResultTypeSerializer : KSerializer<String> {
 /** One search result. */
 @Serializable
 data class SearchResultDto(
-    /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`, `CHARACTER_CLASS`, `WORLD_CONCEPT` or `RELATION`. */
+    /** The name of an `EntityType`, or `RELATION`. */
     @Serializable(with = SearchResultTypeSerializer::class)
     val type: String,
     val id: String,
@@ -207,10 +207,9 @@ fun Route.searchRoutes(gateway: CampaignGateway) {
      *
      * Parameters:
      *  - q [query] The text to search.
-     *  - type [query] Type to keep (`NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`, `CHARACTER_CLASS`,
-     *    `WORLD_CONCEPT`, or `RELATION` for the free relations and typed links, found by their readings and the
-     *    names of their ends); repeat it for several, absent keeps every type, relations included. The filter
-     *    applies before the limit.
+     *  - type [query] Type to keep (the name of an `EntityType`, or `RELATION` for the free relations and typed
+     *    links, found by their readings and the names of their ends); repeat it for several, absent keeps every
+     *    type, relations included. The filter applies before the limit.
      *  - match [query] `all` (the default) or `names`: with `names` only the entities whose name or disambiguator
      *    match are returned, which is what the mention suggestions use. An information item without a title has no
      *    name, so it is never returned then.

@@ -137,7 +137,7 @@ class SqliteSearchIndexStore(
         var strong = false
             private set
 
-        /** Every field a word matched in is weak by the rules of the types (spec 008, spec 015 FR-009). */
+        /** Every field a word matched in is weak by the rules of the types (spec 008, spec 015 FR-001). */
         var weak = true
             private set
 
