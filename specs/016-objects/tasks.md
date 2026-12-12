@@ -78,7 +78,7 @@ status: approved         # draft | approved | in-progress | done
   - [ ] `scripts/test.sh acceptance --tags '@T02'` exits 0 and no `@T02` scenario is `@pending`
   - [ ] `git diff main -- format/v1/ tests/architecture/` is empty
   - [ ] Report written with `scripts/new-doc.sh report 016-objects T02`
-- **Status:** todo
+- **Status:** done (web compile left to T04: the regenerated client needs the `ITEM` entry)
 
 ## T03 — "Tiene" and "Está en" backend: quantity, routes, relation rows, deletion, format
 
