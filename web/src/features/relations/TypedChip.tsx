@@ -13,6 +13,8 @@ const ICONS: Record<TypedKind, string> = {
   INSIDE: "M3 3h18v18H3zM8 8h8v8H8z",
   ATTITUDE_TOWARDS: "M3 12h14M12 6l6 6-6 6",
   SPECIALIZES: "M12 3v6M12 9l-6 5v7M12 9l6 5v7",
+  HOLDS: "M5 8h14v12H5zM9 8V5a3 3 0 0 1 6 0v3",
+  LOCATED_IN: "M12 21l-8-9 8-9 8 9zM12 9v6",
   ROLE: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",
 };
 

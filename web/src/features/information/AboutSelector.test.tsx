@@ -35,6 +35,7 @@ function stubApi() {
       [`${base}/organizations`]: [{ id: "o1", name: "Gremio de la Lengua" }],
       [`${base}/character-classes`]: [{ id: "k1", name: "Lengüista" }],
       [`${base}/concepts`]: [{ id: concept, name: "Lengua de las Mareas", types: [] }],
+      [`${base}/items`]: [{ id: "i1", name: "Lengua de Plata", types: [] }],
       [`${base}/information`]: [item],
     };
     if (url.pathname === base)
@@ -52,7 +53,7 @@ describe("The information sheet's Vincular a… selector", () => {
   beforeAll(stubEditorLayout);
   afterEach(() => vi.restoreAllMocks());
 
-  it("offers one entity of each of the six types with its badge and links a concept", async () => {
+  it("offers one entity of each of the seven types, objects included, with its badge and links a concept", async () => {
     const calls = stubApi();
     const router = createAppRouter(
       createMemoryHistory({ initialEntries: [`/campaigns/${campaignId}/information/${item.id}`] }),
@@ -66,7 +67,7 @@ describe("The information sheet's Vincular a… selector", () => {
     // The page behind has a filter selector too: the sheet's one is the last list.
     const listbox = (await screen.findAllByRole("listbox", { hidden: true })).at(-1)!;
     await waitFor(() =>
-      expect(within(listbox).getAllByRole("option", { hidden: true })).toHaveLength(6),
+      expect(within(listbox).getAllByRole("option", { hidden: true })).toHaveLength(7),
     );
     const rows = within(listbox)
       .getAllByRole("option", { hidden: true })
@@ -78,6 +79,7 @@ describe("The information sheet's Vincular a… selector", () => {
       "Gremio de la LenguaOrganización",
       "LengüistaClase u oficio",
       "Lengua de las MareasConcepto",
+      "Lengua de PlataObjeto",
     ]);
 
     await user.click(

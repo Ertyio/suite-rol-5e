@@ -30,7 +30,7 @@ export const informationEntityType: EntityTypeEntry = {
       (items) =>
         items.map((item) => ({ id: item.id, name: item.displayName, label: item.displayName })),
     ),
-  filterOrder: 7,
+  filterOrder: 8,
   selectorOrder: 5,
-  contentsOrder: 7,
+  contentsOrder: 8,
 };

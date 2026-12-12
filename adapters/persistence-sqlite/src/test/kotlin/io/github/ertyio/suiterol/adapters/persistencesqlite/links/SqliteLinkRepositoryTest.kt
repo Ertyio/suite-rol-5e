@@ -282,4 +282,72 @@ class SqliteLinkRepositoryTest {
             edges.forEach { (child, parent) -> repository.insertIfAbsent(specialization(child, parent)) }
             assertEquals(edges, repository.specializationEdges().toSet())
         }
+
+    private fun holds(
+        holder: Uuid,
+        item: Uuid,
+        quantity: String?,
+        unit: String?,
+    ) = Link(
+        Uuid.generateV7(),
+        LinkKind.HOLDS,
+        EntityRef(EntityType.NPC, holder),
+        EntityRef(EntityType.ITEM, item),
+        now,
+        quantity = quantity,
+        unit = unit,
+    )
+
+    @Test
+    fun `a quantity is stored and read back as the text it was written, digit by digit`() =
+        withRepository { repository ->
+            val elira = Uuid.generateV7()
+            val quantities = listOf("0.000001", "123456789012.5", "2.50", "007", "3")
+            val items = quantities.map { Uuid.generateV7() }
+            quantities.zip(items).forEach { (quantity, item) ->
+                assertTrue(repository.insertIfAbsent(holds(elira, item, quantity, "kg")))
+            }
+            val read = repository.fromSource(LinkKind.HOLDS, elira)
+            assertEquals(quantities, read.map { it.quantity })
+            assertEquals(List(quantities.size) { "kg" }, read.map { it.unit })
+            assertEquals(read.first(), repository.find(LinkKind.HOLDS, elira, items.first()))
+            assertEquals(read.last(), repository.findById(read.last().id))
+        }
+
+    @Test
+    fun `updating the quantity replaces both values, even with none, and keeps the link`() =
+        withRepository { repository ->
+            val elira = Uuid.generateV7()
+            val needle = Uuid.generateV7()
+            val link = holds(elira, needle, "2.5", "kg")
+            repository.insertIfAbsent(link)
+            repository.updateQuantity(link.id, "2.50", null)
+            assertEquals(link.copy(quantity = "2.50", unit = null), repository.find(LinkKind.HOLDS, elira, needle))
+            repository.updateQuantity(link.id, null, null)
+            assertEquals(link.copy(quantity = null, unit = null), repository.findById(link.id))
+        }
+
+    @Test
+    fun `a pair holds one HOLDS and one LOCATED_IN at most, whatever the code does`() =
+        withRepository { repository ->
+            val elira = Uuid.generateV7()
+            val needle = Uuid.generateV7()
+            val port = Uuid.generateV7()
+            assertTrue(repository.insertIfAbsent(holds(elira, needle, "1", null)))
+            assertFalse(repository.insertIfAbsent(holds(elira, needle, "2", null)))
+            val placed =
+                Link(
+                    Uuid.generateV7(),
+                    LinkKind.LOCATED_IN,
+                    EntityRef(EntityType.ITEM, needle),
+                    EntityRef(EntityType.LOCATION, port),
+                    now,
+                    quantity = "120",
+                    unit = "kg",
+                )
+            assertTrue(repository.insertIfAbsent(placed))
+            assertFalse(repository.insertIfAbsent(placed.copy(id = Uuid.generateV7(), quantity = "5")))
+            assertEquals(listOf(placed), repository.toTargets(LinkKind.LOCATED_IN, listOf(port)))
+            assertEquals("1", repository.find(LinkKind.HOLDS, elira, needle)?.quantity)
+        }
 }

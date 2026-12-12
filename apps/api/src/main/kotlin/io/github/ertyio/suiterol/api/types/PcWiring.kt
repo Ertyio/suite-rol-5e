@@ -93,7 +93,7 @@ private class PcLinks(
 ) : PcDeletionLinks {
     override fun ties(entityId: Uuid) =
         pcs.linkImpact(entityId).run {
-            PcLinkTies(memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn)
+            PcLinkTies(memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn, items = holds)
         }
 
     override fun removeAll(entityId: Uuid) = pcs.removeLinks(entityId)

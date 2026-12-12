@@ -38,6 +38,8 @@ data class LinkCountsDto(
     val specializations: Int,
     /** Classes only: the information items about it, which stay (spec 014 FR-014); 0 for other types. */
     val informationItems: Int,
+    /** NPCs and PCs: the objects they have; locations: the objects in them (spec 016 FR-019); 0 for other types. */
+    val items: Int = 0,
 )
 
 /** What deleting an entity takes with it. */
@@ -72,6 +74,7 @@ private fun impact(
     copies: Int = 0,
     specializations: Int = 0,
     informationItems: Int = 0,
+    items: Int = 0,
 ) = DeletionImpactDto(
     name,
     LinkCountsDto(
@@ -85,6 +88,7 @@ private fun impact(
         freeRelations = 0,
         specializations = specializations,
         informationItems = informationItems,
+        items = items,
     ),
     mentionedIn,
     copies,
@@ -92,11 +96,24 @@ private fun impact(
 )
 
 private fun NpcImpact.toDto() =
-    with(ties) { impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn) }
+    with(ties) {
+        impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn, items = items)
+    }
 
 private fun PcImpact.toDto() =
     with(ties) {
-        impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn, copies = copies)
+        impact(
+            name,
+            memberships,
+            attitudes,
+            frequents,
+            operatesIn,
+            about,
+            highlights,
+            mentionedIn,
+            copies = copies,
+            items = items,
+        )
     }
 
 private fun OrganizationImpact.toDto() =
@@ -138,6 +155,7 @@ private fun LocationImpact.toDto() =
             mentionedIn,
             contained,
             copies = copiesKept,
+            items = items,
         )
     }
 
@@ -322,6 +340,51 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
         val id = call.campaignIdOrNotFound()
         val conceptId = call.conceptIdOrNotFound()
         gateway.inCampaign(id) { it.concepts.delete(conceptId) }
+        call.respond(HttpStatusCode.NoContent)
+    }
+
+    /*
+     * What deleting an object takes with it: the information items about it (`links.about`), its free
+     * relations and the texts that mention it. Changes nothing.
+     *
+     * Tag: Deletion
+     *
+     * Responses:
+     *  - 200 application/json [ItemDeletionImpactDto] The counts.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or object.
+     */
+    get("/api/campaigns/{campaignId}/items/{itemId}/deletion-impact") {
+        val id = call.campaignIdOrNotFound()
+        val itemId = call.itemIdOrNotFound()
+        call.respond(
+            gateway.inCampaign(id) {
+                val impact = it.items.deletionImpact(itemId)
+                ItemDeletionImpactDto(
+                    impact.name,
+                    impact.ties.mentionedIn,
+                    it.freeRelations.count(listOf(itemId)),
+                    impact.ties.informationItems,
+                    impact.ties.holders,
+                    impact.ties.locations,
+                )
+            },
+        )
+    }
+
+    /*
+     * Delete an object, its links and its search document; the texts that mention it keep its last
+     * name as plain text and the information items about it stay.
+     *
+     * Tag: Deletion
+     *
+     * Responses:
+     *  - 204 The object is deleted.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or object.
+     */
+    delete("/api/campaigns/{campaignId}/items/{itemId}") {
+        val id = call.campaignIdOrNotFound()
+        val itemId = call.itemIdOrNotFound()
+        gateway.inCampaign(id) { it.items.delete(itemId) }
         call.respond(HttpStatusCode.NoContent)
     }
 

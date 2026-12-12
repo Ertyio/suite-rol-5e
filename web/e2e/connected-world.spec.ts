@@ -60,6 +60,7 @@ test("register Kael, see Elira's distrust and find the Gremio de la Marea", asyn
     "Organizaciones",
     "Clases y oficios",
     "Conceptos del mundo",
+    "Objetos",
     "Información",
     "Relaciones",
     "Imágenes",

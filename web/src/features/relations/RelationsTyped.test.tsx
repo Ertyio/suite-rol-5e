@@ -22,6 +22,7 @@ const faro = { id: id(6), type: "LOCATION" as const, name: "Faro" };
 const herrero = { id: id(7), type: "CHARACTER_CLASS" as const, name: "Herrero" };
 const forjador = { id: id(8), type: "CHARACTER_CLASS" as const, name: "Forjador de ecos" };
 const grabador = { id: id(9), type: "CHARACTER_CLASS" as const, name: "Grabador" };
+const aguja = { id: id(10), type: "ITEM" as const, name: "Aguja del Alba" };
 
 type End = TypedLink["source"];
 
@@ -154,6 +155,8 @@ function stubApi(world: World = {}): Stub {
     if (path === `${base}/locations`)
       return Response.json([puerto, faro].map((place) => ({ ...place, children: [] })));
     if (path === `${base}/organizations`) return Response.json([gremio]);
+    if (path === `${base}/items`)
+      return Response.json([{ id: aguja.id, name: aguja.name, types: [] }]);
     if (path === `${base}/character-classes`) return Response.json([herrero, forjador, grabador]);
     if (path === `${base}/relation-categories`) return Response.json(["parentesco"]);
     return Response.json([]);
@@ -356,7 +359,7 @@ describe("Typed relations in the section", () => {
       expect(screen.getByRole("combobox", { name: "Clase" })).toHaveValue("Libres");
     });
 
-    it("lists the eight kinds first with their icon, then the free categories, with no group heading", async () => {
+    it("lists the ten kinds first with their icon, then the free categories, with no group heading", async () => {
       const stub = stubApi();
       const router = open();
       const user = userEvent.setup();
@@ -373,10 +376,12 @@ describe("Typed relations in the section", () => {
         "actitud hacia",
         "rol",
         "es especialización de",
+        "tiene",
+        "está en",
         "parentesco",
       ]);
       expect(screen.queryByText("De ficha", { selector: ".mantine-Select-groupLabel" })).toBeNull();
-      expect(within(list).getAllByTestId("typed-chip-icon")).toHaveLength(8);
+      expect(within(list).getAllByTestId("typed-chip-icon")).toHaveLength(10);
       await user.click(within(list).getByRole("option", { name: "dentro de", hidden: true }));
       await waitFor(() => expect(router.state.location.search).toEqual({ typedKind: "INSIDE" }));
       await waitFor(() => expect(stub.lists.at(-1)).toContain("typedKind=INSIDE"));
@@ -401,6 +406,8 @@ describe("Typed relations in the section", () => {
         "actitud hacia",
         "rol",
         "es especialización de",
+        "tiene",
+        "está en",
       ]);
       await user.click(within(typedList).getByRole("option", { name: "rol", hidden: true }));
       await waitFor(() =>
@@ -1041,6 +1048,125 @@ describe("Typed relations in the section", () => {
           body: null,
         }),
       );
+    });
+  });
+  describe("Tiene and Está en (spec 016 FR-018)", () => {
+    it("offers 'tiene' from the holder and not 'está en', and asks the optional quantity and unit once marked", async () => {
+      const stub = stubApi();
+      open();
+      const { user, dialog } = await openDialog("Elira", "Aguja del Alba");
+      await waitFor(() => expect(basics(dialog)).toEqual(["tiene"]));
+      expect(within(dialog).queryByLabelText("Cantidad")).toBeNull();
+      await user.click(within(dialog).getByRole("button", { name: "tiene" }));
+      expect(within(dialog).getByLabelText("Cantidad")).toHaveValue("");
+      expect(within(dialog).getByLabelText("Unidad")).toHaveValue("");
+      await user.type(within(dialog).getByLabelText("Cantidad"), "2,5");
+      await user.type(within(dialog).getByLabelText("Unidad"), "kg");
+      await save(user, dialog);
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(stub.writes).toEqual([
+        {
+          method: "PUT",
+          path: `/items/${aguja.id}/holders/${elira.id}`,
+          body: { quantity: "2.5", unit: "kg" },
+        },
+      ]);
+    });
+
+    it("offers 'está en' first from the object toward a location", async () => {
+      const stub = stubApi();
+      open();
+      const { user, dialog } = await openDialog("Aguja del Alba", "Faro");
+      await waitFor(() => expect(basics(dialog)).toEqual(["está en"]));
+      await user.click(within(dialog).getByRole("button", { name: "está en" }));
+      expect(within(dialog).getByLabelText("Cantidad")).toBeInTheDocument();
+      await save(user, dialog);
+      await waitFor(() => expect(stub.writes).toHaveLength(1));
+      expect(stub.writes[0]).toEqual({
+        method: "PUT",
+        path: `/items/${aguja.id}/locations/${faro.id}`,
+        body: { quantity: null, unit: null },
+      });
+    });
+
+    it("reads each kind from both ends: 'tiene' and 'en manos de', 'está en' and 'alberga'", async () => {
+      stubApi({
+        rows: [
+          typedRow(typed("HOLDS", elira, aguja, { quantity: "2.5", unit: "kg" })),
+          typedRow(typed("LOCATED_IN", aguja, faro)),
+        ],
+      });
+      open();
+      const holds = await findRow("Elira — tiene → Aguja del Alba");
+      expect(within(holds).getByTestId("typed-chip")).toHaveTextContent("tiene · 2,5 kg");
+      const located = await findRow("Aguja del Alba — está en → Faro");
+      expect(within(located).getByTestId("typed-chip")).toHaveTextContent(/^está en$/);
+    });
+
+    it("shows the chip from the other end with its quantity: 'en manos de · 3' and 'alberga · un saco'", async () => {
+      stubApi({
+        rows: [
+          typedRow(typed("HOLDS", elira, aguja, { quantity: "3" })),
+          typedRow(typed("LOCATED_IN", aguja, faro, { unit: "un saco" })),
+        ],
+      });
+      open(`?entity=${aguja.id}`);
+      const holds = await findRow("Aguja del Alba — en manos de → Elira");
+      expect(within(holds).getByTestId("typed-chip")).toHaveTextContent("en manos de · 3");
+      const located = await findRow("Aguja del Alba — está en → Faro");
+      expect(within(located).getByTestId("typed-chip")).toHaveTextContent("está en · un saco");
+    });
+
+    it("fills the dialog of an existing 'tiene' with the quantity and unit, and rejects a point", async () => {
+      const stub = stubApi({
+        rows: [typedRow(typed("HOLDS", elira, aguja, { quantity: "2.50", unit: "kg" }))],
+      });
+      open();
+      const user = userEvent.setup();
+      const element = await findRow("Elira — tiene → Aguja del Alba");
+      await user.click(within(element).getByRole("button", { name: /Desplegar la relación/ }));
+      await user.click(within(element).getByRole("button", { name: "Editar" }));
+      const dialog = await screen.findByRole("dialog");
+      await waitFor(() => expect(within(dialog).getByLabelText("Cantidad")).toHaveValue("2,50"));
+      expect(within(dialog).getByLabelText("Unidad")).toHaveValue("kg");
+      await user.clear(within(dialog).getByLabelText("Cantidad"));
+      await user.type(within(dialog).getByLabelText("Cantidad"), "2.5");
+      await save(user, dialog);
+      expect(
+        await within(dialog).findByText(
+          "Escribe un número mayor que cero, con coma para los decimales (hasta 12 cifras y 6 decimales).",
+        ),
+      ).toBeInTheDocument();
+      expect(stub.writes).toEqual([]);
+      await user.clear(within(dialog).getByLabelText("Cantidad"));
+      await user.type(within(dialog).getByLabelText("Cantidad"), "4");
+      await save(user, dialog);
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(stub.writes).toEqual([
+        {
+          method: "PUT",
+          path: `/items/${aguja.id}/holders/${elira.id}`,
+          body: { quantity: "4", unit: "kg" },
+        },
+      ]);
+    });
+
+    it("removes a 'tiene' through the holder route of the object", async () => {
+      const stub = stubApi({ rows: [typedRow(typed("HOLDS", elira, aguja))] });
+      open();
+      const user = userEvent.setup();
+      const element = await findRow("Elira — tiene → Aguja del Alba");
+      await user.click(within(element).getByRole("button", { name: /Desplegar la relación/ }));
+      await user.click(within(element).getByRole("button", { name: "×" }));
+      await user.click(
+        within(await screen.findByRole("dialog")).getByRole("button", { name: /^Quitar|Eliminar/ }),
+      );
+      await waitFor(() => expect(stub.writes).toHaveLength(1));
+      expect(stub.writes[0]).toEqual({
+        method: "DELETE",
+        path: `/items/${aguja.id}/holders/${elira.id}`,
+        body: null,
+      });
     });
   });
 });

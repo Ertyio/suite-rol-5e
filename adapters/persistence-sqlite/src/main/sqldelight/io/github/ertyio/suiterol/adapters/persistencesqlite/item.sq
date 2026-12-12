@@ -1,0 +1,44 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
+insertItem:
+INSERT INTO item(
+    id, name, name_key, disambiguator, disambiguator_key, description, secret, created_at, updated_at
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateItem:
+UPDATE item
+SET name = ?, name_key = ?, disambiguator = ?, disambiguator_key = ?, description = ?, secret = ?, updated_at = ?
+WHERE id = ?;
+
+selectById:
+SELECT * FROM item WHERE id = ?;
+
+selectByNameKey:
+SELECT * FROM item WHERE name_key = ?;
+
+selectAll:
+SELECT * FROM item;
+
+countAll:
+SELECT count(*) FROM item;
+
+deleteTypes:
+DELETE FROM item_type WHERE item_id = ?;
+
+insertType:
+INSERT INTO item_type(item_id, type, type_key) VALUES (?, ?, ?);
+
+allTypeRows:
+SELECT item_id, type FROM item_type ORDER BY rowid;
+
+typesOfItem:
+SELECT type FROM item_type WHERE item_id = ? ORDER BY rowid;
+
+distinctTypes:
+SELECT t.type FROM item_type t JOIN item i ON i.id = t.item_id
+GROUP BY t.type
+ORDER BY MIN(i.created_at), MIN(i.id), t.type;
+
+deleteItem:
+DELETE FROM item WHERE id = ?;

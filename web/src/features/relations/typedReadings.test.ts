@@ -18,6 +18,8 @@ const TABLE = {
     "tiene como especialización",
     "ya es especialización de",
   ],
+  HOLDS: ["tiene", "tiene", "en manos de", "ya tiene"],
+  LOCATED_IN: ["está en", "está en", "alberga", "ya está en"],
 } as const;
 
 /** The notice read from "Desde" when it is the target of the typed link (assumption of spec 010 T05). */
@@ -30,6 +32,8 @@ const ALREADY_FROM_TARGET = {
   ATTITUDE_TOWARDS: "ya recibe la actitud de",
   ROLE: "ya es el rol de",
   SPECIALIZES: "ya tiene como especialización a",
+  HOLDS: "ya está en manos de",
+  LOCATED_IN: "ya alberga a",
 } as const;
 
 describe("typed relations texts (spec 010 section 4)", () => {
@@ -89,6 +93,12 @@ describe("typed relations texts (spec 010 section 4)", () => {
     expect(admittedKinds("NPC", "PC")).toEqual(["ATTITUDE_TOWARDS"]);
     expect(admittedKinds("NPC", "CHARACTER_CLASS")).toEqual(["ROLE"]);
     expect(admittedKinds("CHARACTER_CLASS", "CHARACTER_CLASS")).toEqual(["SPECIALIZES"]);
+    expect(admittedKinds("NPC", "ITEM")).toEqual(["HOLDS"]);
+    expect(admittedKinds("PC", "ITEM")).toEqual(["HOLDS"]);
+    expect(admittedKinds("ITEM", "LOCATION")).toEqual(["LOCATED_IN"]);
+    expect(admittedKinds("ITEM", "NPC")).toEqual([]);
+    expect(admittedKinds("ORGANIZATION", "ITEM")).toEqual([]);
+    expect(admittedKinds("LOCATION", "ITEM")).toEqual([]);
     expect(admittedKinds("CHARACTER_CLASS", "NPC")).toEqual([]);
     expect(admittedKinds("ORGANIZATION", "NPC")).toEqual([]);
     expect(admittedKinds("NPC", "NPC")).toEqual([]);

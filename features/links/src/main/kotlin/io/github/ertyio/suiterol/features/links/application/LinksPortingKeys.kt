@@ -16,6 +16,7 @@ import io.github.ertyio.suiterol.features.links.domain.NOTE_MAX
 import io.github.ertyio.suiterol.features.links.domain.RELATION_CATEGORY_MAX
 import io.github.ertyio.suiterol.features.links.domain.RELATION_LABEL_MAX
 import io.github.ertyio.suiterol.features.links.domain.RelationValidity
+import io.github.ertyio.suiterol.features.links.domain.UNIT_MAX
 import kotlin.uuid.Uuid
 
 internal const val LINK_ID = "id"
@@ -24,6 +25,10 @@ internal const val HIGHLIGHTED_BY = "destacada_por"
 internal const val ATTITUDES = "actitudes"
 internal const val RELATIONS = "relaciones"
 internal const val SPECIALIZATION_KEY = "especializacion_de"
+internal const val HOLDS_KEY = "tiene"
+internal const val LOCATED_IN_KEY = "esta_en"
+internal const val QUANTITY_KEY = "cantidad"
+internal const val UNIT_KEY = "unidad"
 
 /** The values of an attitude in the portable format (the interface's labels, lowercase). */
 internal val ATTITUDE_VALUES =
@@ -55,6 +60,8 @@ internal val FIXED_KINDS =
         LinkKind.ABOUT,
         LinkKind.HAS_CLASS,
         LinkKind.SPECIALIZES,
+        LinkKind.HOLDS,
+        LinkKind.LOCATED_IN,
     )
 
 /**
@@ -72,6 +79,9 @@ internal open class FixedKey(
 ) {
     open val ownTargetMessage: String? = null
     open val highlights: Boolean = true
+
+    /** True when an entry may carry `cantidad` and `unidad` (spec 016 FR-021). */
+    open val amounts: Boolean = false
 }
 
 /** The specializations of a class (spec 014 FR-023): written only in the specialization's file. */
@@ -85,6 +95,34 @@ internal object SpecializationKey : FixedKey(
 ) {
     override val ownTargetMessage: String = "«$SPECIALIZATION_KEY» debe apuntar a una clase"
     override val highlights: Boolean = false
+}
+
+/** What a PC or an NPC has (spec 016 FR-021): written only in the holder's file; no `destacada_por`. */
+internal object HoldsKey : FixedKey(
+    HOLDS_KEY,
+    LinkKind.HOLDS,
+    setOf(EntityType.NPC, EntityType.PC),
+    setOf(EntityType.ITEM),
+    LinkReading("tiene", "en manos de"),
+    "Objetos que el PJ o el PNJ tiene, con cantidad y unidad opcionales.",
+) {
+    override val ownTargetMessage: String = "«$HOLDS_KEY» debe apuntar a un objeto"
+    override val highlights: Boolean = false
+    override val amounts: Boolean = true
+}
+
+/** Where an object is (spec 016 FR-021): written only in the object's file; no `destacada_por`. */
+internal object LocatedInKey : FixedKey(
+    LOCATED_IN_KEY,
+    LinkKind.LOCATED_IN,
+    setOf(EntityType.ITEM),
+    setOf(EntityType.LOCATION),
+    LinkReading("está en", "alberga"),
+    "Ubicaciones donde está el objeto, con cantidad y unidad opcionales.",
+) {
+    override val ownTargetMessage: String = "«$LOCATED_IN_KEY» debe apuntar a una ubicación"
+    override val highlights: Boolean = false
+    override val amounts: Boolean = true
 }
 
 internal val FIXED_KEYS =
@@ -138,6 +176,8 @@ internal val FIXED_KEYS =
             "Clases u oficios del personaje.",
         ),
         SpecializationKey,
+        HoldsKey,
+        LocatedInKey,
     )
 
 /** One target of a link as written in a header, with the PCs that highlighted it. */
@@ -191,6 +231,8 @@ internal object LinksKeys {
             "sobre",
             "clases",
             SPECIALIZATION_KEY,
+            HOLDS_KEY,
+            LOCATED_IN_KEY,
             ATTITUDES,
             RELATIONS,
         )
@@ -206,16 +248,19 @@ internal object LinksKeys {
     private fun referenceKey(definition: FixedKey): PortableKey {
         val declared = if (definition.ownTargetMessage == null) definition.targets else emptySet()
         val fields =
-            if (definition.highlights) {
-                "«$LINK_ID», «$DESTINATION» y «$HIGHLIGHTED_BY»"
-            } else {
-                "«$LINK_ID» y «$DESTINATION»"
+            when {
+                definition.amounts -> "«$LINK_ID», «$DESTINATION», «$QUANTITY_KEY» y «$UNIT_KEY»"
+                definition.highlights -> "«$LINK_ID», «$DESTINATION» y «$HIGHLIGHTED_BY»"
+                else -> "«$LINK_ID» y «$DESTINATION»"
             }
         return PortableKey(
             definition.name,
             PortableKind.REFERENCE_LIST,
             targets = declared,
-            entry = listOfNotNull(idKey(), destinationKey(declared), holdersKey().takeIf { definition.highlights }),
+            entry =
+                listOfNotNull(idKey(), destinationKey(declared)) +
+                    (if (definition.amounts) amountKeys() else emptyList()) +
+                    listOfNotNull(holdersKey().takeIf { definition.highlights }),
             reading = definition.reading,
             help = definition.help + " Una ruta o una entrada con $fields.",
         )
@@ -311,6 +356,16 @@ internal object LinksKeys {
             required = true,
             targets = targets,
             help = "Fichero de destino.",
+        )
+
+    private fun amountKeys() =
+        listOf(
+            PortableKey(
+                QUANTITY_KEY,
+                PortableKind.TEXT,
+                help = "Cantidad positiva, con punto decimal, hasta 12 cifras y 6 decimales; se conserva tal cual.",
+            ),
+            PortableKey(UNIT_KEY, PortableKind.TEXT, help = "Unidad libre, de 1 a $UNIT_MAX caracteres."),
         )
 
     private fun holdersKey() =

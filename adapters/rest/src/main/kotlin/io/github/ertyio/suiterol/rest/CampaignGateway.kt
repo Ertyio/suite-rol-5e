@@ -12,6 +12,7 @@ import io.github.ertyio.suiterol.features.characterclasses.application.Character
 import io.github.ertyio.suiterol.features.concepts.application.WorldConceptUseCases
 import io.github.ertyio.suiterol.features.images.application.ImageUseCases
 import io.github.ertyio.suiterol.features.information.application.InformationUseCases
+import io.github.ertyio.suiterol.features.items.application.ItemUseCases
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeUseCases
 import io.github.ertyio.suiterol.features.links.application.FindEntity
 import io.github.ertyio.suiterol.features.links.application.FreeRelationUseCases
@@ -58,6 +59,9 @@ interface CampaignServices {
 
     /** The world concepts of the campaign. */
     val concepts: WorldConceptUseCases
+
+    /** The objects of the campaign (spec 016). */
+    val items: ItemUseCases
 
     /** The information items of the campaign. */
     val information: InformationUseCases

@@ -13,6 +13,8 @@ data class PcLinkTies(
     val about: Int,
     val highlights: Int,
     val mentionedIn: Int,
+    /** Spec 016 FR-019: the objects the PC has; they stay, only their link goes. */
+    val items: Int = 0,
 ) {
     /** The counts of both. */
     operator fun plus(other: PcLinkTies) =
@@ -24,6 +26,7 @@ data class PcLinkTies(
             about + other.about,
             highlights + other.highlights,
             mentionedIn + other.mentionedIn,
+            items + other.items,
         )
 }
 

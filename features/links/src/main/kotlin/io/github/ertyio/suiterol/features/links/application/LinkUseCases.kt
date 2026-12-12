@@ -53,6 +53,15 @@ class LinkUseCases(
     val addSpecialization: AddSpecialization,
     val removeSpecialization: RemoveSpecialization,
     val classLineage: ClassLineage,
+    val setHolding: SetHolding,
+    val removeHolding: RemoveHolding,
+    val holdersOfItem: HoldersOfItem,
+    val inventoryOfNpc: InventoryOfNpc,
+    val inventoryOfPc: InventoryOfPc,
+    val setLocatedIn: SetLocatedIn,
+    val removeLocatedIn: RemoveLocatedIn,
+    val locationsOfItem: LocationsOfItem,
+    val itemsOfLocation: ItemsOfLocation,
 )
 
 internal fun EntityDirectory.require(ref: EntityRef): EntitySummary = summary(ref) ?: throw EntityNotFound(ref)
@@ -64,6 +73,8 @@ internal fun pcRef(id: Uuid) = EntityRef(EntityType.PC, id)
 internal fun characterClassRef(id: Uuid) = EntityRef(EntityType.CHARACTER_CLASS, id)
 
 internal fun locationRef(id: Uuid) = EntityRef(EntityType.LOCATION, id)
+
+internal fun itemRef(id: Uuid) = EntityRef(EntityType.ITEM, id)
 
 internal fun organizationRef(id: Uuid) = EntityRef(EntityType.ORGANIZATION, id)
 

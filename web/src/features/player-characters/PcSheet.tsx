@@ -28,6 +28,7 @@ import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
 import { KindIcon, type GroupKind } from "../../components/KindIcon";
 import { InformationBlock } from "../../components/InformationBlock";
+import { InventoryBlock } from "../../components/InventoryBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { useMentionedIn } from "../../components/useMentionedIn";
 import { useEntityInformation } from "../../components/useEntityInformation";
@@ -169,6 +170,11 @@ function PcForm({
     "/api/campaigns/{campaignId}/player-characters/roles",
     { params: { path: { campaignId }, query: { prefix } } },
   );
+  const inventory = $api.useQuery(
+    "get",
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/items",
+    { params: { path: { campaignId, pcId: pc.id } } },
+  );
   const knownLocations = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/player-characters/{pcId}/frequented-locations",
@@ -254,6 +260,7 @@ function PcForm({
   const organizationCount = relations.organizations.data?.length ?? 0;
   const mentionedCount = useMentionedIn(campaignId, pc.id).data?.length ?? 0;
   const locationCount = knownLocations.data?.length ?? 0;
+  const inventoryCount = inventory.data?.length ?? 0;
   const relationCount = relations.free.relations.length;
   const informationCount = useEntityInformation(campaignId, pc.id).data?.length ?? 0;
 
@@ -342,6 +349,12 @@ function PcForm({
               />
               <KindTab
                 kindIds={kindIds}
+                value="inventory"
+                kind="world"
+                label={t("pcs.tabs.inventory", { count: inventoryCount })}
+              />
+              <KindTab
+                kindIds={kindIds}
                 value="information"
                 kind="reference"
                 label={t("pcs.tabs.information", { count: informationCount })}
@@ -407,6 +420,14 @@ function PcForm({
                 campaignId={campaignId}
                 ownerId={pc.id}
                 owner="player-characters"
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value="inventory" pt="md">
+              <InventoryBlock
+                campaignId={campaignId}
+                owner="player-characters"
+                ownerId={pc.id}
+                ownerName={refLabel(saved)}
               />
             </Tabs.Panel>
             <Tabs.Panel value="information" pt="md">

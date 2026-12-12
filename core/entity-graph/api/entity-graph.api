@@ -52,6 +52,7 @@ public final class io/github/ertyio/suiterol/core/entitygraph/EntitySummary {
 public final class io/github/ertyio/suiterol/core/entitygraph/EntityType : java/lang/Enum {
 	public static final field CHARACTER_CLASS Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static final field INFORMATION Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
+	public static final field ITEM Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static final field LOCATION Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static final field NPC Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
 	public static final field ORGANIZATION Lio/github/ertyio/suiterol/core/entitygraph/EntityType;
@@ -102,6 +103,8 @@ public final class io/github/ertyio/suiterol/core/entitygraph/LinkKind : java/la
 	public static final field FREE_RELATION Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
 	public static final field FREQUENTS Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
 	public static final field HAS_CLASS Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
+	public static final field HOLDS Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
+	public static final field LOCATED_IN Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
 	public static final field MEMBER_OF Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
 	public static final field MENTION Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;
 	public static final field OPERATES_IN Lio/github/ertyio/suiterol/core/entitygraph/LinkKind;

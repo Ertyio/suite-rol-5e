@@ -1,0 +1,29 @@
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Schema changes of spec 016 (plan 016 section 3): objects and their types, the quantity and the unit of a link, and
+-- the unique pair of "Tiene" (HOLDS) and "Está en" (LOCATED_IN). 1.sqm-10.sqm stay untouched. The quantity is stored
+-- as text with a point, never as a number, so no digit is lost.
+CREATE TABLE item (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL,
+    disambiguator TEXT,
+    disambiguator_key TEXT,
+    description TEXT,
+    secret TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX item_name_key ON item(name_key);
+
+CREATE TABLE item_type (
+    item_id TEXT NOT NULL REFERENCES item(id),
+    type TEXT NOT NULL,
+    type_key TEXT NOT NULL,
+    PRIMARY KEY (item_id, type_key)
+);
+
+ALTER TABLE link ADD COLUMN quantity TEXT;
+ALTER TABLE link ADD COLUMN unit TEXT;
+
+CREATE UNIQUE INDEX link_holds_unique ON link(source_id, target_id) WHERE kind = 'HOLDS';
+CREATE UNIQUE INDEX link_located_in_unique ON link(source_id, target_id) WHERE kind = 'LOCATED_IN';

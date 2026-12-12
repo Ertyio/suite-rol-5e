@@ -77,6 +77,20 @@ enum class TypedRelationKind(
         setOf(EntityType.CHARACTER_CLASS),
         LinkKind.SPECIALIZES,
     ),
+    HOLDS(
+        "tiene",
+        "en manos de",
+        setOf(EntityType.NPC, EntityType.PC),
+        setOf(EntityType.ITEM),
+        LinkKind.HOLDS,
+    ),
+    LOCATED_IN(
+        "está en",
+        "alberga",
+        setOf(EntityType.ITEM),
+        setOf(EntityType.LOCATION),
+        LinkKind.LOCATED_IN,
+    ),
     ;
 
     /** True when a link of this kind may go from an entity of type [source] to one of type [target]. */
@@ -101,6 +115,8 @@ enum class TypedRelationKind(
                 LinkKind.ATTITUDE_TOWARDS -> ATTITUDE_TOWARDS
                 LinkKind.HAS_CLASS -> ROLE
                 LinkKind.SPECIALIZES -> SPECIALIZES
+                LinkKind.HOLDS -> HOLDS
+                LinkKind.LOCATED_IN -> LOCATED_IN
                 else -> null
             }
     }
@@ -109,7 +125,8 @@ enum class TypedRelationKind(
 /**
  * A typed link as the section sees it. [key] is the link id, or `inside:<childId>` for [TypedRelationKind.INSIDE],
  * which has no [linkId]; [changedAt] is the link's creation time, or the child location's last change for `INSIDE`
- * (spec 010 section 8). [attitude] and [note] are set for an attitude only.
+ * (spec 010 section 8). [attitude] and [note] are set for an attitude only; [quantity] (text with a point) and [unit]
+ * for "Tiene" and "Está en" only (spec 016 FR-018).
  */
 data class TypedRelation(
     val key: String,
@@ -120,6 +137,8 @@ data class TypedRelation(
     val attitude: AttitudeValue?,
     val note: String?,
     val changedAt: Instant,
+    val quantity: String? = null,
+    val unit: String? = null,
 ) {
     /** True when [entityId] is one of the two ends. */
     fun involves(entityId: Uuid): Boolean = source.id == entityId || target.id == entityId
@@ -159,6 +178,8 @@ fun Link.toTypedRelation(): TypedRelation? =
                 },
             note = if (kind == TypedRelationKind.ATTITUDE_TOWARDS) note else null,
             changedAt = createdAt,
+            quantity = quantity,
+            unit = unit,
         )
     }
 

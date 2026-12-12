@@ -5,6 +5,13 @@ import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import { EntitySelect } from "../../components/EntitySelect";
+import {
+  draftOf,
+  QuantityFields,
+  readDraft,
+  type QuantityDraft,
+  type QuantityErrors,
+} from "../../components/QuantityFields";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
@@ -134,6 +141,8 @@ function RelationForm({ campaignId, relation, typedEnds, initialSourceId, onClos
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [attitudeEdit, setAttitudeEdit] = useState<{ value: string; note: string } | null>(null);
+  const [holdingEdit, setHoldingEdit] = useState<QuantityDraft | null>(null);
+  const [holdingErrors, setHoldingErrors] = useState<QuantityErrors>({});
   const editing = relation !== undefined;
   const endsFixed = editing || typedEnds !== undefined;
   const source = sourceId ? index.get(sourceId) : undefined;
@@ -150,6 +159,16 @@ function RelationForm({ campaignId, relation, typedEnds, initialSourceId, onClos
     value: attitudeEdit?.value ?? existingAttitude?.attitude ?? "",
     note: attitudeEdit?.note ?? existingAttitude?.note ?? "",
   };
+  // "Tiene" and "Está en" carry an optional quantity and unit, filled in when the relation exists (spec 016 FR-018).
+  const holdingMarked = typedPair.options.find(
+    (option) =>
+      (option.kind === "HOLDS" || option.kind === "LOCATED_IN") && marked.includes(option.key),
+  );
+  const existingHolding = existing.find(
+    (link) => link.kind === "HOLDS" || link.kind === "LOCATED_IN",
+  );
+  const holding =
+    holdingEdit ?? draftOf(existingHolding?.quantity ?? null, existingHolding?.unit ?? null);
   const unmarked = existing.filter((link) => !marked.includes(existingKey(link)));
   // The label is optional while the typed links change: one marked or an existing one unmarked (spec 010 FR-007).
   const labelRequired = editing || (marked.length === 0 && unmarked.length === 0);
@@ -187,6 +206,17 @@ function RelationForm({ campaignId, relation, typedEnds, initialSourceId, onClos
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (!canSave) return;
+    if (holdingMarked) {
+      const read = readDraft(holding);
+      if ("errors" in read) {
+        setHoldingErrors({
+          ...(read.errors.quantity ? { quantity: t("holdings.errors.quantity") } : {}),
+          ...(read.errors.unit ? { unit: t("holdings.errors.unit") } : {}),
+        });
+        return;
+      }
+    }
+    setHoldingErrors({});
     if (unmarked.length > 0) setConfirming(true);
     else void save();
   }
@@ -250,11 +280,30 @@ function RelationForm({ campaignId, relation, typedEnds, initialSourceId, onClos
         if (!option) throw new Error(`the category ${key} cannot be resolved`);
         const stored = existing.find((link) => existingKey(link) === key);
         const changedAttitude = option.kind === "ATTITUDE_TOWARDS" && attitudeEdit !== null;
-        if (stored && !changedAttitude) continue;
-        await createBasic(campaignId, option, attitude);
+        const changedHolding =
+          (option.kind === "HOLDS" || option.kind === "LOCATED_IN") && holdingEdit !== null;
+        if (stored && !changedAttitude && !changedHolding) continue;
+        const read = readDraft(holding);
+        await createBasic(
+          campaignId,
+          option,
+          attitude,
+          "value" in read ? read.value : { quantity: null, unit: null },
+        );
       }
     } catch (error) {
-      setMessage(t(problemMessageKey(parseProblem(error).slug)));
+      const problem = parseProblem(error);
+      if (
+        problem.slug === "validation-failed" &&
+        (problem.fields.quantity || problem.fields.unit)
+      ) {
+        setHoldingErrors({
+          ...(problem.fields.quantity ? { quantity: t("holdings.errors.quantity") } : {}),
+          ...(problem.fields.unit ? { unit: t("holdings.errors.unit") } : {}),
+        });
+      } else {
+        setMessage(t(problemMessageKey(problem.slug)));
+      }
       await invalidate();
       return;
     }
@@ -318,6 +367,9 @@ function RelationForm({ campaignId, relation, typedEnds, initialSourceId, onClos
             note={attitude.note}
             onChange={(next) => setAttitudeEdit(next)}
           />
+        )}
+        {holdingMarked && (
+          <QuantityFields value={holding} onChange={setHoldingEdit} errors={holdingErrors} />
         )}
         {editing && Boolean(relation?.inverseLabel) && (
           <Group>

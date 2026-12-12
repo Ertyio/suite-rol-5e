@@ -49,6 +49,13 @@ interface LinkRepository {
         note: String?,
     )
 
+    /** Replaces the quantity and the unit of the link [linkId] (spec 016); its id stays. */
+    fun updateQuantity(
+        linkId: Uuid,
+        quantity: String?,
+        unit: String?,
+    )
+
     /** Marks the link [linkId] as highlighted by the PC [holderId]; marking it again changes nothing. */
     fun addHighlight(
         linkId: Uuid,

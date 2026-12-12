@@ -38,7 +38,24 @@ const LINK_KINDS = [
   "freeRelations",
   "specializations",
   "informationItems",
+  "items",
+  "holders",
+  "locations",
 ] as const;
+
+/**
+ * The text of a count: the objects of a person are "en su inventario" and those of a location "en esta ubicación"
+ * (spec 016 FR-019); an object's own counts of holders and locations are those of its impact (FR-008).
+ */
+function linkTextKey(kind: DeletableKind, key: (typeof LINK_KINDS)[number]): string {
+  if (key === "items") return kind === "LOCATION" ? "itemsHere" : "itemsInventory";
+  return kind === "INFORMATION" && key === "about" ? "aboutEntities" : key;
+}
+
+/** A count of the impact; those added later (`items`, `holders`, `locations`) may be missing from an answer. */
+function linkCount(impact: Impact, key: (typeof LINK_KINDS)[number]): number {
+  return (impact.links as Record<string, number | undefined>)[key] ?? 0;
+}
 
 interface DialogProps {
   campaignId: string;
@@ -101,16 +118,11 @@ export function DeleteEntityDialog({ campaignId, kind, id, onClose, onDeleted }:
   }
 
   const counts = data
-    ? LINK_KINDS.filter((key) => data.links[key] > 0).map((key) => ({
+    ? LINK_KINDS.filter((key) => linkCount(data, key) > 0).map((key) => ({
         key,
         // For an information item, its `about` links point to entities, not to other items. Exempt (FR-004): the
         // information end of the about link, one of the ends of each typed link.
-        text: t(
-          `deletion.links.${kind === "INFORMATION" && key === "about" ? "aboutEntities" : key}`,
-          {
-            count: data.links[key],
-          },
-        ),
+        text: t(`deletion.links.${linkTextKey(kind, key)}`, { count: linkCount(data, key) }),
       }))
     : [];
   const title = data

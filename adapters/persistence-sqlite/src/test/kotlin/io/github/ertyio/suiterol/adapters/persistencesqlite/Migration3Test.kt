@@ -107,6 +107,9 @@ class Migration3Test {
                     "description",
                     "highlighted",
                     "updated_at",
+                    // added by 11.sqm (spec 016)
+                    "quantity",
+                    "unit",
                 ),
                 linkColumns,
             )

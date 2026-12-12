@@ -27,6 +27,8 @@ class TypedRelationKindTest {
                 TypedRelationKind.ATTITUDE_TOWARDS to ("actitud hacia" to "actitud de"),
                 TypedRelationKind.ROLE to ("tiene el rol" to "es rol de"),
                 TypedRelationKind.SPECIALIZES to ("es especialización de" to "tiene como especialización"),
+                TypedRelationKind.HOLDS to ("tiene" to "en manos de"),
+                TypedRelationKind.LOCATED_IN to ("está en" to "alberga"),
             )
         assertEquals(TypedRelationKind.entries.toSet(), table.keys)
         table.forEach { (kind, readings) ->
@@ -122,6 +124,8 @@ class TypedRelationKindTest {
                 LinkKind.ATTITUDE_TOWARDS,
                 LinkKind.HAS_CLASS,
                 LinkKind.SPECIALIZES,
+                LinkKind.HOLDS,
+                LinkKind.LOCATED_IN,
             ),
             TypedRelationKind.storedLinkKinds,
         )

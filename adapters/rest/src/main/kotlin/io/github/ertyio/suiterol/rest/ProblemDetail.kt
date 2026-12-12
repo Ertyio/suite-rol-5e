@@ -12,6 +12,7 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
 import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.plugins.statuspages.StatusPagesConfig
 import io.ktor.server.request.path
 import io.ktor.server.response.respondText
 import kotlinx.serialization.Serializable
@@ -89,7 +90,7 @@ fun Application.installProblemDetails() {
         linkProblems()
         pcProblems()
         organizationProblems()
-        conceptProblems()
+        textEntityProblems()
         informationProblems()
         characterClassProblems()
         knowledgeProblems()
@@ -102,6 +103,12 @@ fun Application.installProblemDetails() {
             call.respondProblem(HttpStatusCode.InternalServerError)
         }
     }
+}
+
+/** The problems of the entities that have a name, free types and long texts only: concepts and objects. */
+private fun StatusPagesConfig.textEntityProblems() {
+    conceptProblems()
+    itemProblems()
 }
 
 /** Slugs of the problems of plan 004 section 2.6; the `type` is `urn:suite-rol-5e:problem:<slug>`. */

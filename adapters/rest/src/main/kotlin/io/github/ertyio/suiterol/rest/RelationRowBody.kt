@@ -13,7 +13,10 @@ import kotlinx.serialization.Serializable
 data class TypedRelationDto(
     /** The link id, or `inside:<childLocationId>` for `INSIDE`. */
     val key: String,
-    /** `MEMBER_OF`, `FREQUENTS`, `KNOWS`, `OPERATES_IN`, `INSIDE`, `ATTITUDE_TOWARDS` or `ROLE`. */
+    /**
+     * `MEMBER_OF`, `FREQUENTS`, `KNOWS`, `OPERATES_IN`, `INSIDE`, `ATTITUDE_TOWARDS`, `ROLE`, `SPECIALIZES`, `HOLDS`
+     * or `LOCATED_IN`.
+     */
     val kind: String,
     /** The stored link; absent for `INSIDE`, which is the parent of a location. */
     val linkId: String? = null,
@@ -23,6 +26,10 @@ data class TypedRelationDto(
     val attitude: String? = null,
     /** The note of an attitude. */
     val note: String? = null,
+    /** `HOLDS` and `LOCATED_IN` only: a positive decimal as text with a point, kept digit by digit. */
+    val quantity: String? = null,
+    /** `HOLDS` and `LOCATED_IN` only: free text of 1 to 20 characters. */
+    val unit: String? = null,
     /** ISO-8601 instant: when the link was made (`INSIDE`: the last change of the child location). */
     val changedAt: String,
 )
@@ -51,6 +58,8 @@ internal fun TypedRelation.toDto(row: RelationRow) =
         target = target.endIn(row),
         attitude = attitude?.name,
         note = note,
+        quantity = quantity,
+        unit = unit,
         changedAt = changedAt.toString(),
     )
 

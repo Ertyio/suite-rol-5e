@@ -9,9 +9,11 @@ import io.github.ertyio.suiterol.rest.characterRoutes
 import io.github.ertyio.suiterol.rest.conceptRoutes
 import io.github.ertyio.suiterol.rest.deletionRoutes
 import io.github.ertyio.suiterol.rest.freeRelationRoutes
+import io.github.ertyio.suiterol.rest.holdingRoutes
 import io.github.ertyio.suiterol.rest.imageRoutes
 import io.github.ertyio.suiterol.rest.informationRoutes
 import io.github.ertyio.suiterol.rest.installProblemDetails
+import io.github.ertyio.suiterol.rest.itemRoutes
 import io.github.ertyio.suiterol.rest.knowledgeRoutes
 import io.github.ertyio.suiterol.rest.linkRoutes
 import io.github.ertyio.suiterol.rest.locationRoutes
@@ -53,12 +55,14 @@ fun Application.apiModule(
             playerCharacterRoutes(it)
             organizationRoutes(it)
             conceptRoutes(it)
+            itemRoutes(it)
             characterClassRoutes(it)
             characterRoutes(it)
             knowledgeRoutes(it)
             informationRoutes(it)
             linkRoutes(it)
             relationRoutes(it)
+            holdingRoutes(it)
             freeRelationRoutes(it)
             searchRoutes(it)
             deletionRoutes(it)

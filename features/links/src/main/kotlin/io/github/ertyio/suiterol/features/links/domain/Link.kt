@@ -11,7 +11,8 @@ import kotlin.uuid.Uuid
 
 /**
  * A typed link between two entities (ADR-0009 section 2). [attitude] and [note] are used by attitude links only;
- * [field] is set only for `MENTION` links: the long text of the source that holds the mention.
+ * [field] is set only for `MENTION` links: the long text of the source that holds the mention. [quantity] (text with
+ * a point, never a number) and [unit] are used by "Tiene" and "Está en" links only (spec 016 FR-009).
  */
 data class Link(
     val id: Uuid,
@@ -22,6 +23,8 @@ data class Link(
     val attitude: String? = null,
     val note: String? = null,
     val field: MentionField? = null,
+    val quantity: String? = null,
+    val unit: String? = null,
 )
 
 /** The highlight of the PC [holderId] on the link [linkId], as stored (spec 008 FR-025). */
@@ -124,6 +127,41 @@ data class OrganizationAtLocation(
     val organization: EntitySummary,
     val location: EntitySummary,
     val relativePath: List<EntitySummary>,
+)
+
+/** An object a PC or an NPC has ("Tiene", spec 016 FR-014); [quantity] is text with a point, never a number. */
+data class HeldItem(
+    val linkId: Uuid,
+    val item: EntitySummary,
+    val quantity: String?,
+    val unit: String?,
+)
+
+/** A PC or an NPC that has an object (spec 016 FR-012); its type is in `holder.ref.type`. */
+data class ItemHolder(
+    val linkId: Uuid,
+    val holder: EntitySummary,
+    val quantity: String?,
+    val unit: String?,
+)
+
+/** A location where an object is ("Está en", spec 016 FR-013), with its [path] from the root of the location tree. */
+data class ItemLocation(
+    val linkId: Uuid,
+    val location: EntitySummary,
+    val path: List<EntitySummary>,
+    val quantity: String?,
+    val unit: String?,
+)
+
+/** An object in [location]; [relativePath] is as in [NpcAtLocation] (spec 016 FR-013). */
+data class ItemAtLocation(
+    val linkId: Uuid,
+    val item: EntitySummary,
+    val location: EntitySummary,
+    val relativePath: List<EntitySummary>,
+    val quantity: String?,
+    val unit: String?,
 )
 
 private fun key(text: String?): String = NameKey.of(text.orEmpty()).value

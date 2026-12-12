@@ -100,6 +100,7 @@
     "relations": "Relaciones",
     "classes": "Clases y oficios",
     "concepts": "Conceptos del mundo",
+    "items": "Objetos",
     "images": "Imágenes"
   },
   "npcs": {
@@ -378,6 +379,20 @@
         "already": "ya es especialización de",
         "alreadyTarget": "ya tiene como especialización a"
       },
+      "HOLDS": {
+        "chip": "tiene",
+        "source": "tiene",
+        "target": "en manos de",
+        "already": "ya tiene",
+        "alreadyTarget": "ya está en manos de"
+      },
+      "LOCATED_IN": {
+        "chip": "está en",
+        "source": "está en",
+        "target": "alberga",
+        "already": "ya está en",
+        "alreadyTarget": "ya alberga a"
+      },
       "chipWithValue": "{{name}} · {{value}}",
       "chipLabel": "Relación de ficha: {{name}}"
     },
@@ -572,6 +587,14 @@
       "filter": "Concepto",
       "count_one": "{{count}} concepto del mundo",
       "count_other": "{{count}} conceptos del mundo"
+    },
+    "ITEM": {
+      "name": "Objeto",
+      "filter": "Objeto",
+      "count_one": "{{count}} objeto",
+      "count_other": "{{count}} objetos",
+      "create": "Crear objeto «{{name}}»",
+      "nothingFound": "No hay objetos que coincidan."
     }
   },
   "common": {
@@ -643,6 +666,7 @@
       "information": "Información ({{count}})",
       "mentionedIn": "Mencionada en ({{count}})",
       "locations": "Ubicaciones conocidas ({{count}})",
+      "inventory": "Inventario ({{count}})",
       "relations": "Relaciones ({{count}})"
     },
     "highlights": {
@@ -889,7 +913,15 @@
       "specializations_one": "{{count}} vínculo de especialización",
       "specializations_other": "{{count}} vínculos de especialización",
       "informationItems_one": "{{count}} información sobre ella, que se conserva",
-      "informationItems_other": "{{count}} informaciones sobre ella, que se conservan"
+      "informationItems_other": "{{count}} informaciones sobre ella, que se conservan",
+      "itemsInventory_one": "{{count}} objeto en su inventario",
+      "itemsInventory_other": "{{count}} objetos en su inventario",
+      "itemsHere_one": "{{count}} objeto en esta ubicación",
+      "itemsHere_other": "{{count}} objetos en esta ubicación",
+      "holders_one": "{{count}} portador",
+      "holders_other": "{{count}} portadores",
+      "locations_one": "{{count}} ubicación",
+      "locations_other": "{{count}} ubicaciones"
     },
     "mentionedIn_one": "mencionada en {{count}} texto",
     "mentionedIn_other": "mencionada en {{count}} textos",
@@ -1019,6 +1051,47 @@
       "cancel": "Cancelar"
     }
   },
+  "items": {
+    "title": "Objetos",
+    "list": {
+      "label": "Lista de objetos",
+      "loading": "Cargando los objetos…",
+      "error": "No se pudieron cargar los objetos.",
+      "empty": "Todavía no hay objetos. Crea el primero."
+    },
+    "create": {
+      "open": "Nuevo objeto",
+      "title": "Nuevo objeto",
+      "submit": "Crear",
+      "cancel": "Cancelar"
+    },
+    "fields": {
+      "name": "Nombre",
+      "disambiguator": "Distintivo",
+      "description": "Descripción",
+      "types": "Tipos",
+      "typesHelp": "Escribe un tipo y pulsa Intro. Se sugieren los de partida y los ya usados en la campaña.",
+      "removeType": "Quitar el tipo {{type}}"
+    },
+    "sheet": {
+      "label": "Ficha de {{name}}",
+      "none": "Elige un objeto de la lista o crea uno nuevo.",
+      "loading": "Cargando la ficha…",
+      "notFound": "No se encontró ese objeto.",
+      "error": "No se pudo cargar la ficha.",
+      "saved": "Guardado"
+    },
+    "duplicate": {
+      "title": "Ya existe un objeto con ese nombre",
+      "intro": "Estos objetos ya se llaman así. Puedes abrir uno de ellos o continuar y añadir un distintivo al nuevo.",
+      "open": "Abrir",
+      "openNamed": "Abrir {{name}}",
+      "disambiguator": "Distintivo del objeto",
+      "disambiguatorHelp": "Por ejemplo, «del faro».",
+      "confirm": "Continuar con este distintivo",
+      "cancel": "Cancelar"
+    }
+  },
   "commonKnowledge": {
     "title": "Conocimiento común",
     "editor": "Conocimiento común",
@@ -1064,6 +1137,68 @@
       "removeSubmit": "Quitar",
       "removeCancel": "Cancelar",
       "classesButton": "Actualizar conocimiento común"
+    }
+  },
+  "holdings": {
+    "fields": {
+      "quantity": "Cantidad",
+      "unit": "Unidad"
+    },
+    "errors": {
+      "quantity": "Escribe un número mayor que cero, con coma para los decimales (hasta 12 cifras y 6 decimales).",
+      "unit": "Hasta 20 caracteres."
+    },
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "add": "Añadir…",
+    "edit": "Editar",
+    "editLabel": "Editar {{name}}",
+    "remove": "×",
+    "removeLabel": "Quitar {{name}}",
+    "confirmRemove": "Quitar",
+    "loading": "Cargando…",
+    "loadError": "No se pudo cargar. Cierra el diálogo y vuelve a intentarlo.",
+    "inventory": {
+      "title": "Inventario",
+      "add": "Añadir al inventario",
+      "select": "Objeto",
+      "placeholder": "Busca un objeto…",
+      "empty": "Sin objetos en el inventario.",
+      "loading": "Cargando el inventario…",
+      "error": "No se pudo cargar el inventario.",
+      "dialogTitle": "Tiene «{{item}}»",
+      "confirmRemove": "¿Quitar «{{item}}» del inventario de {{holder}}?"
+    },
+    "holders": {
+      "title": "Lo tienen",
+      "select": "PNJ o PJ",
+      "placeholder": "Busca un PNJ o un PJ…",
+      "empty": "Nadie lo tiene.",
+      "loading": "Cargando quién lo tiene…",
+      "error": "No se pudo cargar quién lo tiene.",
+      "dialogTitle": "Tiene «{{item}}»",
+      "confirmRemove": "¿Quitar «{{item}}» del inventario de {{holder}}?"
+    },
+    "locations": {
+      "title": "Está en",
+      "select": "Ubicación",
+      "placeholder": "Busca una ubicación…",
+      "empty": "No está en ninguna ubicación.",
+      "loading": "Cargando las ubicaciones…",
+      "error": "No se pudieron cargar las ubicaciones.",
+      "dialogTitle": "Está en «{{location}}»",
+      "confirmRemove": "¿Quitar «{{item}}» de {{location}}?"
+    },
+    "locationItems": {
+      "title": "Objetos",
+      "select": "Objeto",
+      "placeholder": "Busca un objeto…",
+      "empty": "No hay objetos en esta ubicación.",
+      "loading": "Cargando los objetos…",
+      "error": "No se pudieron cargar los objetos.",
+      "in": "en {{path}}",
+      "dialogTitle": "«{{item}}» está aquí",
+      "confirmRemove": "¿Quitar «{{item}}» de {{location}}?"
     }
   },
   "groups": {

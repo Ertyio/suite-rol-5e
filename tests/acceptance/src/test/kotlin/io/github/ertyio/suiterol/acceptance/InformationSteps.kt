@@ -392,6 +392,7 @@ class InformationSteps {
     private companion object {
         const val INFORMATION = "information"
         const val CLOCK_TICK_MS = 5L
-        val ENTITY_FILTER_KINDS = listOf("PNJ", "PJ", "ubicación", "organización", "clase u oficio", "concepto")
+        val ENTITY_FILTER_KINDS =
+            listOf("PNJ", "PJ", "ubicación", "organización", "clase u oficio", "concepto", "objeto")
     }
 }

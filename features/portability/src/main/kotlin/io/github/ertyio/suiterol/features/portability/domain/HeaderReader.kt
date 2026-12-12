@@ -38,17 +38,24 @@ class HeaderReader(
     private val resolver: ReferenceResolver,
     private val tipoOf: (EntityType) -> String,
 ) {
+    /** The line of the key whose list is being read, or null: where the problems of its references are placed. */
+    private var anchor: Int? = null
+
     /** The result of one value: [value] when it could be read; [failed] when an error was recorded for it. */
     private class Outcome(
         val value: PortableValue?,
         val failed: Boolean = false,
     )
 
-    /** The values of [map] by declared key, skipping the keys in [skip]; keys not declared are warnings. */
+    /**
+     * The values of [map] by declared key, skipping the keys in [skip]; keys not declared are warnings, except those
+     * in [misplaced] (key to message), which are errors: a key that only some types may hold (spec 016 FR-022).
+     */
     fun read(
         keys: List<PortableKey>,
         map: YamlMap,
         skip: Set<String> = emptySet(),
+        misplaced: Map<String, String> = emptyMap(),
     ): Map<String, PortableValue> {
         val byName = keys.associateBy { it.name }
         val result = LinkedHashMap<String, PortableValue>()
@@ -57,9 +64,17 @@ class HeaderReader(
             if (entry.key in skip) continue
             val key = byName[entry.key]
             if (key == null) {
-                sink.warning(path, entry.keyLine, "la clave «${entry.key}» no existe en el formato; se ignora")
+                val message = misplaced[entry.key]
+                if (message != null) {
+                    sink.error(path, entry.keyLine, message)
+                } else {
+                    sink.warning(path, entry.keyLine, "la clave «${entry.key}» no existe en el formato; se ignora")
+                }
             } else if (!isEmpty(entry.value)) {
+                // The references of a list are reported at the line of its key, as of a list written in one line.
+                anchor = if (key.kind == PortableKind.REFERENCE_LIST) entry.keyLine else null
                 val outcome = convert(key, entry.value)
+                anchor = null
                 outcome.value?.let { result[key.name] = it }
                 if (outcome.failed) failed += key.name
             }
@@ -190,7 +205,7 @@ class HeaderReader(
         val ref = resolver.entity(node.text.trim(), path)
         return when {
             ref == null -> {
-                sink.warning(path, node.line, "no existe «${node.text}»; no se crea el vínculo")
+                sink.warning(path, anchor ?: node.line, "no existe «${node.text}»; no se crea el vínculo")
                 Outcome(null)
             }
 
@@ -201,7 +216,7 @@ class HeaderReader(
             }
 
             else -> {
-                Outcome(PortableValue.Reference(ref, node.line))
+                Outcome(PortableValue.Reference(ref, anchor ?: node.line))
             }
         }
     }
@@ -267,7 +282,13 @@ class HeaderReader(
                 failed = true
             }
         }
-        return if (dropped || failed) Outcome(null, failed) else Outcome(PortableValue.Entry(values, node.line))
+        return if (dropped ||
+            failed
+        ) {
+            Outcome(null, failed)
+        } else {
+            Outcome(PortableValue.Entry(values, anchor ?: node.line))
+        }
     }
 
     private fun fail(

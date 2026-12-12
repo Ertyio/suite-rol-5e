@@ -290,4 +290,29 @@ class MentionUseCasesTest {
         assertEquals(1, world.linkCounts(ref(EntityType.PC, pc)).roles)
         assertEquals(0, world.linkCounts(ref(EntityType.LOCATION, puerto)).roles)
     }
+
+    @Test
+    fun `the counts include the objects a character holds and the locations of an object, in either direction`() {
+        val item = Uuid.generateV7()
+        val at = Instant.parse("2026-01-01T10:00:00Z")
+        world.links.insertIfAbsent(
+            Link(Uuid.generateV7(), LinkKind.HOLDS, ref(EntityType.NPC, elira), ref(EntityType.ITEM, item), at),
+        )
+        world.links.insertIfAbsent(
+            Link(
+                Uuid.generateV7(),
+                LinkKind.LOCATED_IN,
+                ref(EntityType.ITEM, item),
+                ref(EntityType.LOCATION, puerto),
+                at,
+            ),
+        )
+        val npc = world.linkCounts(ref(EntityType.NPC, elira))
+        assertEquals(1, npc.holds)
+        assertEquals(0, npc.locatedIn)
+        val place = world.linkCounts(ref(EntityType.LOCATION, puerto))
+        assertEquals(0, place.holds)
+        assertEquals(1, place.locatedIn)
+        assertEquals(0, world.linkCounts(ref(EntityType.ORGANIZATION, gremio)).holds)
+    }
 }

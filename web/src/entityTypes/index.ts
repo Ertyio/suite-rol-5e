@@ -2,6 +2,7 @@
 import { characterClassEntityType } from "../features/character-classes/entityType";
 import { worldConceptEntityType } from "../features/concepts/entityType";
 import { informationEntityType } from "../features/information/entityType";
+import { itemEntityType } from "../features/items/entityType";
 import { locationEntityType } from "../features/locations/entityType";
 import { npcEntityType } from "../features/npcs/entityType";
 import { organizationEntityType } from "../features/organizations/entityType";
@@ -21,4 +22,5 @@ export const entityTypes: Record<EntityType, EntityTypeEntry> = {
   PC: pcEntityType,
   INFORMATION: informationEntityType,
   WORLD_CONCEPT: worldConceptEntityType,
+  ITEM: itemEntityType,
 };

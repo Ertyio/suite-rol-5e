@@ -30,6 +30,8 @@ internal object LinksEntries {
             buildMap {
                 put(LINK_ID, PortableValue.Text(link.id.toString()))
                 put(DESTINATION, PortableValue.Reference(link.target))
+                link.quantity?.let { put(QUANTITY_KEY, PortableValue.Text(it)) }
+                link.unit?.let { put(UNIT_KEY, PortableValue.Text(it)) }
                 if (holders.isNotEmpty()) put(HIGHLIGHTED_BY, referencesOf(holders))
             },
         )

@@ -25,6 +25,7 @@ import io.github.ertyio.suiterol.api.types.CharacterClassWiring
 import io.github.ertyio.suiterol.api.types.ENTITY_TYPES
 import io.github.ertyio.suiterol.api.types.EntityTypeWiring
 import io.github.ertyio.suiterol.api.types.InformationWiring
+import io.github.ertyio.suiterol.api.types.ItemWiring
 import io.github.ertyio.suiterol.api.types.LocationHierarchy
 import io.github.ertyio.suiterol.api.types.LocationWiring
 import io.github.ertyio.suiterol.api.types.NpcWiring
@@ -68,6 +69,7 @@ import io.github.ertyio.suiterol.features.images.application.ListImages
 import io.github.ertyio.suiterol.features.images.application.RenameImage
 import io.github.ertyio.suiterol.features.images.application.UploadImage
 import io.github.ertyio.suiterol.features.information.application.InformationUseCases
+import io.github.ertyio.suiterol.features.items.application.ItemUseCases
 import io.github.ertyio.suiterol.features.knowledge.application.BlockStore
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgePorting
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeUseCases
@@ -98,6 +100,10 @@ import io.github.ertyio.suiterol.features.links.application.FrequentedLocations
 import io.github.ertyio.suiterol.features.links.application.FrequentsChanged
 import io.github.ertyio.suiterol.features.links.application.GetFreeRelation
 import io.github.ertyio.suiterol.features.links.application.HighlightRelation
+import io.github.ertyio.suiterol.features.links.application.HoldersOfItem
+import io.github.ertyio.suiterol.features.links.application.InventoryOfNpc
+import io.github.ertyio.suiterol.features.links.application.InventoryOfPc
+import io.github.ertyio.suiterol.features.links.application.ItemsOfLocation
 import io.github.ertyio.suiterol.features.links.application.KnowledgeSourcesOf
 import io.github.ertyio.suiterol.features.links.application.LabelSuggestions
 import io.github.ertyio.suiterol.features.links.application.LinkCounts
@@ -106,6 +112,7 @@ import io.github.ertyio.suiterol.features.links.application.LinkUseCases
 import io.github.ertyio.suiterol.features.links.application.LinksPorting
 import io.github.ertyio.suiterol.features.links.application.ListFreeRelations
 import io.github.ertyio.suiterol.features.links.application.ListRelationRows
+import io.github.ertyio.suiterol.features.links.application.LocationsOfItem
 import io.github.ertyio.suiterol.features.links.application.LocationsOfOrganization
 import io.github.ertyio.suiterol.features.links.application.MemberOrganizations
 import io.github.ertyio.suiterol.features.links.application.MembersOfOrganization
@@ -128,12 +135,16 @@ import io.github.ertyio.suiterol.features.links.application.RemoveAbout
 import io.github.ertyio.suiterol.features.links.application.RemoveAttitude
 import io.github.ertyio.suiterol.features.links.application.RemoveEntityLinks
 import io.github.ertyio.suiterol.features.links.application.RemoveFrequents
+import io.github.ertyio.suiterol.features.links.application.RemoveHolding
+import io.github.ertyio.suiterol.features.links.application.RemoveLocatedIn
 import io.github.ertyio.suiterol.features.links.application.RemoveMember
 import io.github.ertyio.suiterol.features.links.application.RemoveOperatesIn
 import io.github.ertyio.suiterol.features.links.application.RemovePcFrequents
 import io.github.ertyio.suiterol.features.links.application.RemoveSpecialization
 import io.github.ertyio.suiterol.features.links.application.SetAttitude
 import io.github.ertyio.suiterol.features.links.application.SetClass
+import io.github.ertyio.suiterol.features.links.application.SetHolding
+import io.github.ertyio.suiterol.features.links.application.SetLocatedIn
 import io.github.ertyio.suiterol.features.links.application.SyncMentions
 import io.github.ertyio.suiterol.features.links.application.UnhighlightRelation
 import io.github.ertyio.suiterol.features.links.application.UnsetClass
@@ -481,6 +492,7 @@ private class CampaignWiring(
     override val playerCharacters: PcUseCases = wiredTypes.useCasesOf(PcWiring)
     override val organizations: OrganizationUseCases = wiredTypes.useCasesOf(OrganizationWiring)
     override val concepts: WorldConceptUseCases = wiredTypes.useCasesOf(WorldConceptWiring)
+    override val items: ItemUseCases = wiredTypes.useCasesOf(ItemWiring)
     override val information: InformationUseCases = wiredTypes.useCasesOf(InformationWiring)
     override val characterClasses: CharacterClassUseCases = wiredTypes.useCasesOf(CharacterClassWiring)
     override val links: LinkUseCases = linkUseCases()
@@ -569,6 +581,8 @@ private class CampaignWiring(
         }
     }
 
+    // One argument per use case of the bundle: the list grows with every kind of link.
+    @Suppress("LongMethod")
     private fun linkUseCases() =
         LinkUseCases(
             addFrequents =
@@ -624,6 +638,15 @@ private class CampaignWiring(
             addSpecialization = AddSpecialization(linkRepository, directory, transactions, clock, relationsChanged),
             removeSpecialization = RemoveSpecialization(linkRepository, transactions, relationsChanged),
             classLineage = ClassLineage(linkRepository, directory),
+            setHolding = SetHolding(linkRepository, directory, transactions, clock, relationsChanged),
+            removeHolding = RemoveHolding(linkRepository, transactions, relationsChanged),
+            holdersOfItem = HoldersOfItem(linkRepository, directory),
+            inventoryOfNpc = InventoryOfNpc(linkRepository, directory),
+            inventoryOfPc = InventoryOfPc(linkRepository, directory),
+            setLocatedIn = SetLocatedIn(linkRepository, directory, transactions, clock, relationsChanged),
+            removeLocatedIn = RemoveLocatedIn(linkRepository, transactions, relationsChanged),
+            locationsOfItem = LocationsOfItem(linkRepository, directory, tree),
+            itemsOfLocation = ItemsOfLocation(linkRepository, directory, tree),
         )
 }
 

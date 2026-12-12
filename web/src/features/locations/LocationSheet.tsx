@@ -19,6 +19,7 @@ import { SecretPart } from "../../components/SecretPart";
 import { EntitySelect, pathLabel, refLabel } from "../../components/EntitySelect";
 import { DuplicateNameDialog } from "./DuplicateNameDialog";
 import { LocationCreateModal } from "./LocationCreateModal";
+import { LocationItems } from "./LocationItems";
 import { LocationPeople } from "./LocationPeople";
 import { LocationOrganizations } from "./LocationOrganizations";
 import { TypesInput } from "./TypesInput";
@@ -277,6 +278,14 @@ function LocationForm({
             campaignId={campaignId}
             locationId={location.id}
             locationName={refLabel(saved)}
+            afterNpcs={(includeContained) => (
+              <LocationItems
+                campaignId={campaignId}
+                locationId={location.id}
+                locationName={refLabel(saved)}
+                includeContained={includeContained}
+              />
+            )}
           />
           <LocationOrganizations campaignId={campaignId} locationId={location.id} />
           <FreeRelationsGroup campaignId={campaignId} entityId={location.id} />

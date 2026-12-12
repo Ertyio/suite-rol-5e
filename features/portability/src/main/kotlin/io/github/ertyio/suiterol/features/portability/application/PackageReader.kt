@@ -345,7 +345,7 @@ internal class PackageReader(
             val type = raw.ref.type
             val header =
                 HeaderReader(raw.path, sink, resolver, declarations::tipoOf)
-                    .read(declarations.keys(type), raw.front.header, setOf("id", "tipo"))
+                    .read(declarations.keys(type), raw.front.header, setOf("id", "tipo"), MISPLACED_KEYS)
             val body =
                 MarkdownBody.parse(
                     raw.front.body,
@@ -502,11 +502,12 @@ internal class PackageReader(
         if (parts.isEmpty()) return
         val paths = texts.associate { (entity, _) -> entity.raw.ref to entity.raw.path }
         val refs = parts.map { it.ref }.toSet()
+        val pathsById = paths.mapKeys { it.key.id }
         val names = namesOf(texts.map { it.first })
         for (contributor in context.contributors) {
             for (problem in contributor.check(partsFor(contributor, parts), refs)) {
                 val path = paths[problem.ref] ?: PackageLayout.CAMPAIGN_FILE
-                val message = namedIds(problem.message, names)
+                val message = namedIds(pathsOf(problem.message, pathsById), names)
                 if (problem.warning) {
                     sink.warning(path, problem.line, message)
                 } else {
@@ -515,6 +516,13 @@ internal class PackageReader(
             }
         }
     }
+
+    /** A check names a file by the id of its entity as `{ruta:<uuid>}`; it is shown as the file's path. */
+    private fun pathsOf(
+        message: String,
+        paths: Map<Uuid, String>,
+    ): String =
+        PATH_TEXT.replace(message) { found -> paths[Uuid.parse(found.groupValues[1].lowercase())] ?: found.value }
 
     /**
      * A check that cannot see names writes the ids of the package's entities; they are shown by name. One pass over
@@ -647,7 +655,12 @@ internal class PackageReader(
 
     private companion object {
         const val PACKAGE_FILE = "paquete"
-        val UUID_TEXT = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+        val PATH_TEXT = Regex("\\{ruta:($UUID_PATTERN)}")
+
+        /** Keys that are an error, not a warning, in the files of a type that does not declare them (spec 016). */
+        val MISPLACED_KEYS = mapOf("tiene" to "«tiene» solo puede estar en un PJ o un PNJ")
+        const val UUID_PATTERN = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+        val UUID_TEXT = Regex(UUID_PATTERN)
         const val UNSAFE_PATH = "la ruta no es válida: sale del paquete, es absoluta, usa «\\» o es un enlace simbólico"
     }
 }

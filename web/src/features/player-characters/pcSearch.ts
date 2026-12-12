@@ -8,6 +8,7 @@ export const PC_TABS = [
   "relations",
   "organizations",
   "locations",
+  "inventory",
   "information",
   "mentioned",
 ] as const;

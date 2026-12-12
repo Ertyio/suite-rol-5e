@@ -213,6 +213,10 @@ data class LinkImpact(
     val freeRelations: Int,
     /** `SPECIALIZES` links of the entity, in either direction (spec 014 FR-020). */
     val specializations: Int,
+    /** `HOLDS` links of the entity, in either direction: the objects a character has, or its holders (spec 016). */
+    val holds: Int,
+    /** `LOCATED_IN` links of the entity, in either direction: the locations of an object, or its objects (spec 016). */
+    val locatedIn: Int,
 )
 
 /** FR-011: the counts the deletion impact shows. */
@@ -241,6 +245,8 @@ class LinkCounts(
             roles = count(LinkKind.HAS_CLASS),
             freeRelations = count(LinkKind.FREE_RELATION),
             specializations = count(LinkKind.SPECIALIZES),
+            holds = count(LinkKind.HOLDS),
+            locatedIn = count(LinkKind.LOCATED_IN),
         )
     }
 }

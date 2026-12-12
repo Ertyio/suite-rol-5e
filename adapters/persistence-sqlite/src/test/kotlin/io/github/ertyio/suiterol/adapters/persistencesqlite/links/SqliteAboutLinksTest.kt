@@ -92,6 +92,8 @@ class SqliteAboutLinksTest {
                     1L,
                     null,
                     null,
+                    null,
+                    null,
                 )
             insert()
             assertFailsWith<Exception> { insert() }

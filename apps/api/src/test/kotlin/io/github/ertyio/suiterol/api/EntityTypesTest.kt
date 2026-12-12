@@ -57,6 +57,7 @@ class EntityTypesTest {
                 EntityType.PC,
                 EntityType.INFORMATION,
                 EntityType.WORLD_CONCEPT,
+                EntityType.ITEM,
             ),
             detachedRegistry(ENTITY_TYPES).all.map { it.type },
         )

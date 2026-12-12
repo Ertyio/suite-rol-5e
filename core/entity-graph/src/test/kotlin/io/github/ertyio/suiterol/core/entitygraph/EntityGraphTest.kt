@@ -13,7 +13,7 @@ class EntityGraphTest {
     private val id = Uuid.random()
 
     @Test
-    fun `entity types are NPC, LOCATION, PC, ORGANIZATION, INFORMATION, CHARACTER_CLASS and WORLD_CONCEPT`() {
+    fun `entity types are NPC, LOCATION, PC, ORGANIZATION, INFORMATION, CHARACTER_CLASS, WORLD_CONCEPT and ITEM`() {
         assertEquals(
             listOf(
                 EntityType.NPC,
@@ -23,6 +23,7 @@ class EntityGraphTest {
                 EntityType.INFORMATION,
                 EntityType.CHARACTER_CLASS,
                 EntityType.WORLD_CONCEPT,
+                EntityType.ITEM,
             ),
             EntityType.entries,
         )
@@ -57,6 +58,7 @@ class EntityGraphTest {
                 EntityType.ORGANIZATION,
                 EntityType.CHARACTER_CLASS,
                 EntityType.WORLD_CONCEPT,
+                EntityType.ITEM,
             ),
             LinkKind.ABOUT.targetTypes,
         )
@@ -174,6 +176,21 @@ class EntityGraphTest {
         assertTrue(LinkKind.MENTION.admits(EntityType.WORLD_CONCEPT, EntityType.NPC))
         assertTrue(LinkKind.FREE_RELATION.admits(EntityType.NPC, EntityType.WORLD_CONCEPT))
         assertFalse(LinkKind.MEMBER_OF.admits(EntityType.NPC, EntityType.WORLD_CONCEPT))
+    }
+
+    @Test
+    fun `HOLDS goes from an NPC or a PC to an item and LOCATED_IN from an item to a location`() {
+        assertEquals(setOf(EntityType.NPC, EntityType.PC), LinkKind.HOLDS.sourceTypes)
+        assertEquals(setOf(EntityType.ITEM), LinkKind.HOLDS.targetTypes)
+        assertEquals(setOf(EntityType.ITEM), LinkKind.LOCATED_IN.sourceTypes)
+        assertEquals(setOf(EntityType.LOCATION), LinkKind.LOCATED_IN.targetTypes)
+        assertTrue(LinkKind.HOLDS.admits(EntityType.PC, EntityType.ITEM))
+        assertFalse(LinkKind.HOLDS.admits(EntityType.ITEM, EntityType.NPC))
+        assertFalse(LinkKind.HOLDS.admits(EntityType.ORGANIZATION, EntityType.ITEM))
+        assertTrue(LinkKind.LOCATED_IN.admits(EntityType.ITEM, EntityType.LOCATION))
+        assertFalse(LinkKind.LOCATED_IN.admits(EntityType.NPC, EntityType.LOCATION))
+        assertTrue(LinkKind.MENTION.admits(EntityType.ITEM, EntityType.NPC))
+        assertTrue(LinkKind.FREE_RELATION.admits(EntityType.ITEM, EntityType.WORLD_CONCEPT))
     }
 
     @Test
