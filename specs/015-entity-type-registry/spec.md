@@ -87,7 +87,7 @@ Entity-owning features: `npcs`, `locations`, `player-characters`, `organizations
 |---------|--------------------------|
 | NFR-001 | No behaviour change. Every existing level (fast, `web`, `acceptance`, `e2e`) passes. No scenario, `.feature` file or test assertion is deleted, skipped or weakened; a test changes only where it reaches an internal that moved, and every such change is listed in the task report. |
 | NFR-002 | The export format does not change: `format/v2/FORMATO.md` and `format/v2/esquema.json` pass the existing drift check without being regenerated, and an export of the same campaign is identical before and after. |
-| NFR-003 | After the spec, adding an entity type needs, outside the type's own feature module, its persistence, its REST routes and its web pages: one `EntityType` entry, one backend registry line plus its wiring file, one web registry line, its migration and the regenerated OpenAPI. Verified with a throwaway probe type in a task worktree that is never merged. |
+| NFR-003 | After the spec, adding an entity type needs, outside the type's own feature module, its persistence, its REST routes and its web pages: one `EntityType` entry, one backend registry line plus its wiring file, one web registry line, its migration, the regenerated OpenAPI and the regenerated description of the package format (`format/v2/`). Verified with a throwaway probe type in a task worktree that is never merged. |
 | NFR-004 | No new dependency. |
 | NFR-005 | The startup check of FR-002 adds no measurable time to the backend start (below 10 ms, measured warm: not the first call in the JVM). |
 
@@ -142,3 +142,5 @@ Both go to `docs/discussion/glossary.md` ("Mesa, reglas e infraestructura").
 - 2026-12-11 — NFR-001: the import error of a `sabe.origen` of the wrong type lists the allowed types in registration
   order (class, location, organization, concept) instead of organization, location, class, concept (owner, report T02)
 - 2026-12-11 — NFR-005: the 10 ms are measured warm (owner; cold it took 4-12 ms, report T01)
+- 2026-12-12 — NFR-003: the regenerated description of the package format joins the regenerated OpenAPI (owner, report
+  T06: the probe type changed `format/v2/FORMATO.md` and `esquema.json`)
