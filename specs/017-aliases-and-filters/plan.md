@@ -195,7 +195,7 @@ and keyboard journeys. The e2e of spec 007 "Pulsar una mención abre su ficha" m
 
 ## 8. Traceability (second reading, before launching any task)
 
-Scenario names are those of spec §6; T01 writes them (to be checked against its files before T02 merges). Feature
+Scenario names are those of spec §6 as T01 wrote them (checked against its files, 2026-12-12; its report lists the extra scenarios). Feature
 files: `aliases/aliases.feature` (A), `aliases/mentions-own-text.feature` (M), `filters/filters.feature` (F),
 `relations/add-relation-from-sheet.feature` (R), `portability/aliases-portability.feature` (P). Each `@api` scenario
 is tagged with its backend task, each `@ui` one with its web task, and its file is in that task's Allowed files.
@@ -206,8 +206,8 @@ is tagged with its backend task, each `@ui` one with its web task, and its file 
 | FR-002 look | Vitest | component test | T04 | — | dotted underline; tooltip and description "Alias"; bold kept |
 | FR-003 disabled, trim, empty | Vitest + `@api` | "Un alias no puede contener una mención" | T04 (UI), T02 (blank span not indexed) | A | — |
 | FR-004 ranked with names, one result, line | unit + `@api` | "Un alias es coincidencia por nombre" | T02 | A | "alias: <alias>" (shown by T05) |
-| FR-005 secret mark | `@ui` | "Un alias de la parte secreta sale como secreto" | T05 (API: T02) | A | walkthrough 2 |
-| FR-006 `@` by alias prefix, once | unit + `@ui` | "Mencionar con un alias" | T02 API, T04 UI | A | "<name> · alias: <alias>" |
+| FR-005 secret mark | `@api` + `@ui` | "Un alias de la parte secreta se encuentra y se marca como secreto" (`@api`); "Un alias de la parte secreta sale como secreto" (`@ui`) | T05 (API: T02) | A | walkthrough 2 |
+| FR-006 `@` by alias prefix, once | unit + `@api` + `@ui` | "Sugerir por el comienzo de un alias", "Una entidad hallada por nombre y por alias sale una vez, por el nombre" (`@api`); "Mencionar con un alias" (`@ui`) | T02 API, T04 UI | A | "<name> · alias: <alias>" |
 | FR-007 bold is not an alias | `@api` | "La negrita no es un alias" | T02 | A | — |
 | FR-008 same alias, both shown | `@api` | "Dos entidades con el mismo alias" | T02 | A | — |
 | FR-009 two kinds; old tokens follow; same behaviour | unit + `@api` | "Renombrar cambia las menciones por nombre y no las de texto propio" | T02 | M | — |
@@ -220,13 +220,13 @@ is tagged with its backend task, each `@ui` one with its web task, and its file 
 | FR-016 export | unit + `@api` | "Exportar e importar alias y menciones" | T02 | P | `[<alias>]{.alias}` |
 | FR-017 import rule, v1, check | unit + `@api` | "Importar un enlace con otro texto da una mención de texto propio" | T02 | P | — |
 | FR-018 FORMATO, esquema | `formatCheck` | — | T02 | — | one example of each |
-| FR-019 values, counts, any-of, search box | unit + `@api` + `@ui` | "Filtrar organizaciones por tipo" | T03 API, T05 UI | F | "Tipo", "<value> (<n>)" |
+| FR-019 values, counts, any-of, search box | unit + `@api` + `@ui` | "Los tipos de organización y cuántas tienen", "Filtrar organizaciones por uno o varios tipos" (`@api`); "Filtrar organizaciones por tipo" (`@ui`) | T03 API, T05 UI | F | "Tipo", "<value> (<n>)" |
 | FR-020 roles with classes; NPC "and" | `@api` | "Filtrar PNJs por rol sin especializaciones" | T03 | F | "Rol" |
 | FR-021 strict | `@api` | same | T03 | F | — |
 | FR-022 flat list with path | `@ui` | "Filtrar ubicaciones muestra la ruta" | T05 | F | "La Costa Rota › Puerto Gris" |
 | FR-023 not remembered; empty state | Vitest + `@ui` | "Filtrar organizaciones por tipo" | T05 | F | "Nada con ese filtro.", "Quitar filtros" |
 | FR-024 search control | route + `@ui` | "Buscar con tipo de entidad y rol" | T03 API, T05 UI | F | "Tipo"/"Rol"; "Todos" clears |
-| FR-025 folding, spelling | unit + `@api` | an `@api` scenario of F written by T01 for T03 | T03 | F | oldest spelling |
+| FR-025 folding, spelling | unit + `@api` | "Los valores se comparan sin mayúsculas ni tildes" | T03 | F | oldest spelling |
 | FR-026 only classifies | `@api` | the filter scenarios read the entities back | T03 | F | — |
 | FR-027 button always there | Vitest + `@ui` | "Añadir relación desde la ficha" | T04 | R | "Añadir relación" |
 | FR-028 dialog over the sheet, focus | `@ui` | same; "Cancelar no crea nada" | T04 | R | "Nueva relación", "Desde" |
