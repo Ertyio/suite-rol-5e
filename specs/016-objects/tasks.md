@@ -148,4 +148,4 @@ status: approved         # draft | approved | in-progress | done
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e web/e2e/holdings.spec.ts` exit 0; no `@T05` scenario is `@pending`
   - [ ] `grep -rn "@pending" tests/acceptance/features` finds no `@spec-016` scenario
   - [ ] Report written with `scripts/new-doc.sh report 016-objects T05`
-- **Status:** todo
+- **Status:** done
