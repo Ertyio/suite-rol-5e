@@ -49,11 +49,13 @@ internal class FakeStore : SearchIndexStore {
         documents.replaceAll { _, fields -> fields.filter { it.key != field } }
     }
 
+    @Suppress("CyclomaticComplexMethod")
     override fun find(
         words: List<List<TermAlternative>>,
         nameFields: Set<String>,
         limit: Int,
         types: Set<EntityType>,
+        aliasFields: Set<String>,
     ): List<IndexHit> {
         findCalls += words
         val hits =
@@ -68,12 +70,19 @@ internal class FakeStore : SearchIndexStore {
                 val perWord = words.map { rowFor(it) }
                 if (perWord.any { it.isEmpty() }) return@mapNotNull null
                 val allInName = perWord.all { rows -> rows.any { it.key in nameFields } }
+                val aliasRow =
+                    perWord
+                        .first()
+                        .filter { it.key in aliasFields }
+                        .firstOrNull { row -> perWord.all { rows -> row in rows } }
                 val row =
                     if (allInName) {
                         perWord[0].first { it.key in nameFields }
+                    } else if (aliasRow != null) {
+                        aliasRow
                     } else {
                         perWord.flatten().let { rows ->
-                            rows.firstOrNull { it.key !in nameFields && it.key != "emphasis" }
+                            rows.firstOrNull { it.key !in nameFields && it.key != "emphasis" && it.key !in aliasFields }
                                 ?: rows.first { it.key !in nameFields }
                         }
                     }
@@ -92,7 +101,10 @@ internal class FakeStore : SearchIndexStore {
             }
         return hits
             .sortedWith(
-                compareBy({ it.ref.type == EntityType.INFORMATION && !it.strong }, { it.field !in nameFields }),
+                compareBy(
+                    { it.ref.type == EntityType.INFORMATION && !it.strong },
+                    { it.field !in nameFields && it.field !in aliasFields },
+                ),
             ).take(limit)
     }
 

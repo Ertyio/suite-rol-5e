@@ -55,12 +55,17 @@ interface SearchIndexStore {
      * an information item, a common knowledge block) come after every other hit (spec 007 FR-016, spec 008), so the
      * [limit] never keeps one in place of a later hit.
      * Only entities whose type is in [types] (every type when empty), applied before the [limit]. At most [limit] hits.
+     *
+     * [aliasFields] are the fields that hold one alias per row (spec 017 FR-004): an entity whose every word matches
+     * in one single row of them ranks with the name group, and when its name group does not match, its hit has that
+     * alias field and the alias highlighted as [IndexHit.parts]. An entity without alias rows ranks as before.
      */
     fun find(
         words: List<List<TermAlternative>>,
         nameFields: Set<String>,
         limit: Int,
         types: Set<EntityType> = emptySet(),
+        aliasFields: Set<String> = emptySet(),
     ): List<IndexHit>
 
     /** The distinct folded terms of the index that are at least [minLength] characters long. */

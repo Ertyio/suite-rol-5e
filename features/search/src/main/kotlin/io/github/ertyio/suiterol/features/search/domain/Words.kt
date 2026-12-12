@@ -19,6 +19,18 @@ const val COMMON_KNOWLEDGE_FIELD = "commonKnowledge"
 /** The field of a source that holds the text of the bold spans of its block (spec 008 FR-019). */
 const val COMMON_KNOWLEDGE_EMPHASIS_FIELD = "commonKnowledgeEmphasis"
 
+/** The field of an alias found in the main text (`description`) of an entity (spec 017 FR-004). */
+const val ALIAS_FIELD = "alias"
+
+/** The field of an alias found in the secret part (`secret`) of an entity (spec 017 FR-005). */
+const val SECRET_ALIAS_FIELD = "secretAlias"
+
+/** The Markdown fields whose alias marks are indexed, and the field each one's aliases go to (spec 017 plan 2.3). */
+val ALIAS_SOURCES: Map<String, String> = mapOf("description" to ALIAS_FIELD, "secret" to SECRET_ALIAS_FIELD)
+
+/** The fields that hold one alias per row. */
+val ALIAS_FIELDS: Set<String> = ALIAS_SOURCES.values.toSet()
+
 /**
  * The emphasis fields and the field each one is shown as: a match in the spans of bold text is shown as a match in
  * the text it repeats (spec 007 FR-016, spec 008 FR-019).

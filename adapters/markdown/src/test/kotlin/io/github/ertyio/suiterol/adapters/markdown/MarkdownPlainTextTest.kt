@@ -104,4 +104,18 @@ class MarkdownPlainTextTest {
     fun `a nested strong span is taken once`() {
         assertEquals("a b c", converter.emphasis("**a __b__ c**"))
     }
+
+    @Test
+    fun `an alias mark comes out as its content, bold inside included`() {
+        assertEquals("Es la Hermandad.", converter.convert("Es [la **Hermandad**]{.alias}."))
+        assertEquals("Hermandad", converter.emphasis("Es [la **Hermandad**]{.alias}."))
+        assertEquals("Hermandad", converter.emphasis("Es la [**Hermandad**]{.alias}."))
+        assertEquals("", converter.emphasis("Es [la Hermandad]{.alias}."))
+        assertEquals("a ]b", converter.convert("[a \\]b]{.alias}"))
+    }
+
+    @Test
+    fun `a literal escaped alias mark stays visible as text`() {
+        assertEquals("[x]{.alias}", converter.convert("\\[x]{.alias}"))
+    }
 }

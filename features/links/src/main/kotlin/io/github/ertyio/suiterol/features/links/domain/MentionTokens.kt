@@ -9,6 +9,8 @@ data class MentionToken(
     val id: Uuid,
     val start: Int,
     val end: Int,
+    /** True for an own-text mention (`?own`, spec 017 FR-009): its [name] is the text the user chose. */
+    val ownText: Boolean = false,
 )
 
 /**
@@ -23,12 +25,17 @@ data class MentionToken(
 object MentionTokens {
     private const val OPEN = "@["
     private const val MIDDLE = "](entity:"
+    private const val OWN_MARK = "?own"
 
-    /** The token of the entity [id] with the name [name]. */
+    /**
+     * The token of the entity [id] with the name [name]. An [ownText] token carries `?own` and is never rewritten
+     * by a save or a rename (spec 017 FR-009, FR-012).
+     */
     fun render(
         name: String,
         id: Uuid,
-    ): String = "$OPEN${escape(name)}$MIDDLE$id)"
+        ownText: Boolean = false,
+    ): String = "$OPEN${escape(name)}$MIDDLE$id${if (ownText) OWN_MARK else ""})"
 
     /** The name as it appears inside a token: `\`, `[` and `]` escaped. */
     fun escape(name: String): String =
@@ -88,9 +95,11 @@ object MentionTokens {
         val (name, nameEnd) = readName(text, start + OPEN.length) ?: return null
         val idStart = nameEnd + MIDDLE.length
         val idEnd = idStart + UUID_LENGTH
-        val closed = text.startsWith(MIDDLE, nameEnd) && idEnd < text.length && text[idEnd] == ')'
+        val own = text.startsWith(OWN_MARK, idEnd)
+        val close = if (own) idEnd + OWN_MARK.length else idEnd
+        val closed = text.startsWith(MIDDLE, nameEnd) && close < text.length && text[close] == ')'
         val id = if (closed) runCatching { Uuid.parse(text.substring(idStart, idEnd)) }.getOrNull() else null
-        return id?.let { MentionToken(name, it, start, idEnd + 1) }
+        return id?.let { MentionToken(name, it, start, close + 1, own) }
     }
 
     /** The unescaped name that starts at [from] and the index of the `]` that ends it; null when there is none. */

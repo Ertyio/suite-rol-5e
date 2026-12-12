@@ -252,4 +252,107 @@ class SqliteSearchIndexStoreTest {
             assertEquals(listOf(other), store.find(prefix("hermana"), setOf("name"), 50).map { it.ref })
             assertEquals(listOf(sister), store.find(prefix("elira"), setOf("name"), 50).map { it.ref })
         }
+
+    // Aliases (spec 017 FR-004, FR-005, FR-008)
+
+    private val nameGroup = setOf("name", "disambiguator")
+    private val aliasFields = setOf("alias", "secretAlias")
+
+    /** An organization whose [aliases] are also inside the text they come from, as the indexer writes them. */
+    private fun indexAliased(
+        store: SearchIndexStore,
+        name: String,
+        description: String,
+        vararg aliases: Pair<String, String>,
+    ): EntityRef {
+        val ref = EntityRef(EntityType.ORGANIZATION, Uuid.random())
+        val publicAliases = aliases.filter { it.first == "alias" }.joinToString(" ") { it.second }
+        val fields =
+            listOf(SearchField("name", name, false), SearchField("description", "$description $publicAliases", false)) +
+                aliases.map { SearchField(it.first, it.second, it.first == "secretAlias") } +
+                aliases.filter { it.first == "secretAlias" }.map { SearchField("secret", it.second, true) }
+        IndexDocument(store)(SearchDocument(ref, fields))
+        return ref
+    }
+
+    @Test
+    fun `an alias in which every word matches ranks with the names and is the hit`() =
+        withStore { store ->
+            val inText =
+                index(
+                    store,
+                    EntityType.ORGANIZATION,
+                    "name" to "Otra",
+                    "description" to "la hermandad del faro",
+                )
+            val aliased = indexAliased(store, "Gremio", "Es la Hermandad", "alias" to "la Hermandad")
+            val hits = store.find(prefix("hermandad"), nameGroup, 50, aliasFields = aliasFields)
+            assertEquals(listOf(aliased, inText), hits.map { it.ref })
+            assertEquals("alias", hits.first().field)
+            assertEquals(listOf(FragmentPart("la ", false), FragmentPart("Hermandad", true)), hits.first().parts)
+            assertEquals(false, hits.first().weak)
+        }
+
+    @Test
+    fun `the words must match in one single alias row, not across two`() =
+        withStore { store ->
+            val split =
+                indexAliased(
+                    store,
+                    "Gremio",
+                    "la hermandad y el faro",
+                    "alias" to "la Hermandad",
+                    "alias" to "el Faro",
+                )
+            val hit = store.find(prefix("hermandad", "faro"), nameGroup, 50, aliasFields = aliasFields).single()
+            assertEquals(split, hit.ref)
+            assertEquals("description", hit.field)
+            val single = indexAliased(store, "Otro", "la hermandad del faro", "alias" to "Hermandad del Faro")
+            val hits = store.find(prefix("hermandad", "faro"), nameGroup, 50, aliasFields = aliasFields)
+            assertEquals(listOf(single, split), hits.map { it.ref })
+            assertEquals("alias", hits.first().field)
+        }
+
+    @Test
+    fun `a match by name wins over the alias of the same entity`() =
+        withStore { store ->
+            indexAliased(store, "Hermandad", "Es la Hermandad", "alias" to "la Hermandad")
+            val hit = store.find(prefix("hermandad"), nameGroup, 50, aliasFields = aliasFields).single()
+            assertEquals("name", hit.field)
+        }
+
+    @Test
+    fun `a secret alias is a hit with its own field and a text hit never reports an alias row`() =
+        withStore { store ->
+            val secret = indexAliased(store, "Gremio", "Nada", "secretAlias" to "los Cuervos")
+            val mixed = indexAliased(store, "Mixto", "los pájaros", "alias" to "cuervos mansos")
+            val hits = store.find(prefix("cuervos"), nameGroup, 50, aliasFields = aliasFields)
+            assertEquals(setOf(secret, mixed), hits.map { it.ref }.toSet())
+            assertEquals("secretAlias", hits.first { it.ref == secret }.field)
+            val across = store.find(prefix("pajaros", "cuervos"), nameGroup, 50, aliasFields = aliasFields)
+            assertEquals(listOf(mixed), across.map { it.ref })
+            assertEquals("description", across.single().field)
+        }
+
+    @Test
+    fun `entities without alias rows rank as before whatever aliasFields says`() =
+        withStore { store ->
+            index(store, EntityType.NPC, "name" to "Elira", "description" to "habla del puerto")
+            index(store, EntityType.NPC, "name" to "Marea", "description" to "elira llega al puerto")
+            val without = store.find(prefix("elira", "puerto"), nameGroup, 50)
+            val with = store.find(prefix("elira", "puerto"), nameGroup, 50, aliasFields = aliasFields)
+            assertEquals(
+                without.map { Triple(it.ref, it.field, it.parts) },
+                with.map { Triple(it.ref, it.field, it.parts) },
+            )
+        }
+
+    @Test
+    fun `two entities with the same alias are both found`() =
+        withStore { store ->
+            val a = indexAliased(store, "Gremio", "x", "alias" to "el Faro")
+            val b = indexAliased(store, "Torre", "y", "alias" to "el Faro")
+            val hits = store.find(prefix("faro"), nameGroup, 50, aliasFields = aliasFields)
+            assertEquals(setOf(a, b), hits.map { it.ref }.toSet())
+        }
 }
