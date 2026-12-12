@@ -34,7 +34,7 @@ function stubApi(extra: Handler = () => undefined) {
         name: "La Costa Rota",
         createdAt: "x",
         lastUsedAt: "x",
-        contents: { pcs: 2, npcs: 1, locations: 0, organizations: 1 },
+        contents: { PC: 2, NPC: 1, LOCATION: 0, ORGANIZATION: 1 },
       });
     if (url.pathname === `${base}/player-characters` && request.method === "GET")
       return Response.json([kael, lyra]);

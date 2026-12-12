@@ -231,14 +231,14 @@ class PortabilityRoutesTest {
             assertEquals(
                 2,
                 contents
-                    .getValue("npcs")
+                    .getValue("NPC")
                     .jsonPrimitive.content
                     .toInt(),
             )
             assertEquals(
                 2,
                 contents
-                    .getValue("pcs")
+                    .getValue("PC")
                     .jsonPrimitive.content
                     .toInt(),
             )

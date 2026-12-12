@@ -104,8 +104,8 @@ export function FrequentedLocations({ campaignId, ownerId, owner = "npcs" }: Pro
           <div style={{ flex: 1 }}>
             <EntitySelect
               campaignId={campaignId}
-              kind="location"
-              creatable={["location"]}
+              kind="LOCATION"
+              creatable={["LOCATION"]}
               label={t(`${texts}.select`)}
               placeholder={t(`${texts}.placeholder`)}
               value={null}

@@ -6,6 +6,7 @@ import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteCampaignStorag
 import io.github.ertyio.suiterol.adapters.persistencesqlite.SqliteTransactionRunner
 import io.github.ertyio.suiterol.adapters.persistencesqlite.npcs.SqliteNpcRepository
 import io.github.ertyio.suiterol.adapters.persistencesqlite.search.SqliteSearchIndexStore
+import io.github.ertyio.suiterol.adapters.persistencesqlite.search.testSearchRules
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
@@ -57,7 +58,7 @@ class CreateNpcAtLocationRollbackTest {
     ) = databases.withCampaign(campaign) { connection ->
         val transactions = SqliteTransactionRunner(connection.database)
         val npcs = SqliteNpcRepository(connection.database)
-        val searchStore = SqliteSearchIndexStore(connection.database, connection.driver)
+        val searchStore = SqliteSearchIndexStore(connection.database, connection.driver, testSearchRules)
         val links = SqliteLinkRepository(connection.database)
         val directory = KnownEntities(locationExists)
         val addFrequents =
@@ -72,7 +73,12 @@ class CreateNpcAtLocationRollbackTest {
         val linker = NpcLocationLinker { npc, location -> addFrequents(npc, location) }
         val indexer = NpcSearchIndexer(IndexDocument(searchStore)::invoke)
         val create = CreateNpc(npcs, indexer, { _, _, text -> text }, transactions, Clock.System)
-        block(CreateNpcAtLocation(create, linker, transactions), npcs, SearchEntities(searchStore), links)
+        block(
+            CreateNpcAtLocation(create, linker, transactions),
+            npcs,
+            SearchEntities(searchStore, testSearchRules),
+            links,
+        )
     }
 
     /** Knows every NPC id it is asked about and, when [locationExists], every location id. */

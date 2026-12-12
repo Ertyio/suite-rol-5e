@@ -13,17 +13,17 @@ import type { SectionRow, TypedLink } from "./typedKinds";
 const campaignId = "0190a000-0000-7000-8000-000000000001";
 const base = `/api/campaigns/${campaignId}`;
 const id = (n: number) => `0190a000-0000-7000-8000-00000000${String(n).padStart(4, "0")}`;
-const elira = { id: id(1), type: "NPC", name: "Elira" };
-const varo = { id: id(2), type: "NPC", name: "Varo" };
-const kael = { id: id(3), type: "PC", name: "Kael" };
-const gremio = { id: id(4), type: "ORGANIZATION", name: "Gremio" };
-const puerto = { id: id(5), type: "LOCATION", name: "Puerto Gris" };
-const faro = { id: id(6), type: "LOCATION", name: "Faro" };
-const herrero = { id: id(7), type: "CHARACTER_CLASS", name: "Herrero" };
-const forjador = { id: id(8), type: "CHARACTER_CLASS", name: "Forjador de ecos" };
-const grabador = { id: id(9), type: "CHARACTER_CLASS", name: "Grabador" };
+const elira = { id: id(1), type: "NPC" as const, name: "Elira" };
+const varo = { id: id(2), type: "NPC" as const, name: "Varo" };
+const kael = { id: id(3), type: "PC" as const, name: "Kael" };
+const gremio = { id: id(4), type: "ORGANIZATION" as const, name: "Gremio" };
+const puerto = { id: id(5), type: "LOCATION" as const, name: "Puerto Gris" };
+const faro = { id: id(6), type: "LOCATION" as const, name: "Faro" };
+const herrero = { id: id(7), type: "CHARACTER_CLASS" as const, name: "Herrero" };
+const forjador = { id: id(8), type: "CHARACTER_CLASS" as const, name: "Forjador de ecos" };
+const grabador = { id: id(9), type: "CHARACTER_CLASS" as const, name: "Grabador" };
 
-type End = typeof elira;
+type End = TypedLink["source"];
 
 function typed(kind: string, source: End, target: End, extra: Partial<TypedLink> = {}): TypedLink {
   return {

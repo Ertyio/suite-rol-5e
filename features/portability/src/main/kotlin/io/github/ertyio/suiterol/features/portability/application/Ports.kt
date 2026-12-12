@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
 import io.github.ertyio.suiterol.features.portability.domain.PackageImage
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import io.github.ertyio.suiterol.core.entitygraph.PackageEntry as TypePlacement
 
 /** The bytes of an upload, read in chunks (a `fun interface` over byte arrays: the module needs no I/O library). */
 fun interface PackageInput {
@@ -159,6 +160,9 @@ interface PortingContext {
 
     /** The contributors, in the order of the file keys and of the import. */
     val contributors: List<PortableContributor>
+
+    /** How each entity type is placed in a package, in registration order. */
+    val packageEntries: List<TypePlacement>
 
     /** The images; in a detached context only `check` and `digest` may be called. */
     val images: PackageImages

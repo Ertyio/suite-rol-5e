@@ -32,16 +32,6 @@ val EMPHASIS_FIELDS: Map<String, String> =
 /** The field a match in [field] is shown as: the emphasis spans are part of the text they repeat. */
 fun displayedField(field: String): String = EMPHASIS_FIELDS[field] ?: field
 
-/**
- * The weak-field rule (spec 008 plan section 2.3, replacing the information-only rule of spec 007 FR-016): a field
- * is weak when a match in it says little about what the entity is, the text of an information item or a common
- * knowledge block. A result is weak when every field it matches in is weak.
- */
-fun isWeakField(
-    type: EntityType,
-    field: String,
-): Boolean = (type == EntityType.INFORMATION && field == "text") || field == COMMON_KNOWLEDGE_FIELD
-
 private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
 
 /**

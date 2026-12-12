@@ -3,12 +3,23 @@ package io.github.ertyio.suiterol.features.knowledge.domain
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.KnowledgeRole
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-/** The entity types that can have a common knowledge block (spec 008 FR-008). */
-val BLOCK_SOURCE_TYPES: Set<EntityType> =
-    setOf(EntityType.ORGANIZATION, EntityType.LOCATION, EntityType.CHARACTER_CLASS, EntityType.WORLD_CONCEPT)
+/**
+ * What each entity type is for the common knowledge (spec 015 FR-007), as its owner declares it: the types that can
+ * have a block are the ones whose role is [KnowledgeRole.SOURCE] (spec 008 FR-008).
+ */
+class KnowledgeRoles(
+    private val roles: Map<EntityType, KnowledgeRole>,
+) {
+    /** The types that can have a block, in the order of the map. */
+    val sources: Set<EntityType> = roles.filterValues { it == KnowledgeRole.SOURCE }.keys
+
+    /** The role of [type]; throws for a type that was not declared. */
+    fun roleOf(type: EntityType): KnowledgeRole = roles.getValue(type)
+}
 
 /** The longest block of any source, in characters; every other long text keeps 10 000 (spec 014 FR-012). */
 const val BLOCK_TEXT_MAX = 20_000

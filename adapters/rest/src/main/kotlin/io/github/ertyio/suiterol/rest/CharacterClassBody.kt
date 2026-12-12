@@ -3,6 +3,7 @@ package io.github.ertyio.suiterol.rest
 
 import io.github.ertyio.suiterol.core.campaign.application.Change
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
+import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassChanges
 import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassNotFound
 import io.github.ertyio.suiterol.features.characterclasses.application.DuplicateCharacterClassName
@@ -45,7 +46,7 @@ data class CharacterClassDto(
 data class ClassHolderDto(
     val id: String,
     /** `PC` or `NPC`. */
-    val type: String,
+    val type: EntityType,
     val name: String,
     val disambiguator: String? = null,
     /** The image of the portrait of an NPC or a PC; absent when there is none or the entity is of another type. */
@@ -60,7 +61,7 @@ data class CreateCharacterClassRequest(
 )
 
 internal fun EntitySummary.toHolderDto() =
-    ClassHolderDto(ref.id.toString(), ref.type.name, name, disambiguator, portraitImageId?.toString())
+    ClassHolderDto(ref.id.toString(), ref.type, name, disambiguator, portraitImageId?.toString())
 
 internal fun EntitySummary.toClassRefDto() = CharacterClassRefDto(ref.id.toString(), name)
 

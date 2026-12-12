@@ -132,6 +132,8 @@
 | Sistema de reglas | `RuleSystem` | Puerto que expone las reglas del juego (5e SRD; ADR-0005). |
 | Homebrew | `HomebrewLayer` | Capa de reglas propias sobre un sistema base. |
 | Funcionalidad / módulo | `FeatureModule` | Pieza de la suite. En el MVP todas están activas. |
+| Definición de tipo de entidad | `EntityTypeDefinition` | Lo que aporta la funcionalidad dueña de un tipo de entidad para que el resto de la aplicación sepa usarlo: resumen, búsqueda, exportación, textos con menciones, recuento… (ADR-0019, spec 015). |
+| Registro de tipos de entidad | `EntityTypeRegistry` (web: `entityTypes`) | Lista con una definición por tipo de entidad, una línea por tipo, que monta el composition root; el web tiene su propio registro. Fuera de él nadie ramifica por tipo (ADR-0019). |
 | Encuentro | `Encounter` | Fuera del MVP; sin definir. |
 | Iniciativa | `Initiative` | Fuera del MVP; sin definir. |
 | Tirada | `Roll` | Fuera del MVP; sin definir. |

@@ -32,7 +32,7 @@ function stub(attitudes: unknown[]) {
         name: "La Costa Rota",
         createdAt: "x",
         lastUsedAt: "x",
-        contents: { npcs: 1, locations: 0 },
+        contents: { NPC: 1, LOCATION: 0 },
       });
     if (url.pathname === `${base}/npcs`) return Response.json([{ id: npcId, name: "Elira" }]);
     if (url.pathname === `${base}/npcs/${npcId}`)
@@ -129,7 +129,7 @@ describe("AttitudeBlock", () => {
           name: "La Costa Rota",
           createdAt: "x",
           lastUsedAt: "x",
-          contents: { npcs: 1, locations: 0 },
+          contents: { NPC: 1, LOCATION: 0 },
         });
       if (url.pathname === `${base}/npcs`) return Response.json([{ id: npcId, name: "Elira" }]);
       if (url.pathname === `${base}/npcs/${npcId}`)

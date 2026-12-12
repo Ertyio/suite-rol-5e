@@ -9,9 +9,9 @@ import java.io.ByteArrayOutputStream
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-/** Loads [FormatSample] into the fake contributors and the fake images of the harness. */
+/** Loads the sample of [SampleFixture] into the fake contributors and the fake images of the harness. */
 fun Harness.loadSample() {
-    val model = FormatSample.model()
+    val model = FormatSample.model(SampleFixture.entries())
     for (contributor in contributors) contributor.stored += partsFor(contributor, model.parts)
     for (image in model.images) {
         images.import(

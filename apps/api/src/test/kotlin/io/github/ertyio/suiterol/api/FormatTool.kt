@@ -26,7 +26,11 @@ fun generateFormatFiles(): FormatFiles {
         Composition(dataDir).use { composition ->
             val campaign = composition.campaigns.create("Formato", null).id
             return composition.run(campaign.value) { context ->
-                val documents = FormatDocuments(FormatDeclarations(context.contributors), composition.frontMatter)
+                val documents =
+                    FormatDocuments(
+                        FormatDeclarations(context.contributors, context.packageEntries),
+                        composition.frontMatter,
+                    )
                 FormatFiles(documents.description(), documents.schema())
             }
         }

@@ -187,7 +187,7 @@ function ConceptForm({
               <Text size="sm" c="green.9" role="status" aria-live="polite">
                 {justSaved ? t("concepts.sheet.saved") : ""}
               </Text>
-              <DeleteEntityMenu campaignId={campaignId} kind="concepts" id={concept.id} />
+              <DeleteEntityMenu campaignId={campaignId} kind="WORLD_CONCEPT" id={concept.id} />
             </Group>
           </Group>
           {state.message && <Alert color="red">{state.message}</Alert>}

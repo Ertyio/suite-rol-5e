@@ -221,8 +221,8 @@ Característica: Campañas
     Y que existe la ubicación "Puerto Gris"
     Cuando consulto la campaña "La Costa Rota"
     Entonces la respuesta tiene el estado 200
-    Y el campo "contents.npcs" de la respuesta es el número 2
-    Y el campo "contents.locations" de la respuesta es el número 1
+    Y el campo "contents.NPC" de la respuesta es el número 2
+    Y el campo "contents.LOCATION" de la respuesta es el número 1
 
   @spec-005 @api @FR-026 @T03
   Escenario: La campaña cuenta también sus PJs, activos o no, y sus organizaciones
@@ -235,10 +235,10 @@ Característica: Campañas
     Y que existe la organización "Culto del Abismo"
     Cuando consulto la campaña "La Costa Rota"
     Entonces la respuesta tiene el estado 200
-    Y el campo "contents.pcs" de la respuesta es el número 2
-    Y el campo "contents.npcs" de la respuesta es el número 1
-    Y el campo "contents.locations" de la respuesta es el número 1
-    Y el campo "contents.organizations" de la respuesta es el número 2
+    Y el campo "contents.PC" de la respuesta es el número 2
+    Y el campo "contents.NPC" de la respuesta es el número 1
+    Y el campo "contents.LOCATION" de la respuesta es el número 1
+    Y el campo "contents.ORGANIZATION" de la respuesta es el número 2
 
   @spec-005 @ui @FR-026 @T07
   Escenario: El diálogo de eliminar muestra los cuatro recuentos
@@ -303,11 +303,11 @@ Característica: Campañas
     Y que existe el PNJ "Elira"
     Cuando consulto la campaña "La Costa Rota"
     Entonces la respuesta tiene el estado 200
-    Y el campo "contents.information" de la respuesta es el número 2
-    Y el campo "contents.npcs" de la respuesta es el número 1
+    Y el campo "contents.INFORMATION" de la respuesta es el número 2
+    Y el campo "contents.NPC" de la respuesta es el número 1
     Cuando elimino la información "El faro lleva dos noches apagado"
     Y consulto la campaña "La Costa Rota"
-    Entonces el campo "contents.information" de la respuesta es el número 1
+    Entonces el campo "contents.INFORMATION" de la respuesta es el número 1
 
   @spec-006 @ui @FR-020 @T06
   Escenario: El diálogo de eliminar muestra también la información

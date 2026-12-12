@@ -280,7 +280,7 @@ function PcForm({
                     <Text size="sm" c="green.9" role="status" aria-live="polite">
                       {justSaved ? t("pcs.sheet.saved") : ""}
                     </Text>
-                    <DeleteEntityMenu campaignId={campaignId} kind="player-characters" id={pc.id} />
+                    <DeleteEntityMenu campaignId={campaignId} kind="PC" id={pc.id} />
                   </Group>
                 </Group>
                 {state.message && <Alert color="red">{state.message}</Alert>}

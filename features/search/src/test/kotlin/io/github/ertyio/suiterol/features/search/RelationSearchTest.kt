@@ -87,7 +87,7 @@ class RelationSearchTest {
     private val entityStore = FakeStore()
     private val relationStore = FakeRelationStore()
     private val index = IndexDocument(entityStore)
-    private val search = SearchEntities(entityStore, relationStore = relationStore)
+    private val search = SearchEntities(entityStore, testRules, relationStore = relationStore)
 
     private fun npc(
         name: String,
@@ -185,7 +185,7 @@ class RelationSearchTest {
     @Test
     fun `without a relation store only entities are found`() {
         npc("Hermano")
-        assertEquals(listOf("E:Hermano"), SearchEntities(entityStore)("hermano").labels())
+        assertEquals(listOf("E:Hermano"), SearchEntities(entityStore, testRules)("hermano").labels())
     }
 
     @Test

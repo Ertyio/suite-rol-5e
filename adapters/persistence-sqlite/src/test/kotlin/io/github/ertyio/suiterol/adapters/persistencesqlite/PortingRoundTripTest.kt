@@ -15,6 +15,7 @@ import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntitySummary
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
+import io.github.ertyio.suiterol.core.entitygraph.KnowledgeRole
 import io.github.ertyio.suiterol.core.entitygraph.LinkKind
 import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.PortablePart
@@ -29,6 +30,7 @@ import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeDirecto
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgePorting
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeBlock
 import io.github.ertyio.suiterol.features.knowledge.domain.CommonKnowledgeCopy
+import io.github.ertyio.suiterol.features.knowledge.domain.KnowledgeRoles
 import io.github.ertyio.suiterol.features.links.application.LinksPorting
 import io.github.ertyio.suiterol.features.links.domain.FreeRelation
 import io.github.ertyio.suiterol.features.links.domain.Link
@@ -55,6 +57,25 @@ import kotlin.uuid.Uuid
  * Spec 013 plan 2.2 over real SQLite databases: a campaign with every kind of data is exported by the contributors,
  * imported into a new campaign by the same contributors, and exported again; the parts must be the same (FR-022).
  */
+private val knowledgeRoles =
+    KnowledgeRoles(
+        EntityType.entries.associateWith {
+            when (it) {
+                EntityType.ORGANIZATION, EntityType.LOCATION, EntityType.CHARACTER_CLASS, EntityType.WORLD_CONCEPT -> {
+                    KnowledgeRole.SOURCE
+                }
+
+                EntityType.PC -> {
+                    KnowledgeRole.HOLDER
+                }
+
+                EntityType.NPC, EntityType.INFORMATION -> {
+                    KnowledgeRole.NONE
+                }
+            }
+        },
+    )
+
 class PortingRoundTripTest {
     private val databases = CampaignDatabases(Files.createTempDirectory("suite-porting-test"))
     private val source = CampaignId.generate().also { SqliteCampaignStorage(databases).create(it) }
@@ -144,7 +165,7 @@ class PortingRoundTripTest {
                 InfoItemPorting(SqliteInfoItemRepository(this), plain),
                 WorldConceptPorting(SqliteWorldConceptRepository(this)),
                 LinksPorting(SqliteLinkRepository(this), SqliteFreeRelationRepository(this)),
-                KnowledgePorting(SqliteKnowledgeRepository(this), directory),
+                KnowledgePorting(SqliteKnowledgeRepository(this), directory, knowledgeRoles),
             )
         }
 

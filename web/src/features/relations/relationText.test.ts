@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { readRelation, readingText, similarLabel, textKey, type Relation } from "./relationText";
 import { typedRelationFor } from "./typedRelation";
 
-const elira = { id: "e", type: "NPC", name: "Elira" };
-const varo = { id: "v", type: "NPC", name: "Varo" };
+const elira = { id: "e", type: "NPC" as const, name: "Elira" };
+const varo = { id: "v", type: "NPC" as const, name: "Varo" };
 const relation: Relation = {
   id: "r",
   source: elira,
