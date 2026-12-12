@@ -33,7 +33,7 @@
 
 - Los dos perfiles de DM tienen la misma importancia; improvisar es una necesidad incidental de ambos.
 - El público dirige **aventuras propias en mundos existentes**, empieza **campañas nuevas** y
-  puede ser principiante o experto. El DM de aventuras publicadas llegará después.
+  puede ser principiante o experto. El DM de aventuras publicadas llegará después. Detalle: `AUDIENCE.md`.
 
 ## 3. Los tres momentos del DM
 
@@ -189,6 +189,7 @@ Lo que queda **fuera del MVP pero dentro del producto** está en `roadmap.md` §
 | Qué | Dónde |
 |-----|-------|
 | Hitos e incrementos | `docs/discussion/roadmap.md` |
+| Audiencia | `docs/discussion/AUDIENCE.md` |
 | Módulos y modelo funcional | `docs/discussion/modules.md` |
 | Glosario | `docs/discussion/glossary.md` |
 | Historias de usuario | `docs/discussion/stories/` |

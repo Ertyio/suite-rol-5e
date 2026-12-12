@@ -91,18 +91,28 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 
 ### Revisión al final de M1a
 
-Antes de dar M1a por cerrada y de concretar M1b (decisión del propietario, 2026-12-06). El foco es la
+Antes de dar M1a por cerrada y de concretar M1b (decisión del propietario, 2026-12-06). Nació con el foco en la
 **interfaz visual**: reorganizar fichas y secciones cuando ya existan todos los componentes de M1a, no antes.
-Va después de las specs 11 a 16 del cierre de "Mundo conectado"; los filtros que se iban a tratar aquí ya están
-en la spec 13.
+El 2026-12-11 el propietario la amplía con varias auditorías y un `DESIGN.md`. Va después de las specs del cierre de
+"Mundo conectado"; los filtros que se iban a tratar aquí ya están en `aliases-and-filters`.
 
+- **Auditorías** (propietario, 2026-12-11). Tres áreas; cada una puede desglosarse en varias auditorías según haga
+  falta. `AUDIENCE.md` es la referencia de para quién se evalúa:
+
+  | Área | Qué examina |
+  |------|-------------|
+  | **Comportamiento** | Si la app hace lo que debe |
+  | **Modelo de datos** | El modelo y su adecuación a las necesidades de los DMs |
+  | **Diseño de UI y UX** | La interfaz y la experiencia de uso |
+
+- **`DESIGN.md`** (propietario, 2026-12-11): se crea en esta etapa. Su contenido y su ubicación se deciden entonces.
 - **Pasada del agente con Playwright MCP:** un agente recorre en un navegador visible las funcionalidades de
   M1a siguiendo los guiones de prueba manual de las specs, anota lo que funciona, lo que falla y lo que resulta
   confuso, y prueba el uso solo con teclado.
 - **Revisión del propietario:** su propia pasada, más la lista de arreglos y mejoras que va anotando durante las
   specs de M1a sin que correspondan a ninguna de ellas.
-- **Discusión conjunta** de los dos resultados, para decidir qué se cambia: organización de las fichas (p. ej.
-  las secciones de la ficha del PNJ), densidad de componentes e información en un primer vistazo (impresión de la
+- **Discusión conjunta** de las auditorías y de las dos pasadas, para decidir qué se cambia: organización de las
+  fichas (p. ej. las secciones de la ficha del PNJ), densidad de componentes e información en un primer vistazo (impresión de la
   prueba manual de la spec 008) y los arreglos anotados.
 - **Salida:** lo decidido entra como specs nuevas o cambios de spec, con el flujo SDD habitual; la revisión no
   cambia código por sí misma.
