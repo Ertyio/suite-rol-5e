@@ -122,6 +122,7 @@ class LinksPortingTest {
                 EntityType.ORGANIZATION,
                 EntityType.CHARACTER_CLASS,
                 EntityType.WORLD_CONCEPT,
+                EntityType.ITEM,
             ),
             sobre.targets,
         )

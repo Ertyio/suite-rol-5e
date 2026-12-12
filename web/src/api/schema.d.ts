@@ -3805,6 +3805,345 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The objects of the campaign, ordered alphabetically ignoring case and accents. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The objects as id, name and disambiguator. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ItemRefDto"][];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create an object; only the name is required. A name equal (ignoring case, accents and extra spaces) to
+         *     another object's is refused unless a disambiguator that is not yet used with that name is given.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateItemRequest"];
+                };
+            };
+            responses: {
+                /** @description The created object. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ItemDto"];
+                    };
+                };
+                /** @description `validation-failed`: a field is invalid. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `duplicate-name`: the name is already used. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["DuplicateNameProblem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an object with its whole sheet. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    itemId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The object. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ItemDto"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or object. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Delete an object, its links and its search document; the texts that mention it keep its last
+         *     name as plain text and the information items about it stay.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    itemId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The object is deleted. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not-found`: unknown campaign or object. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Change an object. The body is a JSON object with optional `name`, `disambiguator`, `description`,
+         *     `types` and `secret`: an absent member is unchanged and `null` clears it.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    itemId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["JsonElement"];
+                    };
+                };
+            };
+            responses: {
+                /** @description The updated object. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ItemDto"];
+                    };
+                };
+                /** @description `validation-failed`: a field is invalid. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or object. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+                /** @description `duplicate-name`: the name is already used. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["DuplicateNameProblem"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/items/{itemId}/deletion-impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                    itemId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The counts. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ItemDeletionImpactDto"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign or object. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/item-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The starting object types and those already used in the campaign that start with `prefix` (ignoring case and */
+        get: {
+            parameters: {
+                query?: {
+                    prefix?: string;
+                };
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The types. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string[];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{campaignId}/character-classes": {
         parameters: {
             query?: never;
@@ -6086,7 +6425,7 @@ export interface components {
         CopySourceDto: {
             id: string;
             /** @enum {string} */
-            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "ITEM";
             name: string;
             exists: boolean;
         };
@@ -6101,7 +6440,7 @@ export interface components {
         SourceStateDto: {
             sourceId: string;
             /** @enum {string} */
-            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "ITEM";
             state: string;
         };
         /** PcCommonKnowledgeDto */
@@ -6151,7 +6490,7 @@ export interface components {
         /** MemberDto */
         MemberDto: {
             /** @enum {string} */
-            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "ITEM";
             id: string;
             name: string;
             disambiguator?: string | null;
@@ -6203,6 +6542,39 @@ export interface components {
             informationItems: number;
             copiesKept: number;
         };
+        /** ItemRefDto */
+        ItemRefDto: {
+            id: string;
+            name: string;
+            disambiguator?: string | null;
+            types: string[];
+        };
+        /** CreateItemRequest */
+        CreateItemRequest: {
+            name?: string;
+            disambiguator?: string | null;
+            description?: string | null;
+            types?: string[] | null;
+            secret?: string | null;
+        };
+        /** ItemDto */
+        ItemDto: {
+            id: string;
+            name: string;
+            disambiguator?: string | null;
+            description?: string | null;
+            types: string[];
+            secret?: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        /** ItemDeletionImpactDto */
+        ItemDeletionImpactDto: {
+            name: string;
+            mentions: number;
+            freeRelations: number;
+            informationItems: number;
+        };
         /** CreateCharacterClassRequest */
         CreateCharacterClassRequest: {
             name?: string;
@@ -6238,7 +6610,7 @@ export interface components {
         ClassHolderDto: {
             id: string;
             /** @enum {string} */
-            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "ITEM";
             name: string;
             disambiguator?: string | null;
             portraitImageId?: string | null;
@@ -6247,7 +6619,7 @@ export interface components {
         BlockSourceDto: {
             id: string;
             /** @enum {string} */
-            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "ITEM";
             name: string;
         };
         /** BlockAssigneeDto */
@@ -6276,7 +6648,7 @@ export interface components {
         AboutEntityDto: {
             id: string;
             /** @enum {string} */
-            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "ITEM";
             name: string;
             disambiguator?: string | null;
             portraitImageId?: string | null;
@@ -6310,7 +6682,7 @@ export interface components {
         /** MentionSourceDto */
         MentionSourceDto: {
             /** @enum {string} */
-            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "ITEM";
             id: string;
             name: string;
             disambiguator?: string | null;
@@ -6328,7 +6700,7 @@ export interface components {
         RelationEndDto: {
             id: string;
             /** @enum {string} */
-            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "ITEM";
             name: string;
             disambiguator?: string | null;
             portraitImageId?: string | null;
@@ -6415,7 +6787,7 @@ export interface components {
         /** SearchResultDto */
         SearchResultDto: {
             /** @enum {string} */
-            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "RELATION";
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "ITEM" | "RELATION";
             id: string;
             name: string;
             disambiguator?: string | null;
@@ -6439,7 +6811,7 @@ export interface components {
         ImageUserDto: {
             id: string;
             /** @enum {string} */
-            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT";
+            type: "NPC" | "LOCATION" | "PC" | "ORGANIZATION" | "INFORMATION" | "CHARACTER_CLASS" | "WORLD_CONCEPT" | "ITEM";
             name: string;
             disambiguator?: string | null;
         };

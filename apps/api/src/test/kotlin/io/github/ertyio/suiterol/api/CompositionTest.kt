@@ -376,8 +376,9 @@ class CompositionTest {
 
     /**
      * What a campaign of 7.sqm looks like: user_version 8, no relation tables and (spec 012, 9.sqm) no images and no
-     * portrait columns, and (spec 014, 10.sqm) no concepts, class description or specialization index, so that opening
-     * it runs 8.sqm, 9.sqm and 10.sqm again.
+     * portrait columns, (spec 014, 10.sqm) no concepts, class description or specialization index, and (spec 016,
+     * 11.sqm) no objects, link quantity or unit and unique pairs of "Tiene" and "Está en", so that opening it runs
+     * 8.sqm, 9.sqm, 10.sqm and 11.sqm again.
      */
     private fun makeLikeSpec009(file: Path) =
         sql(
@@ -394,6 +395,12 @@ class CompositionTest {
             "DROP TABLE world_concept",
             "DROP INDEX link_specializes_unique",
             "ALTER TABLE character_class DROP COLUMN description",
+            "DROP TABLE item_type",
+            "DROP TABLE item",
+            "DROP INDEX link_holds_unique",
+            "DROP INDEX link_located_in_unique",
+            "ALTER TABLE link DROP COLUMN quantity",
+            "ALTER TABLE link DROP COLUMN unit",
         )
 
     @Test

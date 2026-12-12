@@ -12,6 +12,7 @@ import io.github.ertyio.suiterol.features.characterclasses.application.Character
 import io.github.ertyio.suiterol.features.concepts.application.NewWorldConcept
 import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
+import io.github.ertyio.suiterol.features.items.application.NewItem
 import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
 import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
 import io.github.ertyio.suiterol.features.links.domain.MentionTokens
@@ -44,6 +45,7 @@ internal class SeededWorld(
     val puertoGris: Uuid,
     val gremio: Uuid,
     val lenguaMareas: Uuid,
+    val agujaDelAlba: Uuid,
 )
 
 /** Campaigns with every kind of data of the format, and the helpers to send and read packages. */
@@ -165,7 +167,19 @@ internal object PortabilityFixtures {
             services.knowledge.copyToPcs(lengua, listOf(kael))
             services.freeRelations.create(NewFreeRelation(lengua, puerto, "se habla en", inverseLabel = "lengua de"))
             services.information.create(NewInfoItem("Nadie la escribe.", "Sobre la lengua", lengua))
-            SeededWorld(campaign, elira, varo, kael, puerto, gremio, lengua)
+            val aguja =
+                services.items
+                    .create(
+                        NewItem(
+                            "Aguja del Alba",
+                            description = "Una aguja de plata que nunca pierde el norte.",
+                            types = listOf("reliquia", "arma"),
+                            secret = "Señala al faro apagado.",
+                        ),
+                    ).id
+            services.freeRelations.create(NewFreeRelation(aguja, puerto, "se guarda en", inverseLabel = "guarda"))
+            services.information.create(NewInfoItem("La aguja pesa menos de lo que parece.", "Sobre la aguja", aguja))
+            SeededWorld(campaign, elira, varo, kael, puerto, gremio, lengua, aguja)
         }
     }
 

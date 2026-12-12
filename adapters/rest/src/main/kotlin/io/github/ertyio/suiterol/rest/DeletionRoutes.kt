@@ -326,6 +326,49 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
     }
 
     /*
+     * What deleting an object takes with it: the information items about it (`links.about`), its free
+     * relations and the texts that mention it. Changes nothing.
+     *
+     * Tag: Deletion
+     *
+     * Responses:
+     *  - 200 application/json [ItemDeletionImpactDto] The counts.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or object.
+     */
+    get("/api/campaigns/{campaignId}/items/{itemId}/deletion-impact") {
+        val id = call.campaignIdOrNotFound()
+        val itemId = call.itemIdOrNotFound()
+        call.respond(
+            gateway.inCampaign(id) {
+                val impact = it.items.deletionImpact(itemId)
+                ItemDeletionImpactDto(
+                    impact.name,
+                    impact.ties.mentionedIn,
+                    it.freeRelations.count(listOf(itemId)),
+                    impact.ties.informationItems,
+                )
+            },
+        )
+    }
+
+    /*
+     * Delete an object, its links and its search document; the texts that mention it keep its last
+     * name as plain text and the information items about it stay.
+     *
+     * Tag: Deletion
+     *
+     * Responses:
+     *  - 204 The object is deleted.
+     *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign or object.
+     */
+    delete("/api/campaigns/{campaignId}/items/{itemId}") {
+        val id = call.campaignIdOrNotFound()
+        val itemId = call.itemIdOrNotFound()
+        gateway.inCampaign(id) { it.items.delete(itemId) }
+        call.respond(HttpStatusCode.NoContent)
+    }
+
+    /*
      * What deleting a class or trade takes with it: the characters that have it (`links.roles`), its specialization
      * links (`links.specializations`), the texts that mention it and the copies of its block that PCs keep, and the
      * information items about it, which stay (`links.informationItems`). Changes nothing.

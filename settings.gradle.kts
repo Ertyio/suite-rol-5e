@@ -27,6 +27,7 @@ include(
     ":features:player-characters",
     ":features:organizations",
     ":features:concepts",
+    ":features:items",
     ":features:search",
     ":features:information",
     ":features:character-classes",

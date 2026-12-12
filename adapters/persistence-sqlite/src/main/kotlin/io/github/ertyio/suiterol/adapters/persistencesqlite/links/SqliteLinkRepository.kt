@@ -214,6 +214,9 @@ private fun row(
     @Suppress("UNUSED_PARAMETER") description: String?,
     @Suppress("UNUSED_PARAMETER") highlighted: Long?,
     @Suppress("UNUSED_PARAMETER") updatedAt: Long?,
+    // The quantity and the unit of "Tiene" and "Está en" (spec 016) are read from T03 on.
+    @Suppress("UNUSED_PARAMETER") quantity: String?,
+    @Suppress("UNUSED_PARAMETER") unit: String?,
 ) = Link(
     id = Uuid.parse(id),
     kind = LinkKind.valueOf(kind),

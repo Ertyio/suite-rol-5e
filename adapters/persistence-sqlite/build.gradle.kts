@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":features:player-characters"))
     implementation(project(":features:organizations"))
     implementation(project(":features:concepts"))
+    implementation(project(":features:items"))
     implementation(project(":features:search"))
     implementation(project(":features:information"))
     implementation(project(":features:character-classes"))

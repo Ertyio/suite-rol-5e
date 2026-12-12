@@ -19,6 +19,7 @@ Un `.zip` con estos ficheros; una carpeta sin nada que guardar no se incluye.
 - `informacion/`: un `.md` por elemento de información (`tipo: informacion`).
 - `clases/`: un `.md` por clase u oficio (`tipo: clase`).
 - `conceptos/`: un `.md` por concepto del mundo (`tipo: concepto`).
+- `objetos/`: un `.md` por objeto (`tipo: objeto`).
 - `imagenes/`: cada imagen con sus bytes originales y la extensión de su formato.
 
 ## Nombres de fichero
@@ -35,7 +36,7 @@ Un `.zip` con estos ficheros; una carpeta sin nada que guardar no se incluye.
 
 - La cabecera YAML va entre dos líneas `---` al principio del fichero. `id` es el UUID de la entidad (si falta,
   la importación crea una entidad nueva) y `tipo` dice qué es (`pj`, `pnj`, `ubicacion`, `organizacion`,
-  `informacion`, `clase`, `concepto`); debe coincidir con la carpeta.
+  `informacion`, `clase`, `concepto`, `objeto`); debe coincidir con la carpeta.
 - Las claves están en español; una clave sin valor se deja fuera, y un sí/no falso también (salvo `activo`).
 - Los valores enumerados son las etiquetas de la interfaz en minúsculas, con `_` para los espacios.
 - Las fechas son ISO 8601 en UTC (`2026-12-08T10:00:00Z`). Si falta `creado` o `modificado`, se usa la hora de
@@ -75,8 +76,8 @@ Un `.zip` con estos ficheros; una carpeta sin nada que guardar no se incluye.
 - **Acepta** todo lo que dice el paquete, editado a mano o no: textos, claves, vínculos y relaciones. Un fichero
   sin `id` es una entidad nueva; un fichero que falta es una entidad que no existe. Siempre crea una campaña
   nueva (si ya hay una con ese nombre, `<nombre> (importada)`, `(importada 2)`…). Lee las versiones 1 y 2 del
-  formato; la 2 añade el tipo `concepto` (carpeta `conceptos/`), la descripción de las clases y la clave
-  `especializacion_de` de una clase.
+  formato; la 2 añade el tipo `concepto` (carpeta `conceptos/`), la descripción de las clases, la clave
+  `especializacion_de` de una clase y el tipo `objeto` (carpeta `objetos/`).
 - **Ignora con aviso**: una clave desconocida, un fichero fuera de la estructura o que no sea `.md` en una
   carpeta de entidades, una referencia a algo ausente, dos imágenes con los mismos bytes (se importa una) y
   `alcance: parcial`.
@@ -422,6 +423,7 @@ Una torre sin luz sobre los acantilados de [Puerto Gris](<Puerto Gris.md>).
 ## Vínculos (generado: se ignora al importar)
 
 - dentro de: [Puerto Gris](<Puerto Gris.md>)
+- la mencionan: [Aguja del Alba](<../objetos/Aguja del Alba.md>)
 - menciona: [Puerto Gris](<Puerto Gris.md>)
 ```
 
@@ -723,6 +725,67 @@ Los contrabandistas lo usan como clave.
 - se habla en: [Puerto Gris](<../ubicaciones/Puerto Gris.md>)
 ```
 
+## `tipo: objeto` (carpeta `objetos/`)
+
+Claves de la cabecera, además de `id` (UUID; si falta, la importación crea uno) y `tipo` (obligatoria):
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `nombre` | texto | sí |  | Nombre del objeto. |
+| `distintivo` | texto | no |  | Distintivo que separa objetos con el mismo nombre. |
+| `tipos` | lista de textos | no |  | Tipos libres del objeto (reliquia, arma, documento…). |
+| `relaciones` | lista de entradas | no |  | Relaciones libres con otras entidades, escritas en el fichero de su origen. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación. |
+
+Campos de cada entrada de `relaciones`:
+
+| Clave | Tipo | Obligatoria | Valores | Descripción |
+|---|---|---|---|---|
+| `id` | texto | no |  | Id del vínculo (UUID); si falta, la importación crea uno. |
+| `destino` | referencia | sí |  | Fichero de destino. |
+| `etiqueta` | texto | sí |  | Etiqueta de la relación (hasta 80 caracteres). |
+| `etiqueta_inversa` | texto | no |  | Etiqueta leída desde el destino. |
+| `categorias` | lista de textos | no |  | Categorías (hasta 40 caracteres cada una). |
+| `vigencia` | uno de los valores | no | `vigente`, `pasada`, `futura` | Cuándo vale la relación; sin valor es «sin indicar». |
+| `borrador` | sí o no (`true`/`false`) | no |  | Si la relación todavía no es canon. |
+| `destacada` | sí o no (`true`/`false`) | no |  | Si el DM la destaca. |
+| `descripcion` | texto largo | no |  | Descripción de la relación. |
+| `destacada_por` | lista de referencias | no |  | PJs que destacan este vínculo; deben ser uno de sus extremos. |
+| `creado` | fecha ISO 8601 en UTC | no |  | Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar. |
+| `modificado` | fecha ISO 8601 en UTC | no |  | Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación. |
+
+Secciones del cuerpo, en este orden:
+
+- `## Descripción`: Descripción del objeto.
+- `## Secreto (solo DM)`: Parte secreta del objeto, solo para el DM.
+- `## Vínculos (generado: se ignora al importar)`: generada; se ignora al importar.
+
+### Ejemplo de `tipo: objeto`
+
+```markdown
+---
+id: 0197a000-0000-7000-8000-000000000012
+tipo: objeto
+nombre: Aguja del Alba
+tipos: [reliquia]
+creado: 2026-01-10T10:00:00Z
+modificado: 2026-02-01T18:30:00Z
+---
+
+## Descripción
+
+Aguja de plata que se guarda en [Faro Viejo](<../ubicaciones/Faro Viejo.md>).
+
+## Secreto (solo DM)
+
+Señala siempre hacia el faro apagado.
+
+## Vínculos (generado: se ignora al importar)
+
+- menciona: [Faro Viejo](<../ubicaciones/Faro Viejo.md>)
+```
+
 ### Ejemplo de `Campaña.md`
 
 ```markdown
@@ -773,4 +836,8 @@ Una costa de naufragios y gremios.
 ### Conceptos del mundo
 
 - [Lengua de las Mareas](<conceptos/Lengua de las Mareas.md>)
+
+### Objetos
+
+- [Aguja del Alba](<objetos/Aguja del Alba.md>)
 ```

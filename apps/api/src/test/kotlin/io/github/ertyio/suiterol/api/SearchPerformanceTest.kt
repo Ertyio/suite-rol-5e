@@ -8,6 +8,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.concepts.application.NewWorldConcept
 import io.github.ertyio.suiterol.features.information.application.InfoItemChanges
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
+import io.github.ertyio.suiterol.features.items.application.NewItem
 import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
 import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
 import io.github.ertyio.suiterol.features.links.domain.MentionTokens
@@ -59,6 +60,9 @@ import kotlin.uuid.Uuid
  * answers in under 300 ms.
  *
  * Spec 014 NFR-004 adds 500 world concepts, a block on every fifth, and two queries over them (by name with the type
+ * filter and by type); each answers in under 300 ms.
+ *
+ * Spec 016 adds 500 objects (types `reliquia` and one of twenty) and two queries over them (by name with the type
  * filter and by type); each answers in under 300 ms.
  *
  * Spec 009 NFR-004 adds 1,000 free relations with 300 distinct labels (50 of them on the first NPC): the list,
@@ -245,6 +249,7 @@ class SearchPerformanceTest {
     private val information = mutableListOf<Uuid>()
     private val characterClasses = mutableListOf<Uuid>()
     private val worldConcepts = mutableListOf<Uuid>()
+    private val objects = mutableListOf<Uuid>()
 
     private fun seedEntities(
         services: CampaignServices,
@@ -272,6 +277,7 @@ class SearchPerformanceTest {
         characterClasses += services.characterClasses.create("Oficio $i").id
         val concept = NewWorldConcept("Concepto $i", types = listOf("idioma", "tipo ${i % 20}"))
         worldConcepts += services.concepts.create(concept).id
+        objects += services.items.create(NewItem("Objeto $i", types = listOf("reliquia", "clase ${i % 20}"))).id
         if (i % BLOCK_EVERY == 0) seedBlocks(services, i, npc.id)
     }
 
@@ -305,6 +311,9 @@ class SearchPerformanceTest {
         if (i % 5 == 1) services.information.update(item, InfoItemChanges(rumor = Change.Set(true)))
     }
 
+    /** The concept and object queries must find something. */
+    private fun mustFindResults(query: Query): Boolean = listOf("concept", "object").any { query.name.startsWith(it) }
+
     private fun searchQueries() =
         listOf(
             Query("exact", "Elira Valdor"),
@@ -319,6 +328,8 @@ class SearchPerformanceTest {
             Query("class by name", "oficio", listOf("CHARACTER_CLASS")),
             Query("concept by name", "concepto", listOf("WORLD_CONCEPT")),
             Query("concept by type", "idioma"),
+            Query("object by name", "objeto", listOf("ITEM")),
+            Query("object by type", "reliquia"),
             Query("information filtered by type", "mapas", listOf("INFORMATION")),
             Query("relations by label", "relación 5", listOf("RELATION")),
             Query("relations by label and end", "relación elira", listOf("RELATION")),
@@ -373,14 +384,14 @@ class SearchPerformanceTest {
             suspend fun run(query: Query): Int = search(query).length
 
             // The concept queries must find concepts (an empty `results` is a short body that passes the length check).
-            queries.filter { it.name.startsWith("concept") }.forEach { query ->
+            queries.filter { mustFindResults(it) }.forEach { query ->
                 val results =
                     Json
                         .parseToJsonElement(search(query))
                         .jsonObject
                         .getValue("results")
                         .jsonArray
-                assertTrue(results.isNotEmpty(), "the query '${query.name}' should find concepts")
+                assertTrue(results.isNotEmpty(), "the query '${query.name}' should find results")
             }
 
             suspend fun runView(view: View): Int {

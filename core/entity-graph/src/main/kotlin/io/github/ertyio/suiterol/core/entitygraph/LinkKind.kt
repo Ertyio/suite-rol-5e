@@ -3,6 +3,7 @@ package io.github.ertyio.suiterol.core.entitygraph
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.CHARACTER_CLASS
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.INFORMATION
+import io.github.ertyio.suiterol.core.entitygraph.EntityType.ITEM
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.LOCATION
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.NPC
 import io.github.ertyio.suiterol.core.entitygraph.EntityType.ORGANIZATION
@@ -28,15 +29,21 @@ enum class LinkKind(
 
     /**
      * An information item is about a PC, an NPC, a location, an organization, a class or a trade, or a world
-     * concept (spec 014 FR-013).
+     * concept (spec 014 FR-013), or an object (spec 016).
      */
-    ABOUT(setOf(INFORMATION), setOf(PC, NPC, LOCATION, ORGANIZATION, CHARACTER_CLASS, WORLD_CONCEPT)),
+    ABOUT(setOf(INFORMATION), setOf(PC, NPC, LOCATION, ORGANIZATION, CHARACTER_CLASS, WORLD_CONCEPT, ITEM)),
 
     /** An NPC or a PC has a class or a trade in its roles (spec 008). */
     HAS_CLASS(setOf(PC, NPC), setOf(CHARACTER_CLASS)),
 
     /** A class or a trade specializes a more general one: the link goes from the specialization (spec 014 FR-016). */
     SPECIALIZES(setOf(CHARACTER_CLASS), setOf(CHARACTER_CLASS)),
+
+    /** An NPC or a PC has an object, with an optional quantity and unit (spec 016). */
+    HOLDS(setOf(NPC, PC), setOf(ITEM)),
+
+    /** An object is in a location, with an optional quantity and unit (spec 016). */
+    LOCATED_IN(setOf(ITEM), setOf(LOCATION)),
 
     /**
      * A long text of an entity mentions another entity with `@[Name](entity:<uuid>)` (ADR-0009). Any type may

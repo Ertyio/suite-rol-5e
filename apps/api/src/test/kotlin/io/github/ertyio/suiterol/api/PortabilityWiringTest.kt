@@ -46,7 +46,7 @@ class PortabilityWiringTest {
     fun `the keys of a type are unique across the contributors of the context`() =
         withComposition { composition, world ->
             val contributors = composition.run(world.campaign.value) { it.contributors }
-            assertEquals(9, contributors.size, "seven owners, links and knowledge")
+            assertEquals(10, contributors.size, "eight owners, links and knowledge")
             for (type in EntityType.entries) {
                 val names = contributors.flatMap { it.keys(type) }.map { it.name }
                 // `creado` and `modificado` are declared by every owner of the type's entity; the rest is declared once.

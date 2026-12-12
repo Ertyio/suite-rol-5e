@@ -9,6 +9,7 @@ import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.features.concepts.application.NewWorldConcept
 import io.github.ertyio.suiterol.features.information.application.NewInfoItem
+import io.github.ertyio.suiterol.features.items.application.NewItem
 import io.github.ertyio.suiterol.features.links.application.NewFreeRelation
 import io.github.ertyio.suiterol.features.links.domain.AttitudeValue
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
@@ -29,7 +30,7 @@ import kotlin.uuid.Uuid
 
 /**
  * Spec 013 NFR-004 (plan 013 section 4): a campaign with 1,000 entities and information items (200 NPCs, 200 PCs, 200
- * locations, 200 organizations, 200 concepts and 200 information items), 3,000 links and relations and 100 images of 1 MiB exports
+ * locations, 200 organizations, 200 concepts, 200 objects and 200 information items), 3,000 links and relations and 100 images of 1 MiB exports
  * in under 10 s, is checked in under 10 s and is imported in under 20 s. Each time is the best of the runs after a
  * warm-up; the times are printed. CI allows 3 times the limits.
  */
@@ -40,6 +41,7 @@ class PortabilityPerformanceTest {
     private val organizations = mutableListOf<Uuid>()
     private val classes = mutableListOf<Uuid>()
     private val concepts = mutableListOf<Uuid>()
+    private val items = mutableListOf<Uuid>()
 
     @Test
     fun `a campaign of 1000 entities, 3000 links and 100 images exports, checks and imports within the limits`() {
@@ -114,6 +116,15 @@ class PortabilityPerformanceTest {
         classes += services.characterClasses.create("Oficio $i").id
         concepts += services.concepts.create(NewWorldConcept("Concepto $i", types = listOf("idioma"))).id
         if (i % 5 == 0) services.knowledge.saveBlock(concepts.last(), "Concepto $i, conocido en la costa.")
+        items +=
+            services.items
+                .create(
+                    NewItem(
+                        "Objeto $i",
+                        description = "Guardado en ${PortabilityFixtures.mention("Lugar $i", place)}.",
+                        types = listOf("reliquia"),
+                    ),
+                ).id
         services.information.create(
             NewInfoItem(
                 "Información $i sobre ${PortabilityFixtures.mention("PNJ $i", npcs.last())}",

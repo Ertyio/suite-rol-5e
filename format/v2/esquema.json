@@ -26,6 +26,9 @@
         },
         {
             "$ref": "#/$defs/concepto"
+        },
+        {
+            "$ref": "#/$defs/objeto"
         }
     ],
     "$defs": {
@@ -1456,6 +1459,133 @@
                     "type": "string",
                     "format": "date-time",
                     "description": "Cuándo se escribió por última vez (ISO 8601, UTC); si falta, la hora de importar."
+                },
+                "creado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                },
+                "modificado": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la hora de creación."
+                }
+            },
+            "required": [
+                "tipo",
+                "nombre"
+            ]
+        },
+        "objeto": {
+            "title": "Cabecera de un fichero de tipo objeto",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Id de la entidad (UUID); si falta, la importación crea uno nuevo."
+                },
+                "tipo": {
+                    "const": "objeto",
+                    "description": "Tipo de la entidad; debe coincidir con la carpeta."
+                },
+                "nombre": {
+                    "type": "string",
+                    "description": "Nombre del objeto."
+                },
+                "distintivo": {
+                    "type": "string",
+                    "description": "Distintivo que separa objetos con el mismo nombre."
+                },
+                "tipos": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Tipos libres del objeto (reliquia, arma, documento…)."
+                },
+                "relaciones": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                            },
+                            "destino": {
+                                "type": "string",
+                                "description": "Fichero de destino."
+                            },
+                            "etiqueta": {
+                                "type": "string",
+                                "description": "Etiqueta de la relación (hasta 80 caracteres)."
+                            },
+                            "etiqueta_inversa": {
+                                "type": "string",
+                                "description": "Etiqueta leída desde el destino."
+                            },
+                            "categorias": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "description": "Categorías (hasta 40 caracteres cada una)."
+                            },
+                            "vigencia": {
+                                "type": "string",
+                                "enum": [
+                                    "vigente",
+                                    "pasada",
+                                    "futura"
+                                ],
+                                "description": "Cuándo vale la relación; sin valor es «sin indicar»."
+                            },
+                            "borrador": {
+                                "type": "boolean",
+                                "description": "Si la relación todavía no es canon."
+                            },
+                            "destacada": {
+                                "type": "boolean",
+                                "description": "Si el DM la destaca."
+                            },
+                            "descripcion": {
+                                "type": "string",
+                                "description": "Descripción de la relación."
+                            },
+                            "destacada_por": {
+                                "type": "array",
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {},
+                                            "required": []
+                                        }
+                                    ]
+                                },
+                                "description": "PJs que destacan este vínculo; deben ser uno de sus extremos."
+                            },
+                            "creado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se creó (ISO 8601, UTC); si falta, la hora de importar."
+                            },
+                            "modificado": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Cuándo se modificó por última vez (ISO 8601, UTC); si falta, la de creación."
+                            }
+                        },
+                        "required": [
+                            "destino",
+                            "etiqueta"
+                        ]
+                    },
+                    "description": "Relaciones libres con otras entidades, escritas en el fichero de su origen."
                 },
                 "creado": {
                     "type": "string",

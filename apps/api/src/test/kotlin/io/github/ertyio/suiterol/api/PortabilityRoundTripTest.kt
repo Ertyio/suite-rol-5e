@@ -62,6 +62,29 @@ class PortabilityRoundTripTest {
     }
 
     @Test
+    fun `a package in format 2 without objects still imports`() {
+        val dataDir = Files.createTempDirectory("suite-portability-v2-no-objects")
+        try {
+            Composition(dataDir).use { composition ->
+                val world = PortabilityFixtures.seed(composition)
+                val files = PortabilityFixtures.readZip(exportOf(composition, world.campaign.value))
+                assertTrue(files.keys.any { it.startsWith("objetos/") }, "the export has objects")
+                assertTrue(files.getValue("Campaña.md").decodeToString().contains("formato: 2"))
+                val withoutObjects = files.filterKeys { !it.startsWith("objetos/") }
+                val imported = composition.portability.importPackage(inputOf(PortabilityFixtures.zipOf(withoutObjects)))
+                val copy = CampaignId(imported.campaignId)
+                assertEquals(emptyList(), composition.inCampaign(copy) { it.items.list() })
+                assertEquals(
+                    composition.inCampaign(world.campaign) { it.concepts.get(world.lenguaMareas) },
+                    composition.inCampaign(copy) { it.concepts.get(world.lenguaMareas) },
+                )
+            }
+        } finally {
+            dataDir.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
     fun `a package in format 1, without concepts, still imports`() {
         val dataDir = Files.createTempDirectory("suite-portability-v1")
         try {
@@ -144,6 +167,9 @@ class PortabilityRoundTripTest {
         val (conceptA, conceptB) = both { it.concepts.get(world.lenguaMareas) }
         assertEquals(conceptA, conceptB)
         assertEquals(listOf("idioma", "tradición"), conceptA.types)
+        val (itemA, itemB) = both { it.items.get(world.agujaDelAlba) }
+        assertEquals(itemA, itemB)
+        assertEquals(listOf("reliquia", "arma"), itemA.types)
         val (blockA, blockB) = both { it.knowledge.getBlock(world.lenguaMareas) }
         assertEquals(blockA, blockB)
         val (infoA, infoB) = both { it.information.list().map { item -> item.item } }

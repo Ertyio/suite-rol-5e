@@ -23,4 +23,7 @@ enum class EntityType {
 
     /** A concept of the world: a language, a culture, a people, a material, a doctrine, a creature... (ADR-0017). */
     WORLD_CONCEPT,
+
+    /** An object of the story: an heirloom, a magic item, a document, a treasure... (spec 016). */
+    ITEM,
 }

@@ -4174,6 +4174,379 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/items": {
+      "post": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Create an object; only the name is required. A name equal (ignoring case, accents and extra spaces) to\nanother object's is refused unless a disambiguator that is not yet used with that name is given.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a field is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-name`: the name is already used.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "The objects of the campaign, ordered alphabetically ignoring case and accents.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The objects as id, name and disambiguator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemRefDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/items/{itemId}": {
+      "delete": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "Delete an object, its links and its search document; the texts that mention it keep its last\nname as plain text and the information items about it stay.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The object is deleted."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or object.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Get an object with its whole sheet.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or object.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Change an object. The body is a JSON object with optional `name`, `disambiguator`, `description`,\n`types` and `secret`: an absent member is unchanged and `null` clears it.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: a field is invalid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or object.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`duplicate-name`: the name is already used.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/items/{itemId}/deletion-impact": {
+      "get": {
+        "tags": [
+          "Deletion"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDeletionImpactDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or object.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/item-types": {
+      "get": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "The starting object types and those already used in the campaign that start with `prefix` (ignoring case and",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The types.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/character-classes": {
       "post": {
         "tags": [
@@ -7420,7 +7793,8 @@
               "ORGANIZATION",
               "INFORMATION",
               "CHARACTER_CLASS",
-              "WORLD_CONCEPT"
+              "WORLD_CONCEPT",
+              "ITEM"
             ]
           },
           "name": {
@@ -7476,7 +7850,8 @@
               "ORGANIZATION",
               "INFORMATION",
               "CHARACTER_CLASS",
-              "WORLD_CONCEPT"
+              "WORLD_CONCEPT",
+              "ITEM"
             ]
           },
           "state": {
@@ -7687,7 +8062,8 @@
               "ORGANIZATION",
               "INFORMATION",
               "CHARACTER_CLASS",
-              "WORLD_CONCEPT"
+              "WORLD_CONCEPT",
+              "ITEM"
             ]
           },
           "id": {
@@ -7894,6 +8270,144 @@
           }
         }
       },
+      "ItemRefDto": {
+        "type": "object",
+        "title": "ItemRefDto",
+        "required": [
+          "id",
+          "name",
+          "types"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CreateItemRequest": {
+        "type": "object",
+        "title": "CreateItemRequest",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "types": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ItemDto": {
+        "type": "object",
+        "title": "ItemDto",
+        "required": [
+          "id",
+          "name",
+          "types",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disambiguator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        }
+      },
+      "ItemDeletionImpactDto": {
+        "type": "object",
+        "title": "ItemDeletionImpactDto",
+        "required": [
+          "name",
+          "mentions",
+          "freeRelations",
+          "informationItems"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "mentions": {
+            "type": "integer"
+          },
+          "freeRelations": {
+            "type": "integer"
+          },
+          "informationItems": {
+            "type": "integer"
+          }
+        }
+      },
       "CreateCharacterClassRequest": {
         "type": "object",
         "title": "CreateCharacterClassRequest",
@@ -8033,7 +8547,8 @@
               "ORGANIZATION",
               "INFORMATION",
               "CHARACTER_CLASS",
-              "WORLD_CONCEPT"
+              "WORLD_CONCEPT",
+              "ITEM"
             ]
           },
           "name": {
@@ -8074,7 +8589,8 @@
               "ORGANIZATION",
               "INFORMATION",
               "CHARACTER_CLASS",
-              "WORLD_CONCEPT"
+              "WORLD_CONCEPT",
+              "ITEM"
             ]
           },
           "name": {
@@ -8181,7 +8697,8 @@
               "ORGANIZATION",
               "INFORMATION",
               "CHARACTER_CLASS",
-              "WORLD_CONCEPT"
+              "WORLD_CONCEPT",
+              "ITEM"
             ]
           },
           "name": {
@@ -8322,7 +8839,8 @@
               "ORGANIZATION",
               "INFORMATION",
               "CHARACTER_CLASS",
-              "WORLD_CONCEPT"
+              "WORLD_CONCEPT",
+              "ITEM"
             ]
           },
           "id": {
@@ -8394,7 +8912,8 @@
               "ORGANIZATION",
               "INFORMATION",
               "CHARACTER_CLASS",
-              "WORLD_CONCEPT"
+              "WORLD_CONCEPT",
+              "ITEM"
             ]
           },
           "name": {
@@ -8765,6 +9284,7 @@
               "INFORMATION",
               "CHARACTER_CLASS",
               "WORLD_CONCEPT",
+              "ITEM",
               "RELATION"
             ]
           },
@@ -8858,7 +9378,8 @@
               "ORGANIZATION",
               "INFORMATION",
               "CHARACTER_CLASS",
-              "WORLD_CONCEPT"
+              "WORLD_CONCEPT",
+              "ITEM"
             ]
           },
           "name": {

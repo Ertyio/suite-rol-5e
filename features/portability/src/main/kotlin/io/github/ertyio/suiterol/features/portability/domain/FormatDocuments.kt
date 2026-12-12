@@ -295,7 +295,7 @@ class FormatDocuments(
 
             - La cabecera YAML va entre dos líneas `---` al principio del fichero. `id` es el UUID de la entidad (si falta,
               la importación crea una entidad nueva) y `tipo` dice qué es (`pj`, `pnj`, `ubicacion`, `organizacion`,
-              `informacion`, `clase`, `concepto`); debe coincidir con la carpeta.
+              `informacion`, `clase`, `concepto`, `objeto`); debe coincidir con la carpeta.
             - Las claves están en español; una clave sin valor se deja fuera, y un sí/no falso también (salvo `activo`).
             - Los valores enumerados son las etiquetas de la interfaz en minúsculas, con `_` para los espacios.
             - Las fechas son ISO 8601 en UTC (`2026-12-08T10:00:00Z`). Si falta `creado` o `modificado`, se usa la hora de
@@ -335,8 +335,8 @@ class FormatDocuments(
             - **Acepta** todo lo que dice el paquete, editado a mano o no: textos, claves, vínculos y relaciones. Un fichero
               sin `id` es una entidad nueva; un fichero que falta es una entidad que no existe. Siempre crea una campaña
               nueva (si ya hay una con ese nombre, `<nombre> (importada)`, `(importada 2)`…). Lee las versiones 1 y 2 del
-              formato; la 2 añade el tipo `concepto` (carpeta `conceptos/`), la descripción de las clases y la clave
-              `especializacion_de` de una clase.
+              formato; la 2 añade el tipo `concepto` (carpeta `conceptos/`), la descripción de las clases, la clave
+              `especializacion_de` de una clase y el tipo `objeto` (carpeta `objetos/`).
             - **Ignora con aviso**: una clave desconocida, un fichero fuera de la estructura o que no sea `.md` en una
               carpeta de entidades, una referencia a algo ausente, dos imágenes con los mismos bytes (se importa una) y
               `alcance: parcial`.

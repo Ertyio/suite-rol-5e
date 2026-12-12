@@ -20,6 +20,7 @@ internal val ENTITY_TYPES: List<EntityTypeWiring<*>> =
         PcWiring,
         InformationWiring,
         WorldConceptWiring,
+        ItemWiring,
     )
 
 /** How one entity type is wired; [U] is the use cases of the feature that owns it. */

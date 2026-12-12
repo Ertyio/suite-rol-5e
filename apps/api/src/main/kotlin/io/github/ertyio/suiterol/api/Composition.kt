@@ -25,6 +25,7 @@ import io.github.ertyio.suiterol.api.types.CharacterClassWiring
 import io.github.ertyio.suiterol.api.types.ENTITY_TYPES
 import io.github.ertyio.suiterol.api.types.EntityTypeWiring
 import io.github.ertyio.suiterol.api.types.InformationWiring
+import io.github.ertyio.suiterol.api.types.ItemWiring
 import io.github.ertyio.suiterol.api.types.LocationHierarchy
 import io.github.ertyio.suiterol.api.types.LocationWiring
 import io.github.ertyio.suiterol.api.types.NpcWiring
@@ -68,6 +69,7 @@ import io.github.ertyio.suiterol.features.images.application.ListImages
 import io.github.ertyio.suiterol.features.images.application.RenameImage
 import io.github.ertyio.suiterol.features.images.application.UploadImage
 import io.github.ertyio.suiterol.features.information.application.InformationUseCases
+import io.github.ertyio.suiterol.features.items.application.ItemUseCases
 import io.github.ertyio.suiterol.features.knowledge.application.BlockStore
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgePorting
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeUseCases
@@ -481,6 +483,7 @@ private class CampaignWiring(
     override val playerCharacters: PcUseCases = wiredTypes.useCasesOf(PcWiring)
     override val organizations: OrganizationUseCases = wiredTypes.useCasesOf(OrganizationWiring)
     override val concepts: WorldConceptUseCases = wiredTypes.useCasesOf(WorldConceptWiring)
+    override val items: ItemUseCases = wiredTypes.useCasesOf(ItemWiring)
     override val information: InformationUseCases = wiredTypes.useCasesOf(InformationWiring)
     override val characterClasses: CharacterClassUseCases = wiredTypes.useCasesOf(CharacterClassWiring)
     override val links: LinkUseCases = linkUseCases()
