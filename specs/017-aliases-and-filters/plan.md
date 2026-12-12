@@ -245,3 +245,6 @@ is tagged with its backend task, each `@ui` one with its web task, and its file 
 - **New (detail of FR-004):** an alias ranks with the names only when every searched word is in one alias; words
   spread over two aliases, or over a name and an alias, match as ordinary text.
 - **New:** the tooltip of a mention with its own text comes from the entity's current name, looked up by the web.
+- **Technical (review F4, owner 2026-12-12: recorded, not fixed):** the generated OpenAPI describes the repeatable
+  `value` query parameter as one string; the web sends an array through a cast (`valueParam`). It works; a later
+  change of the contract generator can declare it as an array.

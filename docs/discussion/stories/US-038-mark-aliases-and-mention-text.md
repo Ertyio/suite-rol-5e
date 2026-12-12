@@ -1,7 +1,7 @@
 ---
 id: US-038
 title: marcar alias en el texto y mencionar con otras palabras
-status: in-spec          # draft | ready | in-spec | done | discarded
+status: done             # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante, despues]

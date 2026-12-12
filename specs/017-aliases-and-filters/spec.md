@@ -1,7 +1,7 @@
 ---
 id: "017"
 slug: aliases-and-filters
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: [US-038, US-039, US-040]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0015, ADR-0018, ADR-0019]
 branch: spec/017-aliases-and-filters
@@ -223,3 +223,5 @@ Executable scenarios (source of truth for "done"):
   mention keeps opening its sheet (spec 007 FR-003) and "Texto de la mención" opens from a toolbar action (owner's
   answer: "Botón en la barra", the recommended option)
 - 2026-12-12 — owner's manual test (NFR-007): passes
+- 2026-12-12 — implemented (T01-T05); review approved with minor findings F1-F6: F1, F3, F5 fixed, F2 not
+  reproducible (guard test added), F4 recorded in plan, F6 closed (owner)

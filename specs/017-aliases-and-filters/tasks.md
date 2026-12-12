@@ -1,6 +1,6 @@
 ---
 spec: "017"
-status: draft            # draft | approved | in-progress | done
+status: done             # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 017 Aliases, mentions with their own text, filters and "Añadir relación"
@@ -27,7 +27,7 @@ status: draft            # draft | approved | in-progress | done
   - [ ] `scripts/test.sh acceptance` exits 0 (the new scenarios are pending; the others still run)
   - [ ] Running once without the `@pending` filter compiles every step and fails only on the missing behaviour (say so in the report)
   - [ ] Report written with `scripts/new-doc.sh report 017-aliases-and-filters T01`
-- **Status:** todo
+- **Status:** done
 
 ## T02 — Backend aliases, own-text mentions and format v2
 
@@ -56,7 +56,7 @@ status: draft            # draft | approved | in-progress | done
   - [ ] `scripts/test.sh acceptance --tags '@T02'` exits 0 and no `@T02` scenario is `@pending`
   - [ ] `git diff main -- format/v1/ tests/architecture/ core/` is empty
   - [ ] Report written with `scripts/new-doc.sh report 017-aliases-and-filters T02`
-- **Status:** todo
+- **Status:** done
 
 ## T03 — Backend filters by type and role
 
@@ -84,7 +84,7 @@ status: draft            # draft | approved | in-progress | done
   - [ ] `scripts/test.sh acceptance --tags '@T03'` exits 0 and no `@T03` scenario is `@pending`
   - [ ] `git diff main -- tests/architecture/` is empty
   - [ ] Report written with `scripts/new-doc.sh report 017-aliases-and-filters T03`
-- **Status:** todo
+- **Status:** done
 
 ## T04 — Web: aliases and own-text mentions in the editor, "Añadir relación"
 
@@ -111,7 +111,7 @@ status: draft            # draft | approved | in-progress | done
   - [ ] `scripts/test.sh e2e web/e2e/aliases.spec.ts web/e2e/relations.spec.ts web/e2e/mentions.spec.ts web/e2e/rich-texts.spec.ts` exits 0
   - [ ] No `@T04` scenario is `@pending`
   - [ ] Report written with `scripts/new-doc.sh report 017-aliases-and-filters T04`
-- **Status:** todo
+- **Status:** done
 
 ## T05 — Web: filters by type and role, search control and alias results
 
@@ -138,4 +138,4 @@ status: draft            # draft | approved | in-progress | done
   - [ ] `scripts/test.sh e2e web/e2e/filters.spec.ts web/e2e/search.spec.ts web/e2e/npcs.spec.ts web/e2e/locations.spec.ts` exits 0
   - [ ] No `@T05` scenario is `@pending`
   - [ ] Report written with `scripts/new-doc.sh report 017-aliases-and-filters T05`
-- **Status:** todo
+- **Status:** done
