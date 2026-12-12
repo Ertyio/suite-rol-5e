@@ -17,7 +17,7 @@ Característica: Un viaje por los objetos, Tiene y Está en
   Como DM
   Quiero crear objetos desde el inventario y desde las ubicaciones y relacionarlos sin que nada se sume ni se deduzca
 
-  @ui @FR-002 @FR-009 @FR-010 @FR-011 @FR-012 @FR-013 @FR-014 @FR-015 @FR-016 @FR-021 @FR-023 @T05 @pending
+  @ui @FR-002 @FR-009 @FR-010 @FR-011 @FR-012 @FR-013 @FR-014 @FR-015 @FR-016 @FR-021 @FR-023 @T05
   Escenario: Los lingotes de vidriacanto
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y su sububicación "Almacén del puerto", la herrera "Elira" y el PNJ "Tobías el mercader"
     Cuando abro la ficha de "Tobías el mercader"
@@ -47,7 +47,7 @@ Característica: Un viaje por los objetos, Tiene y Está en
     Entonces "Lo tienen" lista "Tobías el mercader · 2,5 kg"
     Y "Está en" lista "Almacén del puerto · 120 kg"
 
-  @ui @FR-001 @FR-003 @FR-004 @FR-006 @FR-012 @FR-014 @FR-015 @FR-016 @FR-017 @T05 @pending
+  @ui @FR-001 @FR-003 @FR-004 @FR-006 @FR-012 @FR-014 @FR-015 @FR-016 @FR-017 @T05
   Escenario: La Aguja del Alba cambia de manos
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris", la herrera "Elira" que frecuenta "Puerto Gris", y los PJs "Kael" y "Mira"
     Cuando voy a la sección "Objetos"
@@ -82,7 +82,7 @@ Característica: Un viaje por los objetos, Tiene y Está en
     Entonces "Lo tienen" lista solo "Kael · PJ"
     Y "Está en" no lista nada
 
-  @ui @FR-005 @FR-006 @FR-013 @FR-018 @FR-021 @T05 @pending
+  @ui @FR-005 @FR-006 @FR-013 @FR-018 @FR-021 @T05
   Escenario: El almacén del puerto
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris" y su sububicación "Almacén del puerto", el objeto "lingotes de vidriacanto" en "Almacén del puerto" con cantidad "120" y unidad "kg", el objeto "Aguja del Alba" que tiene Elira, y el PNJ "Elira"
     Cuando voy a la sección "Relaciones"

@@ -11,7 +11,7 @@ import {
   Text,
 } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { parseProblem, problemMessageKey } from "../../api/problems";
@@ -27,6 +27,8 @@ interface Props {
   locationId: string;
   /** The name of the location, for the confirmation of "×". */
   locationName: string;
+  /** Drawn right after "PNJs que la frecuentan", with the state of the shared switch (spec 016 FR-013). */
+  afterNpcs?: (includeContained: boolean) => ReactNode;
 }
 
 /** The NPC or PC of a row whose "×" waits for the confirmation. */
@@ -42,7 +44,7 @@ interface Removing {
  * contenidas", applies to both. "Añadir…" opens one selector of NPCs and PCs without those already linked to this very
  * location; a row of this location has "×", which asks first; a row of a contained location has none.
  */
-export function LocationPeople({ campaignId, locationId, locationName }: Props) {
+export function LocationPeople({ campaignId, locationId, locationName, afterNpcs }: Props) {
   const { t } = useTranslation();
   const invalidate = useInvalidateWorld();
   const [includeContained, setIncludeContained] = useState(false);
@@ -225,6 +227,7 @@ export function LocationPeople({ campaignId, locationId, locationName }: Props) 
           </Group>
         ))}
       />
+      {afterNpcs?.(includeContained)}
       <SheetGroup
         id={`${locationId}:pcs`}
         title={t("locations.pcs.title")}

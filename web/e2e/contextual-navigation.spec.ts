@@ -159,6 +159,7 @@ test("Cada grupo indica su tipo de vínculo (FR-001, FR-002, FR-010)", async ({ 
   await expectKinds(page, [
     ["Contiene", "Relación del mundo"],
     ["PNJs que la frecuentan", "Relación del mundo"],
+    ["Objetos", "Relación del mundo"],
     ["PJs que la conocen", "Relación del mundo"],
     ["Organizaciones que operan aquí", "Relación del mundo"],
     ["Relaciones", "Relación libre"],
@@ -172,6 +173,7 @@ test("Cada grupo indica su tipo de vínculo (FR-001, FR-002, FR-010)", async ({ 
   await expectKinds(page, [
     ["Ubicaciones que frecuenta", "Relación del mundo"],
     ["Organizaciones", "Relación del mundo"],
+    ["Inventario", "Relación del mundo"],
     ["Actitud hacia los PJs", "Relación del mundo"],
     ["Relaciones", "Relación libre"],
     ["Información", "Referencia"],
@@ -184,6 +186,7 @@ test("Cada grupo indica su tipo de vínculo (FR-001, FR-002, FR-010)", async ({ 
     ["Relaciones (1)", "free"],
     ["Organizaciones (1)", "world"],
     ["Ubicaciones conocidas (1)", "world"],
+    ["Inventario (0)", "world"],
     ["Información (1)", "reference"],
     ["Mencionada en (0)", "reference"],
   ];
@@ -355,6 +358,7 @@ test("Un grupo editable vacío queda en una línea (FR-004)", async ({ page, req
     "Relaciones (0)",
     "Organizaciones (0)",
     "Ubicaciones conocidas (0)",
+    "Inventario (0)",
     "Información (0)",
     "Mencionada en (0)",
   ]);
@@ -486,6 +490,7 @@ test("La pestaña Relaciones del PJ (FR-007)", async ({ page, request }) => {
     "Relaciones (1)",
     "Organizaciones (0)",
     "Ubicaciones conocidas (0)",
+    "Inventario (0)",
     "Información (0)",
     "Mencionada en (0)",
   ]);
@@ -1096,6 +1101,7 @@ test("Desde Puerto Gris llego a Elira y vuelvo (walkthrough 1)", async ({ page, 
   await expectKinds(page, [
     ["Contiene", "Relación del mundo"],
     ["PNJs que la frecuentan", "Relación del mundo"],
+    ["Objetos", "Relación del mundo"],
     ["PJs que la conocen", "Relación del mundo"],
     ["Organizaciones que operan aquí", "Relación del mundo"],
     ["Relaciones", "Relación libre"],

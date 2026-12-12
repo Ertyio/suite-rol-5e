@@ -22,6 +22,7 @@ import { parseProblem } from "../../api/problems";
 import { DeleteEntityMenu } from "../../components/DeleteEntityDialog";
 import { FreeRelationsGroup } from "../../components/FreeRelationsGroup";
 import { InformationBlock } from "../../components/InformationBlock";
+import { InventoryBlock } from "../../components/InventoryBlock";
 import { MentionedInBlock } from "../../components/MentionedInBlock";
 import { SecretPart } from "../../components/SecretPart";
 import { SheetPortrait } from "../../components/SheetPortrait";
@@ -280,6 +281,12 @@ function NpcForm({
           />
           <FrequentedLocations campaignId={campaignId} ownerId={npc.id} />
           <NpcOrganizations campaignId={campaignId} npcId={npc.id} />
+          <InventoryBlock
+            campaignId={campaignId}
+            owner="npcs"
+            ownerId={npc.id}
+            ownerName={npcLabel(saved)}
+          />
           <AttitudeBlock campaignId={campaignId} npcId={npc.id} />
           <FreeRelationsGroup campaignId={campaignId} entityId={npc.id} />
           <InformationBlock campaignId={campaignId} entityId={npc.id} />

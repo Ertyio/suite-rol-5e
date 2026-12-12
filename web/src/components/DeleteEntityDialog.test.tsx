@@ -24,7 +24,7 @@ const noLinks = {
 };
 
 /** A small server: an NPC with some links and a location with one location inside it. */
-function stubApi(options: { failDelete?: boolean } = {}) {
+function stubApi(options: { failDelete?: boolean; items?: number } = {}) {
   let npcGone = false;
   let portGone = false;
   const calls: string[] = [];
@@ -44,14 +44,14 @@ function stubApi(options: { failDelete?: boolean } = {}) {
     if (path === `${base}/npcs/${npcId}/deletion-impact`)
       return Response.json({
         name: "Elira",
-        links: { ...noLinks, frequents: 1, freeRelations: 2 },
+        links: { ...noLinks, frequents: 1, freeRelations: 2, items: options.items ?? 0 },
         mentionedIn: 2,
       });
     if (path === `${base}/locations/${portId}/deletion-impact`) {
       const all = url.searchParams.get("contained") === "delete";
       return Response.json({
         name: "Puerto Gris",
-        links: { ...noLinks, frequents: all ? 3 : 1 },
+        links: { ...noLinks, frequents: all ? 3 : 1, items: options.items ?? 0 },
         mentionedIn: all ? 4 : 1,
         commonKnowledgeCopies: all ? 3 : 2,
         contained: 1,
@@ -60,7 +60,7 @@ function stubApi(options: { failDelete?: boolean } = {}) {
     if (path === `${base}/player-characters/${pcId}/deletion-impact`)
       return Response.json({
         name: "Kael",
-        links: { ...noLinks, memberships: 1, freeRelations: 1 },
+        links: { ...noLinks, memberships: 1, freeRelations: 1, items: options.items ?? 0 },
         mentionedIn: 0,
         commonKnowledgeCopies: 2,
       });
@@ -177,6 +177,41 @@ describe("DeleteEntityDialog", () => {
       await within(dialog).findByText("2 conocimientos comunes, que se eliminan con él"),
     ).toBeInTheDocument();
     expect(within(dialog).queryByText(/conserva/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [1, "1 objeto en su inventario"],
+    [3, "3 objetos en su inventario"],
+  ])("counts the objects in the inventory of an NPC (spec 016 FR-019): %i", async (items, text) => {
+    stubApi({ items });
+    open(`npcs/${npcId}`);
+    const dialog = await chooseDelete(userEvent.setup());
+    expect(await within(dialog).findByText(text)).toBeInTheDocument();
+  });
+
+  it("counts the objects in the inventory of a PC (spec 016 FR-019)", async () => {
+    stubApi({ items: 2 });
+    open(`player-characters/${pcId}`);
+    const dialog = await chooseDelete(userEvent.setup());
+    expect(await within(dialog).findByText("2 objetos en su inventario")).toBeInTheDocument();
+  });
+
+  it.each([
+    [1, "1 objeto en esta ubicación"],
+    [2, "2 objetos en esta ubicación"],
+  ])("counts the objects in a location (spec 016 FR-019): %i", async (items, text) => {
+    stubApi({ items });
+    open(`locations/${portId}`);
+    const dialog = await chooseDelete(userEvent.setup());
+    expect(await within(dialog).findByText(text)).toBeInTheDocument();
+  });
+
+  it("does not mention objects when there are none (spec 016 FR-019)", async () => {
+    stubApi();
+    open(`npcs/${npcId}`);
+    const dialog = await chooseDelete(userEvent.setup());
+    await within(dialog).findByText("2 relaciones libres");
+    expect(within(dialog).queryByText(/objeto/)).not.toBeInTheDocument();
   });
 
   it("cancelling deletes nothing", async () => {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useState } from "react";
 import { $api } from "../../api/client";
+import type { LinkQuantity } from "../../components/holdingApi";
 import {
   admittedKinds,
   moveInside,
@@ -174,6 +175,7 @@ export async function createBasic(
   campaignId: string,
   option: BasicOption,
   attitude: { value: string; note: string },
+  quantity: LinkQuantity = { quantity: null, unit: null },
 ) {
   const { kind, source, target } = option;
   const result =
@@ -181,7 +183,7 @@ export async function createBasic(
       ? await moveInside(campaignId, source.id, target.id)
       : kind === "ATTITUDE_TOWARDS"
         ? await putAttitude(campaignId, source.id, target.id, attitude.value, attitude.note)
-        : await putTypedLink(campaignId, kind, source, target.id);
+        : await putTypedLink(campaignId, kind, source, target.id, quantity);
   if (result.error) throw result.error;
 }
 

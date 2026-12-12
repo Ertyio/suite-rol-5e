@@ -122,7 +122,7 @@ Característica: Tiene y Está en
     Cuando indico que el PNJ "Tobías el mercader" tiene el objeto "lingotes de vidriacanto" con una unidad de 20 caracteres
     Entonces la respuesta tiene el estado 204
 
-  @ui @FR-009 @FR-010 @T05 @pending
+  @ui @FR-009 @FR-010 @T05
   Escenario: La cantidad se escribe con coma
     Dado que abro la campaña "La Costa Rota" con el PNJ "Tobías el mercader" y el objeto "lingotes de vidriacanto"
     Cuando abro la ficha de "Tobías el mercader"
@@ -141,7 +141,7 @@ Característica: Tiene y Está en
     Cuando recargo la página
     Entonces el inventario lista "lingotes de vidriacanto · 2,50 kg"
 
-  @ui @FR-010 @T05 @pending
+  @ui @FR-010 @T05
   Esquema del escenario: El texto de una cantidad y una unidad
     Dado que abro la campaña "La Costa Rota" con el PNJ "Tobías el mercader" y el objeto "mercancía"
     Cuando abro la ficha de "Tobías el mercader"
@@ -307,7 +307,7 @@ Característica: Tiene y Está en
     Cuando consulto los portadores del objeto "Aguja del Alba"
     Entonces la respuesta es una lista vacía
 
-  @ui @FR-014 @T05 @pending
+  @ui @FR-014 @T05
   Escenario: El inventario del PJ
     Dado que abro la campaña "La Costa Rota" con el PJ "Kael", el PNJ "Elira" y el objeto "Aguja del Alba" que tiene Kael, con cantidad "2,5" y unidad "kg"
     Cuando abro la ficha de "Kael"
@@ -320,7 +320,7 @@ Característica: Tiene y Está en
     Y veo "Sin objetos en el inventario."
     Y el bloque "Inventario" del PNJ ofrece las mismas acciones, el mismo título y los mismos textos que la pestaña "Inventario" del PJ
 
-  @ui @FR-015 @T05 @pending
+  @ui @FR-015 @T05
   Escenario: Añadir al inventario un objeto nuevo abre el diálogo
     Dado que abro la campaña "La Costa Rota" con el PNJ "Tobías el mercader" y el objeto "Aguja del Alba"
     Cuando abro la ficha de "Tobías el mercader"
@@ -340,7 +340,7 @@ Característica: Tiene y Está en
     Cuando pulso "Añadir al inventario" y escribo "lingotes"
     Entonces no veo la opción "lingotes de vidriacanto"
 
-  @ui @FR-015 @T05 @pending
+  @ui @FR-015 @T05
   Escenario: Quitar del inventario conserva el objeto
     Dado que abro la campaña "La Costa Rota" con el PNJ "Elira" que tiene el objeto "Lingotes de vidriacanto"
     Cuando abro la ficha de "Elira"
@@ -353,7 +353,7 @@ Característica: Tiene y Está en
     Y veo "Sin objetos en el inventario."
     Y existe el objeto "Lingotes de vidriacanto"
 
-  @ui @FR-015 @T05 @pending
+  @ui @FR-015 @T05
   Esquema del escenario: Cerrar el diálogo con un guardado pendiente y volver a abrirlo muestra lo guardado
     Dado que abro la campaña "La Costa Rota" con el PNJ "Elira" que tiene el objeto "Lingotes de vidriacanto" con cantidad "2,5" y unidad "kg"
     Cuando abro la ficha de "Elira"
@@ -370,7 +370,7 @@ Característica: Tiene y Está en
       | 4       | 4          | piezas  |
       | 0,75    | 0.75       | barras  |
 
-  @ui @FR-015 @NFR-005 @T05 @pending
+  @ui @FR-015 @NFR-005 @T05
   Escenario: El inventario se maneja con el teclado
     Dado que abro la campaña "La Costa Rota" con el PNJ "Tobías el mercader" y el objeto "Aguja del Alba"
     Cuando abro la ficha de "Tobías el mercader"
@@ -452,7 +452,7 @@ Característica: Tiene y Está en
     Cuando consulto los objetos de la ubicación "Sótano"
     Entonces la respuesta tiene 1 elementos
 
-  @ui @FR-013 @FR-016 @T05 @pending
+  @ui @FR-013 @FR-016 @T05
   Escenario: Añadir un objeto desde la ubicación
     Dado que abro la campaña "La Costa Rota" con la ubicación "Puerto Gris", su sububicación "Almacén del puerto" y el objeto "Aguja del Alba"
     Cuando abro la ficha de "Almacén del puerto"
@@ -610,7 +610,7 @@ Característica: Tiene y Está en
     Entonces la respuesta tiene el estado 200
     Y la lista "copies" de la respuesta está vacía
 
-  @ui @FR-018 @T05 @pending
+  @ui @FR-018 @T05
   Escenario: Categoría básica tiene pide cantidad y unidad
     Dado que abro la campaña "La Costa Rota" con el PNJ "Elira" y el objeto "Aguja del Alba"
     Cuando voy a la sección "Relaciones"

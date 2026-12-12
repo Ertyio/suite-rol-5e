@@ -118,6 +118,7 @@ test("the PC sheet keeps its header and groups the relations in tabs with folded
     "Relaciones (0)",
     "Organizaciones (1)",
     "Ubicaciones conocidas (0)",
+    "Inventario (0)",
     "Información (0)",
     "Mencionada en (0)",
   ]);

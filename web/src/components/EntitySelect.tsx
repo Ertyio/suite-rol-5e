@@ -78,6 +78,11 @@ interface Props {
    * dialog; once saved, `onChange` is called with the new entity, as if it had been chosen from the list.
    */
   creatable?: CreatableKind[];
+  /**
+   * Offers "Crear <tipo> «texto»" only while no entity of the list matches the typed text, so choosing an existing one
+   * is never mistaken for creating another (spec 016 FR-015: "Añadir al inventario" and "Añadir…" of the objects).
+   */
+  createOnlyWithoutMatch?: boolean;
   /** Shows the type badge ("PNJ", "PJ") in the `member` selector, as `entity` and `any` do (spec 011 FR-011). */
   typeBadges?: boolean;
   /**
@@ -105,6 +110,7 @@ export function EntitySelect({
   focusOnMount,
   disabled = false,
   creatable = [],
+  createOnlyWithoutMatch = false,
   typeBadges = false,
   disabledReasons,
 }: Props) {
@@ -177,8 +183,11 @@ export function EntitySelect({
     ? creatable.filter((type) => entityTypes[type].createDialog).join(",")
     : "";
   // Create entries only with typed text, after the matching entities (FR-027).
+  const matchesTyped =
+    createOnlyWithoutMatch &&
+    options.some((option) => option.label.toLowerCase().includes(typed.toLowerCase()));
   const data = useMemo(() => {
-    if (typed === "" || createKey === "") return options;
+    if (typed === "" || createKey === "" || matchesTyped) return options;
     return [
       ...options,
       ...(createKey.split(",") as CreatableKind[]).map((type): Option => ({
@@ -186,7 +195,7 @@ export function EntitySelect({
         label: t(entityTypes[type].labels.create ?? "", { name: typed }),
       })),
     ];
-  }, [options, typed, createKey, t]);
+  }, [options, typed, createKey, matchesTyped, t]);
 
   // The disabled options the typed text still matches: their reasons are announced, as the arrow keys skip them.
   const announced = useMemo(() => {

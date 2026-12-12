@@ -51,7 +51,12 @@ function stubApi({ items = [ambar, aguja], impact }: Options = {}) {
       return Response.json({ ...aguja, types: ["reliquia", "mágico", "Mundano"] });
     if (url.pathname === `${base}/items/${aguja.id}`) return Response.json(aguja);
     if (url.pathname === `${base}/item-types`) return Response.json(STARTING);
-    if (url.pathname.endsWith("/mentioned-in") || url.pathname.endsWith("/information"))
+    if (
+      url.pathname.endsWith("/mentioned-in") ||
+      url.pathname.endsWith("/information") ||
+      url.pathname.endsWith("/holders") ||
+      url.pathname.endsWith("/locations")
+    )
       return Response.json([]);
     return Response.json({ type: "about:blank", title: "x", status: 404 }, { status: 404 });
   });
@@ -134,12 +139,17 @@ describe("ItemsPage", () => {
       within(sheet)
         .getAllByRole("heading", { level: 3 })
         .map((node) => node.textContent),
-    ).toEqual(["Relaciones", "Información"]);
+    ).toEqual(["Lo tienen", "Está en", "Relaciones", "Información"]);
     expect(within(sheet).queryByText("Conocimiento común")).toBeNull();
     const text = sheet.textContent ?? "";
-    const positions = ["Descripción", "Tipos", "Relaciones", "Información"].map((title) =>
-      text.indexOf(title),
-    );
+    const positions = [
+      "Descripción",
+      "Tipos",
+      "Lo tienen",
+      "Está en",
+      "Relaciones",
+      "Información",
+    ].map((title) => text.indexOf(title));
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
     expect(screen.getByRole("button", { name: /Parte secreta/ })).toBeInTheDocument();
     expect(screen.getByText("mágico", { selector: ".mantine-Pill-label" })).toBeInTheDocument();
@@ -193,4 +203,32 @@ describe("ItemsPage", () => {
     expect(within(dialog).getByText("1 relación libre")).toBeInTheDocument();
     expect(within(dialog).getByText("2 informaciones vinculadas")).toBeInTheDocument();
   });
+  it.each([
+    [1, 1, "1 portador", "1 ubicación"],
+    [3, 2, "3 portadores", "2 ubicaciones"],
+  ])(
+    "counts the holders and the locations of the object (spec 016 FR-008): %i and %i",
+    async (holders, locations, holdersText, locationsText) => {
+      const user = userEvent.setup();
+      stubApi({
+        impact: {
+          name: aguja.name,
+          mentions: 0,
+          freeRelations: 0,
+          informationItems: 0,
+          holders,
+          locations,
+        },
+      });
+      renderAt(`/campaigns/${campaignId}/items/${aguja.id}`);
+
+      await user.click(
+        await screen.findByRole("button", { name: "Menú de la ficha", hidden: true }),
+      );
+      await user.click(await screen.findByRole("menuitem", { name: "Eliminar", hidden: true }));
+      const dialog = await screen.findByRole("dialog");
+      expect(await within(dialog).findByText(holdersText)).toBeInTheDocument();
+      expect(within(dialog).getByText(locationsText)).toBeInTheDocument();
+    },
+  );
 });

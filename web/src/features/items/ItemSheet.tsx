@@ -17,6 +17,8 @@ import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
+import { ItemHolders } from "./ItemHolders";
+import { ItemLocations } from "./ItemLocations";
 import { ItemTypesInput } from "./ItemTypesInput";
 
 type Item = components["schemas"]["ItemDto"];
@@ -206,7 +208,8 @@ function ItemForm({
             suggestions={suggestions.data ?? []}
             error={state.fieldErrors.types}
           />
-          {/* "Lo tienen" and "Está en" go here (T05, FR-004 order); nothing is drawn until their groups exist. */}
+          <ItemHolders campaignId={campaignId} itemId={item.id} itemName={saved.name} />
+          <ItemLocations campaignId={campaignId} itemId={item.id} itemName={saved.name} />
           <FreeRelationsGroup campaignId={campaignId} entityId={item.id} />
           <InformationBlock campaignId={campaignId} entityId={item.id} />
           <MentionedInBlock campaignId={campaignId} entityId={item.id} />

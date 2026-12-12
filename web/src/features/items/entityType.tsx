@@ -25,7 +25,10 @@ function itemImpact(flat: ItemImpact): Impact {
       freeRelations: flat.freeRelations,
       specializations: 0,
       informationItems: 0,
-    },
+      // The object's own counts (spec 016 FR-008); the dialog reads them like the others.
+      holders: flat.holders,
+      locations: flat.locations,
+    } as Impact["links"],
     mentionedIn: flat.mentions,
     commonKnowledgeCopies: 0,
   };

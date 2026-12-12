@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { TFunction } from "i18next";
+import { quantityText } from "../../components/quantity";
 import type { Reading } from "./relationText";
 import { isTypedKind, type TypedLink } from "./typedKinds";
 
@@ -27,7 +28,7 @@ export function attitudeName(t: TFunction, link: TypedLink): string | null {
 
 /**
  * The text of a typed chip: the name of its kind ("miembro de"), or its reading from `fromId` when that is one of
- * its ends ("tiene como miembro"); an attitude adds its value ("actitud hacia · Confía", spec 010 FR-002).
+ * its ends ("tiene como miembro"); an attitude adds its value ("actitud hacia · Confía", spec 010 FR-002) and a "Tiene" its quantity ("tiene · 2,5 kg").
  */
 export function chipText(t: TFunction, link: TypedLink, fromId?: string): string {
   let name = isTypedKind(link.kind) ? t(`relations.typed.${link.kind}.chip`) : link.kind;
@@ -35,6 +36,8 @@ export function chipText(t: TFunction, link: TypedLink, fromId?: string): string
     name = t(`relations.typed.${link.kind}.source`);
   else if (isTypedKind(link.kind) && fromId === link.target.id)
     name = t(`relations.typed.${link.kind}.target`);
-  const value = attitudeName(t, link);
+  // An attitude adds its value, a "Tiene" or "Está en" its quantity and unit (spec 016 FR-018).
+  const quantity = quantityText(link.quantity, link.unit);
+  const value = attitudeName(t, link) ?? (quantity === "" ? null : quantity);
   return value ? t("relations.typed.chipWithValue", { name, value }) : name;
 }
