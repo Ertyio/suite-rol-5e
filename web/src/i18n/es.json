@@ -524,7 +524,9 @@
     "marks": {
       "draft": "Borrador",
       "rumor": "Rumor"
-    }
+    },
+    "alias": "alias: {{alias}}",
+    "secretAlias": "Alias de la parte secreta."
   },
   "entitySelect": {
     "clear": "Quitar la selección",
@@ -1279,5 +1281,13 @@
       "confirm": "Eliminar",
       "cancel": "Cancelar"
     }
+  },
+  "filters": {
+    "type": "Tipo",
+    "role": "Rol",
+    "nothingFound": "Ningún valor coincide.",
+    "clear": "Vaciar el filtro {{name}}",
+    "empty": "Nada con ese filtro.",
+    "removeAll": "Quitar filtros"
   }
 }

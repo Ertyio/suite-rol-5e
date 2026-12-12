@@ -4,6 +4,11 @@ import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router"
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
+import {
+  ClassificationFilter,
+  NothingWithFilter,
+  valueParam,
+} from "../../components/ClassificationFilter";
 import type { components } from "../../api/schema";
 import { refLabel } from "../../components/EntitySelect";
 import { Portrait } from "../../components/Portrait";
@@ -24,10 +29,12 @@ export function PlayerCharactersPage() {
   const navigate = useNavigate();
   const { tab } = parsePcSearch(useSearch({ strict: false }) as Record<string, unknown>);
   const entryKey = useEntryKey();
+  // The filter is not remembered: it restarts when the section is left (FR-023).
+  const [values, setValues] = useState<string[]>([]);
   const { data, isPending, isError } = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/player-characters",
-    { params: { path: { campaignId } } },
+    { params: { path: { campaignId }, query: { value: valueParam(values) } } },
   );
   const [creating, setCreating] = useState(false);
   const [inactiveOpen, setInactiveOpen] = useState(false);
@@ -101,6 +108,13 @@ export function PlayerCharactersPage() {
             {t("pcs.create.open")}
           </Button>
         </Group>
+        <ClassificationFilter
+          campaignId={campaignId}
+          type="PC"
+          kind="ROLE"
+          value={values}
+          onChange={setValues}
+        />
         {isPending && (
           <Group role="status">
             <Loader size="sm" />
@@ -108,7 +122,13 @@ export function PlayerCharactersPage() {
           </Group>
         )}
         {isError && <Alert color="red">{t("pcs.list.error")}</Alert>}
-        {data && data.length === 0 && <Text>{t("pcs.list.empty")}</Text>}
+        {data &&
+          data.length === 0 &&
+          (values.length > 0 ? (
+            <NothingWithFilter onClear={() => setValues([])} />
+          ) : (
+            <Text>{t("pcs.list.empty")}</Text>
+          ))}
         {data && active.length > 0 && (
           <ul
             style={{ listStyle: "none", margin: 0, padding: 0 }}

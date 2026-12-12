@@ -1,5 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Alert, Badge, Button, Group, Modal, Stack, Text, TextInput } from "@mantine/core";
+import {
+  Alert,
+  Badge,
+  Button,
+  Group,
+  Modal,
+  Stack,
+  Text,
+  TextInput,
+  VisuallyHidden,
+} from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -7,11 +17,13 @@ import { useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import type { components } from "../../api/schema";
+import { ClassificationFilter, valueParam } from "../../components/ClassificationFilter";
 import { InactiveMark } from "../../components/InactiveMark";
 import { InformationMarks } from "../../components/InformationMarks";
 import { LockIcon, SECRET_STYLE } from "../../components/SecretPart";
 import { refLabel } from "../../components/EntitySelect";
 import { entityTypes } from "../../entityTypes";
+import type { EntityType } from "../../entityTypes/types";
 import { filterTypes } from "../../entityTypes/orders";
 import { npcLabel } from "../npcs/npcLabel";
 import { TypedChip } from "../relations/TypedChip";
@@ -47,6 +59,9 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
   const [active, setActive] = useState(0);
   // Lives as long as the overlay is open: the overlay body unmounts on close, so it is not remembered (FR-021).
   const [typeFilter, setTypeFilter] = useState<string | null>(null);
+  // The values of the second control (FR-024): only for one entity type that has types or roles.
+  const [classification, setClassification] = useState<string[]>([]);
+  const classified = typeFilter !== null && typeFilter !== "RELATION";
   const pcs = $api.useQuery("get", "/api/campaigns/{campaignId}/player-characters", {
     params: { path: { campaignId } },
   });
@@ -54,7 +69,16 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
   const { data, isError, isFetching } = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/search",
-    { params: { path: { campaignId }, query: { q: debounced, type: typeFilter ?? undefined } } },
+    {
+      params: {
+        path: { campaignId },
+        query: {
+          q: debounced,
+          type: typeFilter ?? undefined,
+          value: classified ? valueParam(classification) : undefined,
+        },
+      },
+    },
     { enabled: debounced !== "", placeholderData: keepPreviousData },
   );
   const results = debounced === "" ? [] : (data?.results ?? []);
@@ -118,6 +142,7 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
             aria-pressed={typeFilter === filter.type}
             onClick={() => {
               setTypeFilter(filter.type);
+              setClassification([]);
               setActive(0);
             }}
           >
@@ -125,6 +150,20 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
           </Button>
         ))}
       </Group>
+      {classified && (
+        <ClassificationFilter
+          key={typeFilter}
+          campaignId={campaignId}
+          type={typeFilter as EntityType}
+          value={classification}
+          onChange={(next) => {
+            setClassification(next);
+            setActive(0);
+          }}
+          size="sm"
+          hideWhenEmpty
+        />
+      )}
       {isError && <Alert color="red">{t("search.error")}</Alert>}
       {debounced !== "" && !isError && !isFetching && results.length === 0 && (
         <Text data-testid="search-empty">{t("search.empty")}</Text>
@@ -229,6 +268,18 @@ function ResultRow({ result, inactive }: { result: Result; inactive: boolean }) 
           </Text>
         )}
       </Group>
+      {result.alias && (
+        <Text
+          size="sm"
+          c="dimmed"
+          data-testid="search-alias"
+          style={secret ? { ...SECRET_STYLE, padding: "2px 6px" } : undefined}
+        >
+          {secret && <LockIcon />}{" "}
+          {secret && <VisuallyHidden>{t("search.secretAlias")}</VisuallyHidden>}
+          {t("search.alias", { alias: result.alias })}
+        </Text>
+      )}
       {field && result.fragment && (
         <Text
           size="sm"

@@ -363,3 +363,91 @@ describe("SearchOverlay", () => {
     expect(router.state.location.search).toEqual({ entity: "v1", other: "e1" });
   });
 });
+
+describe("SearchOverlay aliases and role control (spec 017 FR-004, FR-005, FR-024)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** The stub of the file, with the classification values and a record of the `value` parameters of the search. */
+  function stubWithValues(searchResults: unknown[]) {
+    stub(searchResults);
+    const plain = globalThis.fetch;
+    const valuesSeen: string[][] = [];
+    vi.stubGlobal("fetch", async (request: Request) => {
+      const url = new URL(request.url);
+      if (url.pathname === `/api/campaigns/${campaignId}/classification-values`)
+        return url.searchParams.get("type") === "NPC"
+          ? Response.json({ kind: "ROLE", values: [{ value: "Herrero", count: 1 }] })
+          : Response.json({ kind: "TYPE", values: [] });
+      if (url.pathname === `/api/campaigns/${campaignId}/search`)
+        valuesSeen.push(url.searchParams.getAll("value"));
+      return plain(request);
+    });
+    return valuesSeen;
+  }
+
+  it("shows 'alias: <alias>' under the name, with the secret mark when it is in the secret part", async () => {
+    stubWithValues([
+      { type: "NPC", id: elira, name: "Elira", approximate: false, alias: "la Sombra" },
+      {
+        type: "NPC",
+        id: puerto,
+        name: "Duque Aldren",
+        disambiguator: "de Marea",
+        approximate: false,
+        alias: "el Encapuchado",
+        matchedField: "secret",
+        fragment: null,
+      },
+    ]);
+    const user = userEvent.setup();
+    renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    await user.type(await screen.findByRole("combobox", { name: es.search.input }), "x");
+    const options = await findResults();
+
+    expect(options[0]!).toHaveTextContent("Elira");
+    expect(options[0]!).toHaveTextContent("alias: la Sombra");
+    expect(within(options[0]!).queryByTestId("lock-icon")).not.toBeInTheDocument();
+    expect(options[1]!).toHaveTextContent("Duque Aldren (de Marea)");
+    expect(options[1]!).toHaveTextContent("alias: el Encapuchado");
+    expect(within(options[1]!).getByTestId("lock-icon")).toBeInTheDocument();
+  });
+
+  it("offers 'Rol' after choosing NPCs, sends the values and clears them with 'Todos'", async () => {
+    Element.prototype.scrollIntoView = () => undefined;
+    const valuesSeen = stubWithValues([]);
+    const user = userEvent.setup();
+    renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByRole("combobox", { name: "Rol" })).not.toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "PNJ" }));
+    const role = await within(dialog).findByRole("combobox", { name: "Rol" });
+    role.focus();
+    await user.keyboard("{ArrowDown}{Enter}");
+    await user.type(screen.getByRole("combobox", { name: es.search.input }), "e");
+    await waitFor(() => expect(valuesSeen.at(-1)).toEqual(["Herrero"]));
+
+    await user.click(within(dialog).getByRole("button", { name: "Todos" }));
+    await waitFor(() =>
+      expect(within(dialog).queryByRole("combobox", { name: "Rol" })).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(valuesSeen.at(-1)).toEqual([]));
+  });
+
+  it("shows no second control for an entity type without types or roles", async () => {
+    stubWithValues([]);
+    const user = userEvent.setup();
+    renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Ubicación" }));
+    await waitFor(() =>
+      expect(within(dialog).queryByRole("combobox", { name: /Tipo$|Rol/ })).not.toBeInTheDocument(),
+    );
+  });
+});

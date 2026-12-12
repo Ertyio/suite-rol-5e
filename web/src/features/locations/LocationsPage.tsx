@@ -4,9 +4,15 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
+import {
+  ClassificationFilter,
+  NothingWithFilter,
+  valueParam,
+} from "../../components/ClassificationFilter";
 import { parseProblem, problemMessageKey } from "../../api/problems";
 import type { components } from "../../api/schema";
 import { LocationCreateModal } from "./LocationCreateModal";
+import { LocationFlatList, locationPaths } from "./LocationFlatList";
 import { LocationSheet } from "./LocationSheet";
 import { LocationTree, parentIndex } from "./LocationTree";
 import { useInvalidateLocations } from "./useInvalidateLocations";
@@ -33,6 +39,17 @@ export function LocationsPage() {
     "/api/campaigns/{campaignId}/locations",
     { params: { path: { campaignId } } },
   );
+  // The filter is not remembered: it restarts when the section is left (FR-023).
+  const [values, setValues] = useState<string[]>([]);
+  const filtering = values.length > 0;
+  // The matches come flat, without their path: it is read from the unfiltered tree above (FR-022).
+  const filtered = $api.useQuery(
+    "get",
+    "/api/campaigns/{campaignId}/locations",
+    { params: { path: { campaignId }, query: { value: valueParam(values) } } },
+    { enabled: filtering },
+  );
+  const paths = useMemo(() => locationPaths(data ?? []), [data]);
   const patch = $api.useMutation("patch", "/api/campaigns/{campaignId}/locations/{locationId}");
   const invalidate = useInvalidateLocations();
   const [creating, setCreating] = useState(false);
@@ -96,6 +113,13 @@ export function LocationsPage() {
             {moveError}
           </Alert>
         )}
+        <ClassificationFilter
+          campaignId={campaignId}
+          type="LOCATION"
+          kind="TYPE"
+          value={values}
+          onChange={setValues}
+        />
         {isPending && (
           <Group role="status">
             <Loader size="sm" />
@@ -103,8 +127,20 @@ export function LocationsPage() {
           </Group>
         )}
         {isError && <Alert color="red">{t("locations.list.error")}</Alert>}
+        {filtering && filtered.isError && <Alert color="red">{t("locations.list.error")}</Alert>}
         {data && data.length === 0 && <Text>{t("locations.list.empty")}</Text>}
-        {data && (
+        {filtering && filtered.data && filtered.data.length === 0 && (
+          <NothingWithFilter onClear={() => setValues([])} />
+        )}
+        {filtering && filtered.data && filtered.data.length > 0 && (
+          <LocationFlatList
+            nodes={filtered.data}
+            paths={paths}
+            selectedId={locationId}
+            onOpen={openLocation}
+          />
+        )}
+        {!filtering && data && (
           <LocationTree
             nodes={data}
             selectedId={locationId}

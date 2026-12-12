@@ -101,7 +101,7 @@ Característica: Alias de las entidades
     Y el resultado "Duque Aldren" tiene el alias "el Encapuchado"
     Y el resultado "Duque Aldren" indica la coincidencia en "secret"
 
-  @ui @FR-004 @FR-005 @T05 @pending
+  @ui @FR-004 @FR-005 @T05
   Escenario: Un alias de la parte secreta sale como secreto
     Dado que abro la campaña "La Costa Rota" con el PNJ "Duque Aldren"
     Cuando abro la ficha de "Duque Aldren"

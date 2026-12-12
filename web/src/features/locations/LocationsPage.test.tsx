@@ -423,3 +423,60 @@ describe("LocationsPage create", () => {
     expect(calls.find((c) => c.method === "POST")?.body).toEqual({ name: "Puerto Gris" });
   });
 });
+
+describe("LocationsPage type filter (spec 017 FR-019, FR-022, FR-023)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("shows the matches flat with their path while a type is chosen and the tree again without it", async () => {
+    Element.prototype.scrollIntoView = () => undefined;
+    const user = userEvent.setup();
+    const calls = stubApi((request) => {
+      const url = new URL(request.url);
+      if (url.pathname === `${base}/classification-values`)
+        return Response.json({ kind: "TYPE", values: [{ value: "taberna", count: 1 }] });
+      if (url.pathname === `${base}/locations` && url.searchParams.has("value"))
+        return Response.json([{ id: ids.sirena, name: "La Sirena Varada", children: [] }]);
+      return undefined;
+    });
+    renderAt(`/campaigns/${campaignId}/locations`);
+
+    await screen.findByRole("treeitem", { name: "Puerto Gris" });
+    const filter = screen.getByRole("combobox", { name: "Tipo" });
+    filter.focus();
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    const flat = await screen.findByTestId("location-filtered-list");
+    expect(within(flat).getByText("La Sirena Varada")).toBeInTheDocument();
+    expect(within(flat).getByText("Puerto Gris › La Sirena Varada")).toBeInTheDocument();
+    expect(screen.queryByRole("tree")).not.toBeInTheDocument();
+    expect(calls.some((call) => call.path.includes("value=taberna"))).toBe(true);
+
+    // Backspace in the empty search box removes the last chosen value, as a keyboard user would.
+    screen.getByRole("combobox", { name: "Tipo" }).focus();
+    await user.keyboard("{Backspace}");
+    expect(await screen.findByRole("tree")).toBeInTheDocument();
+    expect(screen.queryByTestId("location-filtered-list")).not.toBeInTheDocument();
+  });
+
+  it("says 'Nada con ese filtro.' and removes the filter with 'Quitar filtros'", async () => {
+    Element.prototype.scrollIntoView = () => undefined;
+    const user = userEvent.setup();
+    stubApi((request) => {
+      const url = new URL(request.url);
+      if (url.pathname === `${base}/classification-values`)
+        return Response.json({ kind: "TYPE", values: [{ value: "taberna", count: 1 }] });
+      if (url.pathname === `${base}/locations` && url.searchParams.has("value"))
+        return Response.json([]);
+      return undefined;
+    });
+    renderAt(`/campaigns/${campaignId}/locations`);
+
+    await screen.findByRole("treeitem", { name: "Puerto Gris" });
+    screen.getByRole("combobox", { name: "Tipo" }).focus();
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(await screen.findByText("Nada con ese filtro.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Quitar filtros" }));
+    expect(await screen.findByRole("tree")).toBeInTheDocument();
+  });
+});

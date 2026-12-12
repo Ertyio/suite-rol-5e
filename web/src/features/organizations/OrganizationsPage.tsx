@@ -4,6 +4,11 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
+import {
+  ClassificationFilter,
+  NothingWithFilter,
+  valueParam,
+} from "../../components/ClassificationFilter";
 import { refLabel } from "../../components/EntitySelect";
 import { OrgCreateModal } from "./OrgCreateModal";
 import { OrgSheet } from "./OrgSheet";
@@ -13,10 +18,12 @@ export function OrganizationsPage() {
   const { t } = useTranslation();
   const { campaignId = "", organizationId } = useParams({ strict: false });
   const navigate = useNavigate();
+  // The filter is not remembered: it restarts when the section is left (FR-023).
+  const [values, setValues] = useState<string[]>([]);
   const { data, isPending, isError } = $api.useQuery(
     "get",
     "/api/campaigns/{campaignId}/organizations",
-    { params: { path: { campaignId } } },
+    { params: { path: { campaignId }, query: { value: valueParam(values) } } },
   );
   const [creating, setCreating] = useState(false);
 
@@ -43,6 +50,13 @@ export function OrganizationsPage() {
             {t("organizations.create.open")}
           </Button>
         </Group>
+        <ClassificationFilter
+          campaignId={campaignId}
+          type="ORGANIZATION"
+          kind="TYPE"
+          value={values}
+          onChange={setValues}
+        />
         {isPending && (
           <Group role="status">
             <Loader size="sm" />
@@ -50,7 +64,13 @@ export function OrganizationsPage() {
           </Group>
         )}
         {isError && <Alert color="red">{t("organizations.list.error")}</Alert>}
-        {data && data.length === 0 && <Text>{t("organizations.list.empty")}</Text>}
+        {data &&
+          data.length === 0 &&
+          (values.length > 0 ? (
+            <NothingWithFilter onClear={() => setValues([])} />
+          ) : (
+            <Text>{t("organizations.list.empty")}</Text>
+          ))}
         {data && data.length > 0 && (
           <ul style={{ listStyle: "none", margin: 0, padding: 0 }} data-testid="organization-list">
             {data.map((organization) => (

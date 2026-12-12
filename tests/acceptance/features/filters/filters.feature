@@ -161,7 +161,7 @@ Característica: Filtros por tipo y por rol
 
   # --- En pantalla (FR-019, FR-020, FR-022, FR-023, FR-024) ---
 
-  @ui @FR-019 @FR-023 @FR-025 @T05 @pending
+  @ui @FR-019 @FR-023 @FR-025 @T05
   Escenario: Filtrar organizaciones por tipo
     Dado que abro la campaña "La Costa Rota" con las organizaciones:
       | nombre               | tipos             |
@@ -179,7 +179,7 @@ Característica: Filtros por tipo y por rol
     Entonces el filtro "Tipo" está vacío
     Y la lista muestra "Gremio de Mercaderes"
 
-  @ui @FR-020 @FR-021 @FR-023 @T05 @pending
+  @ui @FR-020 @FR-021 @FR-023 @T05
   Escenario: Filtrar PNJs por rol en la lista
     Dado que abro la campaña "La Costa Rota" con la clase u oficio "Herrero"
     Y que existe la clase u oficio "Forjador de ecos"
@@ -195,7 +195,7 @@ Característica: Filtros por tipo y por rol
     Entonces la lista muestra "Elira"
     Y la lista no muestra "Duque Aldren"
 
-  @ui @FR-023 @T05 @pending
+  @ui @FR-023 @T05
   Escenario: Si nada pasa el filtro se puede quitar
     Dado que abro la campaña "La Costa Rota" con el PNJ "Elira" con los roles "Herrero"
     Y que el PNJ "Elira" tiene la relación con la party "Aliado"
@@ -207,7 +207,7 @@ Característica: Filtros por tipo y por rol
     Cuando pulso "Quitar filtros"
     Entonces la lista muestra "Elira"
 
-  @ui @FR-022 @T05 @pending
+  @ui @FR-022 @T05
   Escenario: Filtrar ubicaciones muestra la ruta
     Dado que abro la campaña "La Costa Rota" con las ubicaciones:
       | nombre        | dentro de     | tipos  |
@@ -222,7 +222,7 @@ Característica: Filtros por tipo y por rol
     Cuando quito el filtro "Tipo"
     Entonces la lista muestra el árbol de ubicaciones
 
-  @ui @FR-024 @T05 @pending
+  @ui @FR-024 @T05
   Escenario: Buscar con tipo de entidad y rol
     Dado que abro la campaña "La Costa Rota" con la clase u oficio "Herrero"
     Y que existe la clase u oficio "Forjador de ecos"
