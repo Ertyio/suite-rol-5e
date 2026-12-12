@@ -152,7 +152,7 @@ no code naming a type outside the exceptions of spec 015 FR-004.
 | NFR-005 | Everything new is usable with the keyboard only: the section, the creation dialog, "Tipos", the groups' "Añadir…", "Editar" and "×", "Añadir al inventario" and the relation dialog. |
 | NFR-006 | Works offline (ADR-0004). No new dependency is expected; any one, its licence and whether it ships are named in the plan and reports and pass the licence check (ADR-0008). |
 | NFR-007 | `scripts/test.sh all` and `scripts/test.sh e2e` pass locally and in CI. |
-| NFR-008 | Before the review, the owner runs a manual test that covers every FR, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. |
+| NFR-008 | Before the review, the owner runs a manual test that covers every FR, from a script of steps per FR written by the orchestrator; its result is recorded in this spec. **Result (2026-12-12):** the owner ran the script of every FR (doc 55) and the test passes. |
 
 ## 6. Acceptance
 
@@ -231,3 +231,4 @@ Already in the glossary: "Objeto" (`Item`), "Tiene" (`LinkKind.HOLDS`), "Está e
   "Tiene" de organización, "Inventario") and `modules.md` F29
 - 2026-12-12 — approved by the owner, with the DM walkthrough and the **New** assumptions of §8; FR-014 states that
   the inventory block is the same on both sheets
+- 2026-12-12 — owner's manual test (NFR-008): passes
