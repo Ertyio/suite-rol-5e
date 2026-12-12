@@ -25,6 +25,7 @@ Doc 49 (the owner's M1a closure document, 2026-12-10) is the reference on its to
 | Doc 51 H13, H14 (agent proposals carried in US-039 as assumptions, open for review): strict filter; search box and count per value | FR-019, FR-021 |
 | Doc 49 §4.4: "añadir un **botón discreto «Añadir relación»** que abra el diálogo de relaciones libres existente, con la entidad actual preseleccionada. No duplicar formularios ni trasladar la gestión completa de relaciones a las fichas" | FR-027-FR-029 |
 | Doc 51 Q5: "Seguir recomendación." — the dialog opens over the sheet, and the sheet stays open after saving | FR-028 |
+| Planning question (2026-12-12), how "Texto de la mención" opens when a click opens the sheet: "Botón en la barra (Recommended)" | FR-011; walkthrough 1 |
 | Spec review (2026-12-12): "Seguir recomendación en todas, apruebo la spec." (every assumption of spec §8 and the walkthrough) | FR-001-FR-029; §8 |
 
 No two answers clash. Doc 49 §5.3 speaks of aliases in "la descripción"; doc 51 Q2, the later answer, adds the
@@ -41,9 +42,10 @@ of specs 014 and 016.
    words get a dotted underline, and "Lonja" stays plain bold. They open Elira's sheet and write in her description
    "Le debe dinero a @Herm": the suggestions show "Gremio de Mercaderes · alias: la Hermandad de la Sal". They pick
    it, and the mention reads "la Hermandad de la Sal". `@Lonja` suggests nothing. They write "Compra a @Gremio",
-   pick the organization by its name, click the mention, and in "Texto de la mención" write "los Mercaderes" and
+   pick the organization by its name, select the mention with the arrow keys, press "Texto de la mención" in the
+   toolbar, and in the dialog write "los Mercaderes" and
    press "Guardar". They rename the organization "Gremio de la Sal": the first two mentions still say "la Hermandad
-   de la Sal" and "los Mercaderes". They click "los Mercaderes" and press "Mostrar el nombre": it now reads "Gremio
+   de la Sal" and "los Mercaderes". They put the cursor next to "los Mercaderes", press "Texto de la mención" and then "Mostrar el nombre": it now reads "Gremio
    de la Sal".
 2. **"El Encapuchado" (FR-001, FR-004, FR-005).** The NPC "Duque Aldren" has in its "Parte secreta" "En secreto es
    el Encapuchado". The game master marks "el Encapuchado" as an alias. In the search they type "encapuchado": the

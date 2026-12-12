@@ -97,7 +97,7 @@ Paths and payloads are fixed in the plan and the generated OpenAPI.
 |----|-------------|-------|
 | FR-009 | A mention shall either follow the name or show its own text. Every mention written before this spec follows the name. Both kinds keep the entity's id: navigation, "Mencionada en", search by the shown text and deletion work the same way for both. | US-038-3, US-038-4 |
 | FR-010 | When the game master picks an entity in `@` by its name, the mention shall follow the name. When they pick it by an alias, the mention shall show the alias as its own text. | US-038-3 |
-| FR-011 | In the editor, activating a mention (a click, or Enter while the cursor is next to it) shall open "Texto de la mención" with the text it shows, the entity's name, "Guardar", "Mostrar el nombre" and "Cancelar". "Guardar" with a new text gives the mention that own text. "Mostrar el nombre", or saving a text equal to the name (ignoring case and accents), makes it follow the name. An empty text cannot be saved. Escape or "Cancelar" changes nothing, and focus goes back to the mention. | US-038-5 |
+| FR-011 | The toolbar of every field with mentions shall have an action "Texto de la mención", enabled when a mention is selected or the cursor is next to one; it shall open "Texto de la mención" with the text the mention shows, the entity's name, "Guardar", "Mostrar el nombre" and "Cancelar". "Guardar" with a new text gives the mention that own text. "Mostrar el nombre", or saving a text equal to the name (ignoring case and accents), makes it follow the name. An empty text cannot be saved. Escape or "Cancelar" changes nothing, and focus goes back to the mention. A click on a mention, or Enter while it is selected, still opens its sheet (spec 007 FR-003). | US-038-5 |
 | FR-012 | When an entity is renamed, the mentions that follow its name shall show the new name. The mentions with their own text shall keep their text. | US-038-3, US-038-4 |
 | FR-013 | When an entity is deleted, each of its mentions shall become plain text with the text it showed: the last name or its own text (ADR-0018 §3, spec 007). | US-038-3 |
 | FR-014 | While reading, a mention with its own text shall look like any other mention. Its tooltip and accessible description shall name the entity ("Gremio de Mercaderes"). | US-038-5 |
@@ -195,7 +195,8 @@ Executable scenarios (source of truth for "done"):
 - **New:** the action is disabled over a mention or several paragraphs (FR-003).
 - An alias match ranks with the name matches and shows "alias: <alias>" (FR-004, FR-006; doc 51 H15).
 - **New:** "Texto de la mención", how it opens and its buttons (FR-011). ADR-0018 only says the text can be changed
-  and reverted. Saving a text equal to the name makes it follow the name.
+  and reverted. Saving a text equal to the name makes it follow the name. How it opens, a toolbar action while a
+  click keeps opening the sheet, was decided by the owner on 2026-12-12 (changelog).
 - **New:** a mention with its own text looks the same while reading, and names its entity in the tooltip (FR-014).
 - **New, technical:** the alias syntax `[<alias>]{.alias}` in the package (FR-016), a Pandoc-style bracketed span
   that Markdown editors show as text and an AI can read (doc 51 H03 leaves it to the spec).
@@ -218,3 +219,6 @@ Executable scenarios (source of truth for "done"):
 
 - 2026-12-12 — created (draft)
 - 2026-12-12 — approved by the owner, with the DM walkthrough and every assumption of §8
+- 2026-12-12 — FR-011 amended by the owner while planning: the sheets' fields are always editable, so a click on a
+  mention keeps opening its sheet (spec 007 FR-003) and "Texto de la mención" opens from a toolbar action (owner's
+  answer: "Botón en la barra", the recommended option)
