@@ -202,3 +202,90 @@ test("opening a relation from the search filters the section (spec 010 FR-011)",
     page.locator('[data-testid="relation-row"][data-title="Varo — hermano de → Elira"]'),
   ).toBeVisible();
 });
+
+// @T05 @ui scenarios of spec 017 (FR-004, FR-005, FR-024): "Buscar con tipo de entidad y rol" of
+// tests/acceptance/features/filters/filters.feature and "Un alias de la parte secreta sale como secreto" of
+// tests/acceptance/features/aliases/aliases.feature (walkthrough 2).
+
+test("searching with the NPC type and a role narrows the results, and 'Todos' removes the role control (FR-024)", async ({
+  page,
+  request,
+}) => {
+  const campaign = await request.post("/api/campaigns", {
+    data: { name: `La Costa Rota ${randomUUID()}` },
+  });
+  const campaignId = (await campaign.json()).id as string;
+  const post = async (resource: string, data: Record<string, unknown>) => {
+    const created = await request.post(`/api/campaigns/${campaignId}/${resource}`, { data });
+    expect(created.status()).toBe(201);
+    return (await created.json()).id as string;
+  };
+  const put = async (path: string) =>
+    expect((await request.put(`/api/campaigns/${campaignId}/${path}`)).ok()).toBe(true);
+  const herrero = await post("character-classes", { name: "Herrero" });
+  const forjador = await post("character-classes", { name: "Forjador de ecos" });
+  await put(`character-classes/${forjador}/parents/${herrero}`);
+  const elira = await post("npcs", { name: "Elira" });
+  await put(`npcs/${elira}/classes/${herrero}`);
+  const aldren = await post("npcs", { name: "Duque Aldren" });
+  await put(`npcs/${aldren}/classes/${forjador}`);
+  await post("npcs", { name: "Edda" });
+
+  await page.goto(`/campaigns/${campaignId}/npcs`);
+  await expect(page.getByTestId("npc-list").getByRole("link", { name: "Edda" })).toBeVisible();
+  await page.keyboard.press("Control+K");
+  const dialog = page.getByRole("dialog", { name: "Buscar" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "Rol" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "PNJ" }).click();
+  const role = dialog.getByRole("combobox", { name: "Rol" });
+  await role.click();
+  await page.getByRole("option", { name: "Herrero (1)" }).click();
+  await dialog.getByRole("combobox", { name: "Texto a buscar" }).fill("e");
+
+  const results = dialog.getByRole("option");
+  await expect(results).toHaveCount(1);
+  await expect(results.first()).toContainText("Elira");
+
+  await dialog.getByRole("button", { name: "Todos" }).click();
+  await expect(dialog.getByRole("combobox", { name: "Rol" })).toHaveCount(0);
+  await expect(results.filter({ hasText: "Edda" })).toBeVisible();
+});
+
+test("an alias of the secret part shows 'alias: <alias>' with the secret mark (FR-004, FR-005)", async ({
+  page,
+  request,
+}) => {
+  const campaign = await request.post("/api/campaigns", {
+    data: { name: `La Costa Rota ${randomUUID()}` },
+  });
+  const campaignId = (await campaign.json()).id as string;
+  const created = await request.post(`/api/campaigns/${campaignId}/npcs`, {
+    data: { name: "Duque Aldren" },
+  });
+  const npcId = (await created.json()).id as string;
+  await page.goto(`/campaigns/${campaignId}/npcs/${npcId}`);
+  await expect(page.getByTestId("npc-heading")).toHaveText("Duque Aldren");
+  await page.getByRole("button", { name: /Parte secreta/ }).click();
+  const secret = page.getByRole("textbox", { name: "Parte secreta" });
+  await secret.click();
+  await page.keyboard.type("En secreto es el Encapuchado");
+  // Select the last words, "el Encapuchado", with the keyboard, and mark them as an alias.
+  for (let i = 0; i < "el Encapuchado".length; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page
+    .getByRole("toolbar", { name: "Barra de Parte secreta" })
+    .getByRole("button", { name: "Alias" })
+    .click();
+  await expect(secret.locator("[data-alias]")).toHaveText("el Encapuchado");
+  await page.getByLabel("Nombre").first().focus();
+  await expect(page.getByRole("status").filter({ hasText: "Guardado" })).toBeVisible();
+
+  await page.keyboard.press("Control+K");
+  const dialog = page.getByRole("dialog", { name: "Buscar" });
+  await dialog.getByRole("combobox", { name: "Texto a buscar" }).fill("encapuchado");
+
+  const first = dialog.getByRole("option").first();
+  await expect(first).toContainText("Duque Aldren");
+  await expect(first).toContainText("alias: el Encapuchado");
+  await expect(first.getByTestId("lock-icon")).toBeVisible();
+});

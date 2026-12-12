@@ -89,10 +89,10 @@ test("a change in the NPC sheet is saved when leaving the field, without a butto
   await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
   await expect(page.getByRole("button", { name: "Guardar" })).toHaveCount(0);
 
-  await page.getByLabel("Descripción").fill("Vende mapas falsos");
+  await page.getByRole("textbox", { name: "Descripción" }).fill("Vende mapas falsos");
   await page.getByLabel("Motivaciones").focus();
   await expect(page.getByRole("status").filter({ hasText: "Guardado" })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByLabel("Descripción")).toHaveText("Vende mapas falsos");
+  await expect(page.getByRole("textbox", { name: "Descripción" })).toHaveText("Vende mapas falsos");
 });

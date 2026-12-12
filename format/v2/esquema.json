@@ -1,7 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "Cabecera de los ficheros de un paquete de campaña (formato 2)",
-    "description": "Cada fichero .md empieza por una cabecera YAML; este esquema describe sus claves. Una clave desconocida no es un error: se ignora con un aviso.",
+    "description": "Cada fichero .md empieza por una cabecera YAML; este esquema describe sus claves. Una clave desconocida no es un error: se ignora con un aviso. En el cuerpo, una mención es un enlace Markdown cuyo texto es el que muestra (sigue al nombre si es igual a él, o es un texto propio) y un alias es [texto]{.alias}.",
     "oneOf": [
         {
             "$ref": "#/$defs/campana"

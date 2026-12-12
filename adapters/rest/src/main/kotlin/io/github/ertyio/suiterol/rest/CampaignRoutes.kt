@@ -59,7 +59,7 @@ data class CreateCampaignRequest(
 @Serializable
 data class FieldProblem(
     val field: String,
-    /** `required` or `too-long`. */
+    /** `required` or `too-long`; `invalid` for a query parameter. */
     val code: String,
 )
 

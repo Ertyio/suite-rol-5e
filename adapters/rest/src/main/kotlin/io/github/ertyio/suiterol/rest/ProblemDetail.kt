@@ -66,9 +66,6 @@ fun Application.installProblemDetails() {
                 }
             call.respondValidationFailed(errors)
         }
-        exception<MalformedBody> { call, _ ->
-            call.respondValidationFailed(buildJsonArray { })
-        }
         exception<CampaignNotFound> { call, _ ->
             call.respondProblem(ProblemSlug.NOT_FOUND, HttpStatusCode.NotFound)
         }
@@ -91,6 +88,7 @@ fun Application.installProblemDetails() {
         pcProblems()
         organizationProblems()
         textEntityProblems()
+        queryProblems()
         informationProblems()
         characterClassProblems()
         knowledgeProblems()
@@ -102,6 +100,25 @@ fun Application.installProblemDetails() {
                 .error("Unhandled exception", cause)
             call.respondProblem(HttpStatusCode.InternalServerError)
         }
+    }
+}
+
+/** A body that is not a JSON object, or a query parameter that is not valid, is a `validation-failed`. */
+private fun StatusPagesConfig.queryProblems() {
+    exception<MalformedBody> { call, _ ->
+        call.respondValidationFailed(buildJsonArray { })
+    }
+    exception<InvalidQuery> { call, cause ->
+        call.respondValidationFailed(
+            buildJsonArray {
+                add(
+                    buildJsonObject {
+                        put("field", JsonPrimitive(cause.parameter))
+                        put("code", JsonPrimitive("invalid"))
+                    },
+                )
+            },
+        )
     }
 }
 
@@ -137,6 +154,11 @@ private const val PROBLEM_TYPE_PREFIX = "urn:suite-rol-5e:problem:"
 
 /** The request body was not a JSON object (or not valid JSON); answered as `validation-failed` without field errors. */
 class MalformedBody : RuntimeException("The request body is not a valid JSON object")
+
+/** A query parameter is not valid (a `value` without one entity type that has types or roles, an unknown `type`). */
+class InvalidQuery(
+    val parameter: String,
+) : RuntimeException("The query parameter $parameter is not valid")
 
 /**
  * An id path parameter (`{campaignId}`, `{locationId}`…) is not a valid id; answered as 404 `not-found`, exactly as

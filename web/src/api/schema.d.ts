@@ -336,7 +336,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    value?: string;
+                };
                 header?: never;
                 path: {
                     campaignId: string;
@@ -1013,13 +1015,14 @@ export interface paths {
         };
         /**
          * The NPCs of the campaign, ordered alphabetically ignoring case and accents, optionally filtered by party
-         *     stance and narrative status (both must match).
+         *     stance, narrative status and role (all must match).
          */
         get: {
             parameters: {
                 query?: {
                     partyStance?: string;
                     narrativeStatus?: string;
+                    value?: string;
                 };
                 header?: never;
                 path: {
@@ -1956,7 +1959,9 @@ export interface paths {
         /** The player characters of the campaign, active or not, ordered alphabetically ignoring case and accents. */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    value?: string;
+                };
                 header?: never;
                 path: {
                     campaignId: string;
@@ -3028,7 +3033,9 @@ export interface paths {
         /** The organizations of the campaign, ordered alphabetically ignoring case and accents. */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    value?: string;
+                };
                 header?: never;
                 path: {
                     campaignId: string;
@@ -3634,7 +3641,9 @@ export interface paths {
         /** The concepts of the campaign, ordered alphabetically ignoring case and accents. */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    value?: string;
+                };
                 header?: never;
                 path: {
                     campaignId: string;
@@ -3973,7 +3982,9 @@ export interface paths {
         /** The objects of the campaign, ordered alphabetically ignoring case and accents. */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    value?: string;
+                };
                 header?: never;
                 path: {
                     campaignId: string;
@@ -6121,6 +6132,7 @@ export interface paths {
                     match?: string;
                     exclude?: string;
                     limit?: string;
+                    value?: string;
                 };
                 header?: never;
                 path: {
@@ -6130,7 +6142,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description `limit` is not valid. */
+                /** @description `limit` or `value` is not valid (`value` needs exactly one entity `type` that has types or roles). */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -6139,7 +6151,70 @@ export interface paths {
                         "application/json": components["schemas"]["SearchResponse"];
                     };
                 };
-                /** @description `validation-failed`: a `type`, `match`, `exclude` or */
+                /** @description `validation-failed`: a `type`, `match`, `exclude`, */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblem"];
+                    };
+                };
+                /** @description `not-found`: unknown campaign. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/classification-values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The values of the filter of one entity type, in alphabetical order, each with the number of entities that
+         *     have it. Values that differ only in case or accents are one, shown as written in the oldest entity that has
+         *     it. `TYPE` are the free types of locations, organizations, concepts and objects; `ROLE` are the roles of NPCs
+         *     and PCs together with the names of their classes or trades (not those of the classes they specialize).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    type?: string;
+                };
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description has no types or roles. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClassificationValuesDto"];
+                    };
+                };
+                /** @description `validation-failed`: the `type` is missing, unknown or */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -7296,10 +7371,22 @@ export interface components {
             draft: boolean;
             rumor: boolean;
             relation?: components["schemas"]["RelationResultDto"];
+            alias?: string | null;
         };
         /** SearchResponse */
         SearchResponse: {
             results: components["schemas"]["SearchResultDto"][];
+        };
+        /** FilterValueDto */
+        FilterValueDto: {
+            value: string;
+            count: number;
+        };
+        /** ClassificationValuesDto */
+        ClassificationValuesDto: {
+            /** @enum {string} */
+            kind: "TYPE" | "ROLE";
+            values: components["schemas"]["FilterValueDto"][];
         };
         /** UploadImageForm */
         UploadImageForm: {

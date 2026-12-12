@@ -222,3 +222,5 @@ what exists only in the interface, plus the walkthrough's cases.
 - 2026-12-08 — owner's manual test (NFR-008): passes; FR-010 places the checkbox "Incluir las ubicaciones contenidas"
   on its own line above both groups (owner)
 - 2026-12-08 — implemented (T01-T05); review passed with fixes (F6 noted for the end-of-M1a review, owner)
+- 2026-12-12 — spec 017 FR-027 and FR-028 replace FR-006 and the "Añadir en Relaciones" of FR-007: the group
+  always has "Añadir relación", which opens the free-relation dialog over the sheet (US-040)

@@ -489,3 +489,34 @@ describe("NpcsPage", () => {
     });
   });
 });
+
+describe("NpcsPage role filter (spec 017 FR-020, FR-023)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const roleValues = (request: Request) => {
+    const url = new URL(request.url);
+    if (url.pathname === `${base}/classification-values`)
+      return Response.json({ kind: "ROLE", values: [{ value: "mercader", count: 1 }] });
+    return undefined;
+  };
+
+  it("combines the role with the other filters and offers 'Quitar filtros' when nothing passes", async () => {
+    Element.prototype.scrollIntoView = () => undefined;
+    const user = userEvent.setup();
+    const calls = stubApi([], roleValues);
+    renderAt(`/campaigns/${campaignId}/npcs`);
+
+    await user.selectOptions(await screen.findByLabelText("Relación con la party"), "ENEMY");
+    screen.getByRole("combobox", { name: "Rol" }).focus();
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    expect(await screen.findByText("Nada con ese filtro.")).toBeInTheDocument();
+    const last = calls.filter((call) => call.path.startsWith(`${base}/npcs?`)).at(-1);
+    expect(last?.path).toContain("partyStance=ENEMY");
+    expect(last?.path).toContain("value=mercader");
+
+    await user.click(screen.getByRole("button", { name: "Quitar filtros" }));
+    expect(screen.getByLabelText("Relación con la party")).toHaveValue("");
+    expect(screen.queryByText("Nada con ese filtro.")).not.toBeInTheDocument();
+  });
+});

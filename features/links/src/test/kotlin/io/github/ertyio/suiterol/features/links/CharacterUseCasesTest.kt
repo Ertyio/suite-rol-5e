@@ -33,6 +33,20 @@ class CharacterUseCasesTest {
     }
 
     @Test
+    fun `lists the class names of every character of one type in one pass`() {
+        val rogue = world.entities.characterClass("Pícaro")
+        val smith = world.entities.characterClass("Herrero")
+        val borin = world.entities.pc("Borin")
+        val elira = world.entities.npc("Elira")
+        world.setClass(npc(elira), rogue)
+        world.setClass(npc(elira), smith)
+        world.setClass(pc(borin), rogue)
+        assertEquals(setOf(elira to "Pícaro", elira to "Herrero"), world.classNames(EntityType.NPC).toSet())
+        assertEquals(listOf(borin to "Pícaro"), world.classNames(EntityType.PC))
+        assertFailsWith<IllegalArgumentException> { world.classNames(EntityType.LOCATION) }
+    }
+
+    @Test
     fun `an unknown character or class is refused and nothing is stored`() {
         val rogue = world.entities.characterClass("Pícaro")
         val borin = world.entities.pc("Borin")

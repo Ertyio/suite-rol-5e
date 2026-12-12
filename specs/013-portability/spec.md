@@ -224,3 +224,6 @@ criterion as `@api`; `@ui` only for what exists only in the interface, plus the 
 - 2026-12-08 — gaps found while planning, answered by the owner (G01-G03 in `decisions.md`): classes get their own
   folder `clases/` with their common-knowledge block (FR-002, FR-003, FR-005, FR-007, FR-010); copies of deleted
   sources are kept (FR-010); two images with the same bytes are a warning (FR-019)
+- 2026-12-12 — spec 017 FR-017 (ADR-0018): a link whose text differs from the entity's name, ignoring case and
+  accents, now imports as a mention with that own text; the scenario "Un enlace a otro fichero es una mención" expects
+  it (FR-018 unchanged)

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.features.npcs.application
 
+import io.github.ertyio.suiterol.core.entitygraph.Classification
 import io.github.ertyio.suiterol.core.entitygraph.EntityCensus
 import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
@@ -20,6 +21,11 @@ class NpcType(
     private val repository: NpcRepository,
     locationNames: FrequentedLocationNames,
     organizationNames: MemberOrganizationNames,
+    /**
+     * The roles filter (spec 017 FR-020): the text roles and the names of the classes the composition root adds from
+     * `links` and `character-classes`, which this feature does not import (ADR-0002). Null where it is not wired.
+     */
+    override val classification: Classification? = null,
     private val rewriteText: () -> RewriteNpcText,
 ) : EntityTypeDefinition {
     override val describer: EntityDescriber = NpcDescriber(repository, locationNames, organizationNames)

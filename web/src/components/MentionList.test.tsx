@@ -61,6 +61,28 @@ describe("MentionList", () => {
     expect(options[2]).toHaveTextContent("Ubicación");
   });
 
+  it("reads '<name> · alias: <alias>' for an entity found by alias, keeping the distinguishing mark (spec 017 FR-006, FR-008)", () => {
+    show({
+      items: [
+        {
+          id: "9",
+          type: "ORGANIZATION",
+          name: "Gremio de Mercaderes",
+          alias: "la Hermandad de la Sal",
+          disambiguator: "del puerto",
+          draft: false,
+          rumor: false,
+        },
+        { id: "9", type: "ORGANIZATION", name: "Gremio de Mercaderes", draft: false, rumor: false },
+      ],
+    });
+    const [byAlias, byName] = screen.getAllByRole("option");
+    expect(byAlias).toHaveTextContent(
+      "Gremio de Mercaderes(del puerto) · alias: la Hermandad de la Sal",
+    );
+    expect(byName).not.toHaveTextContent("alias");
+  });
+
   it("says Sin resultados when nothing matches, and Buscando while it loads", () => {
     const empty = show({ items: [] });
     expect(screen.getByRole("status")).toHaveTextContent("Sin resultados");

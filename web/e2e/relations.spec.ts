@@ -9,6 +9,7 @@ import { pickWithKeys } from "./keyboard";
 // - journeys/free-relations.feature "Crear la relación entre Elira y Varo con su inversa, filtrar por Varo y
 //   leerla desde él"
 // - search/search.feature "El resultado separa las etiquetas" (FR-018, @T05)
+// - relations/add-relation-from-sheet.feature: the four `@ui` scenarios of spec 017 (FR-027 to FR-029, @T04)
 // Every test creates its own campaign with a unique name. The preconditions ("existen los PNJs ...") go through
 // the API; the journey creates its PNJs through the interface.
 
@@ -620,4 +621,84 @@ test("journey: create Elira and Varo's relation with its inverse, filter by Varo
     .getByRole("button", { name: /^Destacar la relación/ })
     .click();
   await expect(row(page, "Varo — hermano de → Elira")).toHaveAttribute("data-highlighted", "true");
+});
+
+// "Añadir relación" in the sheets (spec 017 FR-027 to FR-029, walkthrough 4).
+
+test("'Añadir relación' on a sheet opens the dialog over it, keeps the sheet and shows the relation (FR-027, FR-028)", async ({
+  page,
+  request,
+}) => {
+  const { campaignId, elira } = await world(request);
+  await page.goto(`/campaigns/${campaignId}/npcs/${elira}`);
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  const group = page.getByRole("region", { name: "Relaciones" });
+  await expect(group.getByRole("button", { name: "Añadir relación" })).toBeVisible();
+  await expect(group.getByRole("link", { name: "Gestionar en Relaciones" })).toHaveCount(0);
+
+  await group.getByRole("button", { name: "Añadir relación" }).click();
+  const dialog = page.getByRole("dialog", { name: "Nueva relación" });
+  await expect(dialog).toBeVisible();
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  await expect(dialog.getByRole("combobox", { name: "Desde", exact: true })).toHaveValue("Elira");
+  await pick(page, dialog, "Hacia", "Varo");
+  await dialog.getByLabel(/^Etiqueta$|^Etiqueta \*$/).fill("rival de");
+  await dialog.getByRole("button", { name: "Guardar" }).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  await expect(group.getByTestId("free-relation")).toHaveText("rival de → Varo");
+  await expect(group.getByRole("link", { name: "Gestionar en Relaciones" })).toBeVisible();
+  await expect(group.getByRole("button", { name: "Añadir relación" })).toBeFocused();
+});
+
+test("cancelling 'Añadir relación' creates nothing and returns the focus to the button (FR-028)", async ({
+  page,
+  request,
+}) => {
+  const { campaignId, elira } = await world(request);
+  await page.goto(`/campaigns/${campaignId}/npcs/${elira}`);
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  const group = page.getByRole("region", { name: "Relaciones" });
+  await group.getByRole("button", { name: "Añadir relación" }).click();
+  const dialog = page.getByRole("dialog", { name: "Nueva relación" });
+  await pick(page, dialog, "Hacia", "Varo");
+  await dialog.getByLabel(/^Etiqueta$|^Etiqueta \*$/).fill("rival de");
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  await expect(group.getByText("rival de")).toHaveCount(0);
+  await expect(group.getByRole("button", { name: "Añadir relación" })).toBeFocused();
+  await openSection(page, campaignId);
+  await expect(page.getByText("Aún no hay relaciones")).toBeVisible();
+});
+
+test("with relations the group keeps 'Gestionar en Relaciones' and has no 'Añadir en Relaciones' (FR-027, FR-029)", async ({
+  page,
+  request,
+}) => {
+  const { campaignId, elira, varo } = await world(request);
+  await relate(request, campaignId, elira, varo, "rival de");
+  await page.goto(`/campaigns/${campaignId}/npcs/${elira}`);
+  await expect(page.getByTestId("npc-heading")).toHaveText("Elira");
+  const group = page.getByRole("region", { name: "Relaciones" });
+  await expect(group.getByRole("button", { name: "Añadir relación" })).toBeVisible();
+  await expect(group.getByRole("link", { name: "Gestionar en Relaciones" })).toBeVisible();
+  await expect(group.getByRole("button", { name: "Añadir en Relaciones" })).toHaveCount(0);
+});
+
+test("the PC's tab 'Relaciones (0)' has 'Añadir relación' starting from the PC (FR-027)", async ({
+  page,
+  request,
+}) => {
+  const campaignId = await createCampaign(request);
+  const kael = await post(request, campaignId, "player-characters", { name: "Kael" });
+  await post(request, campaignId, "npcs", { name: "Elira" });
+  await page.goto(`/campaigns/${campaignId}/player-characters/${kael}`);
+  await expect(page.getByTestId("pc-heading")).toHaveText("Kael");
+  await page.getByRole("tab", { name: "Relaciones (0)" }).click();
+  await page.getByRole("button", { name: "Añadir relación" }).click();
+  const dialog = page.getByRole("dialog", { name: "Nueva relación" });
+  await expect(dialog.getByRole("combobox", { name: "Desde", exact: true })).toHaveValue("Kael");
 });

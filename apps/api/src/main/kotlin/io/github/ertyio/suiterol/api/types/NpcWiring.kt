@@ -43,8 +43,13 @@ internal object NpcWiring : EntityTypeWiring<NpcUseCases> {
         val locationNames = FrequentedLocationNames { frequentedLocationNames(context.links, it) }
         val organizationNames = MemberOrganizationNames { organizationNames(context.links, it) }
         val useCases = useCases(context, repository, locationNames, organizationNames)
+        val roles =
+            CharacterRoles(
+                { repository.all().map { RoleOwner(it.id, it.createdAt, it.roles) } },
+                { context.links.classNamesOfCharacters(type) },
+            )
         return WiredEntityType(
-            NpcType(repository, locationNames, organizationNames) { useCases.rewriteText },
+            NpcType(repository, locationNames, organizationNames, roles) { useCases.rewriteText },
             useCases,
         )
     }

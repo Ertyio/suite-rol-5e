@@ -57,6 +57,22 @@ class MentionUseCasesTest {
     }
 
     @Test
+    fun `an own-text token keeps its text on save and still links the entity`() {
+        val own = MentionTokens.render("la sacerdotisa", elira, ownText = true)
+        val text = "ve a $own y a ${token("Vieja", elira)}"
+        assertEquals("ve a $own y a ${token("Elira", elira)}", world.sync(source, MentionField.DESCRIPTION, text))
+        assertEquals(listOf(elira), mentions().map { it.target.id })
+    }
+
+    @Test
+    fun `an own-text token of a missing entity becomes its text as plain text`() {
+        val absent = Uuid.random()
+        val text = MentionTokens.render("el faro", absent, ownText = true)
+        assertEquals("el faro", world.sync(source, MentionField.DESCRIPTION, text))
+        assertTrue(mentions().isEmpty())
+    }
+
+    @Test
     fun `a token whose entity is missing becomes its stored name as plain text and stores no link`() {
         val result = world.sync(source, MentionField.SECRET, "ve a ${token("Fantasma", Uuid.random())}")
         assertEquals("ve a Fantasma", result)
@@ -127,6 +143,19 @@ class MentionUseCasesTest {
     }
 
     @Test
+    fun `a rename leaves the own-text tokens as they are`() {
+        val own = MentionTokens.render("la sacerdotisa", elira, ownText = true)
+        savedText(source, MentionField.DESCRIPTION, "$own y ${token("Elira", elira)}")
+        entities.rename(ref(EntityType.NPC, elira), "Elira Vance")
+        world.renamed(ref(EntityType.NPC, elira))
+        assertEquals("$own y ${token("Elira Vance", elira)}", world.texts.texts[source to MentionField.DESCRIPTION])
+        savedText(source, MentionField.SECRET, own)
+        world.texts.writes.clear()
+        world.renamed(ref(EntityType.NPC, elira))
+        assertEquals(emptyList(), world.texts.writes)
+    }
+
+    @Test
     fun `a rename that changes no token writes nothing`() {
         savedText(source, MentionField.DESCRIPTION, token("Elira", elira))
         world.renamed(ref(EntityType.NPC, elira))
@@ -179,6 +208,14 @@ class MentionUseCasesTest {
         assertTrue(world.links.involving(puerto).isEmpty())
         assertEquals(listOf(elira), world.changed.npcs)
         assertEquals(1, world.links.rows.count { it.kind == LinkKind.MENTION })
+    }
+
+    @Test
+    fun `deleting an entity keeps the shown text of its own-text mentions`() {
+        val place = ref(EntityType.LOCATION, puerto)
+        savedText(source, MentionField.DESCRIPTION, "en ${MentionTokens.render("el muelle", puerto, ownText = true)}")
+        world.removeEntityLinks(place)
+        assertEquals("en el muelle", world.texts.texts[source to MentionField.DESCRIPTION])
     }
 
     @Test

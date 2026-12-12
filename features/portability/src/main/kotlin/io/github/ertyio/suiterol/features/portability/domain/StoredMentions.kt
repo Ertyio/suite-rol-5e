@@ -12,6 +12,8 @@ data class StoredMention(
     val id: Uuid,
     val start: Int,
     val end: Int,
+    /** True for an own-text mention (`?own`, spec 017 FR-009). */
+    val ownText: Boolean = false,
 )
 
 /**
@@ -22,14 +24,16 @@ data class StoredMention(
 object StoredMentions {
     private const val OPEN = "@["
     private const val MIDDLE = "](entity:"
+    private const val OWN_MARK = "?own"
     private const val UUID_LENGTH = 36
     private const val ESCAPED = "\\[]"
 
-    /** The token of the entity [id] with the name [name]. */
+    /** The token of the entity [id] with the name [name]; [ownText] adds the `?own` marker (spec 017 FR-009). */
     fun render(
         name: String,
         id: Uuid,
-    ): String = "$OPEN${escape(name)}$MIDDLE$id)"
+        ownText: Boolean = false,
+    ): String = "$OPEN${escape(name)}$MIDDLE$id${if (ownText) OWN_MARK else ""})"
 
     /** [name] with `\`, `[` and `]` escaped. */
     fun escape(name: String): String =
@@ -60,9 +64,11 @@ object StoredMentions {
         val (name, nameEnd) = readName(text, start + OPEN.length) ?: return null
         val idStart = nameEnd + MIDDLE.length
         val idEnd = idStart + UUID_LENGTH
-        val closed = text.startsWith(MIDDLE, nameEnd) && idEnd < text.length && text[idEnd] == ')'
+        val own = text.startsWith(OWN_MARK, idEnd)
+        val close = if (own) idEnd + OWN_MARK.length else idEnd
+        val closed = text.startsWith(MIDDLE, nameEnd) && close < text.length && text[close] == ')'
         val id = if (closed) runCatching { Uuid.parse(text.substring(idStart, idEnd)) }.getOrNull() else null
-        return id?.let { StoredMention(name, it, start, idEnd + 1) }
+        return id?.let { StoredMention(name, it, start, close + 1, own) }
     }
 
     /** Every well-formed token of [text], in order. */

@@ -28,10 +28,11 @@ class SyncMentions(
     private val clock: Clock,
 ) {
     /**
-     * Returns the text to store for the long text [field] of [source]: each token carries the current name of its
-     * entity, and a token whose entity does not exist, or is [source] itself, becomes its stored name as plain
-     * text. The `MENTION` links of that field become one per distinct mentioned entity, in order of appearance. A
-     * null [markdown] (no text) removes them and returns null. Runs inside the caller's transaction.
+     * Returns the text to store for the long text [field] of [source]: each name-following token carries the
+     * current name of its entity (an own-text token keeps its text), and a token whose entity does not exist, or is
+     * [source] itself, becomes its stored name as plain text. The `MENTION` links of that field become
+     * one per distinct mentioned entity, in order of appearance. A null [markdown] (no text) removes them and returns
+     * null. Runs inside the caller's transaction.
      */
     operator fun invoke(
         source: EntityRef,
@@ -52,7 +53,11 @@ class SyncMentions(
                                 looked.also { found[token.id] = it }
                             }
                         if (target != null) targets.putIfAbsent(token.id, target)
-                        target?.let { MentionTokens.render(it.name, token.id) } ?: token.name
+                        when {
+                            target == null -> token.name
+                            token.ownText -> null
+                            else -> MentionTokens.render(target.name, token.id)
+                        }
                     }
                 }
             val now = clock.now()
@@ -104,7 +109,11 @@ class MentionsRenamed(
             val text = texts.read(link.source, field) ?: return@forEach
             val renamed =
                 MentionTokens.rewrite(text) {
-                    if (it.id == target.id && it.name != name) MentionTokens.render(name, target.id) else null
+                    if (it.id == target.id && !it.ownText && it.name != name) {
+                        MentionTokens.render(name, target.id)
+                    } else {
+                        null
+                    }
                 }
             if (renamed != text) texts.write(link.source, field, renamed)
         }

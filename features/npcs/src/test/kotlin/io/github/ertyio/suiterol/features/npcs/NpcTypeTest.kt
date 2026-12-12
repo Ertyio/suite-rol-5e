@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.features.npcs
 
+import io.github.ertyio.suiterol.core.entitygraph.ClassLabel
+import io.github.ertyio.suiterol.core.entitygraph.Classification
+import io.github.ertyio.suiterol.core.entitygraph.ClassificationKind
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.KnowledgeRole
@@ -13,6 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -68,5 +72,20 @@ class NpcTypeTest {
         assertEquals(EntityType.NPC, definition.type)
         assertEquals(KnowledgeRole.NONE, definition.knowledgeRole)
         assertEquals(SearchTraits(), definition.searchTraits)
+    }
+
+    @Test
+    fun `has no classification until the composition root gives one`() {
+        assertNull(definition.classification)
+        val roles =
+            object : Classification {
+                override val kind = ClassificationKind.ROLE
+
+                override fun labels(): List<ClassLabel> = emptyList()
+            }
+        assertSame(
+            roles,
+            NpcType(store, FakeLocationNames(), FakeOrganizationNames(), roles) { rewriteText }.classification,
+        )
     }
 }

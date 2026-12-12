@@ -17,13 +17,25 @@ fun Route.conceptRoutes(gateway: CampaignGateway) {
      *
      * Tag: Concepts
      *
+     * Parameters:
+     *  - value [query] A type to keep; repeat it for several: the entities that have any of them, ignoring case
+     *    and accents. Absent keeps every one.
+     *
      * Responses:
      *  - 200 application/json The concepts as id, name and disambiguator.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign.
      */
     get("/api/campaigns/{campaignId}/concepts") {
         val id = call.campaignIdOrNotFound()
-        call.respond(gateway.inCampaign(id) { it.concepts.list().map { concept -> concept.toDto() } })
+        val values = call.valueParameters()
+        call.respond(
+            gateway.inCampaign(id) {
+                it.concepts
+                    .list()
+                    .classifiedBy(it.listFilters.concepts, values) { concept -> concept.id }
+                    .map { concept -> concept.toDto() }
+            },
+        )
     }
 
     /*

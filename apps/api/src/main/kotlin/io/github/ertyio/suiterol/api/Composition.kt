@@ -88,6 +88,7 @@ import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
 import io.github.ertyio.suiterol.features.links.application.CategorySuggestions
 import io.github.ertyio.suiterol.features.links.application.ClassHolders
 import io.github.ertyio.suiterol.features.links.application.ClassLineage
+import io.github.ertyio.suiterol.features.links.application.ClassNamesOfCharacters
 import io.github.ertyio.suiterol.features.links.application.ClassesOf
 import io.github.ertyio.suiterol.features.links.application.CountFreeRelations
 import io.github.ertyio.suiterol.features.links.application.CreateFreeRelation
@@ -162,6 +163,8 @@ import io.github.ertyio.suiterol.features.portability.application.ExportCampaign
 import io.github.ertyio.suiterol.features.portability.application.ImportCampaignPackage
 import io.github.ertyio.suiterol.features.portability.application.MentionLinks
 import io.github.ertyio.suiterol.features.portability.application.PortingContext
+import io.github.ertyio.suiterol.features.search.application.ClassifiedIds
+import io.github.ertyio.suiterol.features.search.application.FilterValues
 import io.github.ertyio.suiterol.features.search.application.IndexDocument
 import io.github.ertyio.suiterol.features.search.application.IndexRelations
 import io.github.ertyio.suiterol.features.search.application.RemoveDocument
@@ -172,6 +175,8 @@ import io.github.ertyio.suiterol.features.search.domain.TraitSearchRules
 import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.CampaignServices
 import io.github.ertyio.suiterol.rest.CampaignUseCases
+import io.github.ertyio.suiterol.rest.ListFilter
+import io.github.ertyio.suiterol.rest.ListFilters
 import io.github.ertyio.suiterol.rest.PortabilityUseCases
 import java.nio.file.Path
 import kotlin.time.Clock
@@ -487,6 +492,17 @@ private class CampaignWiring(
 
     override val search =
         SearchEntities(searchStore, searchRules, ResultSummaries { entityTypes.summaries(it) }, relationStore)
+    override val filterValues = FilterValues { entityTypes[it].classification }
+    override val classifiedIds = ClassifiedIds { entityTypes[it].classification }
+    override val listFilters =
+        ListFilters(
+            locations = listFilterOf(LocationWiring),
+            organizations = listFilterOf(OrganizationWiring),
+            concepts = listFilterOf(WorldConceptWiring),
+            items = listFilterOf(ItemWiring),
+            npcs = listFilterOf(NpcWiring),
+            playerCharacters = listFilterOf(PcWiring),
+        )
     override val locations: LocationUseCases = wiredTypes.useCasesOf(LocationWiring)
     override val npcs: NpcUseCases = wiredTypes.useCasesOf(NpcWiring)
     override val playerCharacters: PcUseCases = wiredTypes.useCasesOf(PcWiring)
@@ -581,6 +597,9 @@ private class CampaignWiring(
         }
     }
 
+    /** The list filter of the type [wiring] wires: the ids that have any of the chosen types or roles. */
+    private fun listFilterOf(wiring: EntityTypeWiring<*>) = ListFilter { classifiedIds(wiring.type, it).orEmpty() }
+
     // One argument per use case of the bundle: the list grows with every kind of link.
     @Suppress("LongMethod")
     private fun linkUseCases() =
@@ -634,6 +653,7 @@ private class CampaignWiring(
             unsetClass = UnsetClass(linkRepository, transactions, relationsChanged),
             classesOf = ClassesOf(linkRepository, directory),
             classHolders = ClassHolders(linkRepository, directory),
+            classNamesOfCharacters = ClassNamesOfCharacters(linkRepository, directory),
             knowledgeSourcesOf = KnowledgeSourcesOf(linkRepository),
             addSpecialization = AddSpecialization(linkRepository, directory, transactions, clock, relationsChanged),
             removeSpecialization = RemoveSpecialization(linkRepository, transactions, relationsChanged),

@@ -394,6 +394,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1142,7 +1149,7 @@
         "tags": [
           "NPCs"
         ],
-        "summary": "The NPCs of the campaign, ordered alphabetically ignoring case and accents, optionally filtered by party\nstance and narrative status (both must match).",
+        "summary": "The NPCs of the campaign, ordered alphabetically ignoring case and accents, optionally filtered by party\nstance, narrative status and role (all must match).",
         "parameters": [
           {
             "name": "campaignId",
@@ -1161,6 +1168,13 @@
           },
           {
             "name": "narrativeStatus",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "value",
             "in": "query",
             "schema": {
               "type": "string"
@@ -2213,6 +2227,13 @@
             "name": "campaignId",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "value",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -3382,6 +3403,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4052,6 +4080,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4422,6 +4457,13 @@
             "name": "campaignId",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "value",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -6803,11 +6845,18 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "`limit` is not valid.",
+            "description": "`limit` or `value` is not valid (`value` needs exactly one entity `type` that has types or roles).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6817,7 +6866,64 @@
             }
           },
           "400": {
-            "description": "`validation-failed`: a `type`, `match`, `exclude` or",
+            "description": "`validation-failed`: a `type`, `match`, `exclude`,",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/classification-values": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "The values of the filter of one entity type, in alphabetical order, each with the number of entities that\nhave it. Values that differ only in case or accents are one, shown as written in the oldest entity that has\nit. `TYPE` are the free types of locations, organizations, concepts and objects; `ROLE` are the roles of NPCs\nand PCs together with the names of their classes or trades (not those of the classes they specialize).",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "has no types or roles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassificationValuesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: the `type` is missing, unknown or",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -10005,6 +10111,12 @@
           },
           "relation": {
             "$ref": "#/components/schemas/RelationResultDto"
+          },
+          "alias": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -10019,6 +10131,45 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SearchResultDto"
+            }
+          }
+        }
+      },
+      "FilterValueDto": {
+        "type": "object",
+        "title": "FilterValueDto",
+        "required": [
+          "value",
+          "count"
+        ],
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      },
+      "ClassificationValuesDto": {
+        "type": "object",
+        "title": "ClassificationValuesDto",
+        "required": [
+          "kind",
+          "values"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TYPE",
+              "ROLE"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilterValueDto"
             }
           }
         }

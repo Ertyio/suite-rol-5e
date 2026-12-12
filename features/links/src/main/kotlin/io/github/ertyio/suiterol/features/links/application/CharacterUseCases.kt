@@ -188,6 +188,22 @@ class ClassesOf(
     }
 }
 
+/**
+ * Spec 017 FR-020: the name of each class or trade of every character of one type, as (character id, class name)
+ * pairs and in one pass, for the "Rol" filter. A class without a name in the directory is left out.
+ */
+class ClassNamesOfCharacters(
+    private val repository: LinkRepository,
+    private val directory: EntityDirectory,
+) {
+    operator fun invoke(characterType: EntityType): List<Pair<Uuid, String>> {
+        EntityRef(characterType, Uuid.NIL).requireCharacter()
+        val links = repository.ofKinds(setOf(LinkKind.HAS_CLASS), null).filter { it.source.type == characterType }
+        val names = links.map { it.target }.distinct().associateWith { directory.summary(it)?.name }
+        return links.mapNotNull { link -> names[link.target]?.let { link.source.id to it } }
+    }
+}
+
 /** Spec 008 FR-002: the PCs and NPCs that have a class or trade ("La tienen"), alphabetically. */
 class ClassHolders(
     private val repository: LinkRepository,

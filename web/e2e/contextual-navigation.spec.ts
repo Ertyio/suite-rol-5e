@@ -347,7 +347,7 @@ test("Un grupo editable vacío queda en una línea (FR-004)", async ({ page, req
   await expect(people.getByRole("list")).toHaveCount(0);
   await expect(people.getByText("Ningún PNJ frecuenta esta ubicación.")).toHaveCount(0);
   const free = group(page, "Relaciones");
-  await expect(free.getByRole("button", { name: "Añadir en Relaciones" })).toBeVisible();
+  await expect(free.getByRole("button", { name: "Añadir relación" })).toBeVisible();
   await expect(free.getByRole("list")).toHaveCount(0);
 
   await page.goto(sheet(c, "player-characters", mira));
@@ -365,7 +365,7 @@ test("Un grupo editable vacío queda en una línea (FR-004)", async ({ page, req
   await page.getByRole("tab", { name: "Relaciones (0)" }).click();
   const panel = page.getByRole("tabpanel");
   await expect(panel.getByRole("button")).toHaveCount(1);
-  await expect(panel.getByRole("button", { name: "Añadir en Relaciones" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Añadir relación" })).toBeVisible();
 });
 
 test("La fila se lee desde la ficha (FR-005)", async ({ page, request }) => {
@@ -452,7 +452,8 @@ test("Gestionar en Relaciones filtra la sección (FR-005)", async ({ page, reque
   ).toHaveCount(0);
 });
 
-test("Añadir en Relaciones abre el diálogo con Desde puesto (FR-006)", async ({
+// Spec 017 FR-027 and FR-028 replace FR-006: the dialog opens over the sheet.
+test("Añadir relación abre el diálogo con Desde puesto (FR-006, spec 017 FR-028)", async ({
   page,
   request,
 }) => {
@@ -461,18 +462,17 @@ test("Añadir en Relaciones abre el diálogo con Desde puesto (FR-006)", async (
 
   await page.goto(sheet(c, "player-characters", mira));
   await page.getByRole("tab", { name: "Relaciones (0)" }).click();
-  await page.getByRole("button", { name: "Añadir en Relaciones" }).click();
-  await expectSectionFilteredBy(page, "Mira");
+  const url = page.url();
+  await page.getByRole("button", { name: "Añadir relación" }).click();
   const dialog = page.getByRole("dialog", { name: "Nueva relación" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("combobox", { name: "Desde" })).toHaveValue("Mira");
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
-  await expectSectionFilteredBy(page, "Mira");
-  expect(page.url()).not.toContain("new=");
-  await page.reload();
-  await expectSectionFilteredBy(page, "Mira");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(page.url()).toBe(url);
+  await expect(
+    page.getByRole("tabpanel").getByRole("button", { name: "Añadir relación" }),
+  ).toBeFocused();
 });
 
 test("La pestaña Relaciones del PJ (FR-007)", async ({ page, request }) => {
@@ -722,10 +722,11 @@ test("Faro no tiene relaciones todavía (walkthrough 4)", async ({ page, request
   await expect(people.getByRole("list")).toHaveCount(0);
   await expect(group(page, "Mencionada en")).toHaveCount(0);
   const free = group(page, "Relaciones");
-  await expect(free.getByRole("button", { name: "Añadir en Relaciones" })).toBeVisible();
+  await expect(free.getByRole("button", { name: "Añadir relación" })).toBeVisible();
   await expect(free.getByRole("list")).toHaveCount(0);
-  await free.getByRole("button", { name: "Añadir en Relaciones" }).click();
-  await expectSectionFilteredBy(page, "Faro");
+  const url = page.url();
+  await free.getByRole("button", { name: "Añadir relación" }).click();
+  expect(page.url()).toBe(url);
   await expect(
     page.getByRole("dialog", { name: "Nueva relación" }).getByRole("combobox", { name: "Desde" }),
   ).toHaveValue("Puerto Gris › Faro");

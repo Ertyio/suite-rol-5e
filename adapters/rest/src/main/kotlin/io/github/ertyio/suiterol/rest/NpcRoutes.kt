@@ -135,13 +135,16 @@ internal fun StatusPagesConfig.npcProblems() {
 fun Route.npcRoutes(gateway: CampaignGateway) {
     /*
      * The NPCs of the campaign, ordered alphabetically ignoring case and accents, optionally filtered by party
-     * stance and narrative status (both must match).
+     * stance, narrative status and role (all must match).
      *
      * Tag: NPCs
      *
      * Parameters:
      *  - partyStance [query] A party stance, or `NONE` for NPCs without one; absent lists every NPC.
      *  - narrativeStatus [query] A narrative status, or `NONE` for NPCs without one; absent lists every NPC.
+     *  - value [query] A role to keep (a text role or the name of a class or trade, not those it specializes);
+     *    repeat it for several: the NPCs that have any of them, ignoring case and accents, and that also pass the
+     *    other filters. Absent keeps every one.
      *
      * Responses:
      *  - 200 application/json The NPCs as id, name, disambiguator, party stance and narrative status.
@@ -152,7 +155,15 @@ fun Route.npcRoutes(gateway: CampaignGateway) {
         val id = call.campaignIdOrNotFound()
         val stance = dimensionFilter<PartyStance>(call.request.queryParameters["partyStance"])
         val status = dimensionFilter<NarrativeStatus>(call.request.queryParameters["narrativeStatus"])
-        call.respond(gateway.inCampaign(id) { it.npcs.list(stance, status).map { npc -> npc.toDto() } })
+        val values = call.valueParameters()
+        call.respond(
+            gateway.inCampaign(id) {
+                it.npcs
+                    .list(stance, status)
+                    .classifiedBy(it.listFilters.npcs, values) { npc -> npc.id }
+                    .map { npc -> npc.toDto() }
+            },
+        )
     }
 
     /*

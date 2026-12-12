@@ -15,6 +15,11 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
+import {
+  ClassificationFilter,
+  NothingWithFilter,
+  valueParam,
+} from "../../components/ClassificationFilter";
 import { Portrait } from "../../components/Portrait";
 import { NpcCreateModal } from "./NpcCreateModal";
 import { NpcSheet } from "./NpcSheet";
@@ -29,13 +34,15 @@ export function NpcsPage() {
   // The filters are not remembered: they live in this component and restart when the section is left (FR-009).
   const [stanceFilter, setStanceFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const filtered = stanceFilter !== "" || statusFilter !== "";
+  const [roles, setRoles] = useState<string[]>([]);
+  const filtered = stanceFilter !== "" || statusFilter !== "" || roles.length > 0;
   const { data, isPending, isError } = $api.useQuery("get", "/api/campaigns/{campaignId}/npcs", {
     params: {
       path: { campaignId },
       query: {
         partyStance: stanceFilter || undefined,
         narrativeStatus: statusFilter || undefined,
+        value: valueParam(roles),
       },
     },
   });
@@ -82,6 +89,13 @@ export function NpcsPage() {
             ]}
           />
         </Group>
+        <ClassificationFilter
+          campaignId={campaignId}
+          type="NPC"
+          kind="ROLE"
+          value={roles}
+          onChange={setRoles}
+        />
         {isPending && (
           <Group role="status">
             <Loader size="sm" />
@@ -89,7 +103,16 @@ export function NpcsPage() {
           </Group>
         )}
         {isError && <Alert color="red">{t("npcs.list.error")}</Alert>}
-        {data && data.length === 0 && (
+        {data && data.length === 0 && roles.length > 0 && (
+          <NothingWithFilter
+            onClear={() => {
+              setRoles([]);
+              setStanceFilter("");
+              setStatusFilter("");
+            }}
+          />
+        )}
+        {data && data.length === 0 && roles.length === 0 && (
           <Text>{t(filtered ? "npcs.list.noMatch" : "npcs.list.empty")}</Text>
         )}
         {data && data.length > 0 && (

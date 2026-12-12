@@ -12,6 +12,8 @@ export interface MentionItem {
   /** The API name of an entity type. */
   type: string;
   name: string;
+  /** Set when the entity was found by this alias instead of by its name (spec 017 FR-006). */
+  alias?: string | null;
   disambiguator?: string | null;
   draft: boolean;
   rumor: boolean;
@@ -95,7 +97,7 @@ export const MentionList = forwardRef<MentionListHandle, Props>(function Mention
           {items.map((item, index) => (
             <button
               type="button"
-              key={item.id}
+              key={`${item.id}:${item.alias ?? ""}`}
               tabIndex={-1}
               id={`mention-option-${index}`}
               role="option"
@@ -122,6 +124,11 @@ export const MentionList = forwardRef<MentionListHandle, Props>(function Mention
                 {item.disambiguator && (
                   <Text span size="sm" c="dimmed">
                     {`(${item.disambiguator})`}
+                  </Text>
+                )}
+                {item.alias && (
+                  <Text span size="sm" c="dimmed">
+                    {t("richText.mentionAlias", { alias: item.alias })}
                   </Text>
                 )}
                 <InformationMarks draft={item.draft} rumor={item.rumor} />

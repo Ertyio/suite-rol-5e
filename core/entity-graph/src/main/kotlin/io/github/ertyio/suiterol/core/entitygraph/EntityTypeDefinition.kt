@@ -28,6 +28,9 @@ interface EntityTypeDefinition {
 
     /** Where the entities go in a portable package and what the format documents show of them. */
     val packaging: PackageEntry
+
+    /** The free types or roles the entities are filtered by (spec 017); null when the type has no such filter. */
+    val classification: Classification? get() = null
 }
 
 /**

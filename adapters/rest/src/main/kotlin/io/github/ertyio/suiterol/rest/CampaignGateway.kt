@@ -22,7 +22,10 @@ import io.github.ertyio.suiterol.features.locations.application.LocationUseCases
 import io.github.ertyio.suiterol.features.npcs.application.NpcUseCases
 import io.github.ertyio.suiterol.features.organizations.application.OrganizationUseCases
 import io.github.ertyio.suiterol.features.playercharacters.application.PcUseCases
+import io.github.ertyio.suiterol.features.search.application.ClassifiedIds
+import io.github.ertyio.suiterol.features.search.application.FilterValues
 import io.github.ertyio.suiterol.features.search.application.SearchEntities
+import kotlin.uuid.Uuid
 
 /** The use cases that manage campaigns themselves (they do not need a campaign database). */
 class CampaignUseCases(
@@ -41,6 +44,15 @@ class CampaignUseCases(
 interface CampaignServices {
     /** Direct search over the NPCs and locations of the campaign. */
     val search: SearchEntities
+
+    /** The values of the "Tipo" or "Rol" filter of an entity type (spec 017 FR-019, FR-020). */
+    val filterValues: FilterValues
+
+    /** The ids of the entities of a type that have any of some types or roles (spec 017 FR-024). */
+    val classifiedIds: ClassifiedIds
+
+    /** What each list route keeps when it is given `value` (spec 017 FR-019, FR-020). */
+    val listFilters: ListFilters
 
     /** The locations of the campaign. */
     val locations: LocationUseCases
@@ -84,6 +96,22 @@ interface CampaignServices {
     /** The entity with an id, whatever its type (spec 007 FR-003). */
     val findEntity: FindEntity
 }
+
+/** The ids that a list keeps when it is filtered by types or roles; each knows the type of its own list. */
+fun interface ListFilter {
+    /** The ids of the entities that have any of [values], compared ignoring case and accents. */
+    fun idsWith(values: Set<String>): Set<Uuid>
+}
+
+/** The filter of each list route that has a "Tipo" or "Rol" filter (spec 017). */
+class ListFilters(
+    val locations: ListFilter,
+    val organizations: ListFilter,
+    val concepts: ListFilter,
+    val items: ListFilter,
+    val npcs: ListFilter,
+    val playerCharacters: ListFilter,
+)
 
 /** Port of the routes towards the composition root (plan 004 section 2.5). */
 interface CampaignGateway {

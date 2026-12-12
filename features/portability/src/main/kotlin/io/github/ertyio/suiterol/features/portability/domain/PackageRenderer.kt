@@ -122,7 +122,11 @@ class PackageRenderer(
 
         private fun plain(markdown: String): String =
             StoredMentions.parse(markdown).reversed().fold(markdown) { text, token ->
-                text.replaceRange(token.start, token.end, byId[token.id]?.let(::nameOf) ?: token.name)
+                text.replaceRange(
+                    token.start,
+                    token.end,
+                    if (token.ownText) token.name else byId[token.id]?.let(::nameOf) ?: token.name,
+                )
             }
 
         private fun imagePaths(): Map<Uuid, String> {

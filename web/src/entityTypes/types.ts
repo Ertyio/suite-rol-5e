@@ -74,6 +74,8 @@ export interface EntityTypeEntry {
   /** Reads a deletion impact whose shape is not the common one. */
   deletionImpact?: (data: unknown) => Impact;
   list: (campaignId: string) => EntityList;
+  /** Whether its entities have free types or roles, so its lists and the search filter by them (spec 017 FR-024). */
+  classified?: boolean;
   /** Position among the type filters of the search (FR-021 of spec 006). */
   filterOrder: number;
   /** Position in the `entity` and `any` selectors. */

@@ -197,6 +197,7 @@ function ItemForm({
             label={t("items.fields.description")}
             campaignId={campaignId}
             entityId={item.id}
+            aliases
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
@@ -218,6 +219,7 @@ function ItemForm({
               ariaLabel={t("secret.title")}
               campaignId={campaignId}
               entityId={item.id}
+              aliases
               {...secret.editorProps}
               error={state.fieldErrors.secret}
             />

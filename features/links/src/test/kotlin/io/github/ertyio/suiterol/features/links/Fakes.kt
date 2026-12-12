@@ -20,6 +20,7 @@ import io.github.ertyio.suiterol.features.links.application.AttitudesTowardsPc
 import io.github.ertyio.suiterol.features.links.application.CategorySuggestions
 import io.github.ertyio.suiterol.features.links.application.ClassHolders
 import io.github.ertyio.suiterol.features.links.application.ClassLineage
+import io.github.ertyio.suiterol.features.links.application.ClassNamesOfCharacters
 import io.github.ertyio.suiterol.features.links.application.ClassesOf
 import io.github.ertyio.suiterol.features.links.application.CountFreeRelations
 import io.github.ertyio.suiterol.features.links.application.CreateFreeRelation
@@ -513,6 +514,7 @@ class World {
     val unsetClass = UnsetClass(links, transactions, relationsChanged)
     val classesOf = ClassesOf(links, entities)
     val classHolders = ClassHolders(links, entities)
+    val classNames = ClassNamesOfCharacters(links, entities)
     val knowledgeSources = KnowledgeSourcesOf(links)
     val addSpecialization = AddSpecialization(links, entities, transactions, FixedClock, relationsChanged)
     val removeSpecialization = RemoveSpecialization(links, transactions, relationsChanged)

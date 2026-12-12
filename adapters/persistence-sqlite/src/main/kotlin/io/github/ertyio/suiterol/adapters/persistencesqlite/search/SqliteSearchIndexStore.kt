@@ -66,12 +66,20 @@ class SqliteSearchIndexStore(
         nameFields: Set<String>,
         limit: Int,
         types: Set<EntityType>,
+        aliasFields: Set<String>,
+        only: Set<Uuid>?,
     ): List<IndexHit> {
         if (words.isEmpty() || limit <= 0) return emptyList()
         val candidates = LinkedHashMap<EntityRef, Candidate>()
         words.forEachIndexed { index, alternatives ->
             matchingRows(matchExpression(listOf(alternatives)), types).forEach { row ->
-                candidates.getOrPut(row.ref) { Candidate(words.size) }.add(
+                if (only != null && row.ref.id !in only) return@forEach
+                val candidate = candidates.getOrPut(row.ref) { Candidate(words.size) }
+                if (row.field in aliasFields) {
+                    candidate.addAlias(index, row)
+                    return@forEach
+                }
+                candidate.add(
                     index,
                     row,
                     row.field in nameFields,
@@ -88,30 +96,38 @@ class SqliteSearchIndexStore(
                 .sortedWith(
                     compareBy(
                         { it.value.weak },
-                        { !it.value.allInName() },
+                        { !it.value.rankedWithNames() },
                         { it.value.score() },
                     ),
                 ).take(limit)
         val labels = labelsOf(hits.map { it.key })
-        return hits
-            .map { (ref, candidate) ->
-                val name = labels[ref to "name"].orEmpty()
-                val disambiguator = labels[ref to "disambiguator"]
-                if (candidate.allInName()) {
+        return hits.map { (ref, candidate) ->
+            val name = labels[ref to "name"].orEmpty()
+            val disambiguator = labels[ref to "disambiguator"]
+            val alias = candidate.singleAlias()
+            when {
+                candidate.allInName() -> {
                     IndexHit(ref, name, disambiguator, candidate.nameField!!, emptyList(), strong = true, weak = false)
-                } else {
-                    val best = bestTextRow(ref, matchExpression(words), nameFields)
+                }
+
+                alias != null -> {
                     IndexHit(
                         ref,
                         name,
                         disambiguator,
-                        best.field,
-                        best.parts,
-                        strong = candidate.strong,
-                        weak = candidate.weak,
+                        alias.field,
+                        aliasParts(alias, words),
+                        strong = true,
+                        weak = false,
                     )
                 }
+
+                else -> {
+                    val best = bestTextRow(ref, matchExpression(words), nameFields + aliasFields)
+                    IndexHit(ref, name, disambiguator, best.field, best.parts, candidate.strong, candidate.weak)
+                }
             }
+        }
     }
 
     private class Row(
@@ -119,6 +135,15 @@ class SqliteSearchIndexStore(
         val field: String,
         val rank: Double,
         val parts: List<FragmentPart>,
+        val rowId: Long = 0,
+    )
+
+    /** One alias row and the words (by index) that matched in it, with the sum of their ranks. */
+    private class AliasRow(
+        val rowId: Long,
+        val field: String,
+        val words: MutableSet<Int> = mutableSetOf(),
+        var score: Double = 0.0,
     )
 
     /**
@@ -140,6 +165,7 @@ class SqliteSearchIndexStore(
         /** Every field a word matched in is weak by the rules of the types (spec 008, spec 015 FR-001). */
         var weak = true
             private set
+            get() = field && singleAlias() == null
 
         fun add(
             word: Int,
@@ -157,11 +183,31 @@ class SqliteSearchIndexStore(
             }
         }
 
-        fun matchesEveryWord() = best.all { it != null }
+        private val aliasRows = LinkedHashMap<Long, AliasRow>()
+
+        /**
+         * An alias row only counts for the alias rule (spec 017 FR-004): the text of an alias is also in the field it
+         * comes from, so it never changes the score nor the weakness of an entity.
+         */
+        fun addAlias(
+            word: Int,
+            row: Row,
+        ) {
+            val alias = aliasRows.getOrPut(row.rowId) { AliasRow(row.rowId, row.field) }
+            if (alias.words.add(word)) alias.score += row.rank
+        }
+
+        /** The alias row in which every word matches (the best ranked one), or null. */
+        fun singleAlias(): AliasRow? = aliasRows.values.filter { it.words.size == best.size }.minByOrNull { it.score }
+
+        fun matchesEveryWord() = best.all { it != null } || singleAlias() != null
 
         fun allInName() = inName.all { it }
 
-        fun score() = best.sumOf { it ?: 0.0 }
+        /** The name group matches, or one alias row does (FR-004). */
+        fun rankedWithNames() = allInName() || singleAlias() != null
+
+        fun score() = if (best.all { it != null }) best.sumOf { it ?: 0.0 } else singleAlias()?.score ?: 0.0
     }
 
     /** The rows of entities of [types] (all when empty) matching [expression], with their rank and no parts. */
@@ -173,14 +219,14 @@ class SqliteSearchIndexStore(
         return driver
             .executeQuery(
                 null,
-                "SELECT entity_type, entity_id, field, bm25(search_entry) FROM search_entry " +
+                "SELECT entity_type, entity_id, field, bm25(search_entry), rowid FROM search_entry " +
                     "WHERE search_entry MATCH ?$typeFilter ORDER BY rowid",
                 { cursor ->
                     val out = mutableListOf<Row>()
                     while (cursor.next().value) {
                         val type = EntityType.valueOf(cursor.getString(0)!!)
                         val ref = EntityRef(type, Uuid.parse(cursor.getString(1)!!))
-                        out += Row(ref, cursor.getString(2)!!, cursor.getDouble(3)!!, emptyList())
+                        out += Row(ref, cursor.getString(2)!!, cursor.getDouble(3)!!, emptyList(), cursor.getLong(4)!!)
                     }
                     QueryResult.Value(out)
                 },
@@ -223,6 +269,25 @@ class SqliteSearchIndexStore(
             }.value
     }
 
+    /** The text of the alias row [alias] with the matches of [words] highlighted (spec 017 FR-004). */
+    private fun aliasParts(
+        alias: AliasRow,
+        words: List<List<TermAlternative>>,
+    ): List<FragmentPart> =
+        driver
+            .executeQuery(
+                null,
+                "SELECT highlight(search_entry, 3, char(1), char(2)) FROM search_entry " +
+                    "WHERE search_entry MATCH ? AND rowid = ?",
+                { cursor ->
+                    QueryResult.Value(if (cursor.next().value) partsOf(cursor.getString(0).orEmpty()) else emptyList())
+                },
+                2,
+            ) {
+                bindString(0, matchExpression(words))
+                bindLong(1, alias.rowId)
+            }.value
+
     /**
      * The name and disambiguator of every entity of [refs], keyed by entity and field. The columns that identify a
      * row are UNINDEXED, so any lookup by them scans the whole table: this reads them in one scan, not one per hit.
@@ -249,43 +314,43 @@ class SqliteSearchIndexStore(
             ) { ids.forEachIndexed { index, id -> bindString(index, id) } }
             .value
     }
+}
 
-    /** A word matches through any of its alternatives; several words are joined with OR (callers check each). */
-    private fun matchExpression(words: List<List<TermAlternative>>): String =
-        words.joinToString(" OR ") { alternatives ->
-            alternatives.joinToString(" OR ", "(", ")") { alternative ->
-                "\"" + alternative.term.replace("\"", "\"\"") + "\"" + if (alternative.prefix) "*" else ""
-            }
+/** A word matches through any of its alternatives; several words are joined with OR (callers check each). */
+private fun matchExpression(words: List<List<TermAlternative>>): String =
+    words.joinToString(" OR ") { alternatives ->
+        alternatives.joinToString(" OR ", "(", ")") { alternative ->
+            "\"" + alternative.term.replace("\"", "\"\"") + "\"" + if (alternative.prefix) "*" else ""
         }
-
-    /** Splits a text where `highlight()` wrapped matches in [OPEN] and [CLOSE]. */
-    private fun partsOf(marked: String): List<FragmentPart> {
-        val parts = mutableListOf<FragmentPart>()
-        val current = StringBuilder()
-        var highlighted = false
-
-        fun flush() {
-            if (current.isNotEmpty()) parts += FragmentPart(current.toString(), highlighted)
-            current.clear()
-        }
-        for (char in marked) {
-            when (char) {
-                OPEN -> {
-                    flush()
-                    highlighted = true
-                }
-
-                CLOSE -> {
-                    flush()
-                    highlighted = false
-                }
-
-                else -> {
-                    current.append(char)
-                }
-            }
-        }
-        flush()
-        return parts
     }
+
+/** Splits a text where `highlight()` wrapped matches in [OPEN] and [CLOSE]. */
+private fun partsOf(marked: String): List<FragmentPart> {
+    val parts = mutableListOf<FragmentPart>()
+    val current = StringBuilder()
+    var highlighted = false
+
+    fun flush() {
+        if (current.isNotEmpty()) parts += FragmentPart(current.toString(), highlighted)
+        current.clear()
+    }
+    for (char in marked) {
+        when (char) {
+            OPEN -> {
+                flush()
+                highlighted = true
+            }
+
+            CLOSE -> {
+                flush()
+                highlighted = false
+            }
+
+            else -> {
+                current.append(char)
+            }
+        }
+    }
+    flush()
+    return parts
 }

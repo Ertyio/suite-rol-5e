@@ -4,6 +4,7 @@
 
 package io.github.ertyio.suiterol.features.portability.domain
 
+import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import kotlin.uuid.Uuid
 
@@ -86,15 +87,19 @@ object InlineLinks {
         lookup: (Uuid) -> MentionTarget?,
     ): String =
         replaceTokens(text) { token ->
-            lookup(token.id)?.let { link(it, from) } ?: token.name
+            lookup(token.id)?.let { link(it, from, if (token.ownText) token.name else it.name) } ?: token.name
         }
 
-    /** The link to [target] written in the file [from]. */
+    /**
+     * The link to [target] written in the file [from]; its [text] is the name unless the mention shows another one
+     * (spec 017 FR-016: the text of the link is the text the mention shows, whatever its kind).
+     */
     fun link(
         target: MentionTarget,
         from: String,
+        text: String = target.name,
     ): String =
-        "[${StoredMentions.escape(target.name)}](${PackagePaths.destination(PackagePaths.relative(from, target.path))})"
+        "[${StoredMentions.escape(text)}](${PackagePaths.destination(PackagePaths.relative(from, target.path))})"
 
     /** [text] read from a file: links and tokens become canonical tokens as [resolver] says. */
     fun import(
@@ -149,7 +154,7 @@ object InlineLinks {
                     ) {
                         label
                     } else {
-                        StoredMentions.render(found.entity.name, found.entity.ref.id)
+                        renderMention(label, found.entity.name, found.entity.ref.id)
                     }
                 Step(replacement, link.end)
             }
@@ -174,9 +179,24 @@ object InlineLinks {
         return if (found == null) {
             Step(name, end, "la mención «$name» no existe en el paquete; queda como texto")
         } else {
-            Step(StoredMentions.render(found.name, id), end)
+            Step(renderMention(name, found.name, id), end)
         }
     }
+
+    /**
+     * The token for a link whose text is [text] to the entity [id] named [entityName] (spec 017 FR-017): it follows
+     * the name when the text equals it ignoring case and accents, and shows its own text otherwise.
+     */
+    private fun renderMention(
+        text: String,
+        entityName: String,
+        id: Uuid,
+    ): String =
+        if (NameKey.of(text) == NameKey.of(entityName)) {
+            StoredMentions.render(entityName, id)
+        } else {
+            StoredMentions.render(text, id, ownText = true)
+        }
 
     private fun replaceTokens(
         text: String,

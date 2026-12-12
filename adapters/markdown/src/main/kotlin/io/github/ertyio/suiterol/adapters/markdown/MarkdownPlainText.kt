@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.adapters.markdown
 
+import io.github.ertyio.suiterol.features.search.domain.AliasMarks
 import org.commonmark.node.BulletList
 import org.commonmark.node.Code
 import org.commonmark.node.FencedCodeBlock
@@ -27,7 +28,8 @@ import io.github.ertyio.suiterol.features.search.application.PlainText as Search
  * Emphasis, heading and list markers are dropped and a link keeps its text. Every line break is kept: soft and
  * hard breaks, and the end of each paragraph, heading and list item, become a newline. Raw HTML is never
  * interpreted: its tags come out as their literal text. A mention token `@[Name](entity:<uuid>)` comes out as its name
- * (spec 007 FR-009). It implements the `PlainText` port of `search` and that of
+ * (spec 007 FR-009). An alias mark `[text]{.alias}` comes out as its text, bold inside included (spec 017 plan 2.6).
+ * It implements the `PlainText` port of `search` and that of
  * `information` (a feature never imports another, so each declares its own).
  */
 class MarkdownPlainText :
@@ -38,7 +40,7 @@ class MarkdownPlainText :
     override fun convert(markdown: String): String {
         if (markdown.isEmpty()) return ""
         val out = StringBuilder()
-        render(parser.parse(markdown), out)
+        render(parser.parse(AliasMarks.unmark(markdown)), out)
         return out.toString().trimEnd('\n')
     }
 
@@ -49,7 +51,7 @@ class MarkdownPlainText :
     override fun emphasis(markdown: String): String {
         if (markdown.isEmpty()) return ""
         val spans = mutableListOf<String>()
-        collectStrong(parser.parse(markdown), spans)
+        collectStrong(parser.parse(AliasMarks.unmark(markdown)), spans)
         return spans.joinToString("\n")
     }
 

@@ -24,6 +24,7 @@ export const organizationEntityType: EntityTypeEntry = {
   personal: false,
   world: true,
   showsMentionField: true,
+  classified: true,
   createDialog: ({ campaignId, name, onCreated, onClose }) => (
     <OrgCreateModal
       campaignId={campaignId}

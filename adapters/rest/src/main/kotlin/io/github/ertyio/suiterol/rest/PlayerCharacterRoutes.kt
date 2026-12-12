@@ -19,13 +19,25 @@ fun Route.playerCharacterRoutes(gateway: CampaignGateway) {
      *
      * Tag: Player characters
      *
+     * Parameters:
+     *  - value [query] A role (a text role or the name of a class or trade) to keep; repeat it for several: the
+     *    entities that have any of them, ignoring case and accents. Absent keeps every one.
+     *
      * Responses:
      *  - 200 application/json The PCs as id, name, disambiguator, player and active.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign.
      */
     get("/api/campaigns/{campaignId}/player-characters") {
         val id = call.campaignIdOrNotFound()
-        call.respond(gateway.inCampaign(id) { it.playerCharacters.list().map { pc -> pc.toDto() } })
+        val values = call.valueParameters()
+        call.respond(
+            gateway.inCampaign(id) {
+                it.playerCharacters
+                    .list()
+                    .classifiedBy(it.listFilters.playerCharacters, values) { pc -> pc.id }
+                    .map { pc -> pc.toDto() }
+            },
+        )
     }
 
     /*

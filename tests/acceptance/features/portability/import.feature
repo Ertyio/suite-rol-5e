@@ -577,7 +577,7 @@ Característica: Importar un paquete de campaña
     Y la lista "warnings" de la respuesta está vacía
     Cuando paso a la campaña "Mundo con menciones"
     Y consulto el PNJ "Elira"
-    Entonces el campo "description" de la respuesta es el texto con menciones "Vive en @[Puerto Gris], odia [la web](https://example.com) y a @[Varo]."
+    Entonces el campo "description" de la respuesta es el texto con menciones "Vive en @[el puerto](ubicación: Puerto Gris)?own, odia [la web](https://example.com) y a @[Varo]."
     Cuando consulto dónde se menciona al elemento de tipo "ubicación" "Puerto Gris"
     Entonces la lista de menciones incluye a "Elira" de tipo "PNJ" en "descripción"
     Cuando consulto dónde se menciona al elemento de tipo "PNJ" "Varo"

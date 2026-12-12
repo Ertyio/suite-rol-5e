@@ -208,6 +208,7 @@ function OrgForm({
             label={t("organizations.fields.description")}
             campaignId={campaignId}
             entityId={organization.id}
+            aliases
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
@@ -230,6 +231,7 @@ function OrgForm({
               ariaLabel={t("secret.title")}
               campaignId={campaignId}
               entityId={organization.id}
+              aliases
               {...secret.editorProps}
               error={state.fieldErrors.secret}
             />

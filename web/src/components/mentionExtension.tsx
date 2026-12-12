@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import Mention from "@tiptap/extension-mention";
+import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { NodeSelection, Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { ReactRenderer } from "@tiptap/react";
 import type { SuggestionProps } from "@tiptap/suggestion";
@@ -12,6 +13,8 @@ export interface MentionContext {
   search: (query: string, signal: AbortSignal) => Promise<MentionItem[]>;
   /** Opens the sheet of a mentioned entity (FR-003). */
   open: (id: string) => void;
+  /** The current name of an entity, or null when it is unknown (FR-011, FR-014). */
+  entityName?: (id: string) => Promise<string | null>;
 }
 
 export const MentionSuggestionKey = new PluginKey("mentionSuggestion");
@@ -37,6 +40,32 @@ const LINK_STYLE =
   "color: var(--mantine-color-anchor); text-decoration: underline; cursor: pointer;";
 
 /**
+ * Fills the element of a mention: the label as text, never as HTML (NFR-007), and, for an own-text mention, the name
+ * of the entity as tooltip and accessible description, once it is known (FR-014).
+ */
+function fillMention(dom: HTMLElement, node: ProseMirrorNode, context?: MentionContext) {
+  const id = String(node.attrs.id ?? "");
+  dom.textContent = String(node.attrs.label ?? "");
+  dom.setAttribute("data-mention-id", id);
+  dom.removeAttribute("title");
+  dom.removeAttribute("aria-description");
+  if (!node.attrs.ownText) {
+    dom.removeAttribute("data-own-text");
+    return;
+  }
+  dom.setAttribute("data-own-text", "true");
+  void context
+    ?.entityName?.(id)
+    .then((name) => {
+      if (!name || dom.getAttribute("data-mention-id") !== id) return;
+      if (dom.getAttribute("data-own-text") !== "true") return;
+      dom.setAttribute("title", name);
+      dom.setAttribute("aria-description", name);
+    })
+    .catch(() => undefined);
+}
+
+/**
  * The `mention` node (spec 007 FR-002, FR-003). It is stored as `@[Name](entity:<uuid>)`, parsed before any link,
  * and shown as a link with the name as text. Without a `context` it still reads and writes tokens, but it does not
  * suggest nor open anything.
@@ -44,13 +73,44 @@ const LINK_STYLE =
 export function createMention(context?: MentionContext) {
   return Mention.extend({
     markdownTokenizer: mentionMarkdownTokenizer,
+    addAttributes() {
+      return {
+        ...this.parent?.(),
+        // A text of its own that does not follow the name of the entity (spec 017 FR-009).
+        ownText: { default: false, rendered: false },
+      };
+    },
     parseMarkdown: (token, helpers) =>
       helpers.createNode("mention", {
         id: token.attributes?.id as string,
         label: token.attributes?.label as string,
+        ownText: Boolean(token.attributes?.ownText),
       }),
     renderMarkdown: (node) =>
-      mentionToken(String(node.attrs?.id ?? ""), String(node.attrs?.label ?? "")),
+      mentionToken(
+        String(node.attrs?.id ?? ""),
+        String(node.attrs?.label ?? ""),
+        Boolean(node.attrs?.ownText),
+      ),
+    addNodeView() {
+      const attributes = this.options.HTMLAttributes as Record<string, string>;
+      return ({ node: initial }) => {
+        const dom = document.createElement("a");
+        for (const [name, value] of Object.entries(attributes)) dom.setAttribute(name, value);
+        dom.setAttribute("role", "link");
+        dom.setAttribute("tabindex", "0");
+        dom.setAttribute("style", LINK_STYLE);
+        fillMention(dom, initial, context);
+        return {
+          dom,
+          update: (next) => {
+            if (next.type !== initial.type) return false;
+            fillMention(dom, next, context);
+            return true;
+          },
+        };
+      };
+    },
     addProseMirrorPlugins() {
       const inherited = this.parent?.() ?? [];
       if (!context) return inherited;
@@ -120,7 +180,12 @@ export function createMention(context?: MentionContext) {
               .focus()
               .insertContentAt(range, {
                 type: "mention",
-                attrs: { id: (props as MentionItem).id, label: (props as MentionItem).name },
+                // Found by an alias, the mention shows that alias as its own text (spec 017 FR-010).
+                attrs: {
+                  id: (props as MentionItem).id,
+                  label: (props as MentionItem).alias ?? (props as MentionItem).name,
+                  ownText: Boolean((props as MentionItem).alias),
+                },
               })
               .run();
           },

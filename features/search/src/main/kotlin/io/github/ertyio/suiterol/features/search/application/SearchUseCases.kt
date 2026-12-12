@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.features.search.application
 
+import io.github.ertyio.suiterol.core.campaign.domain.NameKey
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.SearchDocument
+import io.github.ertyio.suiterol.core.entitygraph.SearchField
+import io.github.ertyio.suiterol.features.search.domain.ALIAS_FIELD
+import io.github.ertyio.suiterol.features.search.domain.ALIAS_FIELDS
+import io.github.ertyio.suiterol.features.search.domain.ALIAS_SOURCES
+import io.github.ertyio.suiterol.features.search.domain.AliasMarks
 import io.github.ertyio.suiterol.features.search.domain.FragmentPart
 import io.github.ertyio.suiterol.features.search.domain.NAME_GROUP
+import io.github.ertyio.suiterol.features.search.domain.SECRET_ALIAS_FIELD
+import io.github.ertyio.suiterol.features.search.domain.STOP_WORDS
 import io.github.ertyio.suiterol.features.search.domain.SearchRules
 import io.github.ertyio.suiterol.features.search.domain.displayedField
 import io.github.ertyio.suiterol.features.search.domain.fuzzyCandidates
@@ -33,6 +41,12 @@ data class EntityResult(
     /** Marks of an information item (spec 006 FR-016); false for every other entity. */
     val draft: Boolean = false,
     val rumor: Boolean = false,
+    /**
+     * The alias that matched, as plain text (spec 017 FR-004), null when the match is not an alias. Then
+     * [matchedField] is null for an alias of the main text and `secret` for one of the secret part (FR-005), and
+     * [fragment] is null.
+     */
+    val alias: String? = null,
 ) : SearchResult
 
 /**
@@ -57,9 +71,24 @@ class IndexDocument(
     operator fun invoke(document: SearchDocument) {
         val indexed =
             document.fields
-                .map { if (it.markdown) it.copy(text = plainText.convert(it.text), markdown = false) else it }
+                .flatMap { field -> listOf(field.converted()) + aliasesOf(field) }
                 .filter { it.text.isNotBlank() }
         store.replace(SearchDocument(document.ref, indexed))
+    }
+
+    private fun SearchField.converted() = if (markdown) copy(text = plainText.convert(text), markdown = false) else this
+
+    /**
+     * One field per alias mark of a Markdown field in [ALIAS_SOURCES] (spec 017 plan 2.3), its plain text; secret as
+     * the field it comes from. Read before the conversion, which drops the marks.
+     */
+    private fun aliasesOf(field: SearchField): List<SearchField> {
+        val target = ALIAS_SOURCES[field.key]
+        return if (!field.markdown || target == null) {
+            emptyList()
+        } else {
+            AliasMarks.aliases(field.text).map { SearchField(target, plainText.convert(it), field.secret) }
+        }
     }
 }
 
@@ -91,7 +120,9 @@ class SearchEntities(
      * mention suggestions need (spec 007 FR-001); an information item without a title has no name, so it is never
      * found. It never returns relations either. [exclude] leaves out the entity with that id; it is dropped before the
      * [limit] is applied. With [relations] false no relation is returned, and with [entities] false no entity
-     * (a search for the type `RELATION` alone).
+     * (a search for the type `RELATION` alone). With [namesOnly], an alias that starts with the typed text also
+     * qualifies (spec 017 FR-006); an entity found by name and by alias comes once, by name. With [only], just the
+     * entities with those ids are results, applied before the [limit] and without relations (spec 017 FR-024).
      */
     @Suppress("LongParameterList")
     operator fun invoke(
@@ -102,15 +133,17 @@ class SearchEntities(
         exclude: Uuid? = null,
         relations: Boolean = true,
         entities: Boolean = true,
+        only: Set<Uuid>? = null,
     ): List<SearchResult> {
         val words = withoutStopWords(searchedWords(query))
         if (words.isEmpty()) return emptyList()
         val prefixes = words.map { listOf(TermAlternative(it, prefix = true)) }
-        val found =
-            if (relations && !namesOnly && relationStore != null) relationStore.find(prefixes, limit) else emptyList()
+        val withRelations = relations && !namesOnly && only == null
+        val found = if (withRelations && relationStore != null) relationStore.find(prefixes, limit) else emptyList()
         val hits =
-            if (entities) entityResults(words, prefixes, types, limit, namesOnly, exclude) else emptyList()
-        val (byName, others) = hits.partition { !it.approximate && it.matchedField == null }
+            if (entities) entityResults(words, prefixes, types, limit, namesOnly, exclude, query, only) else emptyList()
+        val (byName, others) =
+            hits.partition { !it.approximate && (it.matchedField == null || it.alias != null) }
         val relationResults = found.map { RelationResult(it.key, it.fromTarget, trimFragment(it.parts)) }
         return (byName + relationResults + others).take(limit)
     }
@@ -123,17 +156,24 @@ class SearchEntities(
         limit: Int,
         namesOnly: Boolean,
         exclude: Uuid?,
+        query: String,
+        only: Set<Uuid>?,
     ): List<EntityResult> {
         val wanted = limit + if (exclude == null) 0 else 1
 
-        fun List<IndexHit>.kept() = filter { (!namesOnly || it.field in NAME_GROUP) && it.ref.id != exclude }
+        val typed = withoutLeadingStopWords(NameKey.of(query).value)
+
+        fun IndexHit.suggestible() =
+            field in NAME_GROUP || (field in ALIAS_FIELDS && aliasText().startsWithFolded(typed))
+
+        fun List<IndexHit>.kept() = filter { (!namesOnly || it.suggestible()) && it.ref.id != exclude }
 
         // The store already puts weak results last (FR-016); approximate hits are still looked for while
         // the strong exact hits do not fill the limit, and they go before the weak results.
-        val exact = store.find(prefixes, NAME_GROUP, wanted, types).kept()
+        val exact = store.find(prefixes, NAME_GROUP, wanted, types, ALIAS_FIELDS, only).kept()
         val strongExact = if (namesOnly) exact.size else exact.count { !it.weak }
         val approximate =
-            if (strongExact >= limit) emptyList() else approximateOnly(words, exact, types, wanted).kept()
+            if (strongExact >= limit) emptyList() else approximateOnly(words, exact, types, wanted, only).kept()
         val ranked = exact.map { it to false } + approximate.map { it to true }
         val ordered = if (namesOnly) ranked else weakLast(ranked)
         return withSummaries(ordered.take(limit).toResults())
@@ -173,25 +213,44 @@ class SearchEntities(
         exact: List<IndexHit>,
         types: Set<EntityType>,
         limit: Int,
+        only: Set<Uuid>?,
     ): List<IndexHit> {
         val alternatives = words.map { word -> listOf(TermAlternative(word, prefix = true)) + candidatesOf(word) }
         if (alternatives.all { it.size == 1 }) return emptyList()
         val known = exact.map { it.ref }.toSet()
-        return store.find(alternatives, NAME_GROUP, limit, types).filter { it.ref !in known }
+        return store.find(alternatives, NAME_GROUP, limit, types, ALIAS_FIELDS, only).filter { it.ref !in known }
     }
 
     private fun candidatesOf(word: String): List<TermAlternative> =
         fuzzyCandidates(word, store.vocabulary(minimumTermLength(word))).map { TermAlternative(it, prefix = false) }
 
+    private fun IndexHit.aliasText() = parts.joinToString("") { it.text }
+
     private fun IndexHit.toResult(approximate: Boolean): EntityResult {
         val inName = field in NAME_GROUP
+        val aliased = field in ALIAS_FIELDS
         return EntityResult(
             ref = ref,
             name = name,
             disambiguator = disambiguator,
-            matchedField = if (inName) null else displayedField(field),
-            fragment = if (inName) null else trimFragment(parts),
+            matchedField =
+                when {
+                    inName || field == ALIAS_FIELD -> null
+                    field == SECRET_ALIAS_FIELD -> "secret"
+                    else -> displayedField(field)
+                },
+            fragment = if (inName || aliased) null else trimFragment(parts),
             approximate = approximate,
+            alias = if (aliased) aliasText() else null,
         )
     }
+}
+
+/** Spec 017 FR-006: an alias "la Hermandad" starts with "herm": its leading stop words do not count. */
+private fun String.startsWithFolded(typed: String) = withoutLeadingStopWords(NameKey.of(this).value).startsWith(typed)
+
+private fun withoutLeadingStopWords(folded: String): String {
+    val words = folded.trim().split(" ")
+    val rest = words.dropWhile { it in STOP_WORDS }
+    return if (rest.isEmpty()) folded.trim() else rest.joinToString(" ")
 }

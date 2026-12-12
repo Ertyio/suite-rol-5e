@@ -205,6 +205,7 @@ function ConceptForm({
             label={t("concepts.fields.description")}
             campaignId={campaignId}
             entityId={concept.id}
+            aliases
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
@@ -225,6 +226,7 @@ function ConceptForm({
               ariaLabel={t("secret.title")}
               campaignId={campaignId}
               entityId={concept.id}
+              aliases
               {...secret.editorProps}
               error={state.fieldErrors.secret}
             />

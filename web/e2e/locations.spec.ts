@@ -117,12 +117,12 @@ test("a change in the location sheet is saved when leaving the field, without a 
   await expect(page.getByTestId("location-heading")).toHaveText("Puerto Gris");
   await expect(page.getByRole("button", { name: "Guardar" })).toHaveCount(0);
 
-  await page.getByLabel("Descripción").fill("Puerto pesquero");
+  await page.getByRole("textbox", { name: "Descripción" }).fill("Puerto pesquero");
   await page.getByLabel("Nombre").focus();
   await expect(page.getByRole("status").filter({ hasText: "Guardado" })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByLabel("Descripción")).toHaveText("Puerto pesquero");
+  await expect(page.getByRole("textbox", { name: "Descripción" })).toHaveText("Puerto pesquero");
 });
 
 test("an NPC adds and removes frequented locations with one searchable selector (FR-021)", async ({

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.features.organizations.application
 
+import io.github.ertyio.suiterol.core.entitygraph.ClassLabel
+import io.github.ertyio.suiterol.core.entitygraph.Classification
+import io.github.ertyio.suiterol.core.entitygraph.ClassificationKind
 import io.github.ertyio.suiterol.core.entitygraph.EntityCensus
 import io.github.ertyio.suiterol.core.entitygraph.EntityDescriber
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
@@ -52,6 +55,15 @@ class OrganizationType(
     override val knowledgeRole: KnowledgeRole = KnowledgeRole.SOURCE
 
     override val searchTraits: SearchTraits = SearchTraits()
+
+    /** The free types of the entities, for the filter "Tipo" (spec 017 FR-019). */
+    override val classification: Classification =
+        object : Classification {
+            override val kind: ClassificationKind = ClassificationKind.TYPE
+
+            override fun labels(): List<ClassLabel> =
+                repository.all().flatMap { entity -> entity.types.map { ClassLabel(entity.id, it, entity.createdAt) } }
+        }
 
     override val packaging: PackageEntry = organizationPackaging()
 }

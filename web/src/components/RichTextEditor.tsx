@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Input } from "@mantine/core";
-import { RichTextEditor as MantineRichTextEditor } from "@mantine/tiptap";
-import { useEditor, type Editor } from "@tiptap/react";
+import { RichTextEditor as MantineRichTextEditor, useRichTextEditorContext } from "@mantine/tiptap";
+import { NodeSelection } from "@tiptap/pm/state";
+import { useEditor, useEditorState, type Editor } from "@tiptap/react";
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { isSuggestionActive } from "./mentionExtension";
 import { MentionSource } from "./mentionSearch";
+import { MentionTextDialog, type MentionTextResult } from "./MentionTextDialog";
 import { createRichTextExtensions, toStoredMarkdown } from "./richTextExtensions";
 import { useOpenEntity } from "./useOpenEntity";
 
@@ -29,6 +31,110 @@ interface Props {
   entityId?: string;
   /** Shows the text without toolbar and without editing; mentions still open their sheets (spec 008 FR-017). */
   readOnly?: boolean;
+  /** Shows the "Alias" action: only the "Descripción" and "Parte secreta" fields have it (spec 017 FR-001). */
+  aliases?: boolean;
+}
+
+/** The mention the toolbar acts on: the one selected or next to the cursor (spec 017 FR-011). */
+interface MentionTarget {
+  pos: number;
+  id: string;
+  label: string;
+}
+
+function mentionTarget(editor: Editor): MentionTarget | null {
+  const { selection } = editor.state;
+  const found = (pos: number, node: { attrs: Record<string, unknown> }) => ({
+    pos,
+    id: String(node.attrs.id ?? ""),
+    label: String(node.attrs.label ?? ""),
+  });
+  if (selection instanceof NodeSelection && selection.node.type.name === "mention")
+    return found(selection.from, selection.node);
+  if (!selection.empty) return null;
+  const before = selection.$from.nodeBefore;
+  if (before?.type.name === "mention") return found(selection.from - before.nodeSize, before);
+  const after = selection.$from.nodeAfter;
+  if (after?.type.name === "mention") return found(selection.from, after);
+  return null;
+}
+
+/**
+ * The "Alias" action is available for a non-blank selection inside one paragraph that holds no mention (FR-003) and
+ * no link (review F1: the backend reads an alias span only without nested brackets).
+ */
+function canMarkAlias(editor: Editor): boolean {
+  const { selection, doc, schema } = editor.state;
+  if (selection.empty || selection instanceof NodeSelection) return false;
+  if (!selection.$from.sameParent(selection.$to)) return false;
+  const link = schema.marks.link;
+  if (link && doc.rangeHasMark(selection.from, selection.to, link)) return false;
+  let mention = false;
+  doc.nodesBetween(selection.from, selection.to, (node) => {
+    if (node.type.name === "mention") mention = true;
+  });
+  return !mention && doc.textBetween(selection.from, selection.to).trim() !== "";
+}
+
+interface ControlsProps {
+  aliases: boolean;
+  mentions: boolean;
+  onMentionText: (target: MentionTarget) => void;
+}
+
+/** The actions of the toolbar that read the selection: "Alias" and "Texto de la mención". */
+function EditorControls({ aliases, mentions, onMentionText }: ControlsProps) {
+  const { t } = useTranslation();
+  const { editor } = useRichTextEditorContext();
+  const state = useEditorState({
+    editor,
+    selector: ({ editor: current }) =>
+      current
+        ? {
+            aliasEnabled: canMarkAlias(current),
+            aliasActive: current.isActive("alias"),
+            target: mentionTarget(current),
+          }
+        : { aliasEnabled: false, aliasActive: false, target: null },
+    equalityFn: (a, b) =>
+      a !== null &&
+      b !== null &&
+      a.aliasEnabled === b.aliasEnabled &&
+      a.aliasActive === b.aliasActive &&
+      a.target?.pos === b.target?.pos &&
+      a.target?.id === b.target?.id &&
+      a.target?.label === b.target?.label,
+  });
+  if (!state || (!aliases && !mentions)) return null;
+  return (
+    <MantineRichTextEditor.ControlsGroup>
+      {aliases && (
+        <MantineRichTextEditor.Control
+          aria-label={t("richText.alias.action")}
+          title={t("richText.alias.action")}
+          active={state.aliasActive}
+          disabled={!state.aliasEnabled}
+          w="auto"
+          px="xs"
+          onClick={() => editor?.chain().focus().toggleAlias().run()}
+        >
+          {t("richText.alias.action")}
+        </MantineRichTextEditor.Control>
+      )}
+      {mentions && (
+        <MantineRichTextEditor.Control
+          aria-label={t("richText.mentionText.action")}
+          title={t("richText.mentionText.action")}
+          disabled={!state.target}
+          w="auto"
+          px="xs"
+          onClick={() => state.target && onMentionText(state.target)}
+        >
+          {t("richText.mentionText.action")}
+        </MantineRichTextEditor.Control>
+      )}
+    </MantineRichTextEditor.ControlsGroup>
+  );
 }
 
 /**
@@ -47,6 +153,7 @@ export function RichTextEditor({
   campaignId,
   entityId,
   readOnly = false,
+  aliases = false,
 }: Props) {
   const { t } = useTranslation();
   // The last Markdown this editor emitted or received, to tell an outside change from an echo of its own.
@@ -67,6 +174,7 @@ export function RichTextEditor({
   const force = useRef(false);
   const deferred = useRef(false);
   const name = ariaLabel ?? label;
+  const [editing, setEditing] = useState<MentionTarget | null>(null);
 
   const editor = useEditor({
     extensions,
@@ -126,6 +234,38 @@ export function RichTextEditor({
     onBlur?.();
   }
 
+  /** Closes the dialog of a mention's text, applies its result and selects the mention again (FR-011). */
+  function finishMentionText(result?: MentionTextResult) {
+    const target = editing;
+    setEditing(null);
+    if (!editor || !target) return;
+    window.setTimeout(() => {
+      const at = (pos: number) => {
+        const node = editor.state.doc.nodeAt(pos);
+        return node?.type.name === "mention" && node.attrs.id === target.id ? node : null;
+      };
+      let pos = target.pos;
+      if (!at(pos)) {
+        // The text was replaced by a save while the dialog was open: find the mention again.
+        let found = -1;
+        editor.state.doc.descendants((node, position) => {
+          if (found < 0 && node.type.name === "mention" && node.attrs.id === target.id)
+            found = position;
+        });
+        pos = found;
+      }
+      const node = pos >= 0 ? at(pos) : null;
+      const chain = editor.chain().focus();
+      if (node && result)
+        chain.command(({ tr }) => {
+          tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...result });
+          return true;
+        });
+      if (node) chain.setNodeSelection(pos);
+      chain.run();
+    }, 0);
+  }
+
   const labels = {
     boldControlLabel: t("richText.bold"),
     italicControlLabel: t("richText.italic"),
@@ -150,7 +290,10 @@ export function RichTextEditor({
         styles={{ content: { minHeight: readOnly ? 0 : 96 } }}
       >
         {!readOnly && (
-          <MantineRichTextEditor.Toolbar>
+          <MantineRichTextEditor.Toolbar
+            role="toolbar"
+            aria-label={name ? t("richText.toolbar", { name }) : undefined}
+          >
             <MantineRichTextEditor.ControlsGroup>
               <MantineRichTextEditor.H2 />
               <MantineRichTextEditor.H3 />
@@ -161,10 +304,24 @@ export function RichTextEditor({
               <MantineRichTextEditor.Link />
               <MantineRichTextEditor.Unlink />
             </MantineRichTextEditor.ControlsGroup>
+            <EditorControls
+              aliases={aliases}
+              mentions={Boolean(campaignId)}
+              onMentionText={setEditing}
+            />
           </MantineRichTextEditor.Toolbar>
         )}
         <MantineRichTextEditor.Content />
       </MantineRichTextEditor>
+      {editing && campaignId && (
+        <MentionTextDialog
+          campaignId={campaignId}
+          entityId={editing.id}
+          label={editing.label}
+          onSave={finishMentionText}
+          onClose={() => finishMentionText()}
+        />
+      )}
     </Input.Wrapper>
   );
 }
