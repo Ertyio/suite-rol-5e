@@ -121,7 +121,8 @@ class SearchEntities(
      * found. It never returns relations either. [exclude] leaves out the entity with that id; it is dropped before the
      * [limit] is applied. With [relations] false no relation is returned, and with [entities] false no entity
      * (a search for the type `RELATION` alone). With [namesOnly], an alias that starts with the typed text also
-     * qualifies (spec 017 FR-006); an entity found by name and by alias comes once, by name.
+     * qualifies (spec 017 FR-006); an entity found by name and by alias comes once, by name. With [only], just the
+     * entities with those ids are results, applied before the [limit] and without relations (spec 017 FR-024).
      */
     @Suppress("LongParameterList")
     operator fun invoke(
@@ -132,14 +133,15 @@ class SearchEntities(
         exclude: Uuid? = null,
         relations: Boolean = true,
         entities: Boolean = true,
+        only: Set<Uuid>? = null,
     ): List<SearchResult> {
         val words = withoutStopWords(searchedWords(query))
         if (words.isEmpty()) return emptyList()
         val prefixes = words.map { listOf(TermAlternative(it, prefix = true)) }
-        val found =
-            if (relations && !namesOnly && relationStore != null) relationStore.find(prefixes, limit) else emptyList()
+        val withRelations = relations && !namesOnly && only == null
+        val found = if (withRelations && relationStore != null) relationStore.find(prefixes, limit) else emptyList()
         val hits =
-            if (entities) entityResults(words, prefixes, types, limit, namesOnly, exclude, query) else emptyList()
+            if (entities) entityResults(words, prefixes, types, limit, namesOnly, exclude, query, only) else emptyList()
         val (byName, others) =
             hits.partition { !it.approximate && (it.matchedField == null || it.alias != null) }
         val relationResults = found.map { RelationResult(it.key, it.fromTarget, trimFragment(it.parts)) }
@@ -155,6 +157,7 @@ class SearchEntities(
         namesOnly: Boolean,
         exclude: Uuid?,
         query: String,
+        only: Set<Uuid>?,
     ): List<EntityResult> {
         val wanted = limit + if (exclude == null) 0 else 1
 
@@ -167,10 +170,10 @@ class SearchEntities(
 
         // The store already puts weak results last (FR-016); approximate hits are still looked for while
         // the strong exact hits do not fill the limit, and they go before the weak results.
-        val exact = store.find(prefixes, NAME_GROUP, wanted, types, ALIAS_FIELDS).kept()
+        val exact = store.find(prefixes, NAME_GROUP, wanted, types, ALIAS_FIELDS, only).kept()
         val strongExact = if (namesOnly) exact.size else exact.count { !it.weak }
         val approximate =
-            if (strongExact >= limit) emptyList() else approximateOnly(words, exact, types, wanted).kept()
+            if (strongExact >= limit) emptyList() else approximateOnly(words, exact, types, wanted, only).kept()
         val ranked = exact.map { it to false } + approximate.map { it to true }
         val ordered = if (namesOnly) ranked else weakLast(ranked)
         return withSummaries(ordered.take(limit).toResults())
@@ -210,11 +213,12 @@ class SearchEntities(
         exact: List<IndexHit>,
         types: Set<EntityType>,
         limit: Int,
+        only: Set<Uuid>?,
     ): List<IndexHit> {
         val alternatives = words.map { word -> listOf(TermAlternative(word, prefix = true)) + candidatesOf(word) }
         if (alternatives.all { it.size == 1 }) return emptyList()
         val known = exact.map { it.ref }.toSet()
-        return store.find(alternatives, NAME_GROUP, limit, types, ALIAS_FIELDS).filter { it.ref !in known }
+        return store.find(alternatives, NAME_GROUP, limit, types, ALIAS_FIELDS, only).filter { it.ref !in known }
     }
 
     private fun candidatesOf(word: String): List<TermAlternative> =

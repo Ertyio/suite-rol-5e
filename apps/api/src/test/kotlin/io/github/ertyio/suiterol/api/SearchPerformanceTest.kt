@@ -76,6 +76,8 @@ import kotlin.uuid.Uuid
  * Spec 017 NFR-001 gives every NPC one alias in its description (`[el Corsario n]{.alias}`) and adds a search and a
  * mention suggestion query by alias; each answers in under 500 ms (the limit of the other queries).
  *
+ * Spec 017 NFR-001 also filters a search by one role (the class of an NPC) and one type; each answers in under 500 ms.
+ *
  * The owner raised every 300 ms limit above to 500 ms (2026-12-11, process audit P9: the test failed on CI runners
  * even with the 3× factor); the 100 ms and 1 s limits did not change.
  */
@@ -322,7 +324,7 @@ class SearchPerformanceTest {
 
     /** The concept, object and alias queries must find something. */
     private fun mustFindResults(query: Query): Boolean =
-        listOf("concept", "object", "alias").any { query.name.startsWith(it) }
+        listOf("concept", "object", "alias", "with value").any { query.name.startsWith(it) }
 
     private fun searchQueries() =
         listOf(
@@ -346,6 +348,8 @@ class SearchPerformanceTest {
             Query("typed relations by reading and end", "miembro gremio", listOf("RELATION")),
             Query("entities and relations", "elira"),
             Query("alias", "corsario 5"),
+            Query("role with value", "zoe", listOf("NPC"), extra = mapOf("value" to "Oficio 5")),
+            Query("type with value", "gremio", listOf("ORGANIZATION"), extra = mapOf("value" to "GREMIO")),
             Query("alias suggestions", "el corsario", extra = mapOf("match" to "names", "limit" to "8")),
             Query("mention suggestions", "eli", extra = mapOf("match" to "names", "limit" to "8")),
             Query(

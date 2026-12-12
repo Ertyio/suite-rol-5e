@@ -6,6 +6,7 @@ import io.github.ertyio.suiterol.rest.CampaignGateway
 import io.github.ertyio.suiterol.rest.campaignRoutes
 import io.github.ertyio.suiterol.rest.characterClassRoutes
 import io.github.ertyio.suiterol.rest.characterRoutes
+import io.github.ertyio.suiterol.rest.classificationRoutes
 import io.github.ertyio.suiterol.rest.conceptRoutes
 import io.github.ertyio.suiterol.rest.deletionRoutes
 import io.github.ertyio.suiterol.rest.freeRelationRoutes
@@ -65,6 +66,7 @@ fun Application.apiModule(
             holdingRoutes(it)
             freeRelationRoutes(it)
             searchRoutes(it)
+            classificationRoutes(it)
             deletionRoutes(it)
             imageRoutes(it)
             portabilityRoutes(it)

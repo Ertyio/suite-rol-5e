@@ -10,6 +10,7 @@ import io.github.ertyio.suiterol.features.locations.application.LocationNotFound
 import io.github.ertyio.suiterol.features.locations.application.NewLocation
 import io.github.ertyio.suiterol.features.locations.domain.LocationNode
 import io.github.ertyio.suiterol.features.locations.domain.LocationRef
+import io.github.ertyio.suiterol.features.locations.domain.locationOrder
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.plugins.statuspages.StatusPagesConfig
@@ -94,6 +95,8 @@ data class DuplicateNameProblem(
 
 private fun LocationRef.toDto() = EntityRefDto(id.toString(), name, disambiguator)
 
+private fun LocationNode.flattened(): List<LocationRef> = listOf(ref) + children.flatMap { it.flattened() }
+
 private fun LocationNode.toDto(): LocationNodeDto =
     LocationNodeDto(ref.id.toString(), ref.name, ref.disambiguator, children.map { it.toDto() })
 
@@ -151,9 +154,15 @@ internal fun StatusPagesConfig.locationProblems() {
 fun Route.locationRoutes(gateway: CampaignGateway) {
     /*
      * The locations as a tree: every location at the root has its contained locations in `children`, recursively;
-     * each level is ordered alphabetically ignoring case and accents.
+     * each level is ordered alphabetically ignoring case and accents. With `value`, the locations that have any of
+     * those types come as a flat list in the same shape: each one at the root, with no `children`, ordered
+     * alphabetically.
      *
      * Tag: Locations
+     *
+     * Parameters:
+     *  - value [query] A type to keep; repeat it for several: the locations that have any of them, ignoring case
+     *    and accents. Absent returns the tree.
      *
      * Responses:
      *  - 200 application/json The root locations with their contained ones.
@@ -161,7 +170,22 @@ fun Route.locationRoutes(gateway: CampaignGateway) {
      */
     get("/api/campaigns/{campaignId}/locations") {
         val id = call.campaignIdOrNotFound()
-        call.respond(gateway.inCampaign(id) { it.locations.tree().map { node -> node.toDto() } })
+        val values = call.valueParameters()
+        call.respond(
+            gateway.inCampaign(id) { services ->
+                val tree = services.locations.tree()
+                if (values == null) {
+                    tree.map { node -> node.toDto() }
+                } else {
+                    val kept = services.listFilters.locations.idsWith(values)
+                    tree
+                        .flatMap { it.flattened() }
+                        .filter { it.id in kept }
+                        .sortedWith(locationOrder)
+                        .map { ref -> LocationNode(ref, emptyList()).toDto() }
+                }
+            },
+        )
     }
 
     /*

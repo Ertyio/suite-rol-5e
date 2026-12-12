@@ -355,4 +355,17 @@ class SqliteSearchIndexStoreTest {
             val hits = store.find(prefix("faro"), nameGroup, 50, aliasFields = aliasFields)
             assertEquals(setOf(a, b), hits.map { it.ref }.toSet())
         }
+
+    @Test
+    fun `only keeps the entities with those ids before the limit`() =
+        withStore { store ->
+            val refs = List(4) { index(store, EntityType.NPC, "name" to "Herrero $it") }
+            val wanted = refs.last()
+            assertEquals(
+                listOf(wanted),
+                store.find(prefix("herrero"), setOf("name"), 1, only = setOf(wanted.id)).map { it.ref },
+            )
+            assertEquals(emptyList(), store.find(prefix("herrero"), setOf("name"), 50, only = emptySet()))
+            assertEquals(4, store.find(prefix("herrero"), setOf("name"), 50, only = null).size)
+        }
 }

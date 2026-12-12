@@ -24,6 +24,9 @@ Package `io.github.ertyio.suiterol.core.entitygraph`:
 - `EntityTypeDefinition` (port): what the owner of a type provides: `describer`, `texts` (`MentionTexts`: read and
   rewrite), `census` (`EntityCensus`: count and references), `knowledgeRole` (`SOURCE`, `HOLDER`, `NONE`) and
   `searchTraits` (`weakFields`, `namedBySummary`).
+- `Classification` (optional on `EntityTypeDefinition.classification`, default null): the free labels the entities of
+  a type are filtered by (spec 017): `kind` (`ClassificationKind.TYPE` or `ROLE`) and `labels()`, one `ClassLabel(id,
+  label, createdAt)` per entity and label as written. It only classifies.
 - `EntityTypeRegistry(definitions)`: `all` in registration order and `get(type)`; creating it fails, naming the type,
   unless every `EntityType` has exactly one definition. `requireOneOfEach(types)` is that check alone.
 - `TransactionRunner` (port): `inTransaction(block)`; nested calls join the outer transaction.

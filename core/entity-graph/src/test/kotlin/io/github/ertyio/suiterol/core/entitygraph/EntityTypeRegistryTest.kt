@@ -52,6 +52,22 @@ class EntityTypeRegistryTest {
     }
 
     @Test
+    fun `a definition has no classification unless its owner provides one`() {
+        assertEquals(null, definitions.first().classification)
+        val roles =
+            object : Classification {
+                override val kind = ClassificationKind.ROLE
+
+                override fun labels(): List<ClassLabel> = emptyList()
+            }
+        val classified =
+            object : EntityTypeDefinition by definitions.first() {
+                override val classification: Classification = roles
+            }
+        assertSame(roles, classified.classification)
+    }
+
+    @Test
     fun `a type without a definition is refused with its name`() {
         for (type in EntityType.entries) {
             val error =

@@ -23,7 +23,7 @@ Característica: Filtros por tipo y por rol
 
   # --- Tipo (FR-019, FR-025, FR-026) ---
 
-  @api @FR-019 @FR-025 @T03 @pending
+  @api @FR-019 @FR-025 @T03
   Escenario: Los tipos de organización y cuántas tienen
     Dado que existe la organización "Iglesia del Faro" con los tipos "Religión"
     Y que existe la organización "Templo de la Marea" con los tipos "religión; culto"
@@ -37,7 +37,7 @@ Característica: Filtros por tipo y por rol
       | gremio (1)  |
       | Religión (2) |
 
-  @api @FR-019 @T03 @pending
+  @api @FR-019 @T03
   Escenario: Filtrar organizaciones por uno o varios tipos
     Dado que existe la organización "Iglesia del Faro" con los tipos "Religión"
     Y que existe la organización "Templo de la Marea" con los tipos "religión; culto"
@@ -52,7 +52,7 @@ Característica: Filtros por tipo y por rol
     Entonces la respuesta tiene 3 elementos
     Y la lista no contiene a "Sin tipo"
 
-  @api @FR-025 @T03 @pending
+  @api @FR-025 @T03
   Escenario: Los valores se comparan sin mayúsculas ni tildes
     Dado que existe la organización "Iglesia del Faro" con los tipos "Religión"
     Y que existe la organización "Templo de la Marea" con los tipos "religion"
@@ -62,7 +62,7 @@ Característica: Filtros por tipo y por rol
     Cuando consulto la lista de elementos de tipo "organización" filtrada por los valores "RELIGIÓN"
     Entonces la respuesta tiene 2 elementos
 
-  @api @FR-019 @T03 @pending
+  @api @FR-019 @T03
   Escenario: Los tipos de ubicaciones, conceptos y objetos
     Dado que existe la ubicación "Puerto Gris" con los tipos "puerto; ciudad"
     Y que existe el concepto "Lengua de las Mareas" con los tipos "idioma"
@@ -81,7 +81,7 @@ Característica: Filtros por tipo y por rol
 
   # --- Rol (FR-020, FR-021, FR-026) ---
 
-  @api @FR-020 @FR-021 @FR-026 @T03 @pending
+  @api @FR-020 @FR-021 @FR-026 @T03
   Escenario: Filtrar PNJs por rol sin especializaciones
     Dado que existe la clase u oficio "Herrero"
     Y que existe la clase u oficio "Forjador de ecos"
@@ -108,7 +108,7 @@ Característica: Filtros por tipo y por rol
     Cuando consulto las clases u oficios del PNJ "Elira"
     Entonces la lista contiene a "Herrero"
 
-  @api @FR-020 @T03 @pending
+  @api @FR-020 @T03
   Escenario: El filtro de rol se combina con los filtros del PNJ
     Dado que existe el PNJ "Elira" con los roles "Herrero"
     Y que existe el PNJ "Brann" con los roles "Herrero"
@@ -118,7 +118,7 @@ Característica: Filtros por tipo y por rol
     Entonces la respuesta tiene 1 elementos
     Y la lista contiene a "Elira"
 
-  @api @FR-020 @T03 @pending
+  @api @FR-020 @T03
   Escenario: Los roles de los PJs
     Dado que existe la clase u oficio "Explorador"
     Y que existe el PJ "Kael" con los roles "Guía"
@@ -135,7 +135,7 @@ Característica: Filtros por tipo y por rol
 
   # --- En la búsqueda (FR-024) ---
 
-  @api @FR-024 @T03 @pending
+  @api @FR-024 @T03
   Escenario: Buscar solo entre los PNJs con un rol
     Dado que existe la clase u oficio "Herrero"
     Y que existe la clase u oficio "Forjador de ecos"
@@ -151,7 +151,7 @@ Característica: Filtros por tipo y por rol
     Y hay 1 resultados
     Y los resultados incluyen a "Elira"
 
-  @api @FR-024 @T03 @pending
+  @api @FR-024 @T03
   Escenario: Buscar solo entre las organizaciones de un tipo
     Dado que existe la organización "Templo de la Marea" con los tipos "religión"
     Y que existe la organización "Templo del Sol" con los tipos "culto"
