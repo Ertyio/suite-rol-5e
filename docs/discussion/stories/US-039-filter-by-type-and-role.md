@@ -1,14 +1,14 @@
 ---
 id: US-039
 title: filtrar listados y búsqueda por tipo y por rol
-status: draft            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
 value_level: 1           # 1 memoria narrativa | 2 perspectivas del mundo | 3 asistencia — introduction.md > Niveles de valor
 product_features: [F09]
 milestone: M1a
-spec: null
+spec: "017"
 features: []
 created: 2026-12-10
 ---
