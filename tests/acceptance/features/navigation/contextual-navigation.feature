@@ -215,11 +215,11 @@ Característica: Navegación contextual
     Y abro la ficha de "Faro"
     Entonces "PNJs que la frecuentan" es una sola línea con su título y los botones "Añadir…" y "Crear PNJ aquí"
     Y "PNJs que la frecuentan" no muestra ningún texto de grupo vacío
-    Y "Relaciones" es una sola línea con su título y el botón "Añadir en Relaciones"
+    Y "Relaciones" es una sola línea con su título y el botón "Añadir relación"
     Cuando abro la ficha del PJ "Mira"
     Entonces veo las pestañas "Destacadas", "Ficha", "PNJs (0)", "Relaciones (0)", "Organizaciones (0)", "Ubicaciones conocidas (0)", "Información (0)" y "Mencionada en (0)", en ese orden
     Cuando abro la pestaña "Relaciones (0)"
-    Entonces la pestaña solo muestra el botón "Añadir en Relaciones"
+    Entonces la pestaña solo muestra el botón "Añadir relación"
 
   # --- El grupo Relaciones (FR-005 a FR-008) ---
 
@@ -301,19 +301,16 @@ Característica: Navegación contextual
     Y no veo la fila "Varo — socio de → Gremio"
 
   @ui @FR-006 @T03
-  Escenario: Añadir en Relaciones abre el diálogo con Desde puesto
+  # Spec 017 FR-027 and FR-028 replace FR-006: the dialog opens over the sheet.
+  Escenario: Añadir relación abre el diálogo con Desde puesto
     Dado que existe el PJ "Mira"
     Cuando abro la campaña "La Costa Rota"
     Y abro la ficha del PJ "Mira" en la pestaña "Relaciones (0)"
-    Y pulso "Añadir en Relaciones"
-    Entonces se abre la sección "Relaciones" filtrada por "Mira"
-    Y el diálogo "Nueva relación" está abierto con "Desde" puesto a "Mira"
+    Y pulso "Añadir relación"
+    Entonces el diálogo "Nueva relación" está abierto con "Desde" puesto a "Mira"
     Cuando cierro el diálogo sin guardar
-    Entonces la sección "Relaciones" sigue filtrada por "Mira"
-    Y el diálogo "Nueva relación" está cerrado
-    Cuando recargo la página
-    Entonces la sección "Relaciones" sigue filtrada por "Mira"
-    Y el diálogo "Nueva relación" está cerrado
+    Entonces el diálogo "Nueva relación" está cerrado
+    Y sigo en la ficha del PJ "Mira"
 
   @ui @FR-007 @T03
   Escenario: La pestaña Relaciones del PJ
