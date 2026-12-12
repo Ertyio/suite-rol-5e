@@ -1,14 +1,14 @@
 ---
 id: US-036
 title: registrar objetos, quién los tiene y dónde están
-status: draft            # draft | ready | in-spec | done | discarded
+status: in-spec          # draft | ready | in-spec | done | discarded
 priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante, despues]
 value_level: 1           # 1 memoria narrativa | 2 perspectivas del mundo | 3 asistencia — introduction.md > Niveles de valor
 product_features: [F29, F02, F03, F05, F11]
 milestone: M1a
-spec: null
+spec: "016"
 features: []
 created: 2026-12-10
 ---
