@@ -161,6 +161,15 @@ describe("the Alias action (spec 017 FR-001 to FR-003)", () => {
     await waitFor(() => expect(alias).toBeDisabled());
   });
 
+  it("is disabled over a selection that holds a link (review F1)", async () => {
+    renderEditor("Ver [el mapa](https://example.com) hoy");
+    const alias = await within(toolbar()).findByRole("button", { name: "Alias" });
+    select("Ver");
+    await waitFor(() => expect(alias).toBeEnabled());
+    select("el mapa");
+    await waitFor(() => expect(alias).toBeDisabled());
+  });
+
   it("is disabled over a blank selection", async () => {
     renderEditor("uno   dos");
     const alias = await within(toolbar()).findByRole("button", { name: "Alias" });
@@ -269,6 +278,21 @@ describe("a mention with its own text (FR-009, FR-011, FR-014)", () => {
       ),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("cannot save before the entity's name is known (review F5)", async () => {
+    vi.stubGlobal("fetch", () => new Promise<Response>(() => undefined));
+    renderEditor(ownText);
+    const user = userEvent.setup();
+    const action = await within(toolbar()).findByRole("button", { name: "Texto de la mención" });
+    await selectMention("los Mercaderes");
+    await waitFor(() => expect(action).toBeEnabled());
+    await user.click(action);
+    const dialog = await screen.findByRole("dialog", { name: "Texto de la mención" });
+    expect(within(dialog).getByRole("textbox", { name: "Texto mostrado" })).toHaveValue(
+      "los Mercaderes",
+    );
+    expect(within(dialog).getByRole("button", { name: "Guardar" })).toBeDisabled();
   });
 
   it("makes a text equal to the name, ignoring case and accents, follow the name", async () => {

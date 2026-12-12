@@ -61,7 +61,10 @@ function SearchBody({ campaignId, onClose }: { campaignId: string; onClose: () =
   const [typeFilter, setTypeFilter] = useState<string | null>(null);
   // The values of the second control (FR-024): only for one entity type that has types or roles.
   const [classification, setClassification] = useState<string[]>([]);
-  const classified = typeFilter !== null && typeFilter !== "RELATION";
+  const classified =
+    typeFilter !== null &&
+    typeFilter !== "RELATION" &&
+    entityTypes[typeFilter as EntityType]?.classified === true;
   const pcs = $api.useQuery("get", "/api/campaigns/{campaignId}/player-characters", {
     params: { path: { campaignId } },
   });

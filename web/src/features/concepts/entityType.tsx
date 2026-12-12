@@ -47,6 +47,7 @@ export const worldConceptEntityType: EntityTypeEntry = {
   personal: false,
   world: true,
   showsMentionField: true,
+  classified: true,
   deletionImpact: (data) => conceptImpact(data as ConceptImpact),
   list: (campaignId) =>
     entityList(

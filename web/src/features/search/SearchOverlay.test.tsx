@@ -438,6 +438,29 @@ describe("SearchOverlay aliases and role control (spec 017 FR-004, FR-005, FR-02
     await waitFor(() => expect(valuesSeen.at(-1)).toEqual([]));
   });
 
+  it("asks for no filter values for an entity type that has no types nor roles (review F3)", async () => {
+    stubWithValues([]);
+    const plain = globalThis.fetch;
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (request: Request) => {
+      const url = new URL(request.url);
+      if (url.pathname === `/api/campaigns/${campaignId}/classification-values`)
+        asked.push(url.searchParams.get("type") ?? "");
+      return plain(request);
+    });
+    const user = userEvent.setup();
+    renderAt(`/campaigns/${campaignId}/npcs`);
+    await screen.findByTestId("campaign-name");
+    await user.keyboard("{Control>}k{/Control}");
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Información" }));
+    await user.click(within(dialog).getByRole("button", { name: "Clase u oficio" }));
+    await user.click(within(dialog).getByRole("button", { name: "PNJ" }));
+    await waitFor(() => expect(asked).toContain("NPC"));
+    expect(asked).not.toContain("INFORMATION");
+    expect(asked).not.toContain("CHARACTER_CLASS");
+  });
+
   it("shows no second control for an entity type without types or roles", async () => {
     stubWithValues([]);
     const user = userEvent.setup();

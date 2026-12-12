@@ -47,12 +47,13 @@ export function MentionTextDialog({ campaignId, entityId, label, onSave, onClose
       current = false;
     };
   }, [campaignId, entityId]);
-  const canSave = text.trim() !== "";
+  // Until the name is known, a text equal to it could not be told apart from an own text (review F5).
+  const canSave = name !== null && text.trim() !== "";
 
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!canSave) return;
-    if (name !== null && foldText(text) === foldText(name)) onSave({ label: name, ownText: false });
+    if (foldText(text) === foldText(name)) onSave({ label: name, ownText: false });
     else onSave({ label: text.trim(), ownText: true });
   }
 

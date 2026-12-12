@@ -59,11 +59,16 @@ function mentionTarget(editor: Editor): MentionTarget | null {
   return null;
 }
 
-/** The "Alias" action is available for a non-blank selection inside one paragraph that holds no mention (FR-003). */
+/**
+ * The "Alias" action is available for a non-blank selection inside one paragraph that holds no mention (FR-003) and
+ * no link (review F1: the backend reads an alias span only without nested brackets).
+ */
 function canMarkAlias(editor: Editor): boolean {
-  const { selection, doc } = editor.state;
+  const { selection, doc, schema } = editor.state;
   if (selection.empty || selection instanceof NodeSelection) return false;
   if (!selection.$from.sameParent(selection.$to)) return false;
+  const link = schema.marks.link;
+  if (link && doc.rangeHasMark(selection.from, selection.to, link)) return false;
   let mention = false;
   doc.nodesBetween(selection.from, selection.to, (node) => {
     if (node.type.name === "mention") mention = true;

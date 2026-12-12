@@ -24,6 +24,7 @@ export const pcEntityType: EntityTypeEntry = {
   personal: true,
   world: true,
   showsMentionField: true,
+  classified: true,
   createDialog: ({ campaignId, name, onCreated, onClose }) => (
     <PcCreateModal
       campaignId={campaignId}

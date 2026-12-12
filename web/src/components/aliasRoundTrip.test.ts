@@ -88,6 +88,24 @@ describe("the alias syntax", () => {
     expect(editor.state.doc.textContent).toBe("antes [ ]{.alias} después");
   });
 
+  it("does not write the mark of an alias left blank by an edit (review F2)", () => {
+    const editor = open("Es hoy");
+    editor.commands.setContent({
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "Es" },
+            { type: "text", text: "  ", marks: [{ type: "alias" }] },
+            { type: "text", text: "hoy" },
+          ],
+        },
+      ],
+    });
+    expect(saved(editor)).not.toContain("{.alias}");
+  });
+
   it("never reads a span over several lines as an alias", () => {
     expect(aliasSpanLength("[a\nb]{.alias}")).toBe(0);
     expect(aliasSpanLength("[a]{.other}")).toBe(0);

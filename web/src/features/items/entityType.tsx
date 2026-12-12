@@ -53,6 +53,7 @@ export const itemEntityType: EntityTypeEntry = {
   personal: false,
   world: true,
   showsMentionField: true,
+  classified: true,
   createDialog: ({ campaignId, name, onCreated, onClose }) => (
     <ItemCreateModal
       campaignId={campaignId}
