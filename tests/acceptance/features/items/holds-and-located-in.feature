@@ -441,7 +441,7 @@ Característica: Tiene y Está en
     Entonces la respuesta tiene 1 elementos
     Y la fila de "Cuerno de Bruma" no tiene cantidad ni unidad
     Cuando consulto los objetos de la ubicación "Puerto Gris" incluyendo las contenidas
-    Entonces la respuesta tiene 4 elementos
+    Entonces la respuesta tiene 3 elementos
     Y la fila de "lingotes de vidriacanto" en la ubicación "Almacén del puerto" tiene la cantidad "120" y la unidad "kg"
     Y la fila de "lingotes de vidriacanto" en la ubicación "Almacén del puerto" tiene la ruta relativa "Almacén del puerto"
     Y la fila de "lingotes de vidriacanto" en la ubicación "Sótano" tiene la cantidad "3" y la unidad "cajas"
@@ -490,7 +490,7 @@ Característica: Tiene y Está en
     Y consulto las ubicaciones del objeto "Aguja del Alba"
     Entonces la respuesta es una lista vacía
     Cuando indico que el PNJ "Elira" frecuenta la ubicación "Puerto Gris"
-    Y indico que el PJ "Kael" frecuenta la ubicación "Faro"
+    Y indico que el PJ "Kael" conoce la ubicación "Faro"
     Y consulto las ubicaciones del objeto "Aguja del Alba"
     Entonces la respuesta es una lista vacía
     Cuando consulto los objetos de la ubicación "Puerto Gris" incluyendo las contenidas

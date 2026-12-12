@@ -48,6 +48,28 @@ class HoldingSteps {
         assertEquals(204, world().status, "setup of the 'Tiene' failed: ${world().body}")
     }
 
+    @Dado("que el {word} {string} tiene el objeto {string} con la cantidad {string}")
+    fun givenHoldsWithQuantity(
+        holder: String,
+        holderKey: String,
+        item: String,
+        quantity: String,
+    ) {
+        putHolding(holder, holderKey, item, quantity, null)
+        assertEquals(204, world().status, "setup of the 'Tiene' failed: ${world().body}")
+    }
+
+    @Dado("que el {word} {string} tiene el objeto {string} con la unidad {string}")
+    fun givenHoldsWithUnit(
+        holder: String,
+        holderKey: String,
+        item: String,
+        unit: String,
+    ) {
+        putHolding(holder, holderKey, item, null, unit)
+        assertEquals(204, world().status, "setup of the 'Tiene' failed: ${world().body}")
+    }
+
     @Cuando("indico que el {word} {string} tiene el objeto {string}")
     fun holds(
         holder: String,
@@ -157,6 +179,26 @@ class HoldingSteps {
         unit: String,
     ) {
         putLocation(item, location, quantity, unit)
+        assertEquals(204, world().status, "setup of the 'Está en' failed: ${world().body}")
+    }
+
+    @Dado("que el objeto {string} está en la ubicación {string} con la cantidad {string}")
+    fun givenLocatedWithQuantity(
+        item: String,
+        location: String,
+        quantity: String,
+    ) {
+        putLocation(item, location, quantity, null)
+        assertEquals(204, world().status, "setup of the 'Está en' failed: ${world().body}")
+    }
+
+    @Dado("que el objeto {string} está en la ubicación {string} con la unidad {string}")
+    fun givenLocatedWithUnit(
+        item: String,
+        location: String,
+        unit: String,
+    ) {
+        putLocation(item, location, null, unit)
         assertEquals(204, world().status, "setup of the 'Está en' failed: ${world().body}")
     }
 
