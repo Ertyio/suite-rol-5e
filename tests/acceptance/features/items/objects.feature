@@ -43,9 +43,9 @@ Característica: Objetos
     Entonces los elementos de la lista están en este orden:
       | Ámbar Antiguo           |
       | Cuerno de Bruma         |
+      | lingotes de vidriacanto |
       | Llave (de la cripta)    |
       | Llave (del faro)        |
-      | lingotes de vidriacanto |
       | Zafiro de Hielo         |
 
   @api @FR-001 @T02

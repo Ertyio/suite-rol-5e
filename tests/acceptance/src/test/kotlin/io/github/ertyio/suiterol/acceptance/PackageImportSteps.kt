@@ -512,8 +512,6 @@ class PackageImportSteps {
         w.campaignIds[name] = campaign.getValue("id").jsonPrimitive.content
         w.keepingResponse {
             for (kind in Kind.entries) {
-                // Until the route of the objects exists (spec 016 T02), a campaign has none to remember.
-                if (kind == Kind.ITEM && itemsRouteIsMissing(name)) continue
                 remember(kind.path, kind.key, name) {
                     if (kind ==
                         Kind.LOCATION
@@ -547,12 +545,6 @@ class PackageImportSteps {
         }
     }
 
-    private fun itemsRouteIsMissing(campaign: String): Boolean {
-        val w = world()
-        w.get("/api/campaigns/${w.campaignId(campaign)}/${Kind.ITEM.path}")
-        return w.status == NOT_FOUND
-    }
-
     private fun remember(
         resource: String,
         key: String,
@@ -572,7 +564,6 @@ class PackageImportSteps {
         const val CLOCK_TICK_MS = 5L
         const val CREATED = 201
         const val OK = 200
-        const val NOT_FOUND = 404
         const val GIB = 1_073_741_824L
     }
 }
