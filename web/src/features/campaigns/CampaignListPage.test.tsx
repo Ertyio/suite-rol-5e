@@ -160,6 +160,7 @@ describe("CampaignListPage", () => {
             INFORMATION: 0,
             CHARACTER_CLASS: 3,
             WORLD_CONCEPT: 2,
+            ITEM: 2,
           },
         });
       }
@@ -173,7 +174,7 @@ describe("CampaignListPage", () => {
 
     expect(
       await within(dialog).findByText(
-        "Contiene 0 PJs, 2 PNJs, 1 ubicación, 0 organizaciones, 3 clases u oficios, 2 conceptos del mundo y 0 informaciones.",
+        "Contiene 0 PJs, 2 PNJs, 1 ubicación, 0 organizaciones, 3 clases u oficios, 2 conceptos del mundo, 2 objetos y 0 informaciones.",
       ),
     ).toBeInTheDocument();
     const submit = within(dialog).getByRole("button", { name: es.campaigns.deleteDialog.submit });
@@ -192,7 +193,7 @@ describe("CampaignListPage", () => {
     expect(new URL(del?.url ?? "").searchParams.get("confirmName")).toBe("La Costa Rota");
   });
 
-  it("counts one world concept in the singular (spec 014 FR-007)", async () => {
+  it("counts one world concept and one object in the singular (spec 014 FR-007, spec 016 FR-007)", async () => {
     const user = userEvent.setup();
     stubApi([costa], (request) =>
       request.method === "GET" && new URL(request.url).pathname === `/api/campaigns/${costa.id}`
@@ -206,6 +207,7 @@ describe("CampaignListPage", () => {
               INFORMATION: 1,
               CHARACTER_CLASS: 1,
               WORLD_CONCEPT: 1,
+              ITEM: 1,
             },
           })
         : undefined,
@@ -217,7 +219,7 @@ describe("CampaignListPage", () => {
 
     expect(
       await within(dialog).findByText(
-        "Contiene 1 PJ, 0 PNJs, 0 ubicaciones, 0 organizaciones, 1 clase u oficio, 1 concepto del mundo y 1 información.",
+        "Contiene 1 PJ, 0 PNJs, 0 ubicaciones, 0 organizaciones, 1 clase u oficio, 1 concepto del mundo, 1 objeto y 1 información.",
       ),
     ).toBeInTheDocument();
   });

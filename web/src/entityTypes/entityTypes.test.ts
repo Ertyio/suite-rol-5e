@@ -15,6 +15,7 @@ describe("entity type registry (spec 015 FR-009)", () => {
       "PC",
       "INFORMATION",
       "WORLD_CONCEPT",
+      "ITEM",
     ]);
   });
 
@@ -51,6 +52,10 @@ describe("entity type registry (spec 015 FR-009)", () => {
         to: "/campaigns/$campaignId/concepts/{-$conceptId}",
         params: { campaignId: "c1", conceptId: "e1" },
       },
+      ITEM: {
+        to: "/campaigns/$campaignId/items/{-$itemId}",
+        params: { campaignId: "c1", itemId: "e1" },
+      },
     });
     expect(entityTypes.NPC.sheet("c1", undefined).params).toEqual({
       campaignId: "c1",
@@ -67,6 +72,7 @@ describe("entity type registry (spec 015 FR-009)", () => {
       "player-characters",
       "information",
       "concepts",
+      "items",
     ]);
   });
 
@@ -78,6 +84,7 @@ describe("entity type registry (spec 015 FR-009)", () => {
       "ORGANIZATION",
       "CHARACTER_CLASS",
       "WORLD_CONCEPT",
+      "ITEM",
       "INFORMATION",
     ]);
   });
@@ -91,6 +98,7 @@ describe("entity type registry (spec 015 FR-009)", () => {
       "INFORMATION",
       "CHARACTER_CLASS",
       "WORLD_CONCEPT",
+      "ITEM",
     ]);
   });
 
@@ -102,6 +110,7 @@ describe("entity type registry (spec 015 FR-009)", () => {
       "ORGANIZATION",
       "CHARACTER_CLASS",
       "WORLD_CONCEPT",
+      "ITEM",
       "INFORMATION",
     ]);
   });
@@ -115,6 +124,7 @@ describe("entity type registry (spec 015 FR-009)", () => {
       "ORGANIZATION",
       "CHARACTER_CLASS",
       "WORLD_CONCEPT",
+      "ITEM",
     ]);
     expect(kindTypes("any")).toEqual(selectorTypes());
     expect(kindTypes("LOCATION")).toEqual(["LOCATION"]);
@@ -135,6 +145,7 @@ describe("entity type registry (spec 015 FR-009)", () => {
       "ORGANIZATION",
       "NPC",
       "PC",
+      "ITEM",
     ]);
   });
 

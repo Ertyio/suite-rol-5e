@@ -100,6 +100,7 @@
     "relations": "Relaciones",
     "classes": "Clases y oficios",
     "concepts": "Conceptos del mundo",
+    "items": "Objetos",
     "images": "Imágenes"
   },
   "npcs": {
@@ -572,6 +573,14 @@
       "filter": "Concepto",
       "count_one": "{{count}} concepto del mundo",
       "count_other": "{{count}} conceptos del mundo"
+    },
+    "ITEM": {
+      "name": "Objeto",
+      "filter": "Objeto",
+      "count_one": "{{count}} objeto",
+      "count_other": "{{count}} objetos",
+      "create": "Crear objeto «{{name}}»",
+      "nothingFound": "No hay objetos que coincidan."
     }
   },
   "common": {
@@ -1015,6 +1024,47 @@
       "openNamed": "Abrir {{name}}",
       "disambiguator": "Distintivo del concepto",
       "disambiguatorHelp": "Por ejemplo, «de la costa norte».",
+      "confirm": "Continuar con este distintivo",
+      "cancel": "Cancelar"
+    }
+  },
+  "items": {
+    "title": "Objetos",
+    "list": {
+      "label": "Lista de objetos",
+      "loading": "Cargando los objetos…",
+      "error": "No se pudieron cargar los objetos.",
+      "empty": "Todavía no hay objetos. Crea el primero."
+    },
+    "create": {
+      "open": "Nuevo objeto",
+      "title": "Nuevo objeto",
+      "submit": "Crear",
+      "cancel": "Cancelar"
+    },
+    "fields": {
+      "name": "Nombre",
+      "disambiguator": "Distintivo",
+      "description": "Descripción",
+      "types": "Tipos",
+      "typesHelp": "Escribe un tipo y pulsa Intro. Se sugieren los de partida y los ya usados en la campaña.",
+      "removeType": "Quitar el tipo {{type}}"
+    },
+    "sheet": {
+      "label": "Ficha de {{name}}",
+      "none": "Elige un objeto de la lista o crea uno nuevo.",
+      "loading": "Cargando la ficha…",
+      "notFound": "No se encontró ese objeto.",
+      "error": "No se pudo cargar la ficha.",
+      "saved": "Guardado"
+    },
+    "duplicate": {
+      "title": "Ya existe un objeto con ese nombre",
+      "intro": "Estos objetos ya se llaman así. Puedes abrir uno de ellos o continuar y añadir un distintivo al nuevo.",
+      "open": "Abrir",
+      "openNamed": "Abrir {{name}}",
+      "disambiguator": "Distintivo del objeto",
+      "disambiguatorHelp": "Por ejemplo, «del faro».",
       "confirm": "Continuar con este distintivo",
       "cancel": "Cancelar"
     }

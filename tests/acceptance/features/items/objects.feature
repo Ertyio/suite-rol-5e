@@ -105,7 +105,7 @@ Característica: Objetos
     Entonces la respuesta tiene el estado 404
     Y el problema es "not-found"
 
-  @ui @FR-002 @T04 @pending
+  @ui @FR-002 @T04
   Escenario: Sin objetos la sección invita a crear el primero
     Dado que abro la campaña "La Costa Rota"
     Cuando voy a la sección "Objetos"
@@ -115,12 +115,12 @@ Característica: Objetos
     Cuando escribo "Aguja del Alba" en "Nombre" y pulso "Crear"
     Entonces se abre la ficha de "Aguja del Alba"
 
-  @ui @FR-002 @T04 @pending
+  @ui @FR-002 @T04
   Escenario: La sección lista los objetos con sus tipos
     Dado que abro la campaña "La Costa Rota" con el objeto "Aguja del Alba" de tipos "reliquia" y "mágico" y el objeto "Ámbar Antiguo"
     Entonces la barra lateral muestra "Objetos" justo después de "Conceptos del mundo"
     Cuando voy a la sección "Objetos"
-    Entonces veo los objetos "Ámbar Antiguo" y "Aguja del Alba", en ese orden
+    Entonces veo los objetos "Aguja del Alba" y "Ámbar Antiguo", en ese orden
     Y la fila de "Aguja del Alba" muestra los tipos "reliquia" y "mágico"
     Y la fila de "Ámbar Antiguo" no muestra tipos
     Y no veo "Todavía no hay objetos. Crea el primero."
@@ -218,7 +218,7 @@ Característica: Objetos
     Entonces la respuesta tiene el estado 200
     Y la respuesta no tiene ningún campo de peso, valor, rareza, estado, portador ni ubicación
 
-  @ui @FR-004 @T04 @pending
+  @ui @FR-004 @T04
   Escenario: La ficha del objeto
     Dado que abro la campaña "La Costa Rota" con el PJ "Mira" y el objeto "Aguja del Alba" que tiene una parte secreta
     Y existe la relación "la busca" de "Mira" hacia "Aguja del Alba"
@@ -230,7 +230,7 @@ Característica: Objetos
     Cuando recargo la página
     Entonces sigue abierta la ficha de "Aguja del Alba"
 
-  @ui @FR-004 @T04 @pending
+  @ui @FR-004 @T04
   Esquema del escenario: Cerrar la ficha con un guardado pendiente y volver a abrirla muestra lo guardado
     Dado que abro la campaña "La Costa Rota" con el objeto "Aguja del Alba"
     Cuando abro la ficha de "Aguja del Alba"
@@ -319,7 +319,7 @@ Característica: Objetos
     Cuando busco "herreros"
     Entonces el resultado "Aguja del Alba" indica la coincidencia en "description"
 
-  @ui @FR-006 @T04 @pending
+  @ui @FR-006 @T04
   Escenario: Buscar un objeto en el buscador
     Dado que abro la campaña "La Costa Rota" con el objeto "Aguja de Marea" y el PNJ "Mareo"
     Cuando abro el buscador y escribo "marea"

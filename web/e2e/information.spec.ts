@@ -242,7 +242,7 @@ test("the delete dialog of a campaign counts its information too (FR-020)", asyn
   await page.getByRole("button", { name: `Eliminar campaña ${name}` }).click();
 
   await expect(page.getByRole("dialog").getByTestId("delete-contents")).toHaveText(
-    "Contiene 1 PJ, 2 PNJs, 1 ubicación, 1 organización, 0 clases u oficios, 0 conceptos del mundo y 3 informaciones.",
+    "Contiene 1 PJ, 2 PNJs, 1 ubicación, 1 organización, 0 clases u oficios, 0 conceptos del mundo, 0 objetos y 3 informaciones.",
   );
 });
 

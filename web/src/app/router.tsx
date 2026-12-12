@@ -13,6 +13,7 @@ import { CampaignShell } from "./CampaignShell";
 import { CampaignListPage } from "../features/campaigns/CampaignListPage";
 import { CharacterClassesPage } from "../features/character-classes/CharacterClassesPage";
 import { ConceptsPage } from "../features/concepts/ConceptsPage";
+import { ItemsPage } from "../features/items/ItemsPage";
 import { ImagesPage } from "../features/images/ImagesPage";
 import { InformationPage } from "../features/information/InformationPage";
 import { LocationsPage } from "../features/locations/LocationsPage";
@@ -82,6 +83,12 @@ const conceptsRoute = createRoute({
   component: ConceptsPage,
 });
 
+const itemsRoute = createRoute({
+  getParentRoute: () => campaignRoute,
+  path: "items/{-$itemId}",
+  component: ItemsPage,
+});
+
 const informationRoute = createRoute({
   getParentRoute: () => campaignRoute,
   path: "information/{-$infoId}",
@@ -111,6 +118,7 @@ const routeTree = rootRoute.addChildren([
     organizationsRoute,
     characterClassesRoute,
     conceptsRoute,
+    itemsRoute,
     informationRoute,
     relationsRoute,
     imagesRoute,

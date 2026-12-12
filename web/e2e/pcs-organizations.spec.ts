@@ -268,6 +268,6 @@ test("the delete dialog shows the four counts: PCs, NPCs, locations, organizatio
   await page.getByRole("button", { name: `Eliminar campaña ${name}` }).click();
 
   await expect(page.getByRole("dialog").getByTestId("delete-contents")).toHaveText(
-    "Contiene 1 PJ, 2 PNJs, 1 ubicación, 1 organización, 0 clases u oficios, 0 conceptos del mundo y 0 informaciones.",
+    "Contiene 1 PJ, 2 PNJs, 1 ubicación, 1 organización, 0 clases u oficios, 0 conceptos del mundo, 0 objetos y 0 informaciones.",
   );
 });
