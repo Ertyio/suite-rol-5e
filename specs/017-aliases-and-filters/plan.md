@@ -1,6 +1,6 @@
 ---
 spec: "017"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded (owner, 2026-12-12)
 ---
 
 # Plan — Spec 017 Aliases, mentions with their own text, filters and "Añadir relación"
