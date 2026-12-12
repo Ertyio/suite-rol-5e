@@ -13,7 +13,6 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
@@ -30,9 +29,10 @@ import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAutosaveField, useSaveQueue } from "../../components/useAutosaveField";
 import { useEntityWrite } from "../../components/useEntityWrite";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
+import { entityTypes } from "../../entityTypes";
+import { EntitySheetLink } from "../../entityTypes/EntitySheetLink";
 
 type Item = components["schemas"]["InfoItemDto"];
-type About = components["schemas"]["AboutEntityDto"];
 
 interface Props {
   campaignId: string;
@@ -70,65 +70,6 @@ export function InformationSheet({ campaignId, infoId, onDeleted }: Props) {
   return (
     <InformationForm key={data.id} campaignId={campaignId} item={data} onDeleted={onDeleted} />
   );
-}
-
-function entityRoute(type: string) {
-  switch (type) {
-    case "PC":
-      return "/campaigns/$campaignId/player-characters/{-$pcId}" as const;
-    case "NPC":
-      return "/campaigns/$campaignId/npcs/{-$npcId}" as const;
-    case "ORGANIZATION":
-      return "/campaigns/$campaignId/organizations/{-$organizationId}" as const;
-    case "CHARACTER_CLASS":
-      return "/campaigns/$campaignId/character-classes/{-$classId}" as const;
-    case "WORLD_CONCEPT":
-      return "/campaigns/$campaignId/concepts/{-$conceptId}" as const;
-    default:
-      return "/campaigns/$campaignId/locations/{-$locationId}" as const;
-  }
-}
-
-function EntityLink({ campaignId, entity }: { campaignId: string; entity: About }) {
-  const label = refLabel(entity);
-  switch (entity.type) {
-    case "PC":
-      return (
-        <Link to={entityRoute("PC")} params={{ campaignId, pcId: entity.id }}>
-          {label}
-        </Link>
-      );
-    case "NPC":
-      return (
-        <Link to={entityRoute("NPC")} params={{ campaignId, npcId: entity.id }}>
-          {label}
-        </Link>
-      );
-    case "ORGANIZATION":
-      return (
-        <Link to={entityRoute("ORGANIZATION")} params={{ campaignId, organizationId: entity.id }}>
-          {label}
-        </Link>
-      );
-    case "CHARACTER_CLASS":
-      return (
-        <Link to={entityRoute("CHARACTER_CLASS")} params={{ campaignId, classId: entity.id }}>
-          {label}
-        </Link>
-      );
-    case "WORLD_CONCEPT":
-      return (
-        <Link to={entityRoute("WORLD_CONCEPT")} params={{ campaignId, conceptId: entity.id }}>
-          {label}
-        </Link>
-      );
-    default:
-      return (
-        <Link to={entityRoute("LOCATION")} params={{ campaignId, locationId: entity.id }}>
-          {label}
-        </Link>
-      );
-  }
 }
 
 /** `item` is the live read (the links change from here and from other sheets); the fields copy it once. */
@@ -252,7 +193,7 @@ function InformationForm({
               </Text>
               <DeleteEntityMenu
                 campaignId={campaignId}
-                kind="information"
+                kind="INFORMATION"
                 id={item.id}
                 onDeleted={onDeleted}
               />
@@ -316,14 +257,16 @@ function InformationForm({
             items={item.about.map((entity) => (
               <Group gap="xs" wrap="nowrap" key={entity.id}>
                 <Badge size="sm" variant="light">
-                  {t(`entitySelect.types.${entity.type}`)}
+                  {t(entityTypes[entity.type].labels.name)}
                 </Badge>
                 <RowPortrait
                   campaignId={campaignId}
                   type={entity.type}
                   imageId={entity.portraitImageId}
                 />
-                <EntityLink campaignId={campaignId} entity={entity} />
+                <EntitySheetLink campaignId={campaignId} type={entity.type} id={entity.id}>
+                  {refLabel(entity)}
+                </EntitySheetLink>
                 <ActionIcon
                   variant="subtle"
                   color="gray"

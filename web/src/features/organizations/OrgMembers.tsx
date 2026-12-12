@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { ActionIcon, Alert, Button, Group, Loader, Text } from "@mantine/core";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
@@ -10,6 +9,8 @@ import { InactiveMark } from "../../components/InactiveMark";
 import { Portrait } from "../../components/Portrait";
 import { SheetGroup } from "../../components/SheetGroup";
 import { useInvalidateWorld } from "../../components/useInvalidateWorld";
+import { entityTypes } from "../../entityTypes";
+import { EntitySheetLink } from "../../entityTypes/EntitySheetLink";
 
 interface Props {
   campaignId: string;
@@ -75,7 +76,7 @@ export function OrgMembers({ campaignId, organizationId }: Props) {
                 <EntitySelect
                   campaignId={campaignId}
                   kind="member"
-                  creatable={["npc", "pc"]}
+                  creatable={["NPC", "PC"]}
                   label={t("organizations.members.select")}
                   placeholder={t("organizations.members.placeholder")}
                   excludeIds={(data ?? []).map((entry) => entry.member.id)}
@@ -104,23 +105,11 @@ export function OrgMembers({ campaignId, organizationId }: Props) {
       items={(data ?? []).map(({ linkId, member }) => (
         <Group gap="xs" wrap="nowrap" key={linkId}>
           <Portrait campaignId={campaignId} imageId={member.portraitImageId} size={20} />
-          {member.type === "PC" ? (
-            <Link
-              to="/campaigns/$campaignId/player-characters/{-$pcId}"
-              params={{ campaignId, pcId: member.id }}
-            >
-              {refLabel(member)}
-            </Link>
-          ) : (
-            <Link
-              to="/campaigns/$campaignId/npcs/{-$npcId}"
-              params={{ campaignId, npcId: member.id }}
-            >
-              {refLabel(member)}
-            </Link>
-          )}
+          <EntitySheetLink campaignId={campaignId} type={member.type} id={member.id}>
+            {refLabel(member)}
+          </EntitySheetLink>
           <Text span size="xs" c="dimmed">
-            {t(member.type === "PC" ? "search.types.pc" : "search.types.npc")}
+            {t(entityTypes[member.type].labels.name)}
           </Text>
           {member.inactive && <InactiveMark />}
           <ActionIcon

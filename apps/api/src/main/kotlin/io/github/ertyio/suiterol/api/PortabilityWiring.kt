@@ -1,29 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.api
 
+import io.github.ertyio.suiterol.api.types.unavailable
 import io.github.ertyio.suiterol.core.campaign.application.DiscardImportedCampaign
 import io.github.ertyio.suiterol.core.campaign.application.PrepareImportedCampaign
 import io.github.ertyio.suiterol.core.campaign.application.PublishImportedCampaign
 import io.github.ertyio.suiterol.core.campaign.domain.Campaign
 import io.github.ertyio.suiterol.core.campaign.domain.CampaignId
+import io.github.ertyio.suiterol.core.entitygraph.EntityTypeRegistry
+import io.github.ertyio.suiterol.core.entitygraph.PackageEntry
 import io.github.ertyio.suiterol.core.entitygraph.PortableContributor
 import io.github.ertyio.suiterol.core.entitygraph.TransactionRunner
-import io.github.ertyio.suiterol.features.characterclasses.application.CharacterClassPorting
-import io.github.ertyio.suiterol.features.concepts.application.WorldConceptPorting
 import io.github.ertyio.suiterol.features.images.application.ExportedImages
 import io.github.ertyio.suiterol.features.images.application.ImageFiles
 import io.github.ertyio.suiterol.features.images.application.ImportImage
 import io.github.ertyio.suiterol.features.images.domain.ImageFormat
 import io.github.ertyio.suiterol.features.images.domain.MAX_IMAGE_BYTES
-import io.github.ertyio.suiterol.features.information.application.InfoItemPorting
-import io.github.ertyio.suiterol.features.information.application.PlainText
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgeDirectory
 import io.github.ertyio.suiterol.features.knowledge.application.KnowledgePorting
 import io.github.ertyio.suiterol.features.links.application.LinksPorting
-import io.github.ertyio.suiterol.features.locations.application.LocationPorting
-import io.github.ertyio.suiterol.features.npcs.application.NpcPorting
-import io.github.ertyio.suiterol.features.organizations.application.OrganizationPorting
-import io.github.ertyio.suiterol.features.playercharacters.application.PcPorting
 import io.github.ertyio.suiterol.features.portability.application.CampaignIndex
 import io.github.ertyio.suiterol.features.portability.application.CampaignInfo
 import io.github.ertyio.suiterol.features.portability.application.ImageCheck
@@ -33,15 +28,19 @@ import io.github.ertyio.suiterol.features.portability.application.NewCampaigns
 import io.github.ertyio.suiterol.features.portability.application.PackageImages
 import io.github.ertyio.suiterol.features.portability.application.PortingContext
 import io.github.ertyio.suiterol.features.portability.domain.PackageImage
-import java.lang.reflect.Proxy
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-/** The context of one campaign, or of none (spec 013 plan 2.7): contributors, images and the rebuilds of an import. */
+/**
+ * The context of one campaign, or of none (spec 013 plan 2.7): contributors, how each type is placed in the package,
+ * images and the rebuilds of an import.
+ */
+@Suppress("LongParameterList")
 internal class CampaignPortingContext(
     override val campaign: CampaignInfo?,
     override val contributors: List<PortableContributor>,
+    override val packageEntries: List<PackageEntry>,
     override val images: PackageImages,
     override val transactions: TransactionRunner,
     override val mentions: MentionLinks,
@@ -97,23 +96,12 @@ internal class PackageImagesOver(
  * Contributors that read keys and sections and check parts but have no database (the detached context of a check):
  * their repositories fail when used. Same order as the real ones.
  */
-internal fun detachedContributors(plainText: PlainText) =
-    listOf<PortableContributor>(
-        CharacterClassPorting(unavailable()),
-        LocationPorting(unavailable()),
-        OrganizationPorting(unavailable()),
-        NpcPorting(unavailable()),
-        PcPorting(unavailable()),
-        InfoItemPorting(unavailable(), plainText),
-        WorldConceptPorting(unavailable()),
-        LinksPorting(unavailable(), unavailable()),
-        KnowledgePorting(unavailable(), KnowledgeDirectory { null }),
-    )
-
-private inline fun <reified T : Any> unavailable(): T =
-    Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, _ ->
-        error("${method.name} needs a campaign")
-    } as T
+internal fun detachedContributors(types: EntityTypeRegistry): List<PortableContributor> =
+    types.all.map { it.describer.porting } +
+        listOf(
+            LinksPorting(unavailable(), unavailable()),
+            KnowledgePorting(unavailable(), KnowledgeDirectory { null }, types.knowledgeRoles()),
+        )
 
 /** A transaction runner for a context that has no database. */
 internal object NoTransactions : TransactionRunner {

@@ -1,49 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.features.portability.domain
 
-import io.github.ertyio.suiterol.core.entitygraph.EntityType
-
-/** The folder of the package that holds the files of one entity type, in the order of the index (spec 013 FR-002). */
-enum class PackageFolder(
-    val type: EntityType,
-    val folder: String,
-    val tipo: String,
-    val label: String,
-) {
-    /** Player characters. */
-    PCS(EntityType.PC, "pjs", "pj", "PJs"),
-
-    /** Non-player characters. */
-    NPCS(EntityType.NPC, "pnjs", "pnj", "PNJs"),
-
-    /** Locations. */
-    LOCATIONS(EntityType.LOCATION, "ubicaciones", "ubicacion", "Ubicaciones"),
-
-    /** Organizations. */
-    ORGANIZATIONS(EntityType.ORGANIZATION, "organizaciones", "organizacion", "Organizaciones"),
-
-    /** Information items. */
-    INFORMATION(EntityType.INFORMATION, "informacion", "informacion", "Información"),
-
-    /** Character classes. */
-    CLASSES(EntityType.CHARACTER_CLASS, "clases", "clase", "Clases"),
-
-    /** World concepts (format 2, spec 014 FR-022). */
-    CONCEPTS(EntityType.WORLD_CONCEPT, "conceptos", "concepto", "Conceptos del mundo"),
-    ;
-
-    companion object {
-        /** The folder of [type]. */
-        fun of(type: EntityType): PackageFolder = entries.first { it.type == type }
-
-        /** The folder named [name] (`pnjs`), or null. */
-        fun named(name: String): PackageFolder? = entries.firstOrNull { it.folder == name }
-
-        /** The folder whose `tipo` is [tipo], or null. */
-        fun withTipo(tipo: String): PackageFolder? = entries.firstOrNull { it.tipo == tipo }
-    }
-}
-
 /** The fixed names of the package format (spec 013 FR-002, FR-003, FR-006, FR-007; version 2, spec 014 FR-021). */
 object PackageLayout {
     /** The format version this app writes and reads. */

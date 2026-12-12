@@ -49,12 +49,14 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 9 | `campaign-images` (**hecha**; talla S → M al escribir la spec: dos módulos nuevos, migración, diálogo y sección) | US-016 | M |
 | 10 | `portability` (**hecha**) | US-022, US-023 | L |
 | 11 | `world-concepts` (ADR-0017) (**hecha**) | US-035, US-037 | L |
-| 12 | `objects` | US-036 | M |
-| 13 | `aliases-and-filters` (ADR-0018) | US-038, US-039, US-040 | L |
-| 14 | `test-campaigns` | Campaña de pruebas (mundo de Elira ampliado), formato v2 y contrato para IA completos, generador determinista de campañas (herramientas de pruebas, sin historia propia) | M |
-| 15 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
-| 16 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
+| 12 | `entity-type-registry` (ADR-0019; refactorización sin cambio visible: P7 de la auditoría de proceso) | Sin historia (backend y web) | L |
+| 13 | `objects` | US-036 | M |
+| 14 | `aliases-and-filters` (ADR-0018) | US-038, US-039, US-040 | L |
+| 15 | `test-campaigns` | Campaña de pruebas (mundo de Elira ampliado), formato v2 y contrato para IA completos, generador determinista de campañas (herramientas de pruebas, sin historia propia) | M |
+| 16 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
+| 17 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
 
+- **Registro por tipo** (decisión del propietario, 2026-12-11; P7 de `process-audit.md`): antes de `objects`, para que añadir un tipo de entidad toque su módulo y una línea de registro (ADR-0019). Cubre backend y web; no cambia nada visible para el DM y no tiene recorrido `@ui`.
 - **Orden:** la información y las menciones van antes que el conocimiento común (decisión del propietario,
   2026-12-05): traen más cambios y más incertidumbre, y el conocimiento común, ya definido por ADR-0015, es
   más sencillo. Se reparten en dos specs (doc 28, Q01): el borrado va con las menciones porque convierte en

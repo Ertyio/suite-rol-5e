@@ -2,56 +2,21 @@
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { apiClient } from "../api/client";
+import { entityTypes } from "../entityTypes";
+import type { EntityType, SheetRoute } from "../entityTypes/types";
 
-type NavigateTo = (options: { to: string; params: Record<string, string> }) => unknown;
+type NavigateTo = (options: SheetRoute) => unknown;
 
-/** The route of the sheet of each entity type, as `SearchOverlay` and `EntitySelect` results open it. */
-export function entityRoute(
-  type: string,
-  campaignId: string,
-  id: string,
-): { to: string; params: Record<string, string> } {
-  switch (type) {
-    case "NPC":
-      return { to: "/campaigns/$campaignId/npcs/{-$npcId}", params: { campaignId, npcId: id } };
-    case "PC":
-      return {
-        to: "/campaigns/$campaignId/player-characters/{-$pcId}",
-        params: { campaignId, pcId: id },
-      };
-    case "ORGANIZATION":
-      return {
-        to: "/campaigns/$campaignId/organizations/{-$organizationId}",
-        params: { campaignId, organizationId: id },
-      };
-    case "INFORMATION":
-      return {
-        to: "/campaigns/$campaignId/information/{-$infoId}",
-        params: { campaignId, infoId: id },
-      };
-    case "CHARACTER_CLASS":
-      return {
-        to: "/campaigns/$campaignId/character-classes/{-$classId}",
-        params: { campaignId, classId: id },
-      };
-    case "WORLD_CONCEPT":
-      return {
-        to: "/campaigns/$campaignId/concepts/{-$conceptId}",
-        params: { campaignId, conceptId: id },
-      };
-    default:
-      return {
-        to: "/campaigns/$campaignId/locations/{-$locationId}",
-        params: { campaignId, locationId: id },
-      };
-  }
+/** The route of the sheet of an entity, as `useOpenEntity` opens it (spec 015 FR-010). */
+export function entityRoute(type: EntityType, campaignId: string, id: string): SheetRoute {
+  return entityTypes[type].sheet(campaignId, id);
 }
 
 /**
  * A token holds only the id of the entity (ADR-0009), so its type is asked for by id; an id of another campaign
  * is unknown here (NFR-007) and gives null.
  */
-export async function findEntityType(campaignId: string, id: string): Promise<string | null> {
+export async function findEntityType(campaignId: string, id: string): Promise<EntityType | null> {
   const { data, response } = await apiClient.GET(
     "/api/campaigns/{campaignId}/entities/{entityId}",
     {

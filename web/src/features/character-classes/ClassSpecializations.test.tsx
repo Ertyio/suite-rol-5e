@@ -145,7 +145,7 @@ describe("class sheet: description and specializations (spec 014)", () => {
     expect(es.classes.specializations.parentsTitle).toBe("Es especialización de");
     expect(es.classes.specializations.childrenTitle).toBe("Especializaciones");
     expect(es.classes.specializations.add).toBe("Añadir…");
-    expect(es.entitySelect.create.class).toBe("Crear clase u oficio «{{name}}»");
+    expect(es.entityTypes.CHARACTER_CLASS.create).toBe("Crear clase u oficio «{{name}}»");
     expect(es.classes.specializations.cycleReason).toBe(
       "Crearía un ciclo: «{{specialization}}» ya es especialización de «{{general}}»",
     );

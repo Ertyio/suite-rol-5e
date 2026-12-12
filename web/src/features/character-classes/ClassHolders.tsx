@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Alert, Badge, Group, Text } from "@mantine/core";
-import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { $api } from "../../api/client";
 import { refLabel } from "../../components/EntitySelect";
 import { Portrait } from "../../components/Portrait";
 import { SheetGroup } from "../../components/SheetGroup";
+import { entityTypes } from "../../entityTypes";
+import { EntitySheetLink } from "../../entityTypes/EntitySheetLink";
 
 interface Props {
   campaignId: string;
@@ -37,24 +38,12 @@ export function ClassHolders({ campaignId, classId }: Props) {
       items={(data ?? []).map((holder) => (
         <Group gap="xs" wrap="nowrap" key={holder.id}>
           <Portrait campaignId={campaignId} imageId={holder.portraitImageId} size={20} />
-          <Badge size="sm" variant="light" color={holder.type === "PC" ? "grape" : "blue"}>
-            {t(`search.types.${holder.type.toLowerCase()}`)}
+          <Badge size="sm" variant="light" color={entityTypes[holder.type].color}>
+            {t(entityTypes[holder.type].labels.name)}
           </Badge>
-          {holder.type === "PC" ? (
-            <Link
-              to="/campaigns/$campaignId/player-characters/{-$pcId}"
-              params={{ campaignId, pcId: holder.id }}
-            >
-              {refLabel(holder)}
-            </Link>
-          ) : (
-            <Link
-              to="/campaigns/$campaignId/npcs/{-$npcId}"
-              params={{ campaignId, npcId: holder.id }}
-            >
-              {refLabel(holder)}
-            </Link>
-          )}
+          <EntitySheetLink campaignId={campaignId} type={holder.type} id={holder.id}>
+            {refLabel(holder)}
+          </EntitySheetLink>
         </Group>
       ))}
     />

@@ -29,10 +29,14 @@ class PortabilityWiringTest {
     @Test
     fun `every describer exposes a contributor that owns the name of its type`() =
         withComposition { composition, world ->
-            val describers = composition.withDescribers(world.campaign) { it }
-            assertEquals(EntityType.entries.toSet(), describers.keys)
-            for ((type, describer) in describers) {
-                val keys = describer.porting.keys(type).map { it.name }
+            val types = composition.withEntityTypes(world.campaign) { it.all }
+            assertEquals(EntityType.entries, types.map { it.type }.sorted())
+            for (definition in types) {
+                val type = definition.type
+                val keys =
+                    definition.describer.porting
+                        .keys(type)
+                        .map { it.name }
                 val nameKey = if (type == EntityType.INFORMATION) "titulo" else "nombre"
                 assertContains(keys, nameKey, "the contributor of $type has no '$nameKey'")
             }

@@ -73,7 +73,10 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
   Mentions are always `@[Name](entity:<uuid>)`.
 - Nothing has a visibility: what a character knows is only revelations and common knowledge
   in `features/knowledge`, never a group or an attribute (ADR-0015).
-- Every feature that owns entities implements `EntityDescriber` and registers it in `apps/api`.
+- Every feature that owns entities provides its `EntityTypeDefinition` (ADR-0019) and registers it with one line
+  in `apps/api` (`ENTITY_TYPES`, plus its wiring file in `api/types`) and one in the web registry
+  (`web/src/entityTypes/index.ts`). No code names or branches on an `EntityType` value outside the places of
+  spec 015 FR-004; the closed exempt list lives next to the Konsist rule `entity-type-named-outside`.
 - Writes spanning several features run inside `TransactionRunner`. Ids are UUIDv7 from the domain.
 - REST: `/api/campaigns/{campaignId}/<resource>`, errors as Problem Details (RFC 9457),
   OpenAPI generated from code.

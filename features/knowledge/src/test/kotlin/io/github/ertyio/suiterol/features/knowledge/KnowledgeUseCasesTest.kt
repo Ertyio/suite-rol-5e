@@ -158,10 +158,10 @@ class KnowledgeUseCasesTest {
     private var related = PcSources(emptyList(), emptyList(), emptyList())
     private val sources = PcKnowledgeSources { related }
 
-    private val getBlock = GetBlock(repository, directory)
+    private val getBlock = GetBlock(repository, directory, testRoles)
     private val saveBlock =
-        SaveBlock(repository, directory, mentions, SourceReindex { reindexed += it }, transactions, clock)
-    private val copyToPcs = CopyToPcs(repository, directory, transactions, clock)
+        SaveBlock(repository, directory, testRoles, mentions, SourceReindex { reindexed += it }, transactions, clock)
+    private val copyToPcs = CopyToPcs(repository, directory, testRoles, transactions, clock)
     private val pcKnowledge = PcCommonKnowledge(repository, directory, sources)
     private val updateClasses = UpdatePcClasses(repository, directory, sources, pcKnowledge, transactions, clock)
 

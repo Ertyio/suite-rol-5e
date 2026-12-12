@@ -58,7 +58,9 @@ related: [ADR-0002, ADR-0010, US-009, US-012, US-017, US-019, US-020, US-021, US
    
    El composition root registra una implementación por `EntityType` (Strategy + *registry*).
    `search`, `portability` y la navegación contextual **solo conocen el contrato**: una
-   funcionalidad nueva se integra registrando su implementación, sin tocarlos.
+   funcionalidad nueva se integra registrando su implementación, sin tocarlos. (enmienda 2026-12-11, ADR-0019:
+   la implementación forma parte de una definición por tipo que reúne todo lo que la aplicación necesita del
+   tipo; un registro con una línea por tipo la conecta, y nadie más ramifica por tipo.)
 5. **Transacciones entre funcionalidades:** el puerto `TransactionRunner` lo implementa el adaptador
    de persistencia. El caso de uso que orquesta una acción que toca varias funcionalidades (crear un
    PNJ desde una ubicación, convertir una nota en entidad) envuelve sus llamadas en una transacción.
@@ -95,7 +97,8 @@ related: [ADR-0002, ADR-0010, US-009, US-012, US-017, US-019, US-020, US-021, US
   - `core/entity-graph` es `core`: no se toca desde tareas de `features/*`.
   - Ninguna funcionalidad guarda vínculos entre entidades de funcionalidades distintas fuera de
     `links` (enmienda 2026-12-05, ADR-0015: salvo el conocimiento de los personajes en `knowledge`); las menciones se escriben siempre con el token `@[Nombre](entity:<uuid>)`.
-  - Toda funcionalidad con entidades implementa `EntityDescriber` y lo registra en `apps/api`.
+  - Toda funcionalidad con entidades implementa `EntityDescriber` y lo registra en `apps/api`. (enmienda
+    2026-12-11, ADR-0019: como parte de su definición de tipo, registrada con una línea.)
   - Toda operación que escribe en varias funcionalidades usa `TransactionRunner`.
 
 ## Fuera de alcance
@@ -111,3 +114,4 @@ related: [ADR-0002, ADR-0010, US-009, US-012, US-017, US-019, US-020, US-021, US
 |-------|--------|--------|--------|
 | 2026-12-05 | Decisión, puntos 1 y 2, y consecuencias: se retiran `Visibility` y la visibilidad de los vínculos; el conocimiento de los personajes es la segunda excepción al almacén único de vínculos | ADR-0015 (aceptado) sustituye esa parte de la decisión; el resto sigue vigente | ADR-0015; registrada según ADR-0011, punto 2 |
 | 2026-12-10 | Decisión, punto 3: una mención puede tener texto propio, que se muestra en lugar del nombre actual, se exporta y queda como texto plano al borrar la entidad | ADR-0018 (aceptado) cambia esa parte de la decisión; el token con el id, la sincronización de menciones y el resto siguen vigentes | ADR-0018; registrada según ADR-0011, punto 2 |
+| 2026-12-11 | Decisión, punto 4, y consecuencias: el `EntityDescriber` de cada tipo forma parte de una definición por tipo registrada con una línea; fuera de las definiciones y del registro no se ramifica por tipo | ADR-0019 (aceptado) amplía el punto 4 (Strategy + registro) a todo lo que se necesita de un tipo; el resto sigue vigente | ADR-0019; registrada según ADR-0011, punto 2 |

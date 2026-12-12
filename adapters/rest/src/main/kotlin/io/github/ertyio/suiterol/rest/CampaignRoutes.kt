@@ -34,18 +34,6 @@ data class CampaignDto(
     val lastUsedAt: String,
 )
 
-/** What a campaign contains. */
-@Serializable
-data class CampaignContentsDto(
-    val pcs: Int,
-    val npcs: Int,
-    val locations: Int,
-    val organizations: Int,
-    val information: Int,
-    val characterClasses: Int,
-    val worldConcepts: Int,
-)
-
 /** A campaign with the number of entities it contains. */
 @Serializable
 data class CampaignDetailsDto(
@@ -54,7 +42,8 @@ data class CampaignDetailsDto(
     val description: String? = null,
     val createdAt: String,
     val lastUsedAt: String,
-    val contents: CampaignContentsDto,
+    /** The number of entities of each type, by type name; every type is present, 0 when there is none. */
+    val contents: Map<EntityType, Int>,
 )
 
 /** Body of `POST /api/campaigns`. */
@@ -95,15 +84,7 @@ private fun CampaignDetails.toDto() =
         campaign.description,
         campaign.createdAt.toString(),
         campaign.lastUsedAt.toString(),
-        CampaignContentsDto(
-            contents[EntityType.PC] ?: 0,
-            contents[EntityType.NPC] ?: 0,
-            contents[EntityType.LOCATION] ?: 0,
-            contents[EntityType.ORGANIZATION] ?: 0,
-            contents[EntityType.INFORMATION] ?: 0,
-            contents[EntityType.CHARACTER_CLASS] ?: 0,
-            contents[EntityType.WORLD_CONCEPT] ?: 0,
-        ),
+        EntityType.entries.associateWith { contents[it] ?: 0 },
     )
 
 private fun String?.toCampaignId(): CampaignId? = this?.let { runCatching { CampaignId(Uuid.parse(it)) }.getOrNull() }

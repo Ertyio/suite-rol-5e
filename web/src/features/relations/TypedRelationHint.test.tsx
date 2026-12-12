@@ -7,16 +7,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "../../app/i18n";
 import { TypedRelationHint } from "./TypedRelationHint";
 import type { TypedKind } from "./typedKinds";
+import type { IndexedEntity } from "./useEntityIndex";
 
-const elira = { id: "n1", type: "NPC", name: "Elira" };
-const lena = { id: "p1", type: "PC", name: "Lena" };
-const gremio = { id: "o1", type: "ORGANIZATION", name: "Gremio" };
-const puerto = { id: "l1", type: "LOCATION", name: "Puerto Gris" };
+const elira: IndexedEntity = { id: "n1", type: "NPC", name: "Elira" };
+const lena: IndexedEntity = { id: "p1", type: "PC", name: "Lena" };
+const gremio: IndexedEntity = { id: "o1", type: "ORGANIZATION", name: "Gremio" };
+const puerto: IndexedEntity = { id: "l1", type: "LOCATION", name: "Puerto Gris" };
 
 function show(
-  source: typeof elira,
+  source: IndexedEntity,
   label: string,
-  target: typeof gremio,
+  target: IndexedEntity,
   available: TypedKind[] = ["MEMBER_OF", "FREQUENTS", "KNOWS", "OPERATES_IN"],
   onMark = vi.fn(),
 ) {

@@ -129,7 +129,7 @@ function ClassForm({
               <Text size="sm" c="green.9" role="status" aria-live="polite">
                 {justSaved ? t("classes.sheet.saved") : ""}
               </Text>
-              <DeleteEntityMenu campaignId={campaignId} kind="character-classes" id={item.id} />
+              <DeleteEntityMenu campaignId={campaignId} kind="CHARACTER_CLASS" id={item.id} />
             </Group>
           </Group>
           {state.message && <Alert color="red">{state.message}</Alert>}

@@ -341,8 +341,8 @@ export function OrganizationsTab({
           <div style={{ flex: 1 }}>
             <EntitySelect
               campaignId={campaignId}
-              kind="organization"
-              creatable={["organization"]}
+              kind="ORGANIZATION"
+              creatable={["ORGANIZATION"]}
               label={t("pcs.organizations.select")}
               placeholder={t("pcs.organizations.placeholder")}
               excludeIds={data.map((membership) => membership.organization.id)}

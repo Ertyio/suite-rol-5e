@@ -11,7 +11,17 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.InternalSerializationApi
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.SerialKind
+import kotlinx.serialization.descriptors.buildSerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlin.uuid.Uuid
 
 /** A piece of a matched text; the highlighted ones are the match. */
@@ -21,10 +31,35 @@ data class FragmentPartDto(
     val highlighted: Boolean,
 )
 
+/** The names a search result `type` takes: every entity type, and `RELATION`. */
+private val searchResultTypes: List<String> = EntityType.entries.map { it.name } + RELATION_TYPE
+
+/** Serializes the `type` of a result as a string, declared in the contract as an enumeration of [searchResultTypes]. */
+@OptIn(InternalSerializationApi::class, ExperimentalSerializationApi::class)
+internal object SearchResultTypeSerializer : KSerializer<String> {
+    override val descriptor: SerialDescriptor =
+        buildSerialDescriptor("SearchResultType", SerialKind.ENUM) {
+            searchResultTypes.forEach {
+                element(
+                    it,
+                    PrimitiveSerialDescriptor("SearchResultType.$it", PrimitiveKind.STRING),
+                )
+            }
+        }
+
+    override fun serialize(
+        encoder: Encoder,
+        value: String,
+    ) = encoder.encodeEnum(descriptor, searchResultTypes.indexOf(value))
+
+    override fun deserialize(decoder: Decoder): String = searchResultTypes[decoder.decodeEnum(descriptor)]
+}
+
 /** One search result. */
 @Serializable
 data class SearchResultDto(
-    /** `NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`, `CHARACTER_CLASS`, `WORLD_CONCEPT` or `RELATION`. */
+    /** The name of an `EntityType`, or `RELATION`. */
+    @Serializable(with = SearchResultTypeSerializer::class)
     val type: String,
     val id: String,
     val name: String,
@@ -65,16 +100,7 @@ data class SearchResponse(
 
 private fun EntityResult.toDto() =
     SearchResultDto(
-        type =
-            when (ref.type) {
-                EntityType.NPC -> "NPC"
-                EntityType.LOCATION -> "LOCATION"
-                EntityType.PC -> "PC"
-                EntityType.ORGANIZATION -> "ORGANIZATION"
-                EntityType.INFORMATION -> "INFORMATION"
-                EntityType.CHARACTER_CLASS -> "CHARACTER_CLASS"
-                EntityType.WORLD_CONCEPT -> "WORLD_CONCEPT"
-            },
+        type = ref.type.name,
         id = ref.id.toString(),
         name = name,
         disambiguator = disambiguator,
@@ -101,7 +127,7 @@ private fun RelationResult.toDto(row: RelationRow?): SearchResultDto? {
     val from = if (fromTarget) row.target else row.source
     val to = if (fromTarget) row.source else row.target
     return SearchResultDto(
-        type = "RELATION",
+        type = RELATION_TYPE,
         id = key,
         name = label,
         fragment = fragment.map { FragmentPartDto(it.text, it.highlighted) },
@@ -181,10 +207,9 @@ fun Route.searchRoutes(gateway: CampaignGateway) {
      *
      * Parameters:
      *  - q [query] The text to search.
-     *  - type [query] Type to keep (`NPC`, `PC`, `LOCATION`, `ORGANIZATION`, `INFORMATION`, `CHARACTER_CLASS`,
-     *    `WORLD_CONCEPT`, or `RELATION` for the free relations and typed links, found by their readings and the
-     *    names of their ends); repeat it for several, absent keeps every type, relations included. The filter
-     *    applies before the limit.
+     *  - type [query] Type to keep (the name of an `EntityType`, or `RELATION` for the free relations and typed
+     *    links, found by their readings and the names of their ends); repeat it for several, absent keeps every
+     *    type, relations included. The filter applies before the limit.
      *  - match [query] `all` (the default) or `names`: with `names` only the entities whose name or disambiguator
      *    match are returned, which is what the mention suggestions use. An information item without a title has no
      *    name, so it is never returned then.

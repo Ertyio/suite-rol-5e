@@ -21,6 +21,11 @@ Package `io.github.ertyio.suiterol.core.entitygraph`:
   items, and `updatedAt`, null when the describer does not know it), `SearchField` (with `markdown`: the text is
   Markdown and is indexed as plain text), `SearchDocument`.
 - `EntityDescriber` (port): `type`, `summary(id)`, `searchDocument(id)`.
+- `EntityTypeDefinition` (port): what the owner of a type provides: `describer`, `texts` (`MentionTexts`: read and
+  rewrite), `census` (`EntityCensus`: count and references), `knowledgeRole` (`SOURCE`, `HOLDER`, `NONE`) and
+  `searchTraits` (`weakFields`, `namedBySummary`).
+- `EntityTypeRegistry(definitions)`: `all` in registration order and `get(type)`; creating it fails, naming the type,
+  unless every `EntityType` has exactly one definition. `requireOneOfEach(types)` is that check alone.
 - `TransactionRunner` (port): `inTransaction(block)`; nested calls join the outer transaction.
 
 ## Out of scope

@@ -151,8 +151,8 @@ export function ClassSpecializations({ campaignId, classId }: Props) {
               <div style={{ flex: 1 }}>
                 <EntitySelect
                   campaignId={campaignId}
-                  kind="class"
-                  creatable={["class"]}
+                  kind="CHARACTER_CLASS"
+                  creatable={["CHARACTER_CLASS"]}
                   label={t(`classes.specializations.${select}`)}
                   placeholder={t("classes.specializations.placeholder")}
                   excludeIds={[classId, ...items.map((item) => item.id)]}

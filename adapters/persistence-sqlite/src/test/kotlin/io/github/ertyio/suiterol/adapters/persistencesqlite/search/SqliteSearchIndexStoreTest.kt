@@ -36,7 +36,7 @@ class SqliteSearchIndexStoreTest {
     fun closeAll() = databases.close()
 
     private fun <T> withStore(block: (SearchIndexStore) -> T): T =
-        databases.withCampaign(campaign) { block(SqliteSearchIndexStore(it.database, it.driver)) }
+        databases.withCampaign(campaign) { block(SqliteSearchIndexStore(it.database, it.driver, testSearchRules)) }
 
     private fun index(
         store: SearchIndexStore,
@@ -91,7 +91,7 @@ class SqliteSearchIndexStoreTest {
         withStore { store ->
             index(store, EntityType.LOCATION, "name" to "Bahía del Faro")
             index(store, EntityType.LOCATION, "name" to "El Lago Negro")
-            val search = EntitiesOnly(SearchEntities(store))
+            val search = EntitiesOnly(SearchEntities(store, testSearchRules))
             assertEquals(listOf("Bahía del Faro"), search("el faro de la bahía").map { it.name })
             assertEquals(listOf("El Lago Negro"), search("el").map { it.name })
         }
@@ -156,7 +156,7 @@ class SqliteSearchIndexStoreTest {
             index(store, EntityType.NPC, "name" to "Mara")
             index(store, EntityType.NPC, "name" to "Marta")
             index(store, EntityType.LOCATION, "name" to "Puerto Gris", "description" to "Puerto de pescadores")
-            val search = EntitiesOnly(SearchEntities(store))
+            val search = EntitiesOnly(SearchEntities(store, testSearchRules))
             assertEquals(listOf("Marta" to false, "Mara" to true), search("Marta").map { it.name to it.approximate })
             val byText = search("pescaderes").single()
             assertEquals("description", byText.matchedField)

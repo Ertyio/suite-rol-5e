@@ -10,15 +10,19 @@ import type { Relation } from "./relationText";
 
 const campaignId = "0190a000-0000-7000-8000-000000000001";
 const base = `/api/campaigns/${campaignId}`;
-const elira = { id: "0190a000-0000-7000-8000-0000000000a1", type: "NPC", name: "Elira" };
-const varo = { id: "0190a000-0000-7000-8000-0000000000a2", type: "NPC", name: "Varo" };
-const gremio = { id: "0190a000-0000-7000-8000-0000000000d1", type: "ORGANIZATION", name: "Gremio" };
+const elira = { id: "0190a000-0000-7000-8000-0000000000a1", type: "NPC" as const, name: "Elira" };
+const varo = { id: "0190a000-0000-7000-8000-0000000000a2", type: "NPC" as const, name: "Varo" };
+const gremio = {
+  id: "0190a000-0000-7000-8000-0000000000d1",
+  type: "ORGANIZATION" as const,
+  name: "Gremio",
+};
 const puerto = {
   id: "0190a000-0000-7000-8000-0000000000b1",
-  type: "LOCATION",
+  type: "LOCATION" as const,
   name: "Puerto Gris",
 };
-const lena = { id: "0190a000-0000-7000-8000-0000000000c1", type: "PC", name: "Lena" };
+const lena = { id: "0190a000-0000-7000-8000-0000000000c1", type: "PC" as const, name: "Lena" };
 const info = { id: "0190a000-0000-7000-8000-0000000000e1", displayName: "El faro está apagado" };
 const clazz = { id: "0190a000-0000-7000-8000-0000000000f1", name: "Herrero" };
 
@@ -78,7 +82,7 @@ function stubApi(initial: Relation[]): Stub {
     if (path === `${base}/relations` && request.method === "POST") {
       const body = (await request.json()) as Record<string, unknown>;
       stub.writes.push({ method: "POST", path, body });
-      const ends = [elira, varo, gremio, puerto, lena];
+      const ends: Relation["source"][] = [elira, varo, gremio, puerto, lena];
       const created = relation({
         id: `new-${rows.length}`,
         source: ends.find((end) => end.id === body.sourceId) ?? elira,

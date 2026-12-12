@@ -153,13 +153,13 @@ describe("CampaignListPage", () => {
         return Response.json({
           ...costa,
           contents: {
-            pcs: 0,
-            npcs: 2,
-            locations: 1,
-            organizations: 0,
-            information: 0,
-            characterClasses: 3,
-            worldConcepts: 2,
+            PC: 0,
+            NPC: 2,
+            LOCATION: 1,
+            ORGANIZATION: 0,
+            INFORMATION: 0,
+            CHARACTER_CLASS: 3,
+            WORLD_CONCEPT: 2,
           },
         });
       }
@@ -199,13 +199,13 @@ describe("CampaignListPage", () => {
         ? Response.json({
             ...costa,
             contents: {
-              pcs: 1,
-              npcs: 0,
-              locations: 0,
-              organizations: 0,
-              information: 1,
-              characterClasses: 1,
-              worldConcepts: 1,
+              PC: 1,
+              NPC: 0,
+              LOCATION: 0,
+              ORGANIZATION: 0,
+              INFORMATION: 1,
+              CHARACTER_CLASS: 1,
+              WORLD_CONCEPT: 1,
             },
           })
         : undefined,
@@ -249,7 +249,7 @@ describe("CampaignListPage", () => {
         return Response.json(costa);
       }
       if (request.method === "GET" && pathname === `/api/campaigns/${costa.id}`) {
-        return Response.json({ ...costa, contents: { npcs: 0, locations: 0 } });
+        return Response.json({ ...costa, contents: { NPC: 0, LOCATION: 0 } });
       }
       return undefined;
     });

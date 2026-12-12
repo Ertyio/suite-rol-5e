@@ -205,7 +205,7 @@ function LocationForm({
               <Text size="sm" c="green.9" role="status" aria-live="polite">
                 {justSaved ? t("locations.sheet.saved") : ""}
               </Text>
-              <DeleteEntityMenu campaignId={campaignId} kind="locations" id={location.id} />
+              <DeleteEntityMenu campaignId={campaignId} kind="LOCATION" id={location.id} />
             </Group>
           </Group>
           <Text size="sm" data-testid="location-path">
@@ -227,7 +227,7 @@ function LocationForm({
           />
           <EntitySelect
             campaignId={campaignId}
-            kind="location"
+            kind="LOCATION"
             label={t("locations.fields.parent")}
             placeholder={t("locations.fields.parentNone")}
             value={location.parentId ?? null}

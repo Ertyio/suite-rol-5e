@@ -249,7 +249,7 @@ describe("ImportDialog", () => {
       if (request.method === "POST" && pathname === `/api/campaigns/${imported.id}/open`)
         return Response.json(imported);
       if (request.method === "GET" && pathname === `/api/campaigns/${imported.id}`)
-        return Response.json({ ...imported, contents: { npcs: 0, locations: 0 } });
+        return Response.json({ ...imported, contents: { NPC: 0, LOCATION: 0 } });
       return undefined;
     });
     const { router } = startList();

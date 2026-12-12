@@ -5,7 +5,6 @@
 package io.github.ertyio.suiterol.features.portability.domain
 
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
-import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.PortableKey
 import io.github.ertyio.suiterol.core.entitygraph.PortableKind
 import io.github.ertyio.suiterol.core.entitygraph.PortablePart
@@ -54,7 +53,7 @@ class PackageRenderer(
         val context = Context(model)
         val ordered =
             model.parts.sortedWith(
-                compareBy({ PackageFolder.of(it.ref.type).ordinal }, { context.paths.getValue(it.ref) }),
+                compareBy({ declarations.entry(it.ref.type).position }, { context.paths.getValue(it.ref) }),
             )
         val entityFiles = ordered.map { context.entityFile(it) }
         val images = model.images.sortedBy { context.imagePaths.getValue(it.id) }
@@ -88,7 +87,7 @@ class PackageRenderer(
 
         private fun entityPaths(): Map<EntityRef, String> {
             val result = HashMap<EntityRef, String>()
-            for (folder in PackageFolder.entries) {
+            for (folder in declarations.entries) {
                 val parts = model.parts.filter { it.ref.type == folder.type }
                 val candidates =
                     parts.map {
@@ -101,10 +100,10 @@ class PackageRenderer(
         }
 
         private fun baseName(part: PortablePart): String {
-            if (part.ref.type != EntityType.INFORMATION) return nameOf(part.ref)
+            val titleKey = declarations.entry(part.ref.type).titleKey ?: return nameOf(part.ref)
             val title =
                 part.header
-                    .text("titulo")
+                    .text(titleKey)
                     ?.trim()
                     ?.ifEmpty { null }
             return title ?: FileNames.firstWords(
@@ -165,7 +164,7 @@ class PackageRenderer(
             val keys = declarations.keys(part.ref.type)
             val entries = mutableListOf<Pair<String, YamlOut>>()
             entries += "id" to OutString(part.ref.id.toString())
-            entries += "tipo" to OutString(PackageFolder.of(part.ref.type).tipo)
+            entries += "tipo" to OutString(declarations.entry(part.ref.type).tipo)
             for (key in keys) {
                 val value = part.header[key.name] ?: continue
                 convert(value, key, path)?.let { entries += key.name to it }
@@ -359,7 +358,7 @@ class PackageRenderer(
 
         private fun index(): String {
             val blocks =
-                PackageFolder.entries.mapNotNull { folder ->
+                declarations.entries.mapNotNull { folder ->
                     val refs = model.parts.map { it.ref }.filter { it.type == folder.type }
                     if (refs.isEmpty()) return@mapNotNull null
                     val links =
