@@ -136,7 +136,7 @@ where it reaches an internal that moved, and the report lists each changed test 
 - **Done when:**
   - [ ] `scripts/test.sh` exits 0
   - [ ] The steps in `modules.md` match what T06 had to touch
-- **Status:** in-progress
+- **Status:** done
 
 ## T06 — Probe type (never merged)
 
@@ -153,7 +153,7 @@ where it reaches an internal that moved, and the report lists each changed test 
 - **Done when:**
   - [ ] The list of files is compared with NFR-003
   - [ ] Report written with `scripts/new-doc.sh report 015-entity-type-registry T06`; the orchestrator copies only the report to the session branch
-- **Status:** todo
+- **Status:** done
 
 ## Orchestrator checkpoints
 

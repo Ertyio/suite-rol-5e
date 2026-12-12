@@ -422,16 +422,23 @@ revela nada.
 ### Añadir un tipo de entidad (spec 015, ADR-0019)
 
 Además del módulo de la funcionalidad dueña, su persistencia, sus rutas REST y sus páginas web, un tipo nuevo
-necesita solo esto:
+necesita solo esto (comprobado con un tipo de prueba en la spec 015, T06):
 
-1. Un valor nuevo en `EntityType` (`core/entity-graph`).
+1. Un valor nuevo en `EntityType` (`core/entity-graph`). Solo con eso el backend no arranca («Entity types without
+   a definition»).
 2. En la funcionalidad dueña, su `EntityTypeDefinition` (descriptor, textos con menciones, censo, papel en el
    conocimiento, rasgos de búsqueda y lugar en el paquete).
 3. En `apps/api`, su fichero de cableado en `api/types` y una línea en `ENTITY_TYPES`.
 4. En la web, el `entityType.tsx` de la funcionalidad, una línea en `web/src/entityTypes/index.ts` y sus textos
-   bajo `entityTypes.<TIPO>` en `es.json`; si falta la línea, el compilador falla.
+   bajo `entityTypes.<TIPO>` en `es.json`; si falta la línea, el compilador falla (después del paso 7). La entrada
+   pide la ruta de su lista y la de su ficha, así que el tipo necesita su endpoint de lista.
 5. Su migración en `adapters/persistence-sqlite`.
-6. El contrato regenerado: `./gradlew openApiUpdate` y `npm run api:generate` en `web/`.
+6. Lo que necesita cualquier módulo nuevo, como parte de sus rutas REST: el módulo en `settings.gradle.kts` y en las
+   dependencias de `adapters/persistence-sqlite`, `adapters/rest` y `apps/api`; sus casos de uso en
+   `CampaignServices` (`CampaignGateway.kt`) y `Composition.kt`; sus rutas montadas en `Server.kt`.
+7. Los ficheros generados: `./gradlew openApiUpdate` y `npm run api:generate` en `web/`; `./gradlew formatUpdate`
+   para la descripción del formato de exportación (`format/v2/`).
+8. Los tests que enumeran todos los tipos: `PortingRoundTripTest` (persistencia) y `entityTypes.test.ts` (web).
 
 Ningún otro código nombra ni distingue tipos de entidad fuera de las excepciones de la spec 015 (FR-004); la regla
 de Konsist `entity-type-named-outside` lo comprueba y guarda la lista cerrada de excepciones.
