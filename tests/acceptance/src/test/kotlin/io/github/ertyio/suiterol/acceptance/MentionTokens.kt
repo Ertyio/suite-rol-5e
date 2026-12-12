@@ -20,6 +20,9 @@ internal fun typePath(word: String): String = if (word == "información") "infor
  * - `@[Intruso](PNJ en Otra: Intruso)`: as above, in the campaign `Otra`;
  * - `@[Fantasma](desconocida)`: a well-formed id that exists nowhere.
  *
+ * A placeholder followed by `?own` is a mention with its own text (spec 017, plan §2.1): the stored token is
+ * `@[Text](entity:<uuid>?own)`, e.g. `@[los Mercaderes](organización: Gremio)?own`.
+ *
  * Text that is not a placeholder (such as `@Nadie`) is left as it is.
  */
 internal fun resolveMentions(text: String): String =
@@ -32,10 +35,11 @@ internal fun resolveMentions(text: String): String =
                 explicit == "desconocida" -> randomId()
                 else -> explicitId(explicit)
             }
-        "@[$name](entity:$id)"
+        val own = if (match.groups[3] != null) "?own" else ""
+        "@[$name](entity:$id$own)"
     }
 
-private val PLACEHOLDER = Regex("""@\[([^\]]*)](?:\(([^)]*)\))?""")
+private val PLACEHOLDER = Regex("""@\[([^\]]*)](?:\(([^)]*)\))?(\?own)?""")
 private val EXPLICIT =
     Regex("""(PNJ|PJ|ubicación|organización|clase u oficio|concepto|objeto|información)(?: en ([^:]+))?: (.+)""")
 private val ALL_TYPES =
