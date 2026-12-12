@@ -88,9 +88,10 @@ class AliasSearchTest {
         val inside = add("Otro", "Es [la gran Hermandad]{.alias}")
         val results = search("la herm", namesOnly = true)
         assertEquals(setOf(byAlias, both), results.map { it.ref }.toSet())
+        assertEquals(setOf(byAlias, both), search("herm", namesOnly = true).map { it.ref }.toSet())
         assertEquals(listOf(both), search("hermandad", namesOnly = true).map { it.ref }.filter { it == both })
         assertNull(search("hermandad", namesOnly = true).first { it.ref == both }.alias)
-        assertEquals(emptyList(), search("gran", namesOnly = true).map { it.ref }.filter { it == inside })
+        assertEquals(setOf(inside), search("gran", namesOnly = true).map { it.ref }.toSet())
     }
 
     @Test

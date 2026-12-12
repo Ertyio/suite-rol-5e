@@ -60,7 +60,7 @@ Característica: Alias de las entidades
     Cuando coloco el cursor al final de la descripción
     Entonces la acción "Alias" de la barra de la descripción está desactivada
 
-  @api @FR-003 @T02 @pending
+  @api @FR-003 @T02
   Escenario: Un alias en blanco no es un alias
     Dado que existe la organización "Gremio de Mercaderes" con la descripción "Hay [   ]{.alias} un vacío y [la Lonja]{.alias}"
     Cuando sugiero menciones para "lonja"
@@ -72,7 +72,7 @@ Característica: Alias de las entidades
 
   # --- Buscar por alias (FR-004, FR-005) ---
 
-  @api @FR-004 @T02 @pending
+  @api @FR-004 @T02
   Escenario: Un alias es coincidencia por nombre
     Dado que existe la organización "Gremio de Mercaderes" con la descripción "En los muelles los llaman [la Hermandad de la Sal]{.alias}. Controlan la Lonja."
     Y que existe el PNJ "Elira" con la descripción "La Hermandad de la Sal le debe un favor"
@@ -84,7 +84,7 @@ Característica: Alias de las entidades
     Y el resultado "Gremio de Mercaderes" solo aparece una vez
     Y el resultado "Gremio de Mercaderes" aparece antes que "Elira"
 
-  @api @FR-004 @T02 @pending
+  @api @FR-004 @T02
   Escenario: Las palabras repartidas en dos alias no son una coincidencia de alias
     Dado que existe la organización "Gremio de Mercaderes" con la descripción "Los llaman [la Hermandad]{.alias} y [la Sal]{.alias}"
     Cuando busco "hermandad sal"
@@ -92,7 +92,7 @@ Característica: Alias de las entidades
     Y el resultado "Gremio de Mercaderes" indica la coincidencia en "description"
     Y el resultado "Gremio de Mercaderes" no tiene alias
 
-  @api @FR-005 @T02 @pending
+  @api @FR-005 @T02
   Escenario: Un alias de la parte secreta se encuentra y se marca como secreto
     Dado que existe el PNJ "Duque Aldren"
     Y que el elemento de tipo "PNJ" "Duque Aldren" tiene la parte secreta "En secreto es [el Encapuchado]{.alias}"
@@ -115,7 +115,7 @@ Característica: Alias de las entidades
 
   # --- @ por alias (FR-006, FR-007, FR-008) ---
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: Sugerir por el comienzo de un alias
     Dado que existe la organización "Gremio de Mercaderes" con la descripción "Los llaman [la Hermandad de la Sal]{.alias}"
     Y que existe el PNJ "Zarpa"
@@ -126,7 +126,7 @@ Característica: Alias de las entidades
     Y los resultados no incluyen a "Zarpa"
     Y hay 1 resultados
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: Una entidad hallada por nombre y por alias sale una vez, por el nombre
     Dado que existe la organización "Gremio de Mercaderes" con la descripción "Los llaman [el Gremio Viejo]{.alias}"
     Cuando sugiero menciones para "gremio"
@@ -150,7 +150,7 @@ Característica: Alias de las entidades
     Entonces veo las sugerencias "Gremio de Mercaderes"
     Y no veo "alias:" entre las sugerencias
 
-  @api @FR-007 @T02 @pending
+  @api @FR-007 @T02
   Escenario: La negrita no es un alias
     Dado que existe la organización "Gremio de Mercaderes" con la descripción "Controlan la **Lonja**."
     Cuando sugiero menciones para "lonja"
@@ -160,7 +160,7 @@ Característica: Alias de las entidades
     Y el resultado "Gremio de Mercaderes" indica la coincidencia en "description"
     Y el resultado "Gremio de Mercaderes" no tiene alias
 
-  @api @FR-008 @T02 @pending
+  @api @FR-008 @T02
   Escenario: Dos entidades con el mismo alias
     Dado que existe el PNJ "Aldren" con el distintivo "el duque"
     Y que existe el PNJ "Aldren" con el distintivo "el espía"

@@ -22,7 +22,7 @@ Característica: Menciones con su propio texto
 
   # --- Seguir el nombre o tener texto propio (FR-009, FR-012, FR-015) ---
 
-  @api @FR-009 @FR-012 @FR-015 @T02 @pending
+  @api @FR-009 @FR-012 @FR-015 @T02
   Escenario: Renombrar cambia las menciones por nombre y no las de texto propio
     Dado que existe la organización "Gremio de Mercaderes" con la descripción "Los llaman [la Hermandad de la Sal]{.alias}"
     Y que existe el PNJ "Varo"
@@ -39,7 +39,7 @@ Característica: Menciones con su propio texto
     Y consulto el PNJ "Elira"
     Entonces el campo "description" de la respuesta es el texto con menciones "Debe a @[Gremio de la Sal], a @[la Hermandad de la Sal](organización: Gremio de la Sal)?own y a @[los Mercaderes](organización: Gremio de la Sal)?own"
 
-  @api @FR-009 @T02 @pending
+  @api @FR-009 @T02
   Escenario: Guardar un texto no reescribe la mención de texto propio
     Dado que existe la organización "Gremio de Mercaderes"
     Y que existe el PNJ "Elira"
@@ -51,7 +51,7 @@ Característica: Menciones con su propio texto
     Cuando consulto dónde se menciona al elemento de tipo "organización" "Gremio de Mercaderes"
     Entonces la lista de menciones incluye a "Elira" de tipo "PNJ" en "descripción"
 
-  @api @FR-009 @T02 @pending
+  @api @FR-009 @T02
   Escenario: Una mención de texto propio lleva a la misma entidad
     Dado que existe la organización "Gremio de Mercaderes"
     Y que existe el PNJ "Elira"
@@ -64,7 +64,7 @@ Característica: Menciones con su propio texto
 
   # --- Borrar la entidad (FR-013) ---
 
-  @api @FR-013 @T02 @pending
+  @api @FR-013 @T02
   Escenario: Borrar una entidad deja el texto que mostraba la mención
     Dado que existe la organización "Gremio de Mercaderes"
     Y que existe el PNJ "Elira"

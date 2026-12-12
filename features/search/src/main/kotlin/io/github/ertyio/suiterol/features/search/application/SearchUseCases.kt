@@ -13,6 +13,7 @@ import io.github.ertyio.suiterol.features.search.domain.AliasMarks
 import io.github.ertyio.suiterol.features.search.domain.FragmentPart
 import io.github.ertyio.suiterol.features.search.domain.NAME_GROUP
 import io.github.ertyio.suiterol.features.search.domain.SECRET_ALIAS_FIELD
+import io.github.ertyio.suiterol.features.search.domain.STOP_WORDS
 import io.github.ertyio.suiterol.features.search.domain.SearchRules
 import io.github.ertyio.suiterol.features.search.domain.displayedField
 import io.github.ertyio.suiterol.features.search.domain.fuzzyCandidates
@@ -157,7 +158,7 @@ class SearchEntities(
     ): List<EntityResult> {
         val wanted = limit + if (exclude == null) 0 else 1
 
-        val typed = NameKey.of(query).value
+        val typed = withoutLeadingStopWords(NameKey.of(query).value)
 
         fun IndexHit.suggestible() =
             field in NAME_GROUP || (field in ALIAS_FIELDS && aliasText().startsWithFolded(typed))
@@ -221,8 +222,6 @@ class SearchEntities(
 
     private fun IndexHit.aliasText() = parts.joinToString("") { it.text }
 
-    private fun String.startsWithFolded(typed: String) = NameKey.of(this).value.startsWith(typed)
-
     private fun IndexHit.toResult(approximate: Boolean): EntityResult {
         val inName = field in NAME_GROUP
         val aliased = field in ALIAS_FIELDS
@@ -241,4 +240,13 @@ class SearchEntities(
             alias = if (aliased) aliasText() else null,
         )
     }
+}
+
+/** Spec 017 FR-006: an alias "la Hermandad" starts with "herm": its leading stop words do not count. */
+private fun String.startsWithFolded(typed: String) = withoutLeadingStopWords(NameKey.of(this).value).startsWith(typed)
+
+private fun withoutLeadingStopWords(folded: String): String {
+    val words = folded.trim().split(" ")
+    val rest = words.dropWhile { it in STOP_WORDS }
+    return if (rest.isEmpty()) folded.trim() else rest.joinToString(" ")
 }

@@ -22,7 +22,7 @@ Característica: Alias y menciones de texto propio en el paquete
 
   # --- Exportar e importar (FR-016, FR-017) ---
 
-  @api @FR-016 @FR-017 @T02 @pending
+  @api @FR-016 @FR-017 @T02
   Escenario: Exportar e importar alias y menciones
     Dado que existe la organización "Gremio de Mercaderes" con la descripción "Los llaman [la Hermandad de la **Sal**]{.alias}"
     Y que existe el PNJ "Elira"
@@ -49,7 +49,7 @@ Característica: Alias y menciones de texto propio en el paquete
     Cuando busco "encapuchado"
     Entonces el resultado "Duque Aldren" indica la coincidencia en "secret"
 
-  @api @FR-017 @T02 @pending
+  @api @FR-017 @T02
   Escenario: Exportar dos veces con alias da lo mismo
     Dado que existe la organización "Gremio de Mercaderes" con la descripción "Los llaman [la Hermandad de la Sal]{.alias}"
     Y que existe el PNJ "Elira"
@@ -59,7 +59,7 @@ Característica: Alias y menciones de texto propio en el paquete
     Y exporto la campaña "La Costa Rota"
     Entonces los dos últimos paquetes exportados tienen los mismos ficheros, en el mismo orden, y los mismos contenidos
 
-  @api @FR-017 @T02 @pending
+  @api @FR-017 @T02
   Escenario: Importar un enlace con otro texto da una mención de texto propio
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -107,7 +107,7 @@ Característica: Alias y menciones de texto propio en el paquete
     Cuando sugiero menciones para "herm"
     Entonces el resultado "Elira" tiene el alias "la Hermandad de la Sal"
 
-  @api @FR-017 @T02 @pending
+  @api @FR-017 @T02
   Escenario: Un paquete en formato 1 con un enlace de otro texto también da una mención de texto propio
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -143,11 +143,11 @@ Característica: Alias y menciones de texto propio en el paquete
     Entonces la respuesta tiene el estado 201
     Cuando paso a la campaña "Mundo antiguo"
     Y consulto el PNJ "Elira"
-    Entonces el campo "description" de la respuesta es el texto con menciones "Vive en @[el puerto](ubicación: Puerto Gris)?own y en @[Puerto Gris]"
+    Entonces el campo "description" de la respuesta es el texto con menciones "Vive en @[el puerto](ubicación: Puerto Gris)?own y en @[Puerto Gris]."
 
   # --- Los documentos del formato (FR-018) ---
 
-  @api @FR-018 @T02 @pending
+  @api @FR-018 @T02
   Escenario: Los documentos del formato 2 describen el alias y las dos menciones
     Dado que existe el PNJ "Elira"
     Cuando exporto la campaña "La Costa Rota"
