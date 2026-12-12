@@ -142,7 +142,7 @@ Paths and payloads are fixed in the plan and the generated OpenAPI.
 | NFR-004 | No new entity type, and no change to the Konsist exception list of `entity-type-named-outside`. |
 | NFR-005 | Works offline (ADR-0004). Every new dependency, its licence and whether it ships with the app are named in the plan and the task reports, and pass the licence check (ADR-0008). |
 | NFR-006 | `scripts/test.sh all` and `scripts/test.sh e2e` pass locally and in CI. |
-| NFR-007 | The owner runs the manual test script of the plan before `build-done`, and it passes. |
+| NFR-007 | The owner runs the manual test script of the plan before `build-done`, and it passes. **Result (2026-12-12):** the owner ran the script (doc 56) and the test passes. |
 
 ## 6. Acceptance
 
@@ -222,3 +222,4 @@ Executable scenarios (source of truth for "done"):
 - 2026-12-12 — FR-011 amended by the owner while planning: the sheets' fields are always editable, so a click on a
   mention keeps opening its sheet (spec 007 FR-003) and "Texto de la mención" opens from a toolbar action (owner's
   answer: "Botón en la barra", the recommended option)
+- 2026-12-12 — owner's manual test (NFR-007): passes
