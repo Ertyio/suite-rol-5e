@@ -67,11 +67,13 @@ class SqliteSearchIndexStore(
         limit: Int,
         types: Set<EntityType>,
         aliasFields: Set<String>,
+        only: Set<Uuid>?,
     ): List<IndexHit> {
         if (words.isEmpty() || limit <= 0) return emptyList()
         val candidates = LinkedHashMap<EntityRef, Candidate>()
         words.forEachIndexed { index, alternatives ->
             matchingRows(matchExpression(listOf(alternatives)), types).forEach { row ->
+                if (only != null && row.ref.id !in only) return@forEach
                 val candidate = candidates.getOrPut(row.ref) { Candidate(words.size) }
                 if (row.field in aliasFields) {
                     candidate.addAlias(index, row)

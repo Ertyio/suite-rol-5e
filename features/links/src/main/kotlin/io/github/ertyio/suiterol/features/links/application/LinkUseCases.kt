@@ -49,6 +49,7 @@ class LinkUseCases(
     val unsetClass: UnsetClass,
     val classesOf: ClassesOf,
     val classHolders: ClassHolders,
+    val classNamesOfCharacters: ClassNamesOfCharacters,
     val knowledgeSourcesOf: KnowledgeSourcesOf,
     val addSpecialization: AddSpecialization,
     val removeSpecialization: RemoveSpecialization,

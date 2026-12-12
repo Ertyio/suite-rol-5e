@@ -17,13 +17,25 @@ fun Route.itemRoutes(gateway: CampaignGateway) {
      *
      * Tag: Items
      *
+     * Parameters:
+     *  - value [query] A type to keep; repeat it for several: the entities that have any of them, ignoring case
+     *    and accents. Absent keeps every one.
+     *
      * Responses:
      *  - 200 application/json The objects as id, name and disambiguator.
      *  - 404 application/problem+json [ProblemDetail] `not-found`: unknown campaign.
      */
     get("/api/campaigns/{campaignId}/items") {
         val id = call.campaignIdOrNotFound()
-        call.respond(gateway.inCampaign(id) { it.items.list().map { item -> item.toDto() } })
+        val values = call.valueParameters()
+        call.respond(
+            gateway.inCampaign(id) {
+                it.items
+                    .list()
+                    .classifiedBy(it.listFilters.items, values) { item -> item.id }
+                    .map { item -> item.toDto() }
+            },
+        )
     }
 
     /*

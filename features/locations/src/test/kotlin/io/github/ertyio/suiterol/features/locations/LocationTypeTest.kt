@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.features.locations
 
+import io.github.ertyio.suiterol.core.entitygraph.ClassLabel
+import io.github.ertyio.suiterol.core.entitygraph.ClassificationKind
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.EntityType
 import io.github.ertyio.suiterol.core.entitygraph.KnowledgeRole
@@ -12,6 +14,7 @@ import io.github.ertyio.suiterol.features.locations.domain.Location
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -67,5 +70,32 @@ class LocationTypeTest {
         assertEquals(EntityType.LOCATION, definition.type)
         assertEquals(KnowledgeRole.SOURCE, definition.knowledgeRole)
         assertEquals(SearchTraits(), definition.searchTraits)
+    }
+
+    @Test
+    fun `classifies by its types, one label per entity and type as written`() {
+        val classification = assertNotNull(definition.classification)
+        assertEquals(ClassificationKind.TYPE, classification.kind)
+        assertEquals(emptyList(), classification.labels())
+
+        fun add(
+            name: String,
+            types: List<String>,
+        ): Uuid {
+            val id = Uuid.generateV7()
+            store.insert(Location(id, name, null, null, types, null, now, now))
+            return id
+        }
+        val first = add("Uno", listOf("Puerto", "ciudad"))
+        val second = add("Dos", listOf("puerto"))
+        add("Tres", emptyList())
+        assertEquals(
+            listOf(
+                ClassLabel(first, "Puerto", now),
+                ClassLabel(first, "ciudad", now),
+                ClassLabel(second, "puerto", now),
+            ),
+            classification.labels(),
+        )
     }
 }

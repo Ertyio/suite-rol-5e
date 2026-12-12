@@ -42,8 +42,13 @@ internal object PcWiring : EntityTypeWiring<PcUseCases> {
         val organizationNames = PcOrganizationNames { organizationNames(context.links, it) }
         val locationNames = PcLocationNames { knownLocationNames(context.links, it) }
         val useCases = useCases(context, repository, organizationNames, locationNames)
+        val roles =
+            CharacterRoles(
+                { repository.all().map { RoleOwner(it.id, it.createdAt, it.roles) } },
+                { context.links.classNamesOfCharacters(type) },
+            )
         return WiredEntityType(
-            PcType(repository, organizationNames, locationNames) { useCases.rewriteText },
+            PcType(repository, organizationNames, locationNames, roles) { useCases.rewriteText },
             useCases,
         )
     }
