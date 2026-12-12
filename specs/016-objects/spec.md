@@ -1,12 +1,12 @@
 ---
 id: "016"
 slug: objects
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-036]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0010, ADR-0015, ADR-0019]
 branch: spec/016-objects
 owner_session: m1a-016-spec
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-12) # human approval is required before status: approved
 ---
 
 # Spec 016 — Objects, "Tiene" and "Está en"
@@ -115,7 +115,7 @@ no code naming a type outside the exceptions of spec 015 FR-004.
 |----|-------------|-------|
 | FR-012 | The system shall store "Tiene" as one link from a PC or an NPC to an object (`HOLDS`); a pair admits one, and its quantity and unit are edited in it. An object may be held by several PCs and NPCs at once. The object's sheet lists its holders in the group "Lo tienen", each with its type badge and quantity (FR-010), alphabetically, with "Añadir…" (a PC and NPC selector without those already in the group) and, per row, "Editar" and "×". | US-036-2, -9 |
 | FR-013 | The system shall store "Está en" as one link from an object to a location (`LOCATED_IN`); a pair admits one, with its own quantity and unit. An object may be in several locations at once. The object's sheet lists them in the group "Está en", with "Añadir…" (a location selector without those already in the group, that also offers "Crear ubicación «…»" as spec 005 FR-027), "Editar" and "×". A location's sheet shows, after "PNJs que la frecuentan", the group "Objetos" with the objects in it and their quantity, the switch "Incluir las ubicaciones contenidas" and, for an object in a sub-location, "en <ruta>" (as the NPCs of the location sheet); with no object it says "No hay objetos en esta ubicación." The location's group has "Añadir…" (an object selector that also offers "Crear objeto «…»"), "Editar" and "×". | US-036-5 |
-| FR-014 | The sheets of an NPC and of a PC shall have the field "Inventario": on the NPC's sheet after "Organizaciones", on the PC's sheet as a tab "Inventario" after "Ubicaciones conocidas". It lists the PC's or NPC's "Tiene", each object with its quantity (FR-010), alphabetically; with none it says "Sin objetos en el inventario." | US-036-2 |
+| FR-014 | The sheets of an NPC and of a PC shall have the same "Inventario" block, with the same title, list, texts and actions (FR-015): on the NPC's sheet after "Organizaciones", on the PC's sheet as the content of a tab "Inventario" after "Ubicaciones conocidas". It lists the PC's or NPC's "Tiene", each object with its quantity (FR-010), alphabetically; with none it says "Sin objetos en el inventario." Only its place differs between the two sheets (owner, 2026-12-12). | US-036-2 |
 | FR-015 | "Añadir al inventario" shall open an object selector, without the objects already in the inventory, that also offers "Crear objeto «…»" for a typed name with no exact match (as spec 005 FR-027). Choosing or creating an object opens at once the relation dialog, titled "Tiene «<objeto>»", with the optional fields "Cantidad" and "Unidad"; "Guardar" creates the "Tiene", "Cancelar" creates nothing (an object just created stays). "Editar" on a row opens the same dialog filled in. "×" removes the "Tiene" after a confirmation that names it ("¿Quitar «Lingotes de vidriacanto» del inventario de Elira?"); the object stays. | US-036-3, -4 |
 | FR-016 | The same dialog (FR-015) shall add and edit a "Tiene" from the object's group "Lo tienen" and an "Está en" from either sheet, titled "Está en «<ubicación>»" from the object and "«<objeto>» está aquí" from the location. Every sheet showing the relation shows the change. | US-036-3, -5 |
 | FR-017 | Holding an object shall imply nothing else: the system shall neither create nor ask for a location for the object, nor change any "Está en" when an NPC or a PC holds, drops or gets linked to a location; deleting or moving a holder never moves an object. | US-036-8 |
@@ -195,7 +195,7 @@ Already in the glossary: "Objeto" (`Item`), "Tiene" (`LinkKind.HOLDS`), "Está e
 
 ## 8. Agent-introduced assumptions
 
-> Items marked **New** were introduced while writing this spec; the owner confirms or changes them on approval.
+> Items marked **New** were introduced while writing this spec; the owner confirmed them on approval (2026-12-12).
 
 - From US-036 (doc 51 H09, H10, H17): one "Tiene" or "Está en" per pair, with its quantity edited in it; comma in the
   interface and point in the package; quantity positive and finite; unit of up to 20 characters; unit without
@@ -209,7 +209,7 @@ Already in the glossary: "Objeto" (`Item`), "Tiene" (`LinkKind.HOLDS`), "Está e
   ("2,50" stays "2,50"), so that export and import never change it (FR-009, FR-023).
 - **New:** the display " · 2,5 kg" and its variants with only a quantity or only a unit (FR-010).
 - **New:** on the PC's sheet, "Inventario" is a tab after "Ubicaciones conocidas", like the PC's other relations;
-  on the NPC's sheet, a group after "Organizaciones" (FR-014). The empty text "Sin objetos en el inventario."
+  on the NPC's sheet, a group after "Organizaciones"; the block is the same on both (owner) (FR-014). The empty text "Sin objetos en el inventario."
 - **New:** "Cancelar" in the relation dialog keeps an object just created from the selector; "×" asks for
   confirmation, like the other groups' "×" (spec 014 FR-016); each row has "Editar" to change quantity and unit
   (FR-015).
@@ -222,9 +222,12 @@ Already in the glossary: "Objeto" (`Item`), "Tiene" (`LinkKind.HOLDS`), "Está e
 
 ## 9. Open questions
 
-- [ ] The owner reviews the DM walkthrough (`decisions.md`) and the **New** assumptions of §8.
+- [x] None left. The owner reviewed the DM walkthrough (`decisions.md`) and confirmed the **New** assumptions of §8
+  (2026-12-12), adding that the inventory block is the same on the PC's and the NPC's sheets (FR-014).
 
 ## 10. Changelog
 
 - 2026-12-12 — created (draft) from US-036, doc 49 (§3.2, §4.1, §4.2, §9.2, §9.5), doc 51 (Q4, H07, H09, H10, H17,
   "Tiene" de organización, "Inventario") and `modules.md` F29
+- 2026-12-12 — approved by the owner, with the DM walkthrough and the **New** assumptions of §8; FR-014 states that
+  the inventory block is the same on both sheets

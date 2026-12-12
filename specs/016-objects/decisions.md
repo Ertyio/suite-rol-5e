@@ -28,6 +28,7 @@ Doc 49 (the owner's M1a closure document, 2026-12-10) is the reference on its to
 | Doc 51, supuesto sobre la organización: "Tu suposición es acertada." (no derived objects on the organization's sheet) | §3 |
 | Doc 51 Q4: "quiero que pospongamos su inclusión a después de M1a para trabajar la idea de esta relación junto a las herramientas narrativas orientadas a la sesión" | §3 ("Tiene pistas sobre") |
 | Doc 51, Inventario: "Cuando un PJ o PNJ tenga objetos se mostrarán en un campo Inventario, con opciones de 'añadir al inventario' que sea un buscador que si el objeto no existe permita crearlo y que abra directamente el dialogo de la relación; además la opción de quitar con una 'x'" | FR-014, FR-015 |
+| Spec review (2026-12-12): "Lo que he leido de decisions.md y de los supuestos de la spec son correctos. […] aclaro que el bloque de inventario es igual en el PJ y en el PNJ." | FR-014; §8 |
 | Doc 51 H09, H10, H17 (agent proposals carried in US-036 as assumptions, open for review): one link per pair; comma in the interface, point in the package; sub-locations with the path | FR-009, FR-012, FR-013, FR-021 |
 
 No two answers clash. Doc 49 §4 admitted "Tiene" from an organization; doc 51 removed it, and doc 51 is the later
