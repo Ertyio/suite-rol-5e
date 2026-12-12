@@ -23,7 +23,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
 
   # --- El fichero del objeto (FR-021) ---
 
-  @api @FR-021 @T02 @pending
+  @api @FR-021 @T02
   Escenario: Objetos en el paquete
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -58,7 +58,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
     Y la cabecera de "informacion/Nadie sabe dónde se forjó.md" tiene en "sobre" una entrada "destino: objetos/Aguja del Alba.md" con su id
     Y los vínculos de "informacion/Nadie sabe dónde se forjó.md" incluyen "sobre" hacia "objetos/Aguja del Alba.md"
 
-  @api @FR-021 @T02 @pending
+  @api @FR-021 @T02
   Escenario: Dos objetos homónimos llevan su distintivo y un objeto vacío solo lo básico
     Dado que existe el objeto "Llave" con el distintivo "del faro"
     Y que existe el objeto "Llave" con el distintivo "de la cripta"
@@ -72,7 +72,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
     Y las secciones de "objetos/Llave (de la cripta).md" son, en este orden:
       | Vínculos (generado: se ignora al importar) |
 
-  @api @FR-021 @T02 @pending
+  @api @FR-021 @T02
   Escenario: El índice lista los objetos después de los conceptos del mundo
     Dado que existe el objeto "Aguja del Alba"
     Y que existe el objeto "Cuerno de Bruma"
@@ -89,7 +89,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
       | objetos/Aguja del Alba.md  |
       | objetos/Cuerno de Bruma.md |
 
-  @api @FR-021 @T02 @pending
+  @api @FR-021 @T02
   Escenario: Sin objetos no hay carpeta ni entrada en el índice
     Dado que existe el concepto "Lengua de las Mareas"
     Cuando exporto la campaña "La Costa Rota"
@@ -153,7 +153,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
 
   # --- Los paquetes sin objetos siguen valiendo (FR-022) ---
 
-  @api @FR-022 @T02 @pending
+  @api @FR-022 @T02
   Esquema del escenario: Un paquete sin objetos se sigue importando
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -199,7 +199,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
       | 1       |
       | 2       |
 
-  @api @FR-021 @FR-022 @T02 @pending
+  @api @FR-021 @FR-022 @T02
   Escenario: Un objeto escrito a mano se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":

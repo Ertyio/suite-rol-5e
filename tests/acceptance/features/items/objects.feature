@@ -19,7 +19,7 @@ Característica: Objetos
 
   # --- Crear y listar (FR-001, FR-002) ---
 
-  @api @FR-001 @FR-002 @T02 @pending
+  @api @FR-001 @FR-002 @T02
   Escenario: Crear un objeto solo con su nombre
     Cuando creo el objeto "Aguja del Alba"
     Entonces la respuesta tiene el estado 201
@@ -31,7 +31,7 @@ Característica: Objetos
     Cuando consulto la lista de objetos
     Entonces la lista contiene a "Aguja del Alba"
 
-  @api @FR-002 @T02 @pending
+  @api @FR-002 @T02
   Escenario: La lista de objetos va en orden alfabético sin distinguir mayúsculas ni tildes
     Dado que existe el objeto "Zafiro de Hielo"
     Y que existe el objeto "lingotes de vidriacanto"
@@ -48,7 +48,7 @@ Característica: Objetos
       | lingotes de vidriacanto |
       | Zafiro de Hielo         |
 
-  @api @FR-001 @T02 @pending
+  @api @FR-001 @T02
   Escenario: Objeto con el mismo nombre pide distintivo
     Dado que existe el objeto "Aguja del Alba"
     Cuando creo el objeto "Aguja del Alba"
@@ -66,7 +66,7 @@ Característica: Objetos
     Y la lista contiene a "Aguja del Alba (falsa)"
     Y la respuesta tiene 2 elementos
 
-  @api @FR-001 @T02 @pending
+  @api @FR-001 @T02
   Escenario: Un objeto y un PNJ pueden llamarse igual
     Dado que existe el PNJ "Marea Negra"
     Y que existe la organización "Marea Negra"
@@ -76,7 +76,7 @@ Característica: Objetos
     Entonces la lista contiene a "Marea Negra"
     Y la respuesta tiene 1 elementos
 
-  @api @FR-001 @T02 @pending
+  @api @FR-001 @T02
   Escenario: No se crea un objeto sin nombre
     Cuando intento crear un elemento de tipo "objeto" con el nombre " "
     Entonces la respuesta tiene el estado 400
@@ -85,7 +85,7 @@ Característica: Objetos
     Cuando consulto la lista de objetos
     Entonces la respuesta es una lista vacía
 
-  @api @FR-001 @FR-004 @T02 @pending
+  @api @FR-001 @FR-004 @T02
   Esquema del escenario: Un campo demasiado largo se rechaza
     Cuando intento crear un objeto con el campo "<campo>" de <longitud> caracteres
     Entonces la respuesta tiene el estado 400
@@ -99,7 +99,7 @@ Característica: Objetos
       | description   | 10001    |
       | types         | 41       |
 
-  @api @FR-001 @T02 @pending
+  @api @FR-001 @T02
   Escenario: Consultar un objeto desconocido responde con un problema
     Cuando consulto un objeto desconocido
     Entonces la respuesta tiene el estado 404
@@ -127,7 +127,7 @@ Característica: Objetos
 
   # --- Tipos libres (FR-003) ---
 
-  @api @FR-003 @T02 @pending
+  @api @FR-003 @T02
   Escenario: Varios tipos libres
     Dado que existe el objeto "Aguja del Alba"
     Cuando completo el objeto "Aguja del Alba" con la descripción "Forjada en el alba" y los tipos "reliquia; mágico ;Reliquia;reliquia "
@@ -142,7 +142,7 @@ Característica: Objetos
     Entonces la respuesta tiene el estado 201
     Y la lista "types" de la respuesta contiene exactamente "tipo que nadie ha usado"
 
-  @api @FR-003 @T02 @pending
+  @api @FR-003 @T02
   Escenario: Se sugieren los tipos de partida y los usados
     Cuando consulto los tipos de objeto que empiezan por ""
     Entonces la respuesta tiene el estado 200
@@ -181,7 +181,7 @@ Característica: Objetos
     Cuando consulto los tipos de objeto que empiezan por "q"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-003 @T02 @pending
+  @api @FR-003 @T02
   Escenario: Un tipo escrito igual que otro usa el existente
     Dado que existe el objeto "Cofre de la Marea" con los tipos "Cargamento"
     Cuando creo el objeto "Mapa del Faro" con los tipos "cargamento; MAGICO; Reliquia"
@@ -191,7 +191,7 @@ Característica: Objetos
 
   # --- La ficha (FR-004) ---
 
-  @api @FR-004 @T02 @pending
+  @api @FR-004 @T02
   Escenario: Descripción y parte secreta opcionales
     Dado que existe el objeto "Aguja del Alba"
     Cuando consulto el objeto "Aguja del Alba"
@@ -211,7 +211,7 @@ Característica: Objetos
     Y consulto el objeto "Aguja del Alba"
     Entonces el campo "secret" de la respuesta no existe
 
-  @api @FR-004 @T02 @pending
+  @api @FR-004 @T02
   Escenario: La ficha no tiene peso, valor ni rareza
     Dado que existe el objeto "Aguja del Alba" con los tipos "reliquia" y la descripción "Forjada en el alba"
     Cuando consulto el objeto "Aguja del Alba"
@@ -248,7 +248,7 @@ Característica: Objetos
 
   # --- Relaciones libres (FR-005) ---
 
-  @api @FR-005 @T02 @pending
+  @api @FR-005 @T02
   Escenario: Relación libre con un objeto
     Dado que existe el PJ "Mira"
     Y que existe el objeto "Aguja del Alba"
@@ -267,7 +267,7 @@ Característica: Objetos
 
   # --- Búsqueda, menciones y contenidos (FR-006, FR-007) ---
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: Buscar un objeto por su nombre
     Dado que existe el objeto "Aguja del Alba"
     Y que existe el PNJ "Alba"
@@ -276,7 +276,7 @@ Característica: Objetos
     Y el resultado "Aguja del Alba" es de tipo "ITEM"
     Y el resultado "Aguja del Alba" no indica campo de coincidencia
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Esquema del escenario: Buscar un objeto por su tipo o su descripción
     Dado que existe el objeto "Aguja del Alba" con los tipos "reliquia; mágico" y la descripción "La forjaron los herreros del puerto"
     Cuando busco "<texto>"
@@ -290,7 +290,7 @@ Característica: Objetos
       | magico    | tags        |
       | herreros  | description |
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: Filtrar la búsqueda por objeto
     Dado que existe el objeto "Aguja de Marea"
     Y que existe la organización "Gremio de la Marea"
@@ -308,7 +308,7 @@ Característica: Objetos
     Y los resultados incluyen a "Gremio de la Marea"
     Y los resultados no incluyen a "Marea"
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: La parte secreta del objeto se marca
     Dado que existe el objeto "Aguja del Alba" con los tipos "reliquia" y la descripción "La forjaron los herreros del puerto"
     Y que el elemento de tipo "objeto" "Aguja del Alba" tiene la parte secreta "Late cuando hay un traidor"
@@ -331,7 +331,7 @@ Característica: Objetos
     Cuando abro el resultado "Aguja de Marea"
     Entonces se abre la ficha de "Aguja de Marea"
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: Mencionar un objeto
     Dado que existe el objeto "Aguja del Alba"
     Y que existe el PNJ "Elira"
@@ -343,7 +343,7 @@ Característica: Objetos
     Entonces la lista de menciones tiene 1 filas
     Y la lista de menciones incluye a "Elira" de tipo "PNJ" en "descripción"
 
-  @api @FR-006 @T02 @pending
+  @api @FR-006 @T02
   Escenario: Mencionada en nombra el campo del objeto
     Dado que existe la ubicación "Puerto Gris"
     Y que existe el objeto "Aguja del Alba"
@@ -354,7 +354,7 @@ Característica: Objetos
     Y la lista de menciones incluye a "Aguja del Alba" de tipo "objeto" en "descripción"
     Y la lista de menciones incluye a "Aguja del Alba" de tipo "objeto" en "parte secreta"
 
-  @api @FR-007 @T02 @pending
+  @api @FR-007 @T02
   Escenario: La campaña cuenta sus objetos
     Dado que existe el objeto "Aguja del Alba"
     Y que existe el objeto "Cuerno de Bruma"

@@ -17,7 +17,7 @@ Característica: Información sobre objetos
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @api @FR-020 @T02 @pending
+  @api @FR-020 @T02
   Escenario: Una información trata de un objeto
     Dado que existe el objeto "Aguja del Alba"
     Y que existe la información "Nadie sabe dónde se forjó"
@@ -33,7 +33,7 @@ Característica: Información sobre objetos
     Entonces la respuesta tiene el estado 204
     Y la información "Nadie sabe dónde se forjó" trata de 0 entidades
 
-  @api @FR-020 @T02 @pending
+  @api @FR-020 @T02
   Escenario: Crear una información ya vinculada a un objeto
     Dado que existe el objeto "Aguja del Alba"
     Cuando creo la información con el texto "Brilla al amanecer" vinculada a la entidad de tipo "objeto" "Aguja del Alba"
@@ -59,7 +59,7 @@ Característica: Información sobre objetos
     Cuando consulto el conocimiento común del PJ "Kael"
     Entonces la lista "copies" de la respuesta está vacía
 
-  @api @FR-020 @T02 @pending
+  @api @FR-020 @T02
   Escenario: Eliminar el objeto conserva la información
     Dado que existe el objeto "Aguja del Alba"
     Y que existe la información "Nadie sabe dónde se forjó"
