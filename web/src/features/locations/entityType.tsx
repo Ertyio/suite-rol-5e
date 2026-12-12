@@ -37,6 +37,7 @@ export const locationEntityType: EntityTypeEntry = {
   color: "teal",
   personal: false,
   world: true,
+  showsMentionField: true,
   createDialog: ({ campaignId, name, onCreated, onClose }) => (
     <LocationCreateModal
       campaignId={campaignId}

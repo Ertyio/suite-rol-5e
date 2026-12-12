@@ -90,12 +90,13 @@ export function MentionedInBlock({
           <EntitySheetLink campaignId={campaignId} type={row.source.type} id={row.source.id}>
             {refLabel(row.source)}
           </EntitySheetLink>
-          {row.source.type !== "INFORMATION" && (
+          {entityTypes[row.source.type].showsMentionField && (
             <Text span size="sm" c="dimmed">
               {t(`mentions.fields.${row.field}`, { defaultValue: row.field })}
             </Text>
           )}
           <InformationMarks draft={row.source.draft} rumor={row.source.rumor} />
+          {/* Exempt (FR-004): the information end of the about link, one of the ends of each typed link. */}
           {row.source.type === "INFORMATION" && (
             <Button
               size="compact-xs"

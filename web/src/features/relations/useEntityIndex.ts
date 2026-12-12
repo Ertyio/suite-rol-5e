@@ -3,10 +3,11 @@ import { useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { entityTypes } from "../../entityTypes";
 import { registeredTypes } from "../../entityTypes/orders";
+import type { EntityType } from "../../entityTypes/types";
 
 export interface IndexedEntity {
   id: string;
-  type: string;
+  type: EntityType;
   name: string;
 }
 

@@ -20,6 +20,7 @@ export const npcEntityType: EntityTypeEntry = {
   color: "blue",
   personal: true,
   world: true,
+  showsMentionField: true,
   createDialog: ({ campaignId, name, onCreated, onClose }) => (
     <NpcCreateModal
       campaignId={campaignId}

@@ -20,6 +20,8 @@ export const informationEntityType: EntityTypeEntry = {
   personal: false,
   // An information item is not one of the entities of the world (spec 014 FR-013): only the `any` selector has it.
   world: false,
+  // An information item has one text: its mentions name no field.
+  showsMentionField: false,
   list: (campaignId) =>
     entityList(
       $api.queryOptions("get", "/api/campaigns/{campaignId}/information", {

@@ -77,6 +77,8 @@ describe("MentionedInBlock", () => {
     expect(rows[0]).toHaveTextContent("Aviso");
     expect(rows[0]).toHaveTextContent("Borrador");
     expect(rows[0]).toHaveTextContent("Rumor");
+    // An information item has one text: its row names no field (spec 015 FR-009).
+    expect(rows[0]).not.toHaveTextContent("texto");
     expect(within(rows[0]!).getByRole("link", { name: "Aviso" })).toBeInTheDocument();
     expect(rows[1]).toHaveTextContent("PNJ");
     expect(rows[1]).toHaveTextContent("Valther (el herrero)");

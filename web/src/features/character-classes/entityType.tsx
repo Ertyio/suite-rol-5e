@@ -23,6 +23,7 @@ export const characterClassEntityType: EntityTypeEntry = {
   color: "indigo",
   personal: false,
   world: true,
+  showsMentionField: true,
   createDialog: ({ campaignId, name, onCreated, onClose }) => (
     <ClassCreateModal
       campaignId={campaignId}

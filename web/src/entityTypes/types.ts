@@ -67,6 +67,8 @@ export interface EntityTypeEntry {
   personal: boolean;
   /** One of the entities of the world (the `entity` selector group): every type but information items. */
   world: boolean;
+  /** Whether a mention from this type names, in «Mencionado en», the field it comes from (spec 015 FR-009). */
+  showsMentionField: boolean;
   /** The creation dialog opened from a selector, when the type has one. */
   createDialog?: (props: CreateDialogProps) => ReactNode;
   /** Reads a deletion impact whose shape is not the common one. */
