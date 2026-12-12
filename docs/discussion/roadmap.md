@@ -50,7 +50,7 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 10 | `portability` (**hecha**) | US-022, US-023 | L |
 | 11 | `world-concepts` (ADR-0017) (**hecha**) | US-035, US-037 | L |
 | 12 | `entity-type-registry` (ADR-0019; refactorización sin cambio visible: P7 de la auditoría de proceso) | Sin historia (backend y web) | L |
-| 13 | `objects` | US-036 | M |
+| 13 | `objects` (**hecha**) | US-036 | M |
 | 14 | `aliases-and-filters` (ADR-0018) | US-038, US-039, US-040 | L |
 | 15 | `test-campaigns` | Campaña de pruebas (mundo de Elira ampliado), formato v2 y contrato para IA completos, generador determinista de campañas (herramientas de pruebas, sin historia propia) | M |
 | 16 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |

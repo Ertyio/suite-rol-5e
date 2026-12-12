@@ -272,3 +272,5 @@ after T01 (its final titles replace these).
   that is neither does ("Una organización no puede tener un objeto").
 - Holders are listed by name only, NPCs and PCs mixed; a highlight on the new kinds is rejected.
 - The UI texts of §9 (open for the owner).
+- A quantity that is zero, negative or not a number answers the field code `required` (as T03 built it), because
+  `core/campaign` has no `invalid` code; adding one would change `core` (review F3, owner: recorded here, 2026-12-12).
