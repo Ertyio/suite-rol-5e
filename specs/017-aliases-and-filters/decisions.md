@@ -25,6 +25,7 @@ Doc 49 (the owner's M1a closure document, 2026-12-10) is the reference on its to
 | Doc 51 H13, H14 (agent proposals carried in US-039 as assumptions, open for review): strict filter; search box and count per value | FR-019, FR-021 |
 | Doc 49 §4.4: "añadir un **botón discreto «Añadir relación»** que abra el diálogo de relaciones libres existente, con la entidad actual preseleccionada. No duplicar formularios ni trasladar la gestión completa de relaciones a las fichas" | FR-027-FR-029 |
 | Doc 51 Q5: "Seguir recomendación." — the dialog opens over the sheet, and the sheet stays open after saving | FR-028 |
+| Spec review (2026-12-12): "Seguir recomendación en todas, apruebo la spec." (every assumption of spec §8 and the walkthrough) | FR-001-FR-029; §8 |
 
 No two answers clash. Doc 49 §5.3 speaks of aliases in "la descripción"; doc 51 Q2, the later answer, adds the
 secret part.

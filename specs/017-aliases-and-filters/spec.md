@@ -1,12 +1,12 @@
 ---
 id: "017"
 slug: aliases-and-filters
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: [US-038, US-039, US-040]
 adrs: [ADR-0002, ADR-0007, ADR-0009, ADR-0015, ADR-0018, ADR-0019]
 branch: spec/017-aliases-and-filters
 owner_session: m1a-017-spec
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-12) # human approval is required before status: approved
 ---
 
 # Spec 017 — Aliases, mentions with their own text, filters and "Añadir relación"
@@ -185,8 +185,8 @@ Executable scenarios (source of truth for "done"):
 
 ## 8. Agent-introduced assumptions
 
-> Details the agent added without the owner asking for or deciding them. The owner confirms or strikes them before
-> `approved`.
+> Details the agent added without the owner asking for or deciding them. The owner confirmed all of them on approval
+> (2026-12-12): "Seguir recomendación en todas".
 
 - **New:** the action's name "Alias", its place in the toolbar, and the dotted underline with the tooltip "Alias"
   (FR-001, FR-002). Doc 49 §5.3 asks only for a look "discreta y coherente con la negrita" and distinct from it.
@@ -211,8 +211,10 @@ Executable scenarios (source of truth for "done"):
 
 ## 9. Open questions
 
-- None. The choices marked **New** in §8 are proposals for the owner's review.
+- [x] None left. The owner reviewed the DM walkthrough (`decisions.md`) and confirmed every assumption of §8
+  (2026-12-12).
 
 ## 10. Changelog
 
 - 2026-12-12 — created (draft)
+- 2026-12-12 — approved by the owner, with the DM walkthrough and every assumption of §8
