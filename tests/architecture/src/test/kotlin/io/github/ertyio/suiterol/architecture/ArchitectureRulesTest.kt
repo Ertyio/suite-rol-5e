@@ -82,7 +82,7 @@ class ArchitectureRulesTest {
     @Test
     fun `the entity type rule reports each file of its fixture`() {
         val violations = entityTypeNamedOnlyWhereAllowed(fixtureScope("entity-type-named-outside"))
-        for (file in listOf("Beta.kt", "BetaImported.kt", "GammaType.kt")) {
+        for (file in listOf("Beta.kt", "BetaImported.kt", "GammaType.kt", "GammaOther.kt", "TypesHelper.kt")) {
             assertTrue(
                 violations.any { it.contains("/$file:") },
                 "$file not reported:\n${violations.joinToString("\n")}",
