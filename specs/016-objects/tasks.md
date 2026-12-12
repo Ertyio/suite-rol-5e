@@ -44,7 +44,7 @@ status: approved         # draft | approved | in-progress | done
   - [ ] `scripts/test.sh acceptance` exits 0 (the new scenarios are pending; the others still run)
   - [ ] Running once without the `@pending` filter compiles every step and fails only on the missing routes or values (say so in the report)
   - [ ] Report written with `scripts/new-doc.sh report 016-objects T01`
-- **Status:** todo
+- **Status:** done
 
 ## T02 — Objects backend: entity, "Trata de", format v2 for the object file
 

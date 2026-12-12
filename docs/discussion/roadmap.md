@@ -85,7 +85,7 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
   13. "Tiene pistas sobre" (PNJ → objeto) queda para M1b. El prototipo de `fragment-organization` incluye la acción
   de alias, porque las dos actúan sobre una selección de texto. `m1a-should` convierte información también en
   concepto u objeto.
-- US-033 (varias notas en una actitud) va en la spec 16: es pequeña y de prioridad *should*, y surgió de
+- US-033 (varias notas en una actitud) va en `m1a-should` (fila 17): es pequeña y de prioridad *should*, y surgió de
   probar la spec 005. Si M1a se alarga, se recorta con el resto y pasa a `continuity` (M1b), que trae el
   historial narrativo del PNJ (F26).
 - **Deudas de dinero** (propietario, 2026-12-12): puede haber deudas monetarias entre dos PJs o entre PJs y PNJs.
