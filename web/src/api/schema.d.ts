@@ -7296,6 +7296,7 @@ export interface components {
             draft: boolean;
             rumor: boolean;
             relation?: components["schemas"]["RelationResultDto"];
+            alias?: string | null;
         };
         /** SearchResponse */
         SearchResponse: {

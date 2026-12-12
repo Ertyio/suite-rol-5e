@@ -10005,6 +10005,12 @@
           },
           "relation": {
             "$ref": "#/components/schemas/RelationResultDto"
+          },
+          "alias": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

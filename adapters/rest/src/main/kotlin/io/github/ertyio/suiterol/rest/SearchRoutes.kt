@@ -76,6 +76,8 @@ data class SearchResultDto(
     val rumor: Boolean,
     /** Relations only (`type` is `RELATION`): the relation behind the result. */
     val relation: RelationResultDto? = null,
+    /** The alias that matched, as plain text, absent when the match is not an alias (spec 017 FR-004). */
+    val alias: String? = null,
 )
 
 /**
@@ -109,6 +111,7 @@ private fun EntityResult.toDto() =
         approximate = approximate,
         draft = draft,
         rumor = rumor,
+        alias = alias,
     )
 
 /** The relation of a result, read from the end that matched (spec 010 FR-011); null when it no longer exists. */

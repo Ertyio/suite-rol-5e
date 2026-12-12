@@ -45,7 +45,9 @@ class FormatDocuments(
                 put(
                     "description",
                     "Cada fichero .md empieza por una cabecera YAML; este esquema describe sus claves. " +
-                        "Una clave desconocida no es un error: se ignora con un aviso.",
+                        "Una clave desconocida no es un error: se ignora con un aviso. " +
+                        "En el cuerpo, una mención es un enlace Markdown cuyo texto es el que muestra " +
+                        "(sigue al nombre si es igual a él, o es un texto propio) y un alias es [texto]{.alias}.",
                 )
                 putJsonArray("oneOf") {
                     add(ref(CAMPAIGN_DEF))
@@ -321,9 +323,19 @@ class FormatDocuments(
               lea como encabezado; la importación quita esa `\`.
             - Con retrato, el cuerpo empieza por `![Retrato](ruta)` para que los editores lo muestren; la importación lo
               ignora (el retrato es la clave `retrato`).
-            - Una mención de otra entidad es un enlace Markdown relativo (`[Elira](../pnjs/Elira.md)`). Al importar, un
-              enlace a un fichero de entidad del paquete, o a un enlace que lleve el id de una entidad del paquete en lugar
-              de su ruta, vuelve a ser una mención; cualquier otro enlace se queda como está. Una mención a algo ausente queda como texto, con un aviso.
+            - Una mención de otra entidad es un enlace Markdown relativo cuyo texto es el que la mención muestra.
+              Al importar, un enlace a un fichero de entidad del paquete, o a un enlace que lleve el id de una entidad
+              del paquete en lugar de su ruta, vuelve a ser una mención; cualquier otro enlace se queda como está. Una
+              mención a algo ausente queda como texto, con un aviso. Hay dos clases de mención:
+              - Si el texto del enlace es el nombre de la entidad (sin distinguir mayúsculas ni tildes), la mención
+                sigue al nombre: si la entidad cambia de nombre, la mención lo muestra. Ejemplo:
+                `[Elira](../pnjs/Elira.md)`.
+              - Si el texto es otro, la mención muestra ese texto propio aunque la entidad cambie de nombre. Ejemplo:
+                `[la herrera](../pnjs/Elira.md)`.
+            - Un alias es una palabra o frase de un texto con la que se conoce a la entidad, escrita
+              `[la Hermandad]{.alias}`. Puede llevar negrita dentro (`[la **Hermandad**]{.alias}`), no una mención, y
+              en el alias se escriben con `\` delante un `]` o una `\`. La importación lo conserva tal cual; la
+              aplicación busca la entidad por él. Una marca de alias vacía no es un alias.
             - El conocimiento común de una ubicación, una organización, una clase o un concepto es la sección `## Conocimiento común`.
               Un PJ con copias tiene la lista `sabe` en la cabecera (origen, nombre del origen cuando se copió, fecha de
               copia) y la sección `## Lo que sabe` con una subsección `### [Nombre](ruta)` por copia. Si el origen ya no

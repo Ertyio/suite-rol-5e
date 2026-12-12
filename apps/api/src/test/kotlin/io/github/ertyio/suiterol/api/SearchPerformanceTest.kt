@@ -73,6 +73,9 @@ import kotlin.uuid.Uuid
  * filtered by one entity, the relation searches and the rename of an entity with 200 relations each answer in under
  * 300 ms.
  *
+ * Spec 017 NFR-001 gives every NPC one alias in its description (`[el Corsario n]{.alias}`) and adds a search and a
+ * mention suggestion query by alias; each answers in under 500 ms (the limit of the other queries).
+ *
  * The owner raised every 300 ms limit above to 500 ms (2026-12-11, process audit P9: the test failed on CI runners
  * even with the 3× factor); the 100 ms and 1 s limits did not change.
  */
@@ -266,7 +269,9 @@ class SearchPerformanceTest {
                 .create(NewLocation(nameOf(given, i), parentId = parent, secret = secret))
                 .location.id
         val place = locations.last()
-        val description = "Mercader del puerto $i, socio de ${mention(nameOf(given, i), place)}"
+        val description =
+            "Mercader del puerto $i, socio de ${mention(nameOf(given, i), place)}, a quien llaman " +
+                "[el Corsario $i]{.alias}"
         val npc = services.npcs.create(NewNpc(nameOf(given, i), description = description))
         npcs += npc.id
         if (i % 4 == 0) {
@@ -315,8 +320,9 @@ class SearchPerformanceTest {
         if (i % 5 == 1) services.information.update(item, InfoItemChanges(rumor = Change.Set(true)))
     }
 
-    /** The concept and object queries must find something. */
-    private fun mustFindResults(query: Query): Boolean = listOf("concept", "object").any { query.name.startsWith(it) }
+    /** The concept, object and alias queries must find something. */
+    private fun mustFindResults(query: Query): Boolean =
+        listOf("concept", "object", "alias").any { query.name.startsWith(it) }
 
     private fun searchQueries() =
         listOf(
@@ -339,6 +345,8 @@ class SearchPerformanceTest {
             Query("relations by label and end", "relación elira", listOf("RELATION")),
             Query("typed relations by reading and end", "miembro gremio", listOf("RELATION")),
             Query("entities and relations", "elira"),
+            Query("alias", "corsario 5"),
+            Query("alias suggestions", "el corsario", extra = mapOf("match" to "names", "limit" to "8")),
             Query("mention suggestions", "eli", extra = mapOf("match" to "names", "limit" to "8")),
             Query(
                 "mention suggestions excluding one",

@@ -62,9 +62,19 @@ Un `.zip` con estos ficheros; una carpeta sin nada que guardar no se incluye.
   lea como encabezado; la importación quita esa `\`.
 - Con retrato, el cuerpo empieza por `![Retrato](ruta)` para que los editores lo muestren; la importación lo
   ignora (el retrato es la clave `retrato`).
-- Una mención de otra entidad es un enlace Markdown relativo (`[Elira](../pnjs/Elira.md)`). Al importar, un
-  enlace a un fichero de entidad del paquete, o a un enlace que lleve el id de una entidad del paquete en lugar
-  de su ruta, vuelve a ser una mención; cualquier otro enlace se queda como está. Una mención a algo ausente queda como texto, con un aviso.
+- Una mención de otra entidad es un enlace Markdown relativo cuyo texto es el que la mención muestra.
+  Al importar, un enlace a un fichero de entidad del paquete, o a un enlace que lleve el id de una entidad
+  del paquete en lugar de su ruta, vuelve a ser una mención; cualquier otro enlace se queda como está. Una
+  mención a algo ausente queda como texto, con un aviso. Hay dos clases de mención:
+  - Si el texto del enlace es el nombre de la entidad (sin distinguir mayúsculas ni tildes), la mención
+    sigue al nombre: si la entidad cambia de nombre, la mención lo muestra. Ejemplo:
+    `[Elira](../pnjs/Elira.md)`.
+  - Si el texto es otro, la mención muestra ese texto propio aunque la entidad cambie de nombre. Ejemplo:
+    `[la herrera](../pnjs/Elira.md)`.
+- Un alias es una palabra o frase de un texto con la que se conoce a la entidad, escrita
+  `[la Hermandad]{.alias}`. Puede llevar negrita dentro (`[la **Hermandad**]{.alias}`), no una mención, y
+  en el alias se escriben con `\` delante un `]` o una `\`. La importación lo conserva tal cual; la
+  aplicación busca la entidad por él. Una marca de alias vacía no es un alias.
 - El conocimiento común de una ubicación, una organización, una clase o un concepto es la sección `## Conocimiento común`.
   Un PJ con copias tiene la lista `sabe` en la cabecera (origen, nombre del origen cuando se copió, fecha de
   copia) y la sección `## Lo que sabe` con una subsección `### [Nombre](ruta)` por copia. Si el origen ya no
@@ -444,7 +454,7 @@ modificado: 2026-02-01T18:30:00Z
 
 ## Descripción
 
-Una torre sin luz sobre los acantilados de [Puerto Gris](<Puerto Gris.md>).
+Los marineros lo llaman [el Faro]{.alias}. Una torre sin luz sobre los acantilados de [Puerto Gris](<Puerto Gris.md>).
 
 ## Vínculos (generado: se ignora al importar)
 
@@ -811,7 +821,7 @@ modificado: 2026-02-01T18:30:00Z
 
 ## Descripción
 
-Aguja de plata que se guarda en [Faro Viejo](<../ubicaciones/Faro Viejo.md>).
+Aguja de plata que se guarda en [el faro](<../ubicaciones/Faro Viejo.md>).
 
 ## Secreto (solo DM)
 

@@ -230,6 +230,22 @@ class ImportTest {
         assertNothingCreated()
     }
 
+    @Test
+    fun `an alias mark and a link with another text report nothing`() {
+        val files =
+            sampleFiles().edit(
+                "pnjs/Elira.md",
+                "Vive en [Puerto Gris](<../ubicaciones/Puerto Gris.md>).",
+                "Vive en [el puerto](<../ubicaciones/Puerto Gris.md>), la [**Chispa**]{.alias} y [Gris]{.alias}.",
+            )
+
+        val report = check(files)
+
+        assertTrue(report.importable)
+        assertEquals(emptyList(), report.warnings)
+        assertEquals(emptyList(), report.errors)
+    }
+
     // --- Errors ---
 
     @Test
@@ -609,7 +625,9 @@ class ImportTest {
                 it.heading ==
                     "Descripción"
             }
-        val puerto = StoredMentions.render("Puerto Gris", Uuid.parse("0197a000-0000-7000-8000-000000000002"))
+        // The link text "el puerto" is not the name: the mention shows its own text (spec 017 FR-017).
+        val puerto =
+            StoredMentions.render("el puerto", Uuid.parse("0197a000-0000-7000-8000-000000000002"), ownText = true)
         val varo = StoredMentions.render("Varo", Uuid.parse("0197a000-0000-7000-8000-000000000006"))
         assertEquals("Vive en $puerto, odia [la web](https://example.com) y a $varo.", description.markdown)
     }

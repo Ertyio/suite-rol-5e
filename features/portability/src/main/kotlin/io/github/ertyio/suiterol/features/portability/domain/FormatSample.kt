@@ -4,6 +4,7 @@ package io.github.ertyio.suiterol.features.portability.domain
 import io.github.ertyio.suiterol.core.entitygraph.EntityRef
 import io.github.ertyio.suiterol.core.entitygraph.PackageEntry
 import io.github.ertyio.suiterol.core.entitygraph.PackageSampleContext
+import io.github.ertyio.suiterol.core.entitygraph.PortablePart
 import io.github.ertyio.suiterol.core.entitygraph.sampleId
 import kotlin.time.Instant
 
@@ -15,6 +16,10 @@ import kotlin.time.Instant
  */
 object FormatSample {
     private const val PORTRAIT = 9
+    private const val ALIASED = "Faro Viejo"
+    private const val OWN_TEXT = "Faro Viejo"
+    private const val OWN_TEXT_SHOWN = "el faro"
+    private const val DESCRIPTION_HEADING = "Descripción"
 
     private val CREATED = Instant.parse("2026-01-10T10:00:00Z")
     private val MODIFIED = Instant.parse("2026-02-01T18:30:00Z")
@@ -31,11 +36,34 @@ object FormatSample {
         return ExportModel(
             campaignName = "La Costa Rota",
             description = "Una costa de naufragios y gremios.",
-            parts = entries.flatMap { entry -> entry.samples.map { it.build(context) } },
+            parts = entries.flatMap { entry -> entry.samples.map { it.build(context) } }.map { withAlias(it, context) },
             names = refs.entries.associate { (name, ref) -> ref to name },
             images = listOf(PackageImage(sampleId(PORTRAIT), "elira", "png", CREATED)),
         )
     }
+
+    /**
+     * The sample of an alias (spec 017 FR-018): the description of [ALIASED] opens with `[el Faro]{.alias}`. The
+     * contributors' samples know nothing of aliases, so the mark is added here.
+     */
+    private fun withAlias(
+        part: PortablePart,
+        context: Context,
+    ): PortablePart =
+        if (part.ref != context.ref(ALIASED)) {
+            part
+        } else {
+            part.copy(
+                texts =
+                    part.texts.map {
+                        if (it.heading == DESCRIPTION_HEADING) {
+                            it.copy(markdown = "Los marineros lo llaman [el Faro]{.alias}. ${it.markdown}")
+                        } else {
+                            it
+                        }
+                    },
+            )
+        }
 
     private fun refsOf(entries: List<PackageEntry>): Map<String, EntityRef> {
         val refs = LinkedHashMap<String, EntityRef>()
@@ -54,6 +82,14 @@ object FormatSample {
 
         override fun ref(name: String): EntityRef = checkNotNull(refs[name]) { "there is no sample named $name" }
 
-        override fun mention(name: String): String = ref(name).let { StoredMentions.render(name, it.id) }
+        /** A mention of [OWN_TEXT] shows its own text, [OWN_TEXT_SHOWN] (spec 017 FR-016); the rest follow the name. */
+        override fun mention(name: String): String =
+            ref(name).let {
+                if (name == OWN_TEXT) {
+                    StoredMentions.render(OWN_TEXT_SHOWN, it.id, ownText = true)
+                } else {
+                    StoredMentions.render(name, it.id)
+                }
+            }
     }
 }

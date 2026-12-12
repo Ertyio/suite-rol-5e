@@ -263,29 +263,61 @@ class InlineLinksTest {
     }
 
     @Test
-    fun `import turns links to entity files and entity ids into tokens`() {
+    fun `export writes the text the mention shows, whatever its kind`() {
+        val own = StoredMentions.render("el puerto", puerto.id, ownText = true)
+        val exported =
+            InlineLinks.export("Vive en $own y en ${StoredMentions.render("Puerto Gris", puerto.id)}.", "pnjs/A.md") {
+                MentionTarget("Puerto Gris", "ubicaciones/Puerto Gris.md")
+            }
+        assertEquals(
+            "Vive en [el puerto](<../ubicaciones/Puerto Gris.md>) y en [Puerto Gris](<../ubicaciones/Puerto Gris.md>).",
+            exported,
+        )
+    }
+
+    @Test
+    fun `import turns links to entity files and entity ids into tokens, by name or with their own text`() {
         val text =
-            "Vive en [el puerto](<../ubicaciones/Puerto Gris.md>), en [otro](../ubicaciones/Puerto Gris.md), " +
-                "odia [la web](https://example.com) y a [Elira](entity:${elira.id})."
+            "Vive en [el puerto](<../ubicaciones/Puerto Gris.md>), en [PUERTO gris](../ubicaciones/Puerto Gris.md), " +
+                "odia [la web](https://example.com) y a [Elira](entity:${elira.id}) o [la herrera](entity:${elira.id})."
 
         val imported = InlineLinks.import(text, resolver())
 
         assertEquals(
-            "Vive en ${StoredMentions.render(
-                "Puerto Gris",
-                puerto.id,
-            )}, en ${StoredMentions.render("Puerto Gris", puerto.id)}, " +
-                "odia [la web](https://example.com) y a ${StoredMentions.render("Elira", elira.id)}.",
+            "Vive en ${StoredMentions.render("el puerto", puerto.id, ownText = true)}, " +
+                "en ${StoredMentions.render("Puerto Gris", puerto.id)}, " +
+                "odia [la web](https://example.com) y a ${StoredMentions.render("Elira", elira.id)} " +
+                "o ${StoredMentions.render("la herrera", elira.id, ownText = true)}.",
             imported.markdown,
         )
         assertEquals(emptyList(), imported.warnings)
     }
 
     @Test
-    fun `import writes the current name in a token that already exists`() {
-        val imported = InlineLinks.import("A ${StoredMentions.render("Eli", elira.id)}.", resolver())
+    fun `a text equal to the name ignoring case and accents follows the name`() {
+        val imported = InlineLinks.import("A [ÉLIRA](entity:${elira.id}).", resolver())
 
         assertEquals("A ${StoredMentions.render("Elira", elira.id)}.", imported.markdown)
+    }
+
+    @Test
+    fun `an alias mark passes through the import unchanged`() {
+        val text = "Es [la **Hermandad**]{.alias} y [x]{.alias}."
+
+        val imported = InlineLinks.import(text, resolver())
+
+        assertEquals(text, imported.markdown)
+        assertEquals(emptyList(), imported.warnings)
+    }
+
+    @Test
+    fun `stored mentions read and write the own text marker`() {
+        val own = StoredMentions.render("la herrera", elira.id, ownText = true)
+        assertEquals("@[la herrera](entity:${elira.id}?own)", own)
+        val token = StoredMentions.parse("a $own b").single()
+        assertEquals(true, token.ownText)
+        assertEquals("la herrera", token.name)
+        assertEquals(false, StoredMentions.parse(StoredMentions.render("Elira", elira.id)).single().ownText)
     }
 
     @Test
