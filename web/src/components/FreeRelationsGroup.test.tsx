@@ -49,6 +49,11 @@ function stub(rows: ReturnType<typeof rel>[]) {
           .map((row) => ({ source: row.source, target: row.target, relation: row, typed: [] })),
       );
     }
+    if (url.pathname === `${base}/npcs`)
+      return Response.json([
+        { ...elira, roles: [] },
+        { ...varo, roles: [] },
+      ]);
     if (url.pathname === `${base}/npcs/${elira.id}`) return Response.json({ ...elira, roles: [] });
     if (url.pathname === `${base}/npcs/${varo.id}`) return Response.json({ ...varo, roles: [] });
     if (url.pathname === `${base}/player-characters/${kael.id}`)
@@ -122,19 +127,44 @@ describe("FreeRelationsGroup (spec 011 FR-005 to FR-007)", () => {
     expect(link).toHaveAttribute("href", expect.stringContaining(`entity=${elira.id}`));
   });
 
-  it("is one line with 'Añadir en Relaciones' when there is no free relation, and opens the section with new", async () => {
+  it("always has 'Añadir relación' and never 'Añadir en Relaciones' (spec 017 FR-027, FR-029)", async () => {
+    stub([]);
+    open(`/campaigns/${campaignId}/npcs/${elira.id}`);
+    const g = await group();
+    expect(await within(g).findByRole("button", { name: "Añadir relación" })).toBeInTheDocument();
+    expect(
+      within(g).queryByRole("button", { name: "Añadir en Relaciones" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(g).queryByRole("link", { name: "Gestionar en Relaciones" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps 'Añadir relación' beside 'Gestionar en Relaciones' when there are relations (FR-029)", async () => {
+    stub([rel("r1", {})]);
+    open(`/campaigns/${campaignId}/npcs/${elira.id}`);
+    const g = await group();
+    expect(await within(g).findByRole("button", { name: "Añadir relación" })).toBeInTheDocument();
+    expect(within(g).getByRole("link", { name: "Gestionar en Relaciones" })).toBeInTheDocument();
+  });
+
+  it("opens 'Nueva relación' over the sheet from this entity, and gives the focus back when it is cancelled (FR-028)", async () => {
+    Element.prototype.scrollIntoView = () => undefined;
     const user = userEvent.setup();
     stub([]);
     const router = open(`/campaigns/${campaignId}/npcs/${elira.id}`);
     const g = await group();
-    await user.click(await within(g).findByRole("button", { name: "Añadir en Relaciones" }));
-    expect(
-      within(g).queryByRole("link", { name: "Gestionar en Relaciones" }),
-    ).not.toBeInTheDocument();
+    await user.click(await within(g).findByRole("button", { name: "Añadir relación" }));
+    const dialog = await screen.findByRole("dialog", { name: "Nueva relación" });
     await vi.waitFor(() =>
-      expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/relations`),
+      expect(within(dialog).getByRole("combobox", { name: "Desde" })).toHaveValue("Elira"),
     );
-    expect(router.state.location.search).toEqual({ entity: elira.id, new: true });
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(router.state.location.pathname).toBe(`/campaigns/${campaignId}/npcs/${elira.id}`);
+    await vi.waitFor(() =>
+      expect(within(g).getByRole("button", { name: "Añadir relación" })).toHaveFocus(),
+    );
   });
 
   it("shows on the PC sheet as a tab 'Relaciones (1)' after 'PNJs' with the uncut group", async () => {
@@ -151,12 +181,12 @@ describe("FreeRelationsGroup (spec 011 FR-005 to FR-007)", () => {
     expect(screen.getByRole("link", { name: "Gestionar en Relaciones" })).toBeInTheDocument();
   });
 
-  it("shows only 'Añadir en Relaciones' in the PC's tab 'Relaciones (0)'", async () => {
+  it("shows 'Añadir relación' in the PC's tab 'Relaciones (0)'", async () => {
     const user = userEvent.setup();
     stub([]);
     open(`/campaigns/${campaignId}/player-characters/${kael.id}`);
     await user.click(await screen.findByRole("tab", { name: "Relaciones (0)" }));
-    expect(await screen.findByRole("button", { name: "Añadir en Relaciones" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Añadir relación" })).toBeInTheDocument();
   });
 
   it("lists the highlighted free relations in 'Destacadas' of the PC, read-only", async () => {

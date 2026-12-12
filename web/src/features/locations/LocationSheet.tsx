@@ -241,6 +241,7 @@ function LocationForm({
             label={t("locations.fields.description")}
             campaignId={campaignId}
             entityId={location.id}
+            aliases
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
@@ -296,6 +297,7 @@ function LocationForm({
               ariaLabel={t("secret.title")}
               campaignId={campaignId}
               entityId={location.id}
+              aliases
               {...secret.editorProps}
               error={state.fieldErrors.secret}
             />

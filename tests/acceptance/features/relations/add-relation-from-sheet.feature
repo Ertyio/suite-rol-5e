@@ -17,7 +17,7 @@ Característica: Añadir una relación libre desde la ficha
     Dado que el servidor está en marcha
     Y que existe la campaña "La Costa Rota"
 
-  @ui @FR-027 @FR-028 @T04 @pending
+  @ui @FR-027 @FR-028 @T04
   Escenario: Añadir relación desde la ficha
     Dado que abro la campaña "La Costa Rota" con los PNJs "Elira" y "Duque Aldren"
     Cuando abro la ficha de "Elira"
@@ -34,7 +34,7 @@ Característica: Añadir una relación libre desde la ficha
     Y el grupo "Relaciones" tiene el botón "Gestionar en Relaciones"
     Y el foco está en el botón "Añadir relación"
 
-  @ui @FR-028 @T04 @pending
+  @ui @FR-028 @T04
   Escenario: Cancelar no crea nada
     Dado que abro la campaña "La Costa Rota" con los PNJs "Elira" y "Duque Aldren"
     Cuando abro la ficha de "Elira"
@@ -48,7 +48,7 @@ Característica: Añadir una relación libre desde la ficha
     Cuando abro la sección "Relaciones"
     Entonces la lista de relaciones libres está vacía
 
-  @ui @FR-027 @FR-029 @T04 @pending
+  @ui @FR-027 @FR-029 @T04
   Escenario: Con relaciones el grupo mantiene Gestionar en Relaciones
     Dado que abro la campaña "La Costa Rota" con los PNJs "Elira" y "Duque Aldren"
     Y que existe la relación libre de "PNJ: Elira" hacia "PNJ: Duque Aldren" con la etiqueta "rival de"
@@ -57,7 +57,7 @@ Característica: Añadir una relación libre desde la ficha
     Y el grupo "Relaciones" tiene el botón "Gestionar en Relaciones"
     Y el grupo "Relaciones" no tiene el botón "Añadir en Relaciones"
 
-  @ui @FR-027 @T04 @pending
+  @ui @FR-027 @T04
   Escenario: El PJ tiene Añadir relación en su pestaña Relaciones
     Dado que abro la campaña "La Costa Rota" con el PJ "Kael" y el PNJ "Elira"
     Cuando abro la ficha de "Kael"

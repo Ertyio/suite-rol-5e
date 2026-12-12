@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Button, Text } from "@mantine/core";
-import { Link, useNavigate } from "@tanstack/react-router";
-import type { ReactElement } from "react";
+import { Link } from "@tanstack/react-router";
+import { useRef, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "../api/client";
 import { EntityLink } from "../features/relations/EntityLink";
+import { RelationDialog } from "../features/relations/RelationDialog";
 import { readRelation, type Relation } from "../features/relations/relationText";
 import { SheetGroup } from "./SheetGroup";
 
@@ -82,13 +83,15 @@ interface Props {
 }
 
 /**
- * The group "Relaciones" of a sheet (spec 011 FR-005 to FR-007): the free relations of the entity, read-only, with
- * "Gestionar en Relaciones" below; with none, one line with "Añadir en Relaciones". Both open the section filtered by
- * the entity; every write happens there.
+ * The group "Relaciones" of a sheet (spec 011 FR-005 to FR-007, spec 017 FR-027 to FR-029): the free relations of the
+ * entity, read-only, with "Gestionar en Relaciones" below (it opens the section filtered by the entity). "Añadir
+ * relación" is always there: it opens the dialog "Nueva relación" over the sheet, from this entity; the sheet stays
+ * open and the focus comes back to the button when the dialog closes.
  */
 export function FreeRelationsGroup({ campaignId, entityId, tab = false }: Props) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const [adding, setAdding] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
   const { query, relations } = useFreeRelations(campaignId, entityId);
   if (query.isPending) return null;
   const items: ReactElement[] = relations.map((relation) => (
@@ -99,54 +102,58 @@ export function FreeRelationsGroup({ campaignId, entityId, tab = false }: Props)
       relation={relation}
     />
   ));
-  const empty = items.length === 0 && !query.isError;
   return (
-    <SheetGroup
-      id={`${entityId}:free`}
-      title={t("groups.free.title")}
-      kind="free"
-      editable
-      uncut={tab}
-      showTitle={!tab}
-      items={items}
-      listTestId="free-relations"
-      top={
-        query.isError ? (
-          <Text c="red" size="sm">
-            {t("groups.free.error")}
-          </Text>
-        ) : undefined
-      }
-      actions={
-        empty ? (
+    <>
+      <SheetGroup
+        id={`${entityId}:free`}
+        title={t("groups.free.title")}
+        kind="free"
+        editable
+        uncut={tab}
+        showTitle={!tab}
+        items={items}
+        listTestId="free-relations"
+        top={
+          query.isError ? (
+            <Text c="red" size="sm">
+              {t("groups.free.error")}
+            </Text>
+          ) : undefined
+        }
+        actions={
           <Button
-            size="xs"
-            variant="default"
-            onClick={() =>
-              void navigate({
-                to: "/campaigns/$campaignId/relations",
-                params: { campaignId },
-                search: { entity: entityId, new: true },
-              })
-            }
+            ref={addButton}
+            size="compact-xs"
+            variant="subtle"
+            onClick={() => setAdding(true)}
           >
             {t("groups.free.add")}
           </Button>
-        ) : undefined
-      }
-      footer={
-        items.length > 0 ? (
-          <div>
-            <Link
-              to="/campaigns/$campaignId/relations"
-              params={{ campaignId }}
-              search={{ entity: entityId }}
-            >
-              {t("groups.free.manage")}
-            </Link>
-          </div>
-        ) : undefined
-      }
-    />
+        }
+        footer={
+          items.length > 0 ? (
+            <div>
+              <Link
+                to="/campaigns/$campaignId/relations"
+                params={{ campaignId }}
+                search={{ entity: entityId }}
+              >
+                {t("groups.free.manage")}
+              </Link>
+            </div>
+          ) : undefined
+        }
+      />
+      {adding && (
+        <RelationDialog
+          campaignId={campaignId}
+          initialSourceId={entityId}
+          onClose={() => {
+            setAdding(false);
+            window.setTimeout(() => addButton.current?.focus(), 0);
+          }}
+        />
+      )}
+    </>
   );
 }

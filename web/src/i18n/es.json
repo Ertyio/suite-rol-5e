@@ -617,7 +617,22 @@
     "linkAddress": "Dirección del enlace",
     "linkSave": "Guardar enlace",
     "linkExternal": "Abrir en una pestaña nueva",
-    "linkInternal": "Abrir en la misma pestaña"
+    "linkInternal": "Abrir en la misma pestaña",
+    "toolbar": "Barra de {{name}}",
+    "alias": {
+      "action": "Alias",
+      "mark": "Alias"
+    },
+    "mentionAlias": " · alias: {{alias}}",
+    "mentionText": {
+      "action": "Texto de la mención",
+      "title": "Texto de la mención",
+      "text": "Texto mostrado",
+      "name": "Nombre:",
+      "save": "Guardar",
+      "showName": "Mostrar el nombre",
+      "cancel": "Cancelar"
+    }
   },
   "relation": {
     "star": "Destacar la relación con {{name}}",
@@ -1212,7 +1227,7 @@
     "free": {
       "title": "Relaciones",
       "manage": "Gestionar en Relaciones",
-      "add": "Añadir en Relaciones",
+      "add": "Añadir relación",
       "error": "No se pudieron cargar las relaciones.",
       "highlighted": "Destacada"
     }

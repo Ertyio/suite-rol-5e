@@ -381,6 +381,7 @@ function PcForm({
                   label={t("pcs.fields.description")}
                   campaignId={campaignId}
                   entityId={pc.id}
+                  aliases
                   {...description.editorProps}
                   error={state.fieldErrors.description}
                 />

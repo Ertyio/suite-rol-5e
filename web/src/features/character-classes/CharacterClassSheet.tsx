@@ -142,6 +142,7 @@ function ClassForm({
             label={t("classes.fields.description")}
             campaignId={campaignId}
             entityId={item.id}
+            aliases
             {...description.editorProps}
             error={state.fieldErrors.description}
           />

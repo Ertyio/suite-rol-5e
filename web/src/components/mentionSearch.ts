@@ -32,6 +32,7 @@ export async function searchMentions(
     id: result.id,
     type: result.type,
     name: result.name,
+    alias: result.alias,
     disambiguator: result.disambiguator,
     draft: result.draft,
     rumor: result.rumor,
@@ -67,5 +68,30 @@ export class MentionSource {
         ? searchMentions(this.state.campaignId, query, this.state.entityId, signal)
         : Promise.resolve([]),
     open: (id) => this.state.open(id),
+    entityName: (id) => this.nameOf(id),
   };
+
+  private readonly names = new Map<string, Promise<string | null>>();
+
+  /** The current name of an entity of the campaign; asked once per entity while the editor lives. */
+  nameOf(id: string): Promise<string | null> {
+    const campaignId = this.state.campaignId;
+    if (!campaignId) return Promise.resolve(null);
+    const key = `${campaignId}:${id}`;
+    let name = this.names.get(key);
+    if (!name) {
+      name = fetchEntityName(campaignId, id).catch(() => null);
+      this.names.set(key, name);
+    }
+    return name;
+  }
+}
+
+/** The current name of an entity, whatever its type, or null when the campaign has no such entity. */
+export async function fetchEntityName(campaignId: string, id: string): Promise<string | null> {
+  const { data, response } = await apiClient.GET(
+    "/api/campaigns/{campaignId}/entities/{entityId}",
+    { params: { path: { campaignId, entityId: id } } },
+  );
+  return response.ok && data ? data.name : null;
 }

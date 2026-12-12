@@ -4,6 +4,7 @@ import Paragraph from "@tiptap/extension-paragraph";
 import { Markdown, MarkdownManager } from "@tiptap/markdown";
 import type { Extensions } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { AliasMark } from "./aliasMark";
 import { createMention, type MentionContext } from "./mentionExtension";
 
 /** The only link schemes the editor follows (NFR-007). Anything else is shown as plain text. */
@@ -112,6 +113,7 @@ export function createRichTextExtensions(mentions?: MentionContext): Extensions 
       link: false,
     }),
     PlainParagraph,
+    AliasMark,
     SafeLink,
     createMention(mentions),
     Markdown,

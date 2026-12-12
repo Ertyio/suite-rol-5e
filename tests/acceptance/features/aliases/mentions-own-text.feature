@@ -75,7 +75,7 @@ Característica: Menciones con su propio texto
 
   # --- El diálogo "Texto de la mención" (FR-011, FR-014) ---
 
-  @ui @FR-011 @FR-014 @T04 @pending
+  @ui @FR-011 @FR-014 @T04
   Escenario: Dar texto propio a una mención y devolverla al nombre
     Dado que abro la campaña "La Costa Rota" con la organización "Gremio de Mercaderes" y el PNJ "Elira"
     Cuando abro la ficha de "Elira"
@@ -96,7 +96,7 @@ Característica: Menciones con su propio texto
     Y pulso "Mostrar el nombre"
     Entonces la descripción muestra "Gremio de la Sal" como mención
 
-  @ui @FR-011 @T04 @pending
+  @ui @FR-011 @T04
   Escenario: Cancelar el texto de una mención no cambia nada
     Dado que abro la campaña "La Costa Rota" con la organización "Gremio de Mercaderes" y el PNJ "Elira"
     Y que el campo "descripción" del elemento de tipo "PNJ" "Elira" tiene el texto "Compra a @[Gremio de Mercaderes]"
@@ -112,7 +112,7 @@ Característica: Menciones con su propio texto
     Entonces la descripción muestra "Gremio de Mercaderes" como mención
     Y el foco está en la mención "Gremio de Mercaderes"
 
-  @ui @FR-011 @T04 @pending
+  @ui @FR-011 @T04
   Escenario: No se guarda un texto vacío, y uno igual al nombre sigue al nombre
     Dado que abro la campaña "La Costa Rota" con la organización "Gremio de Mercaderes" y el PNJ "Elira"
     Y que el campo "descripción" del elemento de tipo "PNJ" "Elira" tiene el texto "Compra a @[los Mercaderes](organización: Gremio de Mercaderes)?own"
@@ -124,7 +124,7 @@ Característica: Menciones con su propio texto
     Cuando escribo "GREMIO DE MERCADERES" en el diálogo y pulso "Guardar"
     Entonces la descripción muestra "Gremio de Mercaderes" como mención
 
-  @ui @FR-011 @T04 @pending
+  @ui @FR-011 @T04
   Escenario: Un clic en una mención sigue abriendo su ficha
     Dado que abro la campaña "La Costa Rota" con la organización "Gremio de Mercaderes" y el PNJ "Elira"
     Y que el campo "descripción" del elemento de tipo "PNJ" "Elira" tiene el texto "Compra a @[los Mercaderes](organización: Gremio de Mercaderes)?own"

@@ -22,7 +22,7 @@ Característica: Alias de las entidades
 
   # --- Marcar alias (FR-001, FR-003) ---
 
-  @ui @FR-001 @FR-002 @T04 @pending
+  @ui @FR-001 @FR-002 @T04
   Escenario: Marcar y desmarcar un alias
     Dado que abro la campaña "La Costa Rota" con la organización "Gremio de Mercaderes"
     Cuando abro la ficha de "Gremio de Mercaderes"
@@ -39,7 +39,7 @@ Característica: Alias de las entidades
     Entonces la descripción no muestra ningún alias
     Y la descripción muestra "Lonja" en negrita y no como alias
 
-  @ui @FR-001 @T04 @pending
+  @ui @FR-001 @T04
   Escenario: Solo la descripción y la parte secreta tienen la acción Alias
     Dado que abro la campaña "La Costa Rota" con el PNJ "Elira"
     Cuando abro la ficha de "Elira"
@@ -47,7 +47,7 @@ Característica: Alias de las entidades
     Y la barra de la parte secreta tiene la acción "Alias"
     Y la barra de las motivaciones no tiene la acción "Alias"
 
-  @ui @FR-003 @T04 @pending
+  @ui @FR-003 @T04
   Escenario: Un alias no puede contener una mención
     Dado que abro la campaña "La Costa Rota" con la organización "Gremio de Mercaderes" y el PNJ "Elira"
     Cuando abro la ficha de "Gremio de Mercaderes"
@@ -133,7 +133,7 @@ Característica: Alias de las entidades
     Entonces hay 1 resultados
     Y el resultado "Gremio de Mercaderes" no tiene alias
 
-  @ui @FR-006 @FR-010 @T04 @pending
+  @ui @FR-006 @FR-010 @T04
   Escenario: Mencionar con un alias
     Dado que abro la campaña "La Costa Rota" con la organización "Gremio de Mercaderes" y el PNJ "Elira"
     Y que el campo "descripción" del elemento de tipo "organización" "Gremio de Mercaderes" tiene el texto "En los muelles los llaman [la Hermandad de la Sal]{.alias}. Controlan la **Lonja**."

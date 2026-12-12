@@ -237,6 +237,7 @@ function NpcForm({
             label={t("npcs.fields.description")}
             campaignId={campaignId}
             entityId={npc.id}
+            aliases
             {...description.editorProps}
             error={state.fieldErrors.description}
           />
@@ -296,6 +297,7 @@ function NpcForm({
               ariaLabel={t("secret.title")}
               campaignId={campaignId}
               entityId={npc.id}
+              aliases
               {...secret.editorProps}
               error={state.fieldErrors.secret}
             />
