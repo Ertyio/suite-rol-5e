@@ -1,6 +1,6 @@
 ---
 spec: "016"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded (owner, 2026-12-12)
 ---
 
 # Plan — Spec 016 Objects, "Tiene" and "Está en"
@@ -253,7 +253,7 @@ after T01 (its final titles replace these).
 | NFR-005 | e2e by keyboard | `@ui` of OB, HL, JO | T04, T05 | — |
 | NFR-008 | Manual | script per FR | orchestrator | — |
 
-## 9. Points for the owner
+## 9. Points for the owner (approved, 2026-12-12)
 
 1. **Invalid quantity in the interface (FR-009):** the field accepts digits and one comma; a point is invalid (in
    Spanish "1.000" reads as a thousand). The message under the field, also shown for the server's 400: «Escribe un

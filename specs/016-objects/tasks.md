@@ -1,6 +1,6 @@
 ---
 spec: "016"
-status: draft            # draft | approved | in-progress | done
+status: approved         # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 016 Objects, "Tiene" and "Está en"
