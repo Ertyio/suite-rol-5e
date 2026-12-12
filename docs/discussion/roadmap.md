@@ -88,6 +88,8 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 - US-033 (varias notas en una actitud) va en la spec 16: es pequeña y de prioridad *should*, y surgió de
   probar la spec 005. Si M1a se alarga, se recorta con el resto y pasa a `continuity` (M1b), que trae el
   historial narrativo del PNJ (F26).
+- **Deudas de dinero** (propietario, 2026-12-12): puede haber deudas monetarias entre dos PJs o entre PJs y PNJs.
+  Durante la campaña de pruebas se estudia cómo representarlas; hasta entonces no se decide ningún mecanismo.
 
 ### Revisión al final de M1a
 
