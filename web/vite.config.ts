@@ -14,6 +14,9 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test-setup.ts"],
     testTimeout: 15000,
+    // Locally the default is one worker per core but one (19 here) on 7.7 GB: right after the Gradle check, with its
+    // daemons still in memory, tests timed out. Six take the same time. CI keeps the default.
+    maxWorkers: process.env.CI ? undefined : 6,
     include: ["src/**/*.test.{ts,tsx}"],
   },
 });
