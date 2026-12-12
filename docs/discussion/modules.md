@@ -379,7 +379,7 @@ revela nada.
 | Módulo de código | Contenido | Funcionalidades | Desde |
 |------------------|-----------|-----------------|-------|
 | `core/campaign` | Campaña e identidad de la campaña activa | F01 | M1a |
-| `core/entity-graph` | Solo tipos y puertos: `EntityRef`, `EntityType`, `LinkKind`, `EntityDescriber`, `TransactionRunner` | Todas | M1a |
+| `core/entity-graph` | Solo tipos y puertos: `EntityRef`, `EntityType`, `LinkKind`, `EntityDescriber`, `TransactionRunner`, la definición de tipo de entidad (`EntityTypeDefinition`) y su registro (`EntityTypeRegistry`, ADR-0019) | Todas | M1a |
 | `features/player-characters` | PJs (activos e inactivos) | F02 | M1a |
 | `features/npcs` | PNJs y sus dimensiones narrativas | F03 (+F04, F26 en M1b) | M1a |
 | `features/locations` | Ubicaciones y su jerarquía ("dentro de") | F05 | M1a |
@@ -397,7 +397,7 @@ revela nada.
 | `adapters/persistence-sqlite` | SQLDelight, migraciones, FTS5, `TransactionRunner` | — | M1a |
 | `adapters/files` | Imágenes y ficheros de exportación | — | M1a |
 | `adapters/rest` | Rutas Ktor, Problem Details, OpenAPI | — | M1a |
-| `apps/api` | Composition root: registra `EntityDescriber` y conecta puertos entre funcionalidades | — | M1a |
+| `apps/api` | Composition root: registra cada tipo de entidad (`ENTITY_TYPES` y un fichero de cableado por tipo en `api/types`) y conecta puertos entre funcionalidades | — | M1a |
 | `web/src/features/<feature>` | Frontend por funcionalidad; cliente TypeScript generado desde OpenAPI | — | M1a |
 
 - M1b-M1d añadirán `features/sessions`, `chronicle`, `pending-threads`, `active-session`,
@@ -418,6 +418,23 @@ revela nada.
   conectado a `links` en `apps/api`. Al renombrar, se reindexan los textos que mencionan; al eliminar una
   entidad, sus menciones pasan a texto con su último nombre y se borran todos sus vínculos, en una sola
   transacción (spec 007).
+
+### Añadir un tipo de entidad (spec 015, ADR-0019)
+
+Además del módulo de la funcionalidad dueña, su persistencia, sus rutas REST y sus páginas web, un tipo nuevo
+necesita solo esto:
+
+1. Un valor nuevo en `EntityType` (`core/entity-graph`).
+2. En la funcionalidad dueña, su `EntityTypeDefinition` (descriptor, textos con menciones, censo, papel en el
+   conocimiento, rasgos de búsqueda y lugar en el paquete).
+3. En `apps/api`, su fichero de cableado en `api/types` y una línea en `ENTITY_TYPES`.
+4. En la web, el `entityType.tsx` de la funcionalidad, una línea en `web/src/entityTypes/index.ts` y sus textos
+   bajo `entityTypes.<TIPO>` en `es.json`; si falta la línea, el compilador falla.
+5. Su migración en `adapters/persistence-sqlite`.
+6. El contrato regenerado: `./gradlew openApiUpdate` y `npm run api:generate` en `web/`.
+
+Ningún otro código nombra ni distingue tipos de entidad fuera de las excepciones de la spec 015 (FR-004); la regla
+de Konsist `entity-type-named-outside` lo comprueba y guarda la lista cerrada de excepciones.
 
 ### Pendiente de las specs de cada incremento
 - **Editor de textos largos** (menciones `@`, fragmentos incrustados) → spec de información (M1a).

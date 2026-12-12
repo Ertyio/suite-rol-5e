@@ -121,4 +121,5 @@ val ALL_RULES: Map<String, Rule> =
         "layer-imports-disallowed" to layersImportOnlyAllowed,
         "sql-outside-persistence" to onlyPersistenceAdapterImportsSql,
         "forbidden-names" to noForbiddenNames,
+        "entity-type-named-outside" to entityTypeNamedOnlyWhereAllowed,
     )

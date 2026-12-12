@@ -136,7 +136,7 @@ where it reaches an internal that moved, and the report lists each changed test 
 - **Done when:**
   - [ ] `scripts/test.sh` exits 0
   - [ ] The steps in `modules.md` match what T06 had to touch
-- **Status:** todo
+- **Status:** in-progress
 
 ## T06 — Probe type (never merged)
 

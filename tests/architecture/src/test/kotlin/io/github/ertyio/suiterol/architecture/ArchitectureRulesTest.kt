@@ -80,6 +80,24 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `the entity type rule reports each file of its fixture`() {
+        val violations = entityTypeNamedOnlyWhereAllowed(fixtureScope("entity-type-named-outside"))
+        for (file in listOf("Beta.kt", "BetaImported.kt", "GammaType.kt")) {
+            assertTrue(
+                violations.any { it.contains("/$file:") },
+                "$file not reported:\n${violations.joinToString("\n")}",
+            )
+        }
+    }
+
+    @Test
+    fun `every exempt file exists and still names an entity type`() {
+        val named = productionScope().files.associate { it.repoPath() to it.namedEntityTypes() }
+        val stale = ENTITY_TYPE_EXEMPT_FILES.keys.filter { named[it].isNullOrEmpty() }
+        assertTrue(stale.isEmpty(), "Exempt files missing or naming no entity type:\n${stale.joinToString("\n")}")
+    }
+
+    @Test
     fun `rules hold on the compliant fixture`() {
         // The compliant fixture proves the rules are not trivially failing.
         val compliant = scopeOf(File(fixturesDir.parentFile, "fixtures-ok"))
