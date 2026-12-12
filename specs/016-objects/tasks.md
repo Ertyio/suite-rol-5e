@@ -128,7 +128,7 @@ status: approved         # draft | approved | in-progress | done
   - [ ] `scripts/test.sh web`, `scripts/test.sh` and `scripts/test.sh e2e web/e2e/items.spec.ts` exit 0; no `@T04` scenario is `@pending`
   - [ ] `git diff -- web/src/api/schema.d.ts` against the session branch is empty
   - [ ] Report written with `scripts/new-doc.sh report 016-objects T04`
-- **Status:** todo
+- **Status:** done
 
 ## T05 — Web: "Inventario", "Lo tienen", "Está en", "Objetos" and the "Relaciones" section
 
