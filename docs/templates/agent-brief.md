@@ -18,6 +18,8 @@ task writes the DM walkthrough's `@ui` scenarios; an implementer's brief does no
 - Change only the files in "Allowed files", by any means: no `sed -i`, redirections, `tee`, `cp` or `mv` into other
   files either. Need another file (e.g. a `.feature` file to remove `@pending`)? Stop and report it.
 - Log folder: `<scratchpad>/logs/<TNN>/`. Write each `scripts/test.sh` run to its own log there and check `$?`.
+- Before starting, read the `CLAUDE.md` of each folder of your "Allowed files" that has one (`web/`,
+  `tests/acceptance/`, `adapters/persistence-sqlite/`, `docs/discussion/`): in a worktree they do not load by themselves.
 - `scripts/branch.sh` already ran `npm ci` in `web/` (unless it printed a warning); do not run it again.
 
 ## Verification

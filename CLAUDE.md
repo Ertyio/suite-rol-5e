@@ -159,3 +159,5 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `tests/acceptance/` Gradle module: features in `features/`, Cucumber steps in `src/test/kotlin` · `tests/architecture/` Konsist rules
 - `openapi/` committed API contract · `config/` build config · `.githooks/` · `.claude/` · `.github/`
 - `docs/didactic/` and `docs/initial-drafts/` are personal and gitignored: do not rely on them.
+- Folder rules: `CLAUDE.md` in `web/`, `tests/acceptance/`, `adapters/persistence-sqlite/` and `docs/discussion/`.
+  They load only for files of the checkout the session started in: briefs list them under "Read first".
