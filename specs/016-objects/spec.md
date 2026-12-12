@@ -234,3 +234,5 @@ Already in the glossary: "Objeto" (`Item`), "Tiene" (`LinkKind.HOLDS`), "Está e
 - 2026-12-12 — owner's manual test (NFR-008): passes
 - 2026-12-12 — review (approved): FR-015 states that "Crear objeto «…»" goes through the usual creation dialog before
   the relation dialog (owner, F2)
+- 2026-12-12 — review F5: a problem in a header reference list written as a block is reported at the line of its key,
+  for every key (also those of spec 013), as a list written in one line; unit test `HeaderReaderTest`

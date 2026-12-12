@@ -585,10 +585,11 @@ test("walkthrough 1: Los lingotes de vidriacanto", async ({ page, request }) => 
   await expect(page.getByTestId("item-heading")).toHaveText("lingotes de vidriacanto");
   await expect(rowOf(group(page, "Lo tienen"), "Tobías el mercader")).toContainText("· 2,5 kg");
   await expect(rowOf(group(page, "Está en"), "Almacén del puerto")).toContainText("· 120 kg");
-  // No total of the quantities anywhere: 2,5 and 120 are never added.
-  await expect(
-    page.getByTestId("item-heading").locator("xpath=ancestor::section[1]"),
-  ).not.toContainText("122,5");
+  // No total of the quantities anywhere (FR-011): each group shows only its own quantity, and the page shows no sum.
+  await expect(group(page, "Lo tienen")).not.toContainText("120");
+  await expect(group(page, "Está en")).not.toContainText("2,5");
+  await expect(page.locator("body")).not.toContainText("122,5");
+  await expect(page.locator("body")).not.toContainText(/total/i);
 
   // Export through the API and import through the interface: the copy keeps both relations.
   const bytes = await exportedPackage(request, campaignId);
