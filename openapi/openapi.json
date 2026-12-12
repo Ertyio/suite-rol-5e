@@ -887,6 +887,74 @@
         }
       }
     },
+    "/api/campaigns/{campaignId}/locations/{locationId}/items": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "The objects in a location; with `includeContained=true` also those of every location below it, one entry per\nlocation where the object is (quantities are never added up).",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeContained",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The objects, each with its location, relative path, quantity and unit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemAtLocationDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation-failed`: `includeContained` is not a boolean.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or location.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/campaigns/{campaignId}/locations/{locationId}/deletion-impact": {
       "get": {
         "tags": [
@@ -1900,6 +1968,57 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/OrganizationOfNpcDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or NPC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/npcs/{npcId}/items": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "The objects an NPC has, by object name, each with its quantity and unit.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "npcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The inventory.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HeldItemDto"
                   }
                 }
               }
@@ -3029,6 +3148,57 @@
           },
           "200": {
             "description": "have the PC as an end."
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/player-characters/{pcId}/items": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "The objects a PC has, by object name, each with its quantity and unit.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pcId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The inventory.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HeldItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or PC.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
           }
         }
       }
@@ -4442,6 +4612,344 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/DuplicateNameProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/items/{itemId}/holders/{holderId}": {
+      "put": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "holderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkQuantityBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The PC or NPC has the object."
+          },
+          "400": {
+            "description": "`validation-failed`: a `quantity` that is not a positive",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "neither a PC nor an NPC."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or object, or a holder that is",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Say that a PC or an NPC no longer has an object; the object stays. Removing one that is not held changes\nnothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "holderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The PC or NPC does not have the object."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/items/{itemId}/holders": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "The PCs and NPCs that have an object, mixed, by name ignoring case and accents, each with its quantity and\nunit. Nothing is added up.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The holders.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemHolderDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or object.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/items/{itemId}/locations/{locationId}": {
+      "put": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Say that an object is in a location, with an optional quantity and unit. A pair admits one \"Está en\": doing it\nagain replaces its quantity and unit (a body without them clears them). An object may be in several locations.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkQuantityBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The object is in the location."
+          },
+          "400": {
+            "description": "`validation-failed`: a `quantity` that is not a positive",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "saved."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign, object or location.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "Say that an object is no longer in a location. Removing a link that does not exist changes nothing.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The object is not in the location."
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/{campaignId}/items/{itemId}/locations": {
+      "get": {
+        "tags": [
+          "Holdings"
+        ],
+        "summary": "The locations where an object is, by name, each with its path and its quantity and unit.",
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The locations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemLocationDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not-found`: unknown campaign or object.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -7455,6 +7963,45 @@
           }
         }
       },
+      "ItemAtLocationDto": {
+        "type": "object",
+        "title": "ItemAtLocationDto",
+        "required": [
+          "linkId",
+          "item",
+          "location",
+          "relativePath"
+        ],
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/EntityRefDto"
+          },
+          "location": {
+            "$ref": "#/components/schemas/EntityRefDto"
+          },
+          "relativePath": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityRefDto"
+            }
+          },
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "LinkCountsDto": {
         "type": "object",
         "title": "LinkCountsDto",
@@ -7499,6 +8046,9 @@
             "type": "integer"
           },
           "informationItems": {
+            "type": "integer"
+          },
+          "items": {
             "type": "integer"
           }
         }
@@ -7669,6 +8219,34 @@
           },
           "organization": {
             "$ref": "#/components/schemas/EntityRefDto"
+          }
+        }
+      },
+      "HeldItemDto": {
+        "type": "object",
+        "title": "HeldItemDto",
+        "required": [
+          "linkId",
+          "item"
+        ],
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/EntityRefDto"
+          },
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -8384,6 +8962,87 @@
           }
         }
       },
+      "LinkQuantityBody": {
+        "type": "object",
+        "title": "LinkQuantityBody",
+        "properties": {
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ItemHolderDto": {
+        "type": "object",
+        "title": "ItemHolderDto",
+        "required": [
+          "linkId",
+          "holder"
+        ],
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "holder": {
+            "$ref": "#/components/schemas/MemberDto"
+          },
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ItemLocationDto": {
+        "type": "object",
+        "title": "ItemLocationDto",
+        "required": [
+          "linkId",
+          "location",
+          "path"
+        ],
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/EntityRefDto"
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityRefDto"
+            }
+          },
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "ItemDeletionImpactDto": {
         "type": "object",
         "title": "ItemDeletionImpactDto",
@@ -8391,7 +9050,9 @@
           "name",
           "mentions",
           "freeRelations",
-          "informationItems"
+          "informationItems",
+          "holders",
+          "locations"
         ],
         "properties": {
           "name": {
@@ -8404,6 +9065,12 @@
             "type": "integer"
           },
           "informationItems": {
+            "type": "integer"
+          },
+          "holders": {
+            "type": "integer"
+          },
+          "locations": {
             "type": "integer"
           }
         }
@@ -9035,6 +9702,18 @@
             ]
           },
           "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
             "type": [
               "string",
               "null"

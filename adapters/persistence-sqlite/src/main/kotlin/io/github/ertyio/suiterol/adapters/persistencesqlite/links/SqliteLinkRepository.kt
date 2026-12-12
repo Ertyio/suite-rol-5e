@@ -37,6 +37,8 @@ class SqliteLinkRepository(
             link.createdAt.toEpochMilliseconds(),
             link.attitude,
             link.note,
+            link.quantity,
+            link.unit,
         )
         return true
     }
@@ -67,6 +69,14 @@ class SqliteLinkRepository(
         note: String?,
     ) {
         queries.updateAttitude(attitude, note, linkId.toString())
+    }
+
+    override fun updateQuantity(
+        linkId: Uuid,
+        quantity: String?,
+        unit: String?,
+    ) {
+        queries.updateQuantity(quantity, unit, linkId.toString())
     }
 
     override fun addHighlight(
@@ -214,9 +224,9 @@ private fun row(
     @Suppress("UNUSED_PARAMETER") description: String?,
     @Suppress("UNUSED_PARAMETER") highlighted: Long?,
     @Suppress("UNUSED_PARAMETER") updatedAt: Long?,
-    // The quantity and the unit of "Tiene" and "Está en" (spec 016) are read from T03 on.
-    @Suppress("UNUSED_PARAMETER") quantity: String?,
-    @Suppress("UNUSED_PARAMETER") unit: String?,
+    // The quantity is text with a point, never a number (spec 016 FR-009).
+    quantity: String?,
+    unit: String?,
 ) = Link(
     id = Uuid.parse(id),
     kind = LinkKind.valueOf(kind),
@@ -226,4 +236,6 @@ private fun row(
     attitude = attitude,
     note = note,
     field = field?.let(MentionField::fromStored),
+    quantity = quantity,
+    unit = unit,
 )

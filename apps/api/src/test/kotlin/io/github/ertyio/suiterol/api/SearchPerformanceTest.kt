@@ -193,6 +193,10 @@ class SearchPerformanceTest {
                     services.links.addMember(organizations[(i + 1) % perType], pcs[i])
                     services.links.addOperatesIn(organizations[i], locations[(i * 3) % perType])
                     services.links.setAttitude(npcs[i], pcs[i], AttitudeValue.entries[i % 4], "Nota $i")
+                    // Spec 016: "Tiene" and "Está en" with quantities, found through their readings.
+                    services.links.setHolding(objects[i], npcs[i], "$i.5", "kg")
+                    services.links.setHolding(objects[(i + 1) % perType], pcs[i], null, null)
+                    services.links.setLocatedIn(objects[i], locations[i], "${i + 1}", "cajas")
                 }
             }
         }

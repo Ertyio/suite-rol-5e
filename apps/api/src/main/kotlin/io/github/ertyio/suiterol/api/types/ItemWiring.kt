@@ -70,7 +70,9 @@ private class ItemLinks(
     private val items: OwnedEntities,
 ) : ItemDeletionLinks {
     override fun ties(entityId: Uuid) =
-        items.linkImpact(entityId).run { ItemLinkTies(mentionedIn = mentionedIn, informationItems = about) }
+        items.linkImpact(entityId).run {
+            ItemLinkTies(mentionedIn = mentionedIn, informationItems = about, holders = holds, locations = locatedIn)
+        }
 
     override fun removeAll(entityId: Uuid) = items.removeLinks(entityId)
 }

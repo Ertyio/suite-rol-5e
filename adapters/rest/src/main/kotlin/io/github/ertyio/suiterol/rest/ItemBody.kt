@@ -135,6 +135,10 @@ data class ItemDeletionImpactDto(
     val mentions: Int,
     /** Free relations of the object, in either direction. */
     val freeRelations: Int,
-    /** Information items about it; they stay when it is deleted. The holders and locations are added with T03. */
+    /** Information items about it; they stay when it is deleted. */
     val informationItems: Int,
+    /** PCs and NPCs that have it ("Tiene"); they stay. */
+    val holders: Int,
+    /** Locations it is in ("Está en"); they stay. */
+    val locations: Int,
 )

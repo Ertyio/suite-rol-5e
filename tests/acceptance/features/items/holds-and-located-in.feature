@@ -21,7 +21,7 @@ Característica: Tiene y Está en
 
   # --- Cantidad y unidad (FR-009, FR-010) ---
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Escenario: Cantidad decimal y unidad
     Dado que existe el PNJ "Tobías el mercader"
     Y que existe el objeto "lingotes de vidriacanto"
@@ -33,7 +33,7 @@ Característica: Tiene y Está en
     Cuando consulto los portadores del objeto "lingotes de vidriacanto"
     Entonces la fila de "Tobías el mercader" tiene la cantidad "2,5" y la unidad "kg"
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Esquema del escenario: La cantidad se conserva dígito a dígito
     Dado que existe el PNJ "Tobías el mercader"
     Y que existe el objeto "lingotes de vidriacanto"
@@ -54,7 +54,7 @@ Característica: Tiene y Está en
       | 0,000001       |
       | 123456789012,5 |
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Escenario: Unidad sin cantidad
     Dado que existe el PNJ "Tobías el mercader"
     Y que existe el objeto "mercancía"
@@ -63,7 +63,7 @@ Característica: Tiene y Está en
     Cuando consulto el inventario del PNJ "Tobías el mercader"
     Entonces la fila de "mercancía" tiene la unidad "un saco" sin cantidad
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Escenario: Cantidad sin unidad
     Dado que existe el PNJ "Tobías el mercader"
     Y que existe el objeto "mercancía"
@@ -72,7 +72,7 @@ Característica: Tiene y Está en
     Cuando consulto el inventario del PNJ "Tobías el mercader"
     Entonces la fila de "mercancía" tiene la cantidad "3" sin unidad
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Esquema del escenario: Cantidad no válida se rechaza
     Dado que existe el PNJ "Tobías el mercader"
     Y que existe el objeto "lingotes de vidriacanto"
@@ -93,7 +93,7 @@ Característica: Tiene y Está en
       | 1234567890123 |
       | 0,1234567     |
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Escenario: Una cantidad no válida no crea el vínculo
     Dado que existe el objeto "lingotes de vidriacanto"
     Y que existe el PJ "Kael"
@@ -109,7 +109,7 @@ Característica: Tiene y Está en
     Cuando consulto las ubicaciones del objeto "lingotes de vidriacanto"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-009 @T03 @pending
+  @api @FR-009 @T03
   Escenario: Unidad demasiado larga se rechaza
     Dado que existe el PNJ "Tobías el mercader"
     Y que existe el objeto "lingotes de vidriacanto"
@@ -158,7 +158,7 @@ Característica: Tiene y Está en
 
   # --- Nada se suma (FR-011) ---
 
-  @api @FR-009 @FR-011 @T03 @pending
+  @api @FR-009 @FR-011 @T03
   Escenario: Dos cantidades del mismo objeto no se suman
     Dado que existe el objeto "lingotes de vidriacanto"
     Y que existe el PNJ "Tobías el mercader"
@@ -187,7 +187,7 @@ Característica: Tiene y Está en
 
   # --- "Tiene" e Inventario (FR-012, FR-014, FR-015) ---
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Un PNJ tiene un objeto
     Dado que existe el PNJ "Elira"
     Y que existe el objeto "Aguja del Alba"
@@ -200,7 +200,7 @@ Característica: Tiene y Está en
     Entonces la respuesta tiene 1 elementos
     Y la fila de "Elira" es de tipo "PNJ"
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Un PJ tiene un objeto
     Dado que existe el PJ "Kael"
     Y que existe el objeto "Aguja del Alba"
@@ -213,7 +213,7 @@ Característica: Tiene y Está en
     Entonces la respuesta tiene 1 elementos
     Y la fila de "Kael" es de tipo "PJ"
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Varios portadores a la vez
     Dado que existe el objeto "Aguja del Alba"
     Y que existe el PNJ "Elira"
@@ -235,7 +235,7 @@ Característica: Tiene y Está en
     Y la fila de "Elira" tiene la cantidad "1" y la unidad "pieza"
     Y la fila de "Kael" no tiene cantidad ni unidad
 
-  @api @FR-014 @T03 @pending
+  @api @FR-014 @T03
   Escenario: El inventario va por el nombre del objeto
     Dado que existe el PNJ "Tobías el mercader"
     Y que existe el PJ "Kael"
@@ -260,7 +260,7 @@ Característica: Tiene y Está en
       | ámbar antiguo   |
       | Zafiro de Hielo |
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Un par admite un solo Tiene
     Dado que existe el PNJ "Elira"
     Y que existe el objeto "Aguja del Alba"
@@ -275,7 +275,7 @@ Característica: Tiene y Está en
     Entonces la respuesta tiene 1 elementos
     Y la fila de "Elira" no tiene cantidad ni unidad
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Quitar un Tiene conserva el objeto
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -292,7 +292,7 @@ Característica: Tiene y Está en
     Cuando consulto el objeto "Aguja del Alba"
     Entonces la respuesta tiene el estado 200
 
-  @api @FR-012 @T03 @pending
+  @api @FR-012 @T03
   Escenario: Una organización no puede tener un objeto
     Dado que existe la organización "Gremio de la Marea"
     Y que existe el PNJ "Elira"
@@ -387,7 +387,7 @@ Característica: Tiene y Está en
 
   # --- "Está en" (FR-013) ---
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Escenario: Un objeto está en dos ubicaciones
     Dado que existe el objeto "lingotes de vidriacanto"
     Y que existe la ubicación "Puerto Gris"
@@ -406,7 +406,7 @@ Característica: Tiene y Está en
     Entonces la respuesta tiene 1 elementos
     Y la fila de "lingotes de vidriacanto" en la ubicación "Faro" tiene la cantidad "2,5" y la unidad "kg"
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Escenario: Un par admite un solo Está en y se puede quitar
     Dado que existe el objeto "lingotes de vidriacanto"
     Y que existe la ubicación "Puerto Gris"
@@ -424,7 +424,7 @@ Característica: Tiene y Está en
     Cuando indico que el objeto "lingotes de vidriacanto" está en una ubicación desconocida
     Entonces la respuesta tiene el estado 404
 
-  @api @FR-013 @T03 @pending
+  @api @FR-013 @T03
   Escenario: La ubicación lista los objetos de sus sububicaciones con la ruta
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Almacén del puerto" dentro de "Puerto Gris"
@@ -478,7 +478,7 @@ Característica: Tiene y Está en
 
   # --- Holding implies nothing else (FR-017) ---
 
-  @api @FR-017 @T03 @pending
+  @api @FR-017 @T03
   Escenario: Tener un objeto no le da ubicación
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -498,7 +498,7 @@ Característica: Tiene y Está en
     Cuando consulto los objetos de la ubicación "Faro"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-017 @T03 @pending
+  @api @FR-017 @T03
   Escenario: Estar en una ubicación no le da portador
     Dado que existe el PNJ "Elira"
     Y que existe el objeto "Aguja del Alba"
@@ -510,7 +510,7 @@ Característica: Tiene y Está en
     Cuando consulto el inventario del PNJ "Elira"
     Entonces la respuesta es una lista vacía
 
-  @api @FR-017 @T03 @pending
+  @api @FR-017 @T03
   Escenario: Eliminar al portador no mueve el objeto
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -534,7 +534,7 @@ Característica: Tiene y Está en
 
   # --- "Relaciones" (FR-018) ---
 
-  @api @FR-018 @T03 @pending
+  @api @FR-018 @T03
   Escenario: La sección Relaciones lista Tiene y Está en con su cantidad
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -568,7 +568,7 @@ Característica: Tiene y Está en
       | entidad | ubicación: Almacén del puerto    |
     Entonces la respuesta tiene 2 filas
 
-  @api @FR-018 @T03 @pending
+  @api @FR-018 @T03
   Esquema del escenario: Buscar por cada lectura de Tiene y Está en
     Dado que existe el PNJ "Elira"
     Y que existe el objeto "Aguja del Alba"
@@ -586,7 +586,7 @@ Característica: Tiene y Está en
       | está en Puerto       | Aguja del Alba — está en → Puerto Gris    | está en |
       | alberga Aguja        | Puerto Gris — alberga → Aguja del Alba    | está en |
 
-  @api @FR-018 @T03 @pending
+  @api @FR-018 @T03
   Escenario: Buscar por en manos de no encuentra el nombre solo
     Dado que existe el PNJ "Elira"
     Y que existe el PNJ "Varo"
@@ -598,7 +598,7 @@ Característica: Tiene y Está en
     Cuando busco "Aguja del Alba Elira"
     Entonces ninguna relación está entre los resultados
 
-  @api @FR-018 @T03 @pending
+  @api @FR-018 @T03
   Escenario: Tiene y Está en no dan conocimiento a ningún PJ
     Dado que existe el PJ "Kael"
     Y que existe el objeto "Aguja del Alba"
@@ -629,7 +629,7 @@ Característica: Tiene y Está en
 
   # --- Eliminar al portador o la ubicación (FR-019) ---
 
-  @api @FR-019 @T03 @pending
+  @api @FR-019 @T03
   Escenario: Eliminar un PNJ quita su Tiene y cuenta en el resumen
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -651,7 +651,7 @@ Característica: Tiene y Está en
     Cuando consulto la lista de objetos
     Entonces la respuesta tiene 2 elementos
 
-  @api @FR-019 @T03 @pending
+  @api @FR-019 @T03
   Escenario: Eliminar un PJ quita su Tiene y cuenta en el resumen
     Dado que existe el PJ "Kael"
     Y que existe el objeto "Aguja del Alba"
@@ -665,7 +665,7 @@ Característica: Tiene y Está en
     Cuando consulto el objeto "Aguja del Alba"
     Entonces la respuesta tiene el estado 200
 
-  @api @FR-019 @T03 @pending
+  @api @FR-019 @T03
   Escenario: Eliminar una ubicación quita sus Está en
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Faro"

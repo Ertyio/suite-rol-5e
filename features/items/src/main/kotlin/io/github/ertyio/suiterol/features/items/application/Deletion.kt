@@ -7,13 +7,17 @@ import kotlin.uuid.Uuid
 /**
  * What an object is tied to (spec 016 FR-008); the shape `links` gives, copied so no feature imports it. Its free
  * relations are counted by the REST layer with those of every type (spec 009 FR-019). The holders and the locations
- * of the object are added with "Tiene" and "Está en" (T03).
+ * of the object are the PCs and NPCs that have it and the locations it is in (spec 016 FR-008).
  */
 data class ItemLinkTies(
     /** Texts of other entities that mention the object. */
     val mentionedIn: Int,
     /** Information items about the object. */
     val informationItems: Int,
+    /** PCs and NPCs that have the object ("Tiene"); they stay. */
+    val holders: Int = 0,
+    /** Locations the object is in ("Está en"); they stay. */
+    val locations: Int = 0,
 )
 
 /** The links of an entity for its deletion; wired to the `links` use cases in `apps/api` (ADR-0002). */

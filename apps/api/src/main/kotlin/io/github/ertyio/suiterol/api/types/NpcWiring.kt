@@ -100,7 +100,7 @@ private class NpcLinks(
 ) : NpcDeletionLinks {
     override fun ties(entityId: Uuid) =
         npcs.linkImpact(entityId).run {
-            NpcLinkTies(memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn)
+            NpcLinkTies(memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn, items = holds)
         }
 
     override fun removeAll(entityId: Uuid) = npcs.removeLinks(entityId)
