@@ -102,7 +102,7 @@ status: approved         # draft | approved | in-progress | done
   - `apps/api/src/`
   - `format/v2/`
   - `openapi/openapi.json`, `web/src/api/schema.d.ts`
-  - `tests/acceptance/features/items/`, `tests/acceptance/features/portability/format-v2-objects.feature`
+  - `tests/acceptance/features/items/`, `tests/acceptance/features/portability/format-v2-objects.feature`, `tests/acceptance/features/information/about-objects.feature`
 - **Done when:**
   - [ ] `scripts/test.sh features/links`, `scripts/test.sh features/items`, `scripts/test.sh features/portability`, `scripts/test.sh adapters/persistence-sqlite`, `scripts/test.sh adapters/rest`, `scripts/test.sh apps/api`, `scripts/test.sh` and `scripts/test.sh e2e` exit 0
   - [ ] `scripts/test.sh acceptance --tags '@T03'` exits 0 and no `@T03` scenario is `@pending`
