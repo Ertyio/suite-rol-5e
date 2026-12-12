@@ -39,6 +39,11 @@ class PortabilityRoundTripTest {
                         .decodeToString()
                 assertTrue(forjador.contains("especializacion_de"), "the specialization is in the file")
                 assertTrue(forjador.contains("## Descripción"), "the class description is in the file")
+                // Spec 016 FR-021, FR-023: the quantity is written raw, with a point and every digit.
+                val elira = PortabilityFixtures.readZip(first).getValue("pnjs/Elira.md").decodeToString()
+                assertTrue(elira.contains("tiene:") && elira.contains("cantidad: 2.50"), elira)
+                val aguja = PortabilityFixtures.readZip(first).getValue("objetos/Aguja del Alba.md").decodeToString()
+                assertTrue(aguja.contains("esta_en:") && aguja.contains("cantidad: 0.000001"), aguja)
                 val before = PortabilityFixtures.readZip(first)
                 val after = PortabilityFixtures.readZip(second)
                 assertEquals(before.keys.toList(), after.keys.toList(), "files and their order")
@@ -170,6 +175,13 @@ class PortabilityRoundTripTest {
         val (itemA, itemB) = both { it.items.get(world.agujaDelAlba) }
         assertEquals(itemA, itemB)
         assertEquals(listOf("reliquia", "arma"), itemA.types)
+        // Spec 016 FR-023: "Tiene" and "Está en" come back with every digit of their quantity.
+        val (holdersA, holdersB) = both { it.links.holdersOfItem(world.agujaDelAlba) }
+        assertEquals(holdersA, holdersB)
+        assertEquals(listOf("2.50", null), holdersA.map { it.quantity })
+        val (placesA, placesB) = both { it.links.locationsOfItem(world.agujaDelAlba) }
+        assertEquals(placesA, placesB)
+        assertEquals(listOf("0.000001"), placesA.map { it.quantity })
         val (blockA, blockB) = both { it.knowledge.getBlock(world.lenguaMareas) }
         assertEquals(blockA, blockB)
         val (infoA, infoB) = both { it.information.list().map { item -> item.item } }

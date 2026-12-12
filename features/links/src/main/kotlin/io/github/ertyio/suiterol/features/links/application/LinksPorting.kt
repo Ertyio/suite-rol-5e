@@ -30,10 +30,11 @@ import kotlin.uuid.Uuid
 
 /**
  * What the links contribute to the portable format (spec 013 plan 2.2): the fixed links (`frecuenta`, `conoce`,
- * `miembro_de`, `opera_en`, `sobre`, `clases`), the attitudes of NPCs (`actitudes`) and the free relations
- * (`relaciones`) in the file of their source, with the highlights of PCs as `destacada_por`. It owns no entity and no
- * section; mentions are not keys, they live in the texts. Fixed links have no time in the format: each list is in
- * creation order and import recreates that order (creation times are the import time plus one millisecond per link).
+ * `miembro_de`, `opera_en`, `sobre`, `clases`, and `tiene` and `esta_en` with their `cantidad` and `unidad`), the
+ * attitudes of NPCs (`actitudes`) and the free relations (`relaciones`) in the file of their source, with the
+ * highlights of PCs as `destacada_por`. It owns no entity and no section; mentions are not keys, they live in the
+ * texts. Fixed links have no time in the format: each list is in creation order and import recreates that order
+ * (creation times are the import time plus one millisecond per link).
  *
  * A `MENTION` link is never exported. No route offers a mention link's id, so a PC cannot highlight one.
  */
@@ -118,8 +119,26 @@ class LinksPorting(
     ) {
         for (fixed in FIXED_KEYS.filter { part.ref.type in it.sources }) {
             for (item in itemsOf(part.header.items(fixed.name))) {
+                val quantity =
+                    item.fields
+                        .text(QUANTITY_KEY)
+                        ?.trim()
+                        ?.ifEmpty { null }
+                val unit =
+                    item.fields
+                        .text(UNIT_KEY)
+                        ?.trim()
+                        ?.ifEmpty { null }
                 addLink(
-                    Link(item.id ?: Uuid.generateV7(), fixed.kind, part.ref, item.target, clock.next()),
+                    Link(
+                        item.id ?: Uuid.generateV7(),
+                        fixed.kind,
+                        part.ref,
+                        item.target,
+                        clock.next(),
+                        quantity = quantity,
+                        unit = unit,
+                    ),
                     item.holders,
                     clock.now,
                 )

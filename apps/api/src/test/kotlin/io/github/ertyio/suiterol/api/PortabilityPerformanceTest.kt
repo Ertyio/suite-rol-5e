@@ -143,6 +143,9 @@ class PortabilityPerformanceTest {
         services.links.addMember(organizations[(i + 1) % PER_TYPE], pcs[i])
         services.links.addOperatesIn(organizations[i], locations[(i * 3) % PER_TYPE])
         services.links.setAttitude(npcs[i], pcs[i], AttitudeValue.entries[i % AttitudeValue.entries.size], "Nota $i")
+        services.links.setHolding(items[i], npcs[i], "$i.50", "kg")
+        services.links.setHolding(items[(i + 1) % PER_TYPE], pcs[i], null, "un saco")
+        services.links.setLocatedIn(items[i], locations[(i * 7) % PER_TYPE], "0.000001", null)
         services.links.setClass(EntityRef(EntityType.NPC, npcs[i]), classes[i])
         services.links.setClass(EntityRef(EntityType.PC, pcs[i]), classes[(i + 1) % PER_TYPE])
     }

@@ -97,7 +97,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
     Y el índice de Campaña.md tiene los tipos, en este orden:
       | Conceptos del mundo |
 
-  @api @FR-021 @FR-023 @T03 @pending
+  @api @FR-021 @FR-023 @T03
   Escenario: Los documentos del formato 2 describen los objetos, Tiene y Está en
     Dado que existe el objeto "Aguja del Alba"
     Cuando exporto la campaña "La Costa Rota"
@@ -115,7 +115,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
 
   # --- Tiene y Está en en el paquete (FR-021) ---
 
-  @api @FR-021 @T03 @pending
+  @api @FR-021 @T03
   Escenario: Tiene y Está en con cantidad en el paquete
     Dado que existe el PNJ "Elira"
     Y que existe el PJ "Kael"
@@ -258,7 +258,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
     Cuando busco "reliquia"
     Entonces los resultados incluyen a "Aguja del Alba"
 
-  @api @FR-021 @FR-022 @T03 @pending
+  @api @FR-021 @FR-022 @T03
   Escenario: Un Tiene y un Está en escritos a mano se importan con su cantidad
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -345,7 +345,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
 
   # --- Errores y avisos de importación (FR-022) ---
 
-  @api @FR-022 @T03 @pending
+  @api @FR-022 @T03
   Esquema del escenario: Una cantidad no válida no se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -388,7 +388,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
       | 1234567890123 |
       | 0.1234567     |
 
-  @api @FR-022 @T03 @pending
+  @api @FR-022 @T03
   Escenario: Una unidad demasiado larga no se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -422,7 +422,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
     Y entre los errors hay uno de "objetos/Aguja del Alba.md" que dice "«unidad» supera los 20 caracteres"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-022 @T03 @pending
+  @api @FR-022 @T03
   Escenario: Un Tiene en un fichero que no es PJ ni PNJ no se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -455,7 +455,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
     Y entre los errors hay uno de "organizaciones/Gremio de la Marea.md" en la línea de "tiene" que dice "«tiene» solo puede estar en un PJ o un PNJ"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-022 @T03 @pending
+  @api @FR-022 @T03
   Escenario: Un Tiene que apunta a algo que no es un objeto no se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -488,7 +488,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
     Y entre los errors hay uno de "pnjs/Elira.md" en la línea de "tiene" que dice "«tiene» debe apuntar a un objeto"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-022 @T03 @pending
+  @api @FR-022 @T03
   Escenario: Un Está en que apunta a algo que no es una ubicación no se importa
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -521,7 +521,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
     Y entre los errors hay uno de "objetos/Aguja del Alba.md" en la línea de "esta_en" que dice "«esta_en» debe apuntar a una ubicación"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-022 @T03 @pending
+  @api @FR-022 @T03
   Escenario: Dos entradas para el mismo par no se importan
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -557,7 +557,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
     Y entre los errors hay uno de "pnjs/Elira.md" que dice "«tiene» repite el vínculo con objetos/Aguja del Alba.md"
     Y no existe ninguna campaña que no sea del escenario
 
-  @api @FR-022 @T03 @pending
+  @api @FR-022 @T03
   Escenario: Un Tiene hacia un fichero ausente es un aviso
     Dado que preparo para importar un paquete sin ficheros
     Y que el paquete a importar tiene el fichero "Campaña.md":
@@ -586,7 +586,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
 
   # --- Ida y vuelta (FR-023) ---
 
-  @api @FR-023 @T03 @pending
+  @api @FR-023 @T03
   Escenario: Exportar dos veces con objetos, Tiene y Está en da lo mismo
     Dado que existe el PNJ "Elira"
     Y que existe el objeto "lingotes de vidriacanto" con los tipos "material"
@@ -598,7 +598,7 @@ Característica: Objetos, Tiene y Está en en el paquete de campaña
     Y exporto la campaña "La Costa Rota"
     Entonces los dos últimos paquetes exportados tienen los mismos ficheros, en el mismo orden, y los mismos contenidos
 
-  @api @FR-023 @T03 @pending
+  @api @FR-023 @T03
   Escenario: Importar y reexportar con objetos da lo mismo
     Dado que existe la ubicación "Puerto Gris"
     Y que existe la ubicación "Almacén del puerto" dentro de "Puerto Gris"

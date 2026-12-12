@@ -368,7 +368,7 @@ Característica: Objetos
 
   # --- Eliminar (FR-008) ---
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Eliminar un objeto muestra su impacto
     Dado que existe el objeto "Aguja del Alba"
     Y que existe el PNJ "Elira"
@@ -392,7 +392,7 @@ Característica: Objetos
     Cuando consulto el impacto de eliminar un elemento desconocido de tipo "objeto"
     Entonces la respuesta tiene el estado 404
 
-  @api @FR-008 @T03 @pending
+  @api @FR-008 @T03
   Escenario: Eliminar un objeto quita sus relaciones y deja sus menciones como texto
     Dado que existe el objeto "Aguja del Alba"
     Y que existe el PNJ "Elira"

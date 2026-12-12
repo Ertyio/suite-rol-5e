@@ -98,8 +98,12 @@ class LinksPortingTest {
     @Test
     fun `declares the link keys of each type in file order`() {
         fun names(type: EntityType) = porting.keys(type).map { it.name }
-        assertEquals(listOf("conoce", "miembro_de", "clases", "relaciones"), names(EntityType.PC))
-        assertEquals(listOf("frecuenta", "miembro_de", "clases", "actitudes", "relaciones"), names(EntityType.NPC))
+        assertEquals(listOf("conoce", "miembro_de", "clases", "tiene", "relaciones"), names(EntityType.PC))
+        assertEquals(
+            listOf("frecuenta", "miembro_de", "clases", "tiene", "actitudes", "relaciones"),
+            names(EntityType.NPC),
+        )
+        assertEquals(listOf("esta_en", "relaciones"), names(EntityType.ITEM))
         assertEquals(listOf("relaciones"), names(EntityType.LOCATION))
         assertEquals(listOf("opera_en", "relaciones"), names(EntityType.ORGANIZATION))
         assertEquals(listOf("sobre", "relaciones"), names(EntityType.INFORMATION))

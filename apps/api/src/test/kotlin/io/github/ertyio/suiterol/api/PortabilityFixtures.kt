@@ -179,6 +179,9 @@ internal object PortabilityFixtures {
                     ).id
             services.freeRelations.create(NewFreeRelation(aguja, puerto, "se guarda en", inverseLabel = "guarda"))
             services.information.create(NewInfoItem("La aguja pesa menos de lo que parece.", "Sobre la aguja", aguja))
+            services.links.setHolding(aguja, elira, "2.50", "kg")
+            services.links.setHolding(aguja, kael, null, null)
+            services.links.setLocatedIn(aguja, puerto, "0.000001", null)
             SeededWorld(campaign, elira, varo, kael, puerto, gremio, lengua, aguja)
         }
     }

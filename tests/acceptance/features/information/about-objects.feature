@@ -40,7 +40,7 @@ Característica: Información sobre objetos
     Entonces la respuesta tiene el estado 201
     Y la información "Brilla al amanecer" trata de la entidad de tipo "objeto" "Aguja del Alba"
 
-  @api @FR-020 @T03 @pending
+  @api @FR-020 @T03
   Escenario: Una información sobre un objeto no implica nada más
     Dado que existe el objeto "Aguja del Alba"
     Y que existe el PNJ "Elira"

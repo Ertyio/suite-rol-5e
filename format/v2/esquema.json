@@ -258,6 +258,41 @@
                     },
                     "description": "Clases u oficios del personaje. Una ruta o una entrada con «id», «destino» y «destacada_por»."
                 },
+                "tiene": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    },
+                                    "cantidad": {
+                                        "type": "string",
+                                        "description": "Cantidad positiva, con punto decimal, hasta 12 cifras y 6 decimales; se conserva tal cual."
+                                    },
+                                    "unidad": {
+                                        "type": "string",
+                                        "description": "Unidad libre, de 1 a 20 caracteres."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Objetos que el PJ o el PNJ tiene, con cantidad y unidad opcionales. Una ruta o una entrada con «id», «destino», «cantidad» y «unidad»."
+                },
                 "relaciones": {
                     "type": "array",
                     "items": {
@@ -568,6 +603,41 @@
                         ]
                     },
                     "description": "Clases u oficios del personaje. Una ruta o una entrada con «id», «destino» y «destacada_por»."
+                },
+                "tiene": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    },
+                                    "cantidad": {
+                                        "type": "string",
+                                        "description": "Cantidad positiva, con punto decimal, hasta 12 cifras y 6 decimales; se conserva tal cual."
+                                    },
+                                    "unidad": {
+                                        "type": "string",
+                                        "description": "Unidad libre, de 1 a 20 caracteres."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Objetos que el PJ o el PNJ tiene, con cantidad y unidad opcionales. Una ruta o una entrada con «id», «destino», «cantidad» y «unidad»."
                 },
                 "actitudes": {
                     "type": "array",
@@ -1503,6 +1573,41 @@
                         "type": "string"
                     },
                     "description": "Tipos libres del objeto (reliquia, arma, documento…)."
+                },
+                "esta_en": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Id del vínculo (UUID); si falta, la importación crea uno."
+                                    },
+                                    "destino": {
+                                        "type": "string",
+                                        "description": "Fichero de destino."
+                                    },
+                                    "cantidad": {
+                                        "type": "string",
+                                        "description": "Cantidad positiva, con punto decimal, hasta 12 cifras y 6 decimales; se conserva tal cual."
+                                    },
+                                    "unidad": {
+                                        "type": "string",
+                                        "description": "Unidad libre, de 1 a 20 caracteres."
+                                    }
+                                },
+                                "required": [
+                                    "destino"
+                                ]
+                            }
+                        ]
+                    },
+                    "description": "Ubicaciones donde está el objeto, con cantidad y unidad opcionales. Una ruta o una entrada con «id», «destino», «cantidad» y «unidad»."
                 },
                 "relaciones": {
                     "type": "array",

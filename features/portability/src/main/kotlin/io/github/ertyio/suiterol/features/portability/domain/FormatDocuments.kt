@@ -308,6 +308,10 @@ class FormatDocuments(
             - Cada entrada de una lista de vínculos (`conoce`, `frecuenta`, `miembro_de`, `opera_en`, `sobre`, `clases`,
               `especializacion_de`, `actitudes`, `relaciones`) empieza por `id`, el UUID del vínculo. Si falta (o la entrada es solo una ruta), la
               importación crea uno; un `id` repetido en el paquete es un error de los ficheros que lo tienen.
+            - `tiene` (en el fichero de un PJ o un PNJ, hacia un objeto) y `esta_en` (en el fichero de un objeto, hacia una
+              ubicación) admiten además `cantidad` y `unidad`, ambas opcionales. La `cantidad` es un número decimal mayor
+              que cero, con punto, de hasta 12 cifras antes del punto y 6 después; se conserva tal cual se escribe
+              (`2.50` sigue siendo `2.50`). La `unidad` es un texto de 1 a 20 caracteres.
 
             ## Cuerpo
 
@@ -346,7 +350,9 @@ class FormatDocuments(
               válido, una clave obligatoria que falta o un valor no admitido, dos ficheros con el mismo id, dos entidades
               de un tipo con el mismo nombre y distintivo, una clase que es especialización de sí misma o de algo que no
               es una clase, especializaciones que forman un ciclo, un `sobre` que apunta a un tipo que no admite, un
-              bloque de conocimiento común de más de 20 000 caracteres, una imagen que no es PNG, JPEG o WebP o pasa de
+              bloque de conocimiento común de más de 20 000 caracteres, una `cantidad` que no es válida o una `unidad` de
+              más de 20 caracteres, un `tiene` que no apunta a un objeto o está en un fichero que no es de un PJ ni de un
+              PNJ, un `esta_en` que no apunta a una ubicación, dos entradas de `tiene` o de `esta_en` para el mismo par, una imagen que no es PNG, JPEG o WebP o pasa de
               10 MB, una ruta que sale del paquete y un paquete de más de 1 GB.
             """.trimIndent() + "\n"
     }

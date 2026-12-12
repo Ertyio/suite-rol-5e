@@ -23,6 +23,10 @@ data class PackageImage(
     val uploadedAt: Instant,
 )
 
+// The quantity of a "Tiene" or an "Está en" is a text, written raw when it has the shape of a decimal number.
+private const val QUANTITY_KEY = "cantidad"
+private val QUANTITY_TEXT = Regex("[0-9]+(\\.[0-9]+)?")
+
 /** Everything the export of a campaign needs, read from the open campaign. */
 class ExportModel(
     val campaignName: String,
@@ -179,7 +183,12 @@ class PackageRenderer(
         ): YamlOut? =
             when (value) {
                 is PortableValue.Text -> {
-                    OutString(value.value)
+                    // A quantity is written as it is, never quoted, with every digit (spec 016 FR-023).
+                    if (key?.name == QUANTITY_KEY && QUANTITY_TEXT.matches(value.value)) {
+                        OutRaw(value.value)
+                    } else {
+                        OutString(value.value)
+                    }
                 }
 
                 is PortableValue.Flag -> {

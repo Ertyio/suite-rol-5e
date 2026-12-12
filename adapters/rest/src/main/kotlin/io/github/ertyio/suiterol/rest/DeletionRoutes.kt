@@ -38,6 +38,8 @@ data class LinkCountsDto(
     val specializations: Int,
     /** Classes only: the information items about it, which stay (spec 014 FR-014); 0 for other types. */
     val informationItems: Int,
+    /** NPCs and PCs: the objects they have; locations: the objects in them (spec 016 FR-019); 0 for other types. */
+    val items: Int = 0,
 )
 
 /** What deleting an entity takes with it. */
@@ -72,6 +74,7 @@ private fun impact(
     copies: Int = 0,
     specializations: Int = 0,
     informationItems: Int = 0,
+    items: Int = 0,
 ) = DeletionImpactDto(
     name,
     LinkCountsDto(
@@ -85,6 +88,7 @@ private fun impact(
         freeRelations = 0,
         specializations = specializations,
         informationItems = informationItems,
+        items = items,
     ),
     mentionedIn,
     copies,
@@ -92,11 +96,24 @@ private fun impact(
 )
 
 private fun NpcImpact.toDto() =
-    with(ties) { impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn) }
+    with(ties) {
+        impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn, items = items)
+    }
 
 private fun PcImpact.toDto() =
     with(ties) {
-        impact(name, memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn, copies = copies)
+        impact(
+            name,
+            memberships,
+            attitudes,
+            frequents,
+            operatesIn,
+            about,
+            highlights,
+            mentionedIn,
+            copies = copies,
+            items = items,
+        )
     }
 
 private fun OrganizationImpact.toDto() =
@@ -138,6 +155,7 @@ private fun LocationImpact.toDto() =
             mentionedIn,
             contained,
             copies = copiesKept,
+            items = items,
         )
     }
 
@@ -346,6 +364,8 @@ fun Route.deletionRoutes(gateway: CampaignGateway) {
                     impact.ties.mentionedIn,
                     it.freeRelations.count(listOf(itemId)),
                     impact.ties.informationItems,
+                    impact.ties.holders,
+                    impact.ties.locations,
                 )
             },
         )

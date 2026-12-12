@@ -128,8 +128,9 @@ internal object LinksChecks {
                 problems +=
                     PortableProblem(part.ref, key, item.line, message ?: "«$key» no admite un destino de ese tipo")
             } else if (!seen.add(item.target)) {
-                problems += PortableProblem(part.ref, key, item.line, "«$key» repite el mismo destino")
+                problems += PortableProblem(part.ref, key, item.line, HoldingChecks.repeatedMessage(key, item))
             }
+            HoldingChecks.amounts(part, key, item, problems)
             checkHolders(part, key, item, problems)
         }
     }

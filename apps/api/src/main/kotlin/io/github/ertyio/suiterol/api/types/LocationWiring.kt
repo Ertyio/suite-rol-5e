@@ -146,7 +146,7 @@ private class LocationLinks(
 ) : LocationDeletionLinks {
     override fun ties(entityId: Uuid) =
         locations.linkImpact(entityId).run {
-            LocationLinkTies(memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn)
+            LocationLinkTies(memberships, attitudes, frequents, operatesIn, about, highlights, mentionedIn, locatedIn)
         }
 
     override fun removeAll(entityId: Uuid) = locations.removeLinks(entityId)
