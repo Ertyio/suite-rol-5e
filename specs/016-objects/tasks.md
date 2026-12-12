@@ -108,7 +108,7 @@ status: approved         # draft | approved | in-progress | done
   - [ ] `scripts/test.sh acceptance --tags '@T03'` exits 0 and no `@T03` scenario is `@pending`
   - [ ] `git diff main -- format/v1/ tests/architecture/ core/` is empty against the session branch after T02
   - [ ] Report written with `scripts/new-doc.sh report 016-objects T03`
-- **Status:** todo
+- **Status:** done (five scenario fixes by the orchestrator)
 
 ## T04 — Web: objects
 
