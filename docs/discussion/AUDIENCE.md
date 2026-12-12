@@ -88,6 +88,8 @@ fases de `introduction.md` §8. Hasta entonces quedan abiertas:
 
 ## Supuestos introducidos por el agente
 
+El propietario los da por buenos (2026-12-11).
+
 - "Son formas de trabajar, no tipos excluyentes" es una interpretación: lo decidido es que tienen la misma
   importancia.
 - La fila "Cuándo lo cubre el MVP" se deduce del contenido de los incrementos en `roadmap.md`.
