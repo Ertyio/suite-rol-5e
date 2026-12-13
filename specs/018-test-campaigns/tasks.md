@@ -65,7 +65,7 @@ status: approved            # draft | approved | in-progress | done
   - [ ] `scripts/test.sh tools/campaign-packages` and `scripts/test.sh` exit 0
   - [ ] `scripts/test.sh acceptance --tags '@spec-018'` exits 0 (everything pending, every step defined)
   - [ ] Report written with `scripts/new-doc.sh report 018-test-campaigns T02`, with the list of disabled tests
-- **Status:** todo
+- **Status:** done
 
 ## T03 — Packer and generator
 
@@ -93,7 +93,7 @@ status: approved            # draft | approved | in-progress | done
   - [ ] `scripts/test.sh acceptance --tags '@T03'` exits 0 and no `@T03` scenario is `@pending`
   - [ ] `generateCampaign` run by hand with `small`, `medium` and `large`; sizes and times in the report
   - [ ] Report written with `scripts/new-doc.sh report 018-test-campaigns T03`
-- **Status:** todo
+- **Status:** in-progress
 
 ## T04 — Content of "La Costa Rota"
 

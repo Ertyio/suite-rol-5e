@@ -94,6 +94,16 @@ class FileChecksTest {
     }
 
     @Test
+    fun `an information without title is called like the first words of its text`() {
+        val header = "---\ntipo: informacion\n---\n\n"
+        val link = "[Torvane](../ubicaciones/Torvane.md)"
+        val text = "Un carro de sal paga tres veces antes de llegar a $link desde Cuvarín.\n"
+        val good = "informacion/Un carro de sal paga tres veces antes de llegar a Torvane.md"
+        assertEquals(emptyList(), FileChecks.fileNames(content(good to header + text)))
+        assertEquals(1, FileChecks.fileNames(content("informacion/Otro.md" to header + text)).size)
+    }
+
+    @Test
     fun `counts, folders and types are checked`() {
         val files = content("pnjs/A.md" to npc("A"), "notas.txt" to "x", "pjs/B.md" to npc("B"))
         val problems = FileChecks.structureAndCounts(files, mapOf(PackageFolder.PNJS to 2))

@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.tools.campaignpackages
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import java.io.File
 import kotlin.test.assertTrue
 
 /**
  * The files of the test campaign "La Costa Rota" (spec 018 FR-001 to FR-005, plan §8): `tools/campaign-packages/
- * la-costa-rota/`, read as they are. Each test lists every offending file. The content is written in T04, so the whole
- * class is disabled until then.
+ * la-costa-rota/`, read as they are. Each test lists every offending file.
  */
-@Disabled("T04")
 class TestCampaignFilesTest {
     private val content: PackageContent by lazy {
         val root =

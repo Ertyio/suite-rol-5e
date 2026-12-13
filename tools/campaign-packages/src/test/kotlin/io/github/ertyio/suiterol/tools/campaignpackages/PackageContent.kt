@@ -15,7 +15,7 @@ import java.text.Normalizer
 internal const val GENERATED_LINKS_HEADING = "## Vínculos (generado"
 internal const val CAMPAIGN_FILE = "Campaña.md"
 
-private val LINK = Regex("""\[([^\]]*)]\((<[^>]*>|[^)\s]*(?: [^)]*)?)\)""")
+internal val LINK = Regex("""\[([^\]]*)]\((<[^>]*>|[^)\s]*(?: [^)]*)?)\)""")
 private val ALIAS = Regex("""\[[^\]\n]+]\{\.alias}""")
 internal val UUID = Regex("""[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}""")
 

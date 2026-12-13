@@ -12,6 +12,7 @@ internal object FileChecks {
     private val DATE_VALUE = Regex("""^\d{4}-\d{2}-\d{2}""")
     private val INVALID_IN_NAMES = Regex("""[\\/:*?"<>|\u0000-\u001f]""")
     private const val MAX_NAME_LENGTH = 100
+    private const val MAX_FIRST_WORDS = 60
 
     /** FR-001, FR-002: only `Campaña.md` and the eight folders, `.md` files, one `tipo` per folder, the counts. */
     fun structureAndCounts(
@@ -126,16 +127,29 @@ internal object FileChecks {
         return problems
     }
 
-    /** The format of the file names: `<nombre>.md`, or `<nombre> (<distintivo>).md` (information: its title). */
+    /** File names: `<nombre>.md` or `<nombre> (<distintivo>).md`; an information, its title or its first words. */
     fun fileNames(content: PackageContent): List<String> =
         content.entities.mapNotNull { entity ->
-            val base = entity.name
+            val base = entity.name.ifEmpty { firstWords(entity) }
             if (base.isEmpty()) return@mapNotNull "${entity.path}: no name"
             val written = entity.disambiguator?.let { "$base ($it)" } ?: base
             val expected = fileNameOf(written) + ".md"
             val actual = entity.path.substringAfterLast('/')
             if (actual == expected) null else "${entity.path}: the file should be called '$expected'"
         }
+
+    /** The first words of an untitled information, up to [MAX_FIRST_WORDS] characters, with its links as their text. */
+    private fun firstWords(entity: EntityFile): String {
+        if (entity.folder != PackageFolder.INFORMACION) return ""
+        val text =
+            LINK.replace(
+                entity.body
+                    .trim()
+                    .lineSequence()
+                    .first(),
+            ) { it.groupValues[1] }
+        return if (text.length <= MAX_FIRST_WORDS) text else text.take(MAX_FIRST_WORDS).substringBeforeLast(' ')
+    }
 
     private fun fileNameOf(text: String): String =
         text
