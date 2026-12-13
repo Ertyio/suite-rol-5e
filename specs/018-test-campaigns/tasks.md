@@ -102,7 +102,7 @@ status: approved            # draft | approved | in-progress | done
 - **Depends on:** the owner's approval of the list of names
 - **Read first:** the approved list; `docs/initial-drafts/57-spec-018-campaign-outline.md` §7
 - **Scope:**
-  - The 425 files and `Campaña.md`, written by plot thread, one commit per batch. About 100 entities are developed; the
+  - The 425 files and `Campaña.md`, with the headers built from the approved list. About 100 entities are developed; the
     rest have one to three sentences.
   - `README.md`: commands, licence, counts (FR-004) and where each of the 14 cases is.
   - The owner reviews the texts with the campaign imported in the application.
@@ -113,7 +113,7 @@ status: approved            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `TestCampaignFilesTest` enabled and green; "Comprobar" gives no error and no warning
   - [ ] The owner has reviewed the content
-- **Status:** todo
+- **Status:** in-progress (texts written; the owner reviews them in the application)
 
 ## T05 — Campaign scenarios and closing
 
