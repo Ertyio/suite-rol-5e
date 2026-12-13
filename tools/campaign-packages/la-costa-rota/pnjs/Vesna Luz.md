@@ -14,7 +14,7 @@ relaciones:
   - destino: pnjs/Casio Ferrand.md
     etiqueta: crió a
     etiqueta_inversa: criado por
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: pasada
 ---
 

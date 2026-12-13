@@ -14,7 +14,7 @@ clases:
 relaciones:
   - destino: pnjs/Silvano Cruz.md
     etiqueta: robó a
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: pasada
 ---
 

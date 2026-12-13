@@ -9,7 +9,7 @@ relaciones:
   - destino: organizaciones/Casa Ledrán.md
     etiqueta: es rival de
     etiqueta_inversa: es rival de
-    categorias: [conflicto, economía]
+    categorias: [rivalidad, comercial]
     vigencia: vigente
 ---
 

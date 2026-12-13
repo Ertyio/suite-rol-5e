@@ -5,7 +5,7 @@ roles: [divinidad]
 relaciones:
   - destino: clases/Soldado.md
     etiqueta: divinidad de
-    categorias: [religión]
+    categorias: [ideológica o religiosa]
     vigencia: vigente
 ---
 

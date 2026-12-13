@@ -22,7 +22,7 @@ relaciones:
     descripcion: "Sin decidir: puede que cobre también de la orden."
   - destino: pnjs/Yvaine Torsk.md
     etiqueta: sigue a
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: vigente
 ---
 

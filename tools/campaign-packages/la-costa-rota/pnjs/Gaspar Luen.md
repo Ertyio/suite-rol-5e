@@ -12,7 +12,7 @@ tiene:
 relaciones:
   - destino: pnjs/Magda Oriol.md
     etiqueta: vende secretos a
-    categorias: [secreto, economía]
+    categorias: [secreto, comercial]
     vigencia: vigente
 ---
 

@@ -17,7 +17,7 @@ relaciones:
   - destino: conceptos/Doctrina de la Segunda Luz.md
     etiqueta: difunde
     etiqueta_inversa: difundida por
-    categorias: [doctrina]
+    categorias: [ideológica o religiosa]
     vigencia: vigente
 ---
 

@@ -8,7 +8,7 @@ clases: [clases/Mercader.md]
 relaciones:
   - destino: pnjs/Corvin Ledrán.md
     etiqueta: vende ceniza a
-    categorias: [economía, secreto]
+    categorias: [comercial, secreto]
     vigencia: vigente
     borrador: true
     descripcion: Sin decidir si Corvin sabía para qué servía.

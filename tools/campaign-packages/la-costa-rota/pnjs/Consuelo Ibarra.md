@@ -12,7 +12,7 @@ relaciones:
   - destino: pnjs/Ottavia Lund.md
     etiqueta: hermana de
     etiqueta_inversa: hermana de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

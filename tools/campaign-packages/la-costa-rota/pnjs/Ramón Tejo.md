@@ -19,7 +19,7 @@ actitudes:
 relaciones:
   - destino: pnjs/Ilse Krauss.md
     etiqueta: quiere sustituir a
-    categorias: [conflicto]
+    categorias: [rivalidad]
     vigencia: vigente
 ---
 

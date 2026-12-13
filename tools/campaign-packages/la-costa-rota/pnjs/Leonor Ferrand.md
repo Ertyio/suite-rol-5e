@@ -12,7 +12,7 @@ relaciones:
   - destino: pnjs/Edmund Ferrand.md
     etiqueta: viuda de
     etiqueta_inversa: estuvo casado con
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

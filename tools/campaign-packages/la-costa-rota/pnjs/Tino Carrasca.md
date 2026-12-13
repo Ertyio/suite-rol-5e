@@ -13,7 +13,7 @@ tiene:
 relaciones:
   - destino: pnjs/Dren Ashvell.md
     etiqueta: se burla de
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: vigente
 ---
 

@@ -11,7 +11,7 @@ tiene:
 relaciones:
   - destino: pnjs/Ilse Krauss.md
     etiqueta: robó a
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: pasada
   - destino: ubicaciones/Túmulo de los Reyes Pastores.md
     etiqueta: saqueó

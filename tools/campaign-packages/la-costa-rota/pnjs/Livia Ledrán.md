@@ -12,7 +12,7 @@ relaciones:
   - destino: pnjs/Varo.md
     etiqueta: se ve en secreto con
     etiqueta_inversa: se ve en secreto con
-    categorias: [romance, secreto]
+    categorias: [íntima, secreto]
     vigencia: vigente
     borrador: true
     descripcion: "Sin decidir: podría ser amor o una forma de vigilarlo."

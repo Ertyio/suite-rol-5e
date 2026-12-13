@@ -10,7 +10,7 @@ relaciones:
   - destino: organizaciones/Liga de la Costa.md
     etiqueta: abastece a
     etiqueta_inversa: recibe sal de
-    categorias: [economía]
+    categorias: [comercial]
     vigencia: vigente
 ---
 

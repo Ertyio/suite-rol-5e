@@ -24,12 +24,12 @@ relaciones:
     vigencia: vigente
   - destino: conceptos/Doctrina de la Segunda Luz.md
     etiqueta: profesa
-    categorias: [doctrina]
+    categorias: [ideológica o religiosa]
     vigencia: vigente
   - destino: pnjs/Elira.md
     etiqueta: aprendió con
     etiqueta_inversa: enseñó a
-    categorias: [oficio]
+    categorias: [profesional]
     vigencia: pasada
 ---
 

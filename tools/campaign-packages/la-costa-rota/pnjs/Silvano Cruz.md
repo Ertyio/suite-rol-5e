@@ -13,7 +13,7 @@ relaciones:
   - destino: pnjs/Florián Osk.md
     etiqueta: compra a
     etiqueta_inversa: vende a
-    categorias: [economía, secreto]
+    categorias: [comercial, secreto]
     vigencia: vigente
 ---
 

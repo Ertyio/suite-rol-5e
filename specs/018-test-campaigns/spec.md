@@ -163,5 +163,5 @@ None new in the product. "Campaña de pruebas" and "campaña generada" are proje
 
 - 2026-12-13 — created
 - 2026-12-13 — DM walkthrough 1: the item "La luz que no responde" is in the block "Información" of the Doctrina, not in
-  "Mencionada en": a linked item moves there (spec 007 FR-007). Agent's correction, to be confirmed by the owner
+  "Mencionada en": a linked item moves there (spec 007 FR-007). Agent's correction, confirmed by the owner
 - 2026-12-13 — approved by the owner ("Apruebo la spec tal como está")

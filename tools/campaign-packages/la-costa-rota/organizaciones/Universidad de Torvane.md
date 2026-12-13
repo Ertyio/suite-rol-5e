@@ -9,7 +9,7 @@ relaciones:
   - destino: organizaciones/Veyra.md
     etiqueta: pide fondos a
     etiqueta_inversa: financia a
-    categorias: [economía]
+    categorias: [comercial]
     vigencia: vigente
 ---
 

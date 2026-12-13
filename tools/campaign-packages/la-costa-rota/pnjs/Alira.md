@@ -15,7 +15,7 @@ relaciones:
   - destino: pnjs/Nuño Encina.md
     etiqueta: ahijada de
     etiqueta_inversa: padrino de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

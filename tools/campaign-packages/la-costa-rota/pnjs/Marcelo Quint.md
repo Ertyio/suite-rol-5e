@@ -8,7 +8,7 @@ miembro_de: [organizaciones/Gremio de Mercaderes.md]
 relaciones:
   - destino: pnjs/Marcela Ondina.md
     etiqueta: pretende a
-    categorias: [romance]
+    categorias: [íntima]
     vigencia: vigente
 ---
 

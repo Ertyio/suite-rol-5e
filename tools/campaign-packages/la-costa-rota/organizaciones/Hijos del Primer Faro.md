@@ -8,11 +8,11 @@ opera_en:
 relaciones:
   - destino: organizaciones/Orden del Segundo Faro.md
     etiqueta: se separó de
-    categorias: [jerarquía, conflicto]
+    categorias: [jerárquica, enemistad]
     vigencia: pasada
   - destino: conceptos/El Primer Faro.md
     etiqueta: predica
-    categorias: [doctrina]
+    categorias: [ideológica o religiosa]
     vigencia: vigente
 ---
 

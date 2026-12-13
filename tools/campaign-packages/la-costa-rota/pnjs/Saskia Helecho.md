@@ -14,7 +14,7 @@ relaciones:
   - destino: pnjs/Vera Stollen.md
     etiqueta: prima de
     etiqueta_inversa: prima de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

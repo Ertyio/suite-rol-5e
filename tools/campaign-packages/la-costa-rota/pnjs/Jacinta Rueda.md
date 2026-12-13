@@ -9,7 +9,7 @@ relaciones:
   - destino: pnjs/Goyo Bravo.md
     etiqueta: fía a
     etiqueta_inversa: debe dinero a
-    categorias: [deuda]
+    categorias: [deuda u obligación]
     vigencia: vigente
 ---
 

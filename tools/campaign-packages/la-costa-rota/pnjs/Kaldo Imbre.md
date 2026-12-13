@@ -10,7 +10,7 @@ relaciones:
   - destino: pnjs/Maren (herrera).md
     etiqueta: fue maestro de
     etiqueta_inversa: fue discípula de
-    categorias: [oficio]
+    categorias: [profesional]
     vigencia: pasada
 ---
 

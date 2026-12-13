@@ -14,7 +14,7 @@ relaciones:
   - destino: pnjs/Elira.md
     etiqueta: veta a
     etiqueta_inversa: vetada por
-    categorias: [conflicto, oficio]
+    categorias: [enemistad, profesional]
     vigencia: vigente
 ---
 

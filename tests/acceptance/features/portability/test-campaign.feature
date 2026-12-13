@@ -89,7 +89,7 @@ Característica: La campaña de pruebas La Costa Rota
       | otra entidad | organización: Orden del Segundo Faro |
     Entonces la respuesta tiene 1 elementos
     Y la relación "divinidad de" de "PNJ: Sehren" hacia "organización: Orden del Segundo Faro" tiene la etiqueta inversa "venera a"
-    Y la relación "divinidad de" de "PNJ: Sehren" hacia "organización: Orden del Segundo Faro" tiene las categorías "religión"
+    Y la relación "divinidad de" de "PNJ: Sehren" hacia "organización: Orden del Segundo Faro" tiene las categorías "ideológica o religiosa"
     Y la relación "divinidad de" de "PNJ: Sehren" hacia "organización: Orden del Segundo Faro" tiene la vigencia "Vigente"
 
   @api @FR-007 @T05 @pending
@@ -244,7 +244,7 @@ Característica: La campaña de pruebas La Costa Rota
       | campo   | valor                                |
       | entidad | organización: Orden del Segundo Faro |
     Entonces la relación "es rama de" de "organización: Veladores de Hitos" hacia "organización: Orden del Segundo Faro" tiene la etiqueta inversa "tiene como rama"
-    Y la relación "es rama de" de "organización: Veladores de Hitos" hacia "organización: Orden del Segundo Faro" tiene las categorías "jerarquía"
+    Y la relación "es rama de" de "organización: Veladores de Hitos" hacia "organización: Orden del Segundo Faro" tiene las categorías "jerárquica"
     Y la relación "es rama de" de "organización: Veladores de Hitos" hacia "organización: Orden del Segundo Faro" tiene la vigencia "Vigente"
     Y la relación "obispo de" de "PNJ: Halbrec Dorne" hacia "organización: Orden del Segundo Faro" tiene la etiqueta inversa "tiene como obispo a"
     Y la relación "obispo de" de "PNJ: Halbrec Dorne" hacia "organización: Orden del Segundo Faro" tiene las categorías "cargo"
@@ -257,7 +257,7 @@ Característica: La campaña de pruebas La Costa Rota
     Y la relación "es aliada de" de "organización: Veyra" hacia "organización: Concejo de Salbrenna" tiene las categorías "política"
     Y la relación "es aliada de" de "organización: Veyra" hacia "organización: Concejo de Salbrenna" tiene la vigencia "Vigente"
     Y la relación "es hostil a" de "organización: Liga de la Costa" hacia "organización: Veyra" no tiene etiqueta inversa
-    Y la relación "es hostil a" de "organización: Liga de la Costa" hacia "organización: Veyra" tiene las categorías "política;conflicto"
+    Y la relación "es hostil a" de "organización: Liga de la Costa" hacia "organización: Veyra" tiene las categorías "política;enemistad"
     Y la relación "es hostil a" de "organización: Liga de la Costa" hacia "organización: Veyra" tiene la vigencia "Vigente"
     Y la relación "fue vasallo de" de "organización: Concejo de Salbrenna" hacia "organización: Veyra" tiene la etiqueta inversa "fue señora de"
     Y la relación "fue vasallo de" de "organización: Concejo de Salbrenna" hacia "organización: Veyra" tiene las categorías "política"
@@ -266,7 +266,7 @@ Característica: La campaña de pruebas La Costa Rota
       | campo   | valor                                                |
       | entidad | organización: Compañía Cartográfica de Puerto Gris |
     Entonces la relación "se enfrentará a" de "organización: Veladores de Hitos" hacia "organización: Compañía Cartográfica de Puerto Gris" no tiene etiqueta inversa
-    Y la relación "se enfrentará a" de "organización: Veladores de Hitos" hacia "organización: Compañía Cartográfica de Puerto Gris" tiene las categorías "conflicto"
+    Y la relación "se enfrentará a" de "organización: Veladores de Hitos" hacia "organización: Compañía Cartográfica de Puerto Gris" tiene las categorías "enemistad"
     Y la relación "se enfrentará a" de "organización: Veladores de Hitos" hacia "organización: Compañía Cartográfica de Puerto Gris" tiene la vigencia "Futura"
     Y la relación "se enfrentará a" de "organización: Veladores de Hitos" hacia "organización: Compañía Cartográfica de Puerto Gris" es un borrador
 

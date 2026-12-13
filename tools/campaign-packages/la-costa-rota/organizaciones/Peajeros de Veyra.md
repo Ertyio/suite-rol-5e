@@ -9,7 +9,7 @@ relaciones:
   - destino: organizaciones/Veyra.md
     etiqueta: depende de
     etiqueta_inversa: tiene a su cargo
-    categorias: [jerarquía]
+    categorias: [jerárquica]
     vigencia: vigente
 ---
 

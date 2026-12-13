@@ -9,7 +9,7 @@ relaciones:
   - destino: pnjs/Ciro Nebot.md
     etiqueta: primo de
     etiqueta_inversa: primo de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

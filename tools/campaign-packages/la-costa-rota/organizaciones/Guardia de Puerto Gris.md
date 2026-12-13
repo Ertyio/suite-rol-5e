@@ -9,7 +9,7 @@ relaciones:
   - destino: organizaciones/Hermandad de la Sal.md
     etiqueta: persigue a
     etiqueta_inversa: perseguida por
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: vigente
     descripcion: Con distinto entusiasmo según el sargento.
 ---

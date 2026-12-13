@@ -6,7 +6,7 @@ relaciones:
   - destino: organizaciones/Orden del Segundo Faro.md
     etiqueta: divinidad de
     etiqueta_inversa: venera a
-    categorias: [religión]
+    categorias: [ideológica o religiosa]
     vigencia: vigente
 ---
 

@@ -10,7 +10,7 @@ relaciones:
   - destino: pnjs/Blanca Tordo.md
     etiqueta: hermano de
     etiqueta_inversa: hermana de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

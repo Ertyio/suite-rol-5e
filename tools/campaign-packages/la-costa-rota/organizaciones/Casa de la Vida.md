@@ -6,7 +6,7 @@ opera_en: [ubicaciones/Casa de la Vida.md]
 relaciones:
   - destino: organizaciones/Gremio de Mercaderes.md
     etiqueta: compra sal a
-    categorias: [economía]
+    categorias: [comercial]
     vigencia: vigente
 ---
 

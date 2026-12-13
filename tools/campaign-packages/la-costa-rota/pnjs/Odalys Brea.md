@@ -11,7 +11,7 @@ clases: [clases/Soldado.md]
 relaciones:
   - destino: pnjs/Osmo Teller.md
     etiqueta: sospecha de
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: vigente
 ---
 

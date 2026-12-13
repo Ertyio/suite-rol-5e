@@ -27,7 +27,7 @@ relaciones:
   - destino: pnjs/Zacarías Olmo.md
     etiqueta: expulsó a
     etiqueta_inversa: expulsado por
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: pasada
     descripcion: Por apagar las velas de un altar.
 ---

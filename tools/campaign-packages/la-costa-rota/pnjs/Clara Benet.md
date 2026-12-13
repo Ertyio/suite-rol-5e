@@ -11,7 +11,7 @@ clases: [clases/Cartógrafo.md]
 relaciones:
   - destino: pnjs/Sabela Moritz.md
     etiqueta: vende copias a
-    categorias: [secreto, economía]
+    categorias: [secreto, comercial]
     vigencia: vigente
 ---
 

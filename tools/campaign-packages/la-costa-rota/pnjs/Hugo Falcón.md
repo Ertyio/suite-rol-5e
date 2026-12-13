@@ -11,7 +11,7 @@ clases: [clases/Escribano.md]
 relaciones:
   - destino: organizaciones/Casa Vallmar.md
     etiqueta: lleva las cuentas de
-    categorias: [economía, secreto]
+    categorias: [comercial, secreto]
     vigencia: vigente
     descripcion: A espaldas de los Ledrán.
 ---

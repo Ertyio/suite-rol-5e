@@ -15,7 +15,7 @@ relaciones:
   - destino: pjs/Kael.md
     etiqueta: vigila a
     etiqueta_inversa: vigilado por
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: vigente
     descripcion: Apunta a qué horas sale del faro.
 ---

@@ -6,7 +6,7 @@ opera_en: [ubicaciones/Barrio de los Herreros.md]
 relaciones:
   - destino: clases/Herrero.md
     etiqueta: regula a
-    categorias: [oficio]
+    categorias: [profesional]
     vigencia: vigente
 ---
 

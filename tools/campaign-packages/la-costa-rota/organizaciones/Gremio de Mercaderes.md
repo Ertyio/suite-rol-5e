@@ -9,7 +9,7 @@ relaciones:
   - destino: organizaciones/Guardia de Puerto Gris.md
     etiqueta: paga a
     etiqueta_inversa: cobra de
-    categorias: [economía]
+    categorias: [comercial]
     vigencia: vigente
 ---
 

@@ -16,12 +16,12 @@ relaciones:
   - destino: organizaciones/Orden del Segundo Faro.md
     etiqueta: es rama de
     etiqueta_inversa: tiene como rama
-    categorias: [jerarquía]
+    categorias: [jerárquica]
     vigencia: vigente
     descripcion: Nacieron dentro de la orden y aún usan sus altares para dormir.
   - destino: organizaciones/Compañía Cartográfica de Puerto Gris.md
     etiqueta: se enfrentará a
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: futura
     borrador: true
     descripcion: Estallará si se descubre que la Compañía falsea las rutas de los haces.

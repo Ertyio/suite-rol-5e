@@ -8,7 +8,7 @@ opera_en:
 relaciones:
   - destino: organizaciones/Veyra.md
     etiqueta: es hostil a
-    categorias: [política, conflicto]
+    categorias: [política, enemistad]
     vigencia: vigente
     descripcion: Rechaza sus peajes.
 ---

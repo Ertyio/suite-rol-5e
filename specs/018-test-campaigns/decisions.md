@@ -24,6 +24,8 @@
 | Chat, 2026-12-13 (E03): "Basta con la opción B. El testeo lo trabajaré en profundidad en la revisión del final de M1a." (B: import and the 14 cases only) | FR-007, FR-009, §3 |
 | Chat, 2026-12-13 (list of names, L01): "Me parece bien la recomendación sobre los adyacentes." (inside the region, with the free relation "está junto a" to the town) | FR-003 |
 | Chat, 2026-12-13: "apruebo la lista tal y como está" (the 425 names, roles and links) | FR-002, FR-004, FR-005, FR-007 |
+| Chat, 2026-12-13: "El cambio de recorrido está bien." (walkthrough 1: the item is in "Información", not in "Mencionada en") | FR-007 |
+| Chat, 2026-12-13: "creo que es preferible cambiar a las de la app donde haya equivalente para las categorías de las relaciones" (free relations of La Costa Rota) | FR-004, FR-007 |
 
 ## DM walkthrough
 

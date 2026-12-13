@@ -14,12 +14,12 @@ relaciones:
   - destino: pnjs/Abel Mathew.md
     etiqueta: hija de
     etiqueta_inversa: padre de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
   - destino: pnjs/Simón Mathew.md
     etiqueta: hermana de
     etiqueta_inversa: hermano de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

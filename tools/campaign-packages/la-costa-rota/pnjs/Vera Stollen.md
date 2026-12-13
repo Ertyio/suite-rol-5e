@@ -16,11 +16,11 @@ relaciones:
   - destino: pnjs/Otto Stollen.md
     etiqueta: hermana de
     etiqueta_inversa: hermano de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
   - destino: pnjs/Helga Marn.md
     etiqueta: exige respuestas a
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: vigente
   - destino: conceptos/Salbreno.md
     etiqueta: habla

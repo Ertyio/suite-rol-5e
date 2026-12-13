@@ -6,7 +6,7 @@ relaciones:
   - destino: organizaciones/Gremio de Forja y Buril.md
     etiqueta: divinidad de
     etiqueta_inversa: venera a
-    categorias: [religión]
+    categorias: [ideológica o religiosa]
     vigencia: vigente
 ---
 

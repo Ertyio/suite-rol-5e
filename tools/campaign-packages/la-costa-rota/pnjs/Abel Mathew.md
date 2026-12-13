@@ -13,12 +13,12 @@ relaciones:
   - destino: pnjs/Ruth Mathew.md
     etiqueta: casado con
     etiqueta_inversa: casada con
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
   - destino: pnjs/Nuño Encina.md
     etiqueta: acusa a
     etiqueta_inversa: acusado por
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: vigente
 ---
 

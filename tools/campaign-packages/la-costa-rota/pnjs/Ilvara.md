@@ -6,7 +6,7 @@ relaciones:
   - destino: ubicaciones/Monasterio de la Nieve.md
     etiqueta: divinidad de
     etiqueta_inversa: venera a
-    categorias: [religión]
+    categorias: [ideológica o religiosa]
     vigencia: vigente
 ---
 

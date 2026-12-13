@@ -14,12 +14,12 @@ relaciones:
   - destino: pnjs/Rodrigo Vallmar.md
     etiqueta: madre de
     etiqueta_inversa: hijo de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
   - destino: pnjs/Beltrán Vallmar.md
     etiqueta: madre de
     etiqueta_inversa: hijo de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

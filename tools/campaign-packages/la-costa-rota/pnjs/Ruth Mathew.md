@@ -22,7 +22,7 @@ relaciones:
   - destino: pnjs/Simón Mathew.md
     etiqueta: madre de
     etiqueta_inversa: hijo de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
   - destino: clases/Pastor.md
     etiqueta: comparte historias con

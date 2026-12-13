@@ -19,7 +19,7 @@ relaciones:
   - destino: pnjs/Rodrigo Vallmar.md
     etiqueta: prima de
     etiqueta_inversa: primo de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

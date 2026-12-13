@@ -13,7 +13,7 @@ actitudes:
 relaciones:
   - destino: pnjs/Ysolt Verrane.md
     etiqueta: presiona a
-    categorias: [conflicto]
+    categorias: [jerárquica]
     vigencia: vigente
 ---
 

@@ -8,7 +8,7 @@ relaciones:
   - destino: pnjs/Casio Ferrand.md
     etiqueta: padre de
     etiqueta_inversa: hijo de
-    categorias: [familia, secreto]
+    categorias: [parentesco, secreto]
     vigencia: vigente
     descripcion: Lo reconoció en su testamento.
   - destino: organizaciones/Veyra.md

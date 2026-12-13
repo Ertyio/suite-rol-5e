@@ -25,7 +25,7 @@ relaciones:
   - destino: pnjs/Livia Ledrán.md
     etiqueta: padre de
     etiqueta_inversa: hija de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

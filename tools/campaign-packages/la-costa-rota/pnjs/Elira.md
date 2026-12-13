@@ -19,14 +19,14 @@ relaciones:
   - destino: pnjs/Varo.md
     etiqueta: hermana de
     etiqueta_inversa: hermano de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
     destacada: true
     descripcion: Se criaron en la forja.
   - destino: organizaciones/Casa Ledrán.md
     etiqueta: debe dinero a
     etiqueta_inversa: es acreedora de
-    categorias: [deuda]
+    categorias: [deuda u obligación]
     vigencia: vigente
   - destino: pjs/Kael.md
     etiqueta: promete una daga a

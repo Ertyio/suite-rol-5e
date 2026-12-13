@@ -9,7 +9,7 @@ relaciones:
   - destino: organizaciones/Casa Ledrán.md
     etiqueta: tiene como cliente a
     etiqueta_inversa: es cliente de
-    categorias: [economía]
+    categorias: [comercial]
     vigencia: vigente
     destacada: true
 ---

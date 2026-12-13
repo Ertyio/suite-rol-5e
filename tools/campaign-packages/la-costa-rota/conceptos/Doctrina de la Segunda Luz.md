@@ -5,7 +5,7 @@ tipos: [doctrina]
 relaciones:
   - destino: conceptos/La Vigilia de las Mareas.md
     etiqueta: tomó la costumbre de
-    categorias: [doctrina]
+    categorias: [ideológica o religiosa]
     vigencia: vigente
 ---
 

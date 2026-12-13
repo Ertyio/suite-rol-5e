@@ -11,7 +11,7 @@ relaciones:
   - destino: pnjs/Noemí Sadek.md
     etiqueta: padre de
     etiqueta_inversa: hija de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

@@ -19,7 +19,7 @@ relaciones:
     vigencia: vigente
   - destino: conceptos/Corriente de la duda cartográfica.md
     etiqueta: defiende
-    categorias: [doctrina]
+    categorias: [ideológica o religiosa]
     vigencia: vigente
 ---
 

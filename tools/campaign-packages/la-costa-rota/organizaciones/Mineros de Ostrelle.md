@@ -8,7 +8,7 @@ opera_en:
 relaciones:
   - destino: organizaciones/Concejo de Salbrenna.md
     etiqueta: está en huelga contra
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: vigente
     destacada: true
     descripcion: Hasta que se abra la mina.

@@ -12,7 +12,7 @@ relaciones:
   - destino: pnjs/Joel Canal.md
     etiqueta: madre de
     etiqueta_inversa: hijo de
-    categorias: [familia]
+    categorias: [parentesco]
     vigencia: vigente
 ---
 

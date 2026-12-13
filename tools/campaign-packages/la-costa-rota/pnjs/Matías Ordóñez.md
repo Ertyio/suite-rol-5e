@@ -8,7 +8,7 @@ clases: [clases/Clérigo.md]
 relaciones:
   - destino: pnjs/Leonor Ferrand.md
     etiqueta: oficia para
-    categorias: [religión]
+    categorias: [ideológica o religiosa]
     vigencia: vigente
 ---
 

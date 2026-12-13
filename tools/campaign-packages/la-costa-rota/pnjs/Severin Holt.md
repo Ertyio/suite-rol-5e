@@ -10,7 +10,7 @@ relaciones:
   - destino: pnjs/Ilse Krauss.md
     etiqueta: licenció sin paga a
     etiqueta_inversa: licenciada por
-    categorias: [conflicto]
+    categorias: [enemistad]
     vigencia: pasada
     descripcion: Firmó la orden; la paga debía ir detrás.
 ---
