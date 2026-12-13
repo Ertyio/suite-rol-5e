@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.tools.campaignpackages
 
-import org.junit.jupiter.api.Disabled
 import java.security.MessageDigest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,11 +8,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-/** FR-013 to FR-015: the generator of synthetic campaigns. Disabled until T03, which fills the committed hash. */
-@Disabled("T03")
+/** FR-013 to FR-015: the generator of synthetic campaigns. */
 class CampaignGeneratorTest {
-    /** The SHA-256 of the `small` package of seed 42 (paths and contents); T03 writes the real value here. */
-    private val smallSeed42Sha256 = "T03-writes-the-sha256-of-the-small-package-of-seed-42"
+    /** The SHA-256 of the `small` package of seed 42 (paths and contents). */
+    private val smallSeed42Sha256 = "2f5b878fb158f122f843c2101a4afa62b090c407c42c6e941e21bd6540d22ec0"
 
     private val minimum = PackageFolder.entries.associateWith { 3 }
 

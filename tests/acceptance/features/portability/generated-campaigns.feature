@@ -20,7 +20,7 @@ Característica: Campañas generadas
   Antecedentes:
     Dado que el servidor está en marcha
 
-  @api @FR-013 @FR-015 @T03 @pending
+  @api @FR-013 @FR-015 @T03
   Esquema del escenario: Una campaña generada se importa sin errores ni avisos
     Dado que genero una campaña con el perfil "<perfil>" y la semilla 42
     Cuando compruebo el paquete
@@ -39,7 +39,7 @@ Característica: Campañas generadas
       | small  |
       | medium |
 
-  @api @NFR-003 @T03 @pending
+  @api @NFR-003 @T03
   Escenario: Una campaña generada se conserva al exportarla e importarla
     Dado que genero una campaña con el perfil "small" y la semilla 42
     Cuando importo el paquete

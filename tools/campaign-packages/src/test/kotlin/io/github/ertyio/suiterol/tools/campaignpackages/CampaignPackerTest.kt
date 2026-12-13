@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.tools.campaignpackages
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.io.TempDir
 import java.io.ByteArrayInputStream
 import java.nio.file.Files
@@ -14,8 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-/** FR-008: the packer turns the folder of the campaign into the `.zip` the application imports. Disabled until T03. */
-@Disabled("T03")
+/** FR-008: the packer turns the folder of the campaign into the `.zip` the application imports. */
 class CampaignPackerTest {
     @TempDir
     lateinit var folder: Path
