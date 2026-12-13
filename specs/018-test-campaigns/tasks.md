@@ -93,7 +93,7 @@ status: approved            # draft | approved | in-progress | done
   - [ ] `scripts/test.sh acceptance --tags '@T03'` exits 0 and no `@T03` scenario is `@pending`
   - [ ] `generateCampaign` run by hand with `small`, `medium` and `large`; sizes and times in the report
   - [ ] Report written with `scripts/new-doc.sh report 018-test-campaigns T03`
-- **Status:** in-progress
+- **Status:** done
 
 ## T04 — Content of "La Costa Rota"
 
@@ -133,4 +133,4 @@ status: approved            # draft | approved | in-progress | done
   - `CLAUDE.md`
 - **Done when:**
   - [ ] Fast level, `acceptance`, `e2e` and `web` exit 0; no `@spec-018` scenario is `@pending`
-- **Status:** todo
+- **Status:** in-progress

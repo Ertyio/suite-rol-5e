@@ -20,7 +20,7 @@ Característica: La campaña de pruebas La Costa Rota
   Antecedentes:
     Dado que el servidor está en marcha
 
-  @api @FR-008 @FR-009 @T05 @pending
+  @api @FR-008 @FR-009 @T05
   Escenario: La campaña de pruebas se importa sin errores ni avisos
     Dado que preparo para importar la campaña de pruebas
     Cuando compruebo el paquete
@@ -42,7 +42,7 @@ Característica: La campaña de pruebas La Costa Rota
     Y la campaña tiene 40 elementos de tipo "clase u oficio"
     Y la campaña tiene 5 elementos de tipo "PJ"
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 1: una región y una nación con el mismo nombre
     Dado que la campaña de pruebas está importada
     Cuando busco "Veyra" filtrando por los tipos "ubicación"
@@ -54,7 +54,7 @@ Característica: La campaña de pruebas La Costa Rota
     Cuando busco "Veyra"
     Entonces entre los resultados hay 2 entidades llamadas "Veyra"
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 2: una religión tiene miembros y una tradición no
     Dado que la campaña de pruebas está importada
     Cuando consulto los miembros de la organización "Orden del Segundo Faro"
@@ -72,7 +72,7 @@ Característica: La campaña de pruebas La Costa Rota
     Entonces la lista de organizaciones incluye a "Orden del Segundo Faro"
     Y la lista de organizaciones no incluye a "La Vigilia de las Mareas"
 
-  @api @FR-005 @FR-007 @T05 @pending
+  @api @FR-005 @FR-007 @T05
   Escenario: Caso 3: los dioses se encuentran por su rol
     Dado que la campaña de pruebas está importada
     Cuando consulto la lista de elementos de tipo "PNJ" filtrada por los valores "divinidad"
@@ -92,7 +92,7 @@ Característica: La campaña de pruebas La Costa Rota
     Y la relación "divinidad de" de "PNJ: Sehren" hacia "organización: Orden del Segundo Faro" tiene las categorías "ideológica o religiosa"
     Y la relación "divinidad de" de "PNJ: Sehren" hacia "organización: Orden del Segundo Faro" tiene la vigencia "Vigente"
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 4: el material y sus piezas, con cantidades que no se suman
     Dado que la campaña de pruebas está importada
     Cuando consulto el concepto "Vidrialba"
@@ -105,7 +105,7 @@ Característica: La campaña de pruebas La Costa Rota
     Y la fila de "Almacén Ledrán" tiene la cantidad "120" y la unidad "kg"
     Y la respuesta no tiene ningún total
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 5: la reliquia disputada y el rumor que no cambia nada
     Dado que la campaña de pruebas está importada
     Cuando consulto los portadores del objeto "Aguja del Alba"
@@ -138,7 +138,7 @@ Característica: La campaña de pruebas La Costa Rota
     Cuando consulto las ubicaciones del objeto "Aguja del Alba"
     Entonces la respuesta tiene 0 elementos
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 6: un oficio combinado no copia el conocimiento de sus padres
     Dado que la campaña de pruebas está importada
     Cuando consulto las especializaciones de la clase u oficio "Forjador de linternas"
@@ -150,7 +150,7 @@ Característica: La campaña de pruebas La Costa Rota
     Cuando consulto el conocimiento común del elemento de tipo "clase u oficio" "Forjador de linternas"
     Entonces el campo "text" de la respuesta no existe
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 7: un lugar que se mueve conserva sus vínculos y menciones
     Dado que la campaña de pruebas está importada
     Cuando consulto la ubicación "Santuario de Ennuvar"
@@ -168,13 +168,14 @@ Característica: La campaña de pruebas La Costa Rota
     Entonces la lista de organizaciones incluye a "Orden del Segundo Faro"
     Y la información "Tres registros, tres lugares" trata de la entidad de tipo "ubicación" "Santuario de Ennuvar"
     Cuando consulto dónde se menciona al elemento de tipo "ubicación" "Santuario de Ennuvar"
-    Entonces la lista de menciones incluye a "Tres registros, tres lugares" de tipo "información" en "texto"
+    Entonces la lista de menciones incluye a "Iriel Dosan" de tipo "PJ" en "vínculos"
+    Y la lista de menciones incluye a "Ysolt Verrane" de tipo "PNJ" en "descripción"
     Cuando consulto las relaciones libres con los filtros:
       | campo   | valor                             |
       | entidad | ubicación: Santuario de Ennuvar |
     Entonces la relación "duda de la ubicación de" de "PNJ: Ysolt Verrane" hacia "ubicación: Santuario de Ennuvar" tiene las categorías "historia"
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 8: los alias encuentran a la Compañía y la negrita no es un alias
     Dado que la campaña de pruebas está importada
     Cuando busco "Tintados"
@@ -190,7 +191,7 @@ Característica: La campaña de pruebas La Costa Rota
     Y el resultado "Casa Ledrán" no tiene alias
     Y ningún resultado tiene el alias "Casa Ledrán"
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 9: tres entidades con el mismo nombre y una mención que lleva a la suya
     Dado que la campaña de pruebas está importada
     Cuando busco "Maren"
@@ -201,13 +202,19 @@ Característica: La campaña de pruebas La Costa Rota
     Y la información "No confundir a las Maren" trata de la entidad de tipo "PNJ" "Maren (barquera)"
     Y la información "No confundir a las Maren" trata de la entidad de tipo "ubicación" "Maren"
     Cuando consulto dónde se menciona al elemento de tipo "PNJ" "Maren (herrera)"
-    Entonces la lista de menciones incluye a "No confundir a las Maren" de tipo "información" en "texto"
+    Entonces la lista de menciones incluye a "Barrio de los Herreros" de tipo "ubicación" en "descripción"
+    Y la lista de menciones no incluye a "El Puerto"
+    Y la lista de menciones no incluye a "La Aguja en el fondo del mar"
     Cuando consulto dónde se menciona al elemento de tipo "PNJ" "Maren (barquera)"
-    Entonces la lista de menciones incluye a "No confundir a las Maren" de tipo "información" en "texto"
+    Entonces la lista de menciones incluye a "El Puerto" de tipo "ubicación" en "descripción"
+    Y la lista de menciones no incluye a "Barrio de los Herreros"
+    Y la lista de menciones no incluye a "La Aguja en el fondo del mar"
     Cuando consulto dónde se menciona al elemento de tipo "ubicación" "Maren"
-    Entonces la lista de menciones incluye a "No confundir a las Maren" de tipo "información" en "texto"
+    Entonces la lista de menciones incluye a "La Aguja en el fondo del mar" de tipo "información" en "texto"
+    Y la lista de menciones no incluye a "Barrio de los Herreros"
+    Y la lista de menciones no incluye a "El Puerto"
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 10: información sobre cada tipo y sobre varios a la vez, sin crear relaciones
     Dado que la campaña de pruebas está importada
     Entonces la información "La Aguja en el bastón" trata de la entidad de tipo "PNJ" "Yvaine Torsk"
@@ -227,7 +234,7 @@ Característica: La campaña de pruebas La Costa Rota
       | otra entidad | organización: Casa Ledrán   |
     Entonces la respuesta tiene 0 elementos
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 11: la copia del conocimiento de la lengua está desactualizada y conserva su texto
     Dado que la campaña de pruebas está importada
     Cuando consulto el conocimiento común del PJ "Taleth Orrin"
@@ -237,7 +244,7 @@ Característica: La campaña de pruebas La Costa Rota
     Cuando consulto el conocimiento común del elemento de tipo "concepto" "Lengua de las Mareas"
     Entonces el campo "text" de la respuesta es "Los saludos terminan siempre con una pregunta. Nadie se despide: se calla hasta la próxima marea."
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 12: cada atributo de una relación libre se conserva
     Dado que la campaña de pruebas está importada
     Cuando consulto las relaciones libres con los filtros:
@@ -270,7 +277,7 @@ Característica: La campaña de pruebas La Costa Rota
     Y la relación "se enfrentará a" de "organización: Veladores de Hitos" hacia "organización: Compañía Cartográfica de Puerto Gris" tiene la vigencia "Futura"
     Y la relación "se enfrentará a" de "organización: Veladores de Hitos" hacia "organización: Compañía Cartográfica de Puerto Gris" es un borrador
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 13: un ciclo de oficios se rechaza y no se pierde nada
     Dado que la campaña de pruebas está importada
     Cuando indico que la clase u oficio "Herrero" es especialización de "Forjador de linternas"
@@ -279,7 +286,7 @@ Característica: La campaña de pruebas La Costa Rota
     Cuando consulto las especializaciones de la clase u oficio "Forjador de linternas"
     Entonces los padres de la respuesta son "Herrero;Grabador"
 
-  @api @FR-007 @T05 @pending
+  @api @FR-007 @T05
   Escenario: Caso 14: quien tiene la Aguja frecuenta lugares, pero la Aguja no tiene lugar
     Dado que la campaña de pruebas está importada
     Cuando consulto los portadores del objeto "Aguja del Alba"
