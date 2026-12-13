@@ -302,7 +302,7 @@ Característica: La campaña de pruebas La Costa Rota
 
   # --- El recorrido del DM (decisions.md, "DM walkthrough") ---
 
-  @ui @FR-007 @T05 @pending
+  @ui @FR-007 @T05
   Escenario: De la Aguja del Alba a su mundo
     Dado que la campaña de pruebas está importada
     Cuando busco "Aguja" y abro la ficha de "Aguja del Alba"
@@ -310,13 +310,13 @@ Característica: La campaña de pruebas La Costa Rota
     Y en sus relaciones aparece la "Orden del Segundo Faro", que la reclama
     Cuando abro la "Orden del Segundo Faro"
     Y abro el concepto "Doctrina de la Segunda Luz"
-    Entonces en "Mencionado en" aparece la información "La luz que no responde"
+    Entonces en su bloque "Información" aparece "La luz que no responde"
     Cuando pulso "atrás"
     Entonces se muestra la ficha de la "Orden del Segundo Faro"
     Cuando pulso "atrás"
     Entonces se muestra la ficha de "Aguja del Alba"
 
-  @ui @FR-007 @T05 @pending
+  @ui @FR-007 @T05
   Escenario: Alias, negrita y homónimos
     Dado que la campaña de pruebas está importada
     Cuando busco "Tintados"

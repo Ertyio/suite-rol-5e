@@ -400,6 +400,8 @@ revela nada.
 | `apps/api` | Composition root: registra cada tipo de entidad (`ENTITY_TYPES` y un fichero de cableado por tipo en `api/types`) y conecta puertos entre funcionalidades | — | M1a |
 | `web/src/features/<feature>` | Frontend por funcionalidad; cliente TypeScript generado desde OpenAPI | — | M1a |
 
+- `tools/campaign-packages` (spec 018) no forma parte de la aplicación: guarda la campaña de pruebas «La Costa Rota», la
+  empaqueta y genera campañas sintéticas. Ningún módulo de producción depende de él.
 - M1b-M1d añadirán `features/sessions`, `chronicle`, `pending-threads`, `active-session`,
   `scenes`, `hooks`, `arcs`, `maps`, `presentation` y `graph`; el reparto exacto se fija en sus specs.
 - `core/rules`, `core/ai-ports` y `core/feature-registry` no se crean hasta que tengan consumidores.

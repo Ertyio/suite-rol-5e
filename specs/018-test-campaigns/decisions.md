@@ -32,7 +32,7 @@
 1. **"De la Aguja del Alba a su mundo"** (doc 52 §5.1). The game master searches "Aguja" and opens **Aguja del Alba**.
    The sheet shows who has it, Yvaine Torsk, and no location. Under its relations they see the Orden del Segundo Faro,
    which claims it, and open it. From the Orden they open the concept **Doctrina de la Segunda Luz**, and in
-   "Mencionado en" the information item **La luz que no responde**. With "atrás" they return step by step to the Aguja.
+   its block "Información" the item **La luz que no responde**, which is linked to it. With "atrás" they return step by step to the Aguja.
 2. **"Alias, negrita y homónimos"** (doc 52 §5.2). The game master searches "Tintados" and finds the Compañía
    Cartográfica de Puerto Gris by its alias. In its description "los Tintados" is an alias and "Casa Ledrán" is plain
    bold. They search "Maren" and see two NPCs, told apart by "herrera" and "barquera", and the islet. In the information

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeZip } from "./zip";
@@ -11,13 +11,11 @@ import { writeZip } from "./zip";
 // - "De la Aguja del Alba a su mundo"
 // - "Alias, negrita y homónimos"
 // Every test zips the unpacked campaign (tools/campaign-packages/la-costa-rota) with ./zip.ts and imports it through the
-// API under a unique name, so the tests can run in parallel. The campaign is written in T04 and the selectors of the
-// sheets are confirmed in T05: until then the tests are skipped.
+// API under a unique name, so the tests can run in parallel.
 
 const CAMPAIGN_DIR = fileURLToPath(
   new URL("../../tools/campaign-packages/la-costa-rota", import.meta.url),
 );
-const CONTENT_READY = false; // T05 sets it to true when the content (T04) and the screens have been checked together.
 
 function filesOf(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
@@ -53,6 +51,7 @@ async function importCampaign(request: APIRequestContext) {
 }
 
 async function search(page: Page, text: string) {
+  await expect(page.getByTestId("campaign-name")).toBeVisible();
   await page.keyboard.press("Control+K");
   const dialog = page.getByRole("dialog", { name: "Buscar" });
   await dialog.getByRole("combobox").fill(text);
@@ -63,12 +62,6 @@ const main = (page: Page) => page.getByRole("main");
 const headerBack = (page: Page) => page.getByRole("button", { name: "Atrás", exact: true });
 
 test.describe("La Costa Rota", () => {
-  // eslint-disable-next-line playwright/no-skipped-test -- skipped on purpose until T05 (see the header)
-  test.skip(
-    !CONTENT_READY || !existsSync(CAMPAIGN_DIR),
-    "T05: the content of T04 and the screens are checked together",
-  );
-
   test("De la Aguja del Alba a su mundo", async ({ page, request }) => {
     const { campaignId } = await importCampaign(request);
     await page.goto(`/campaigns/${campaignId}/npcs`);
@@ -80,8 +73,12 @@ test.describe("La Costa Rota", () => {
       .click();
     await expect(page.getByRole("heading", { name: "Aguja del Alba" }).first()).toBeVisible();
     // Who has it, and no location.
-    await expect(main(page)).toContainText("Yvaine Torsk");
-    await expect(page.getByRole("region", { name: /Ubicaciones/ })).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "Lo tienen" }).getByRole("link", { name: /Yvaine Torsk/ }),
+    ).toBeVisible();
+    await expect(page.getByRole("region", { name: "Está en" })).toContainText(
+      "No está en ninguna ubicación.",
+    );
 
     // Under its relations, the Orden that claims it.
     const relations = page.getByRole("region", { name: /Relaciones/ });
@@ -93,13 +90,13 @@ test.describe("La Costa Rota", () => {
       page.getByRole("heading", { name: "Orden del Segundo Faro" }).first(),
     ).toBeVisible();
 
-    // From the Orden, the concept it spreads, and the information that mentions it.
+    // From the Orden, the concept it spreads, and the information linked to it.
     await main(page).getByRole("link", { name: "Doctrina de la Segunda Luz" }).first().click();
     await expect(
       page.getByRole("heading", { name: "Doctrina de la Segunda Luz" }).first(),
     ).toBeVisible();
-    const mentioned = page.getByRole("region", { name: /Mencionad[ao] en/ });
-    await expect(mentioned.getByRole("link", { name: "La luz que no responde" })).toBeVisible();
+    const information = page.getByRole("region", { name: "Información", exact: true });
+    await expect(information.getByRole("link", { name: "La luz que no responde" })).toBeVisible();
 
     // "Atrás", step by step, back to the Aguja.
     await headerBack(page).click();
@@ -141,13 +138,17 @@ test.describe("La Costa Rota", () => {
       .first()
       .click();
     const text = page.getByRole("textbox", { name: "Texto" });
-    for (const [mention, heading] of [
-      ["Maren (herrera)", /Maren/],
-      ["Maren (barquera)", /Maren/],
-      ["Maren", /Maren/],
+    // The three mentions read "Maren": each one is told apart by where it leads.
+    const mentions = text.getByRole("link", { name: "Maren", exact: true });
+    await expect(mentions).toHaveCount(3);
+    for (const [index, sheet, description] of [
+      [0, "npc-heading", /^Forjadora de/],
+      [1, "npc-heading", /^Barquera de/],
+      [2, "location-heading", /^Islote frente a la costa/],
     ] as const) {
-      await text.getByRole("link", { name: mention, exact: true }).first().click();
-      await expect(page.getByRole("heading", { name: heading }).first()).toBeVisible();
+      await mentions.nth(index).click();
+      await expect(page.getByTestId(sheet)).toContainText("Maren");
+      await expect(page.getByRole("textbox", { name: "Descripción" })).toHaveText(description);
       await headerBack(page).click();
       await expect(
         page.getByRole("heading", { name: "No confundir a las Maren" }).first(),

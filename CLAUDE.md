@@ -157,6 +157,7 @@ Flow per feature: story → spec → plan → tasks → feature files → tests 
 - `docs/discussion/` product docs · `specs/` SDD · `docs/reports/` agent reports · `docs/templates/`
 - `build-logic/` convention plugins · `apps/api/` · `adapters/{rest,persistence-sqlite}/` · `web/` (Vite + React, `e2e/` Playwright)
 - `tests/acceptance/` Gradle module: features in `features/`, Cucumber steps in `src/test/kotlin` · `tests/architecture/` Konsist rules
+- `tools/campaign-packages/` test campaign "La Costa Rota" (unpacked), its packer and the campaign generator; never a production dependency
 - `openapi/` committed API contract · `config/` build config · `.githooks/` · `.claude/` · `.github/`
 - `docs/didactic/` and `docs/initial-drafts/` are personal and gitignored: do not rely on them.
 - Folder rules: `CLAUDE.md` in `web/`, `tests/acceptance/`, `adapters/persistence-sqlite/` and `docs/discussion/`.
