@@ -7,7 +7,7 @@ persona: game-master    # ver introduction.md > Personas
 moment: [durante, despues] # [antes, durante, despues] — introduction.md > Los tres momentos del DM
 value_level: 1           # 1 memoria narrativa | 2 perspectivas del mundo | 3 asistencia — introduction.md > Niveles de valor
 product_features: [F03, F26] # ids de modules.md, p. ej. [F03, F11]
-milestone: M1a           # p. ej. M1a (roadmap.md)
+milestone: M1b           # p. ej. M1a (roadmap.md)
 spec: null               # p. ej. 003-dice-roller cuando exista
 features: []             # p. ej. [tests/acceptance/features/dice/roll.feature]
 created: 2026-12-05
@@ -50,7 +50,7 @@ remitió a F26 (historial narrativo); esta historia es su primer caso concreto.
 
 ## Notas y preguntas abiertas
 
-- Hito por decidir por el owner.
+- **2026-12-13 (decisión del propietario):** pasa de `m1a-should` (M1a) a M1b, spec `continuity`, con el historial narrativo del PNJ (F26).
 - ¿La nota guarda la fecha real, la sesión en que ocurrió, o ambas?
 - ¿Qué pasa con las notas al poner la actitud en "Sin indicar"? (En la spec 005, "Sin indicar" pide
   confirmación y borra la actitud con su nota.)

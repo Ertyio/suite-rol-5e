@@ -7,7 +7,7 @@ persona: game-master    # ver introduction.md > Personas
 moment: [antes]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F13]
-milestone: M1a
+milestone: M1
 spec: null
 features: []
 created: 2026-12-02
@@ -53,4 +53,6 @@ son un mini tutorial en dos tiempos por funcionalidad: **ver el ejemplo** en la 
 
 ## Notas y preguntas abiertas
 
+- **2026-12-13 (decisión del propietario):** pasa de `m1a-should` (M1a) al cierre del MVP, spec `first-steps`, con US-003. Los pasos
+  se revisan entonces: cubrirán las funcionalidades de todo M1, no solo las de M1a.
 - Depende de US-003: el contenido de ejemplo debe tener un elemento que ilustre cada paso.

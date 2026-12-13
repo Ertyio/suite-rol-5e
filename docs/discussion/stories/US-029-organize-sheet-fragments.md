@@ -7,7 +7,7 @@ persona: game-master    # ver introduction.md > Personas
 moment: [antes, despues]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F07, F11]
-milestone: M1a
+milestone: M1b
 spec: null
 features: []
 created: 2026-12-05
@@ -52,6 +52,7 @@ precedida de un prototipo de UX (decisión del propietario, 2026-12-05).
 
 ## Notas y preguntas abiertas
 
+- **2026-12-13 (decisión del propietario):** la spec `fragment-organization` pasa de M1a a M1b, antes de `session-preparation`.
 - Necesita un editor de textos largos que admita incrustaciones; se elige en la spec de información.
 
 ## Supuestos introducidos por el agente
