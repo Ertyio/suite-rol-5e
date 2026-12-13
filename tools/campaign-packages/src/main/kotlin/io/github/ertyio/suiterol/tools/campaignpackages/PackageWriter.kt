@@ -1,13 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.tools.campaignpackages
 
+import java.io.ByteArrayOutputStream
+import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+import java.time.LocalDateTime
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
-/** Turns the files of a package into a `.zip` and writes it where the user says (T03). */
-@Suppress("UnusedParameter") // the body is written in T03
+private const val ENTRY_YEAR = 2026
+
+/** Turns the files of a package into a `.zip` and writes it where the user says (FR-014, FR-016). */
 object PackageWriter {
     /** The entries in the order of [files], UTF-8 names and a fixed local time, so the bytes are reproducible. */
-    fun zip(files: Map<String, String>): ByteArray = TODO("T03")
+    fun zip(files: Map<String, String>): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes, Charsets.UTF_8).use { zip ->
+            for ((path, text) in files) {
+                val entry = ZipEntry(path)
+                entry.setTimeLocal(LocalDateTime.of(ENTRY_YEAR, 1, 1, 0, 0))
+                zip.putNextEntry(entry)
+                zip.write(text.toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+            }
+        }
+        return bytes.toByteArray()
+    }
 
     /**
      * Writes [zip] at [target], creating the parent folders. An existing file is refused, and left untouched, unless
@@ -17,5 +36,17 @@ object PackageWriter {
         zip: ByteArray,
         target: Path,
         overwrite: Boolean,
-    ): Unit = TODO("T03")
+    ) {
+        require(overwrite || !Files.exists(target)) {
+            "The file '$target' already exists. Pass -Poverwrite=true to replace it."
+        }
+        target.toAbsolutePath().parent?.let { Files.createDirectories(it) }
+        val temporary = target.resolveSibling(target.fileName.toString() + ".tmp")
+        Files.write(temporary, zip)
+        if (overwrite) {
+            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING)
+        } else {
+            Files.move(temporary, target)
+        }
+    }
 }

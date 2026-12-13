@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.tools.campaignpackages
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.io.TempDir
 import java.io.ByteArrayInputStream
 import java.nio.file.Files
@@ -14,8 +13,7 @@ import kotlin.test.assertFails
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** FR-016 and FR-014: how a package becomes a `.zip` and where it is written. Disabled until T03. */
-@Disabled("T03")
+/** FR-016 and FR-014: how a package becomes a `.zip` and where it is written. */
 class PackageWriterTest {
     @TempDir
     lateinit var folder: Path
