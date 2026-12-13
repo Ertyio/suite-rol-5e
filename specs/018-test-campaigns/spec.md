@@ -1,12 +1,12 @@
 ---
 id: "018"
 slug: test-campaigns
-status: draft            # draft | approved | in-progress | implemented | superseded
+status: approved         # draft | approved | in-progress | implemented | superseded
 stories: []              # test tooling and format documentation, no user story (roadmap row 15)
 adrs: [ADR-0003, ADR-0008, ADR-0017, ADR-0018]
 branch: spec/018-test-campaigns
 owner_session: spec 018 session 2026-12-13
-approved_by: null        # human approval is required before status: approved
+approved_by: owner (2026-12-13) # human approval is required before status: approved
 ---
 
 # Spec 018 — Test campaigns
@@ -162,3 +162,4 @@ None new in the product. "Campaña de pruebas" and "campaña generada" are proje
 ## 10. Changelog
 
 - 2026-12-13 — created
+- 2026-12-13 — approved by the owner ("Apruebo la spec tal como está")
