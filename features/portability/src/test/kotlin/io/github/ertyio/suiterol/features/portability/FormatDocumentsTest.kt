@@ -49,9 +49,17 @@ class FormatDocumentsTest {
         val text = documents.description()
 
         assertTrue(text.startsWith("# "))
+        assertTrue("\n## Cómo elegir el tipo\n" in text, "the guide to choose the type (spec 018 FR-010)")
+        // The minimal package at the end has its own files of some types (spec 018 FR-011).
+        val perType = text.substringBefore("\n## Un paquete mínimo\n")
+        assertTrue(perType.length < text.length, "the minimal package is missing")
         for (folder in entries) {
             assertTrue("tipo: ${folder.tipo}" in text, "no example of ${folder.type}")
-            assertEquals(1, Regex("(?m)^tipo: ${folder.tipo}$").findAll(text).count(), "one example of ${folder.type}")
+            assertEquals(
+                1,
+                Regex("(?m)^tipo: ${folder.tipo}$").findAll(perType).count(),
+                "one example of ${folder.type}",
+            )
             for (key in declarations.keys(
                 folder.type,
             )) {

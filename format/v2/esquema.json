@@ -383,7 +383,7 @@
                         "properties": {
                             "origen": {
                                 "type": "string",
-                                "description": "Fichero de la ubicación, organización o clase de la que se copió."
+                                "description": "Fichero de la ubicación, organización, clase o concepto del que se copió."
                             },
                             "origen_id": {
                                 "type": "string",

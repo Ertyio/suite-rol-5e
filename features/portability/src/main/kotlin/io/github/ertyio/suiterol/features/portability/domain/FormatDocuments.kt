@@ -67,6 +67,7 @@ class FormatDocuments(
         return buildString {
             append(INTRODUCTION)
             append(layoutText())
+            append(FormatGuide.CHOOSING)
             append(RULES)
             append("\n## Campaña.md\n\n")
             append(keyTable(CampaignFile.KEYS))
@@ -84,6 +85,7 @@ class FormatDocuments(
                         .orEmpty(),
                 ),
             )
+            append(FormatGuide.MINIMAL)
         }
     }
 
@@ -129,7 +131,8 @@ class FormatDocuments(
                             section.heading,
                         )}`"
                     }
-                append("- $label: ${section.help}\n")
+                val plain = if (section.field == null && !section.copies) NO_MENTIONS else ""
+                append("- $label: ${section.help}$plain\n")
             }
             append("- `${MarkdownBody.headingLine(PackageLayout.LINKS_HEADING)}`: generada; se ignora al importar.\n")
             append("\n### Ejemplo de `tipo: ${folder.tipo}`\n\n").append(fence(example))
@@ -267,6 +270,7 @@ class FormatDocuments(
     private companion object {
         const val SCHEMA_URI = "https://json-schema.org/draft/2020-12/schema"
         const val CAMPAIGN_DEF = "campana"
+        const val NO_MENTIONS = " No admite menciones: un enlace se queda escrito como texto."
 
         val INTRODUCTION =
             """
@@ -319,12 +323,15 @@ class FormatDocuments(
 
             - Cada texto libre es una sección con un encabezado de nivel 2 (`## Descripción`), en el orden de la ficha. El
               texto de una información no lleva encabezado. El secreto va en su propia sección, `## Secreto (solo DM)`.
+            - Cada tipo tiene solo las secciones de su lista («Secciones del cuerpo»). Un encabezado que no está en ella no
+              abre una sección: se queda, sin aviso, como texto de la sección anterior. Por eso un secreto escrito en un
+              tipo sin `## Secreto (solo DM)` acabaría en la sección de antes.
             - Una línea de un texto que sea igual a un encabezado del formato se escribe con una `\` delante para que no se
               lea como encabezado; la importación quita esa `\`.
             - Con retrato, el cuerpo empieza por `![Retrato](ruta)` para que los editores lo muestren; la importación lo
               ignora (el retrato es la clave `retrato`).
             - Una mención de otra entidad es un enlace Markdown relativo cuyo texto es el que la mención muestra.
-              Al importar, un enlace a un fichero de entidad del paquete, o a un enlace que lleve el id de una entidad
+              Al importar, en las secciones que admiten menciones, un enlace a un fichero de entidad del paquete, o a un enlace que lleve el id de una entidad
               del paquete en lugar de su ruta, vuelve a ser una mención; cualquier otro enlace se queda como está. Una
               mención a algo ausente queda como texto, con un aviso. Hay dos clases de mención:
               - Si el texto del enlace es el nombre de la entidad (sin distinguir mayúsculas ni tildes), la mención
