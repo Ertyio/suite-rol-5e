@@ -62,7 +62,7 @@ class KnowledgePorting(
                             "origen",
                             PortableKind.REFERENCE,
                             targets = roles.sources,
-                            help = "Fichero de la ubicación, organización o clase de la que se copió.",
+                            help = "Fichero de la ubicación, organización, clase o concepto del que se copió.",
                         ),
                         PortableKey(
                             "origen_id",

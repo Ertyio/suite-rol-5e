@@ -67,6 +67,7 @@ class FormatDocuments(
         return buildString {
             append(INTRODUCTION)
             append(layoutText())
+            append(FormatGuide.CHOOSING)
             append(RULES)
             append("\n## Campaña.md\n\n")
             append(keyTable(CampaignFile.KEYS))
@@ -84,6 +85,7 @@ class FormatDocuments(
                         .orEmpty(),
                 ),
             )
+            append(FormatGuide.MINIMAL)
         }
     }
 

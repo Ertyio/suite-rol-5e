@@ -16,13 +16,12 @@ status: approved            # draft | approved | in-progress | done
 - **Scope:**
   - Section "Cómo elegir el tipo" (FR-010), short, after "Estructura del paquete"; section "Un paquete mínimo" (FR-011)
     at the end. Each file of the package is a heading with its path and a fenced block.
-  - Help of `sabe.origen`: "Fichero de la ubicación, organización, clase o concepto de la que se copió." with correct
-    agreement (FR-012).
+  - Help of `sabe.origen`: "Fichero de la ubicación, organización, clase o concepto del que se copió." (FR-012).
   - `MinimalPackageTest`: reads `format/v2/FORMATO.md`, builds the zip, checks (no error, no warning), imports.
   - `./gradlew formatUpdate`. The assertion of one example per type is limited to the per-type sections (plan §4).
 - **Out of scope:** new keys or sections of the format; `format/v1/`.
 - **Allowed files:**
-  - `features/portability/src/main/kotlin/io/github/ertyio/suiterol/features/portability/domain/FormatDocuments.kt`
+  - `features/portability/src/main/kotlin/io/github/ertyio/suiterol/features/portability/domain/{FormatDocuments,FormatGuide}.kt`
   - `features/portability/src/test/kotlin/io/github/ertyio/suiterol/features/portability/FormatDocumentsTest.kt`
   - `features/knowledge/src/main/kotlin/io/github/ertyio/suiterol/features/knowledge/application/KnowledgePorting.kt`
   - `apps/api/src/test/kotlin/io/github/ertyio/suiterol/api/{MinimalPackageTest,FormatDocumentsTest}.kt`
@@ -30,7 +29,7 @@ status: approved            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/portability`, `scripts/test.sh apps/api` and `scripts/test.sh` exit 0
   - [ ] The owner has reviewed the guide
-- **Status:** todo
+- **Status:** review (the owner reviews the guide)
 
 ## T02 — Module skeleton, feature files, steps and tests
 

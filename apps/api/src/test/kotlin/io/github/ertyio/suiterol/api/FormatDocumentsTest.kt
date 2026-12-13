@@ -37,6 +37,9 @@ import kotlin.test.assertTrue
 class FormatDocumentsTest {
     private val folder: Path = Path.of(System.getProperty("user.dir")).resolve("../../$FORMAT_DIR").normalize()
     private val generated = generateFormatFiles()
+
+    /** The document without the minimal package, which is several files of one package (spec 018, `MinimalPackageTest`). */
+    private val perTypeSections = generated.description.substringBefore("\n## Un paquete mínimo\n")
     private val folderOfTipo: Map<String, String> = packageFolders()
 
     @Test
@@ -65,7 +68,7 @@ class FormatDocumentsTest {
     @Test
     fun `every example of FORMATO md validates against esquema json`() {
         val schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(generated.schema)
-        val examples = examplesOf(generated.description)
+        val examples = examplesOf(perTypeSections)
         assertEquals(EntityType.entries.size + 1, examples.size, "one example per type and one of Campaña.md")
         for (example in examples) {
             val header = YamlFrontMatter().read(example).header
@@ -76,7 +79,7 @@ class FormatDocumentsTest {
 
     @Test
     fun `every example of FORMATO md imports`() {
-        val examples = examplesOf(generated.description)
+        val examples = examplesOf(perTypeSections)
         val files = LinkedHashMap<String, ByteArray>()
         for (example in examples) {
             val header = YamlFrontMatter().read(example).header
