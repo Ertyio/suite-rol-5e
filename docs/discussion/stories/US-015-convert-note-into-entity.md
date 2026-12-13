@@ -2,12 +2,12 @@
 id: US-015
 title: convertir una información en una entidad
 status: ready            # draft | ready | in-spec | done | discarded
-priority: should         # must | should | could | wont (MoSCoW)
+priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F07, F12]
-milestone: M1a
+milestone: M1b
 spec: null
 features: []
 created: 2026-12-02
@@ -48,7 +48,9 @@ a alguien importante, el DM quiere convertirla en ficha sin copiar y pegar.
 
 ## Notas y preguntas abiertas
 
-- Ninguna.
+- **2026-12-13 (decisión del propietario):** pasa de `m1a-should` (M1a) a M1b, spec `fragment-organization`, y sube de *should* a
+  *must*: la captura rápida necesita organizar después lo apuntado. Los tipos de destino incluyen también concepto del
+  mundo y objeto (`roadmap.md` §3); los criterios se actualizan al escribir la spec.
 
 ## Supuestos introducidos por el agente
 

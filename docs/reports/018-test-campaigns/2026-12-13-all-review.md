@@ -84,7 +84,7 @@ I read the header, description, common knowledge and secret of nearly all the fi
 | F4 | Fixed: compared without `Campaña.md`, ids and dates |
 | F5 | Fixed: temporary file of its own, a folder is refused, `IOException` gives one `Error:` line |
 | F6 | Fixed: comment in case 8; the e2e asserts "reclamada por" |
-| F7 | (b) and (c): texts corrected. (a): the title is in the list the owner approved, so it waits for the owner |
+| F7 | (b) and (c): texts corrected. (a): the title is in the list the owner approved, so it waited for the owner, who keeps it as it is (2026-12-13) |
 | F8 | Fixed: `build-logic/src` and the root build files are read too |
 | F9 | Fixed |
 | F10 | `large` (seed 42, 8,000 entities) on a new local server: check 1.0 s with no error or warning, import 47.6 s (201). "La Costa Rota": 0.4 s and 1.0 s |

@@ -2,12 +2,12 @@
 id: US-003
 title: explorar la campaña de ejemplo
 status: ready            # draft | ready | in-spec | done | discarded
-priority: should         # must | should | could | wont (MoSCoW)
+priority: must           # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F13]
-milestone: M1a
+milestone: M1
 spec: null
 features: []
 created: 2026-12-02
@@ -51,6 +51,8 @@ Q9); el ejemplo puede ser esa misma campaña o un recorte suyo.
 
 ## Notas y preguntas abiertas
 
+- **2026-12-13 (decisión del propietario):** pasa de `m1a-should` (M1a) al cierre del MVP, spec `first-steps`, y sube de *should* a
+  *must*. La campaña de pruebas "La Costa Rota" (spec `test-campaigns`) ya existe y es el material de partida.
 - El contenido de ejemplo es material de producto: se redacta y revisa como parte de la spec, no lo inventa un sub-agente.
 - Contenido original: Valdris y Azgaarnoth solo se usan en local para pruebas puntuales (doc 49 §9.4; doc 51 C2). Un
   borrador de los casos de prueba (doc 52, Tharveth) se adapta al mundo de Elira en la spec; no es contenido aprobado.

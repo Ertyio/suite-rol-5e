@@ -120,10 +120,10 @@ herramientas. Se entrega en cuatro incrementos utilizables (detalle en `roadmap.
 
 | Incremento | Contenido |
 |------------|-----------|
-| **M1a — Mundo conectado** | Campañas, PJs mínimos (activos e inactivos), PNJs, ubicaciones, organizaciones, información narrativa (canon y borradores), conocimiento común de los PJs, imágenes de la campaña, búsqueda directa y navegación contextual, vínculos y menciones `@`, exportación/importación Markdown, primeros pasos y campaña de ejemplo |
+| **M1a — Mundo conectado** | Campañas, PJs mínimos (activos e inactivos), PNJs, ubicaciones, organizaciones, información narrativa (canon y borradores), conocimiento común de los PJs, imágenes de la campaña, búsqueda directa y navegación contextual, vínculos y menciones `@`, exportación/importación Markdown |
 | **M1b — Continuidad y planificación** | Sesiones con participantes, captura y bandeja de pendientes, crónica, revelaciones y diario de cada PJ, recuerdos recientes, preparación y pantalla de sesión, ganchos, asuntos pendientes, escenas, cronología, historial narrativo del PNJ, arcos |
 | **M1c — Cartografía conectada** | Mapas importados con chinchetas, navegación entre mapas, modo presentación |
-| **M1d — Relaciones visibles** | Grafo de relaciones sociales, de solo lectura |
+| **M1d — Relaciones visibles** | Grafo de relaciones sociales, de solo lectura. Después, el cierre del MVP: primeros pasos y campaña de ejemplo |
 
 ### Conceptos que atraviesan todo el MVP
 

@@ -23,7 +23,7 @@
 | F10 | Conocimiento de los personajes | Conocimiento | M1a (común) · M1b (revelaciones) |
 | F11 | Vínculos y menciones `@` | Transversal | M1a |
 | F12 | Exportación e importación Markdown | Portabilidad | M1a |
-| F13 | Primeros pasos y campaña de ejemplo | Campaña | M1a |
+| F13 | Primeros pasos y campaña de ejemplo | Campaña | M1 (cierre) |
 | F14 | Sesiones | Sesión | M1b |
 | F15 | Crónica de sesión (acontecimientos y narrativa) | Crónica | M1b |
 | F16 | Asuntos pendientes | Crónica | M1b |
@@ -393,7 +393,7 @@ revela nada.
 | `features/links` | Almacén único de vínculos (`LinkKind`) y sincronización de menciones | F11 | M1a |
 | `features/search` | Índice FTS5, búsqueda directa y navegación contextual | F09 | M1a |
 | `features/portability` | Exportación e importación (campaña completa y Markdown suelto) | F12 | M1a |
-| `features/onboarding` | Primeros pasos y campaña de ejemplo | F13 | M1a |
+| `features/onboarding` | Primeros pasos y campaña de ejemplo | F13 | M1 (cierre) |
 | `adapters/persistence-sqlite` | SQLDelight, migraciones, FTS5, `TransactionRunner` | — | M1a |
 | `adapters/files` | Imágenes y ficheros de exportación | — | M1a |
 | `adapters/rest` | Rutas Ktor, Problem Details, OpenAPI | — | M1a |

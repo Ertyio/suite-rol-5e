@@ -2,12 +2,12 @@
 id: US-014
 title: usar plantillas de información
 status: ready            # draft | ready | in-spec | done | discarded
-priority: should         # must | should | could | wont (MoSCoW)
+priority: could          # must | should | could | wont (MoSCoW)
 persona: game-master    # ver introduction.md > Personas
 moment: [antes, durante]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F07, F13]
-milestone: M1a
+milestone: M1b
 spec: null
 features: []
 created: 2026-12-02
@@ -49,6 +49,8 @@ por qué puede servir una oportunidad narrativa.
 
 ## Notas y preguntas abiertas
 
+- **2026-12-13 (decisión del propietario):** pasa de `m1a-should` (M1a) a M1b, spec `session-preparation`, con los ganchos, y baja de
+  *should* a *could*: la marca de rumor, los conceptos del mundo y los ganchos cubren casi todo.
 - En M1b los ganchos tendrán su propio espacio (F27). La historia de ganchos decidirá cómo se relaciona
   con esta plantilla, que se mantiene (decisión del propietario, 2026-12-05).
 

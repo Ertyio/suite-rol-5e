@@ -24,12 +24,14 @@ Esqueleto Gradle + React, `scripts/setup.sh` y `scripts/test.sh`, definición de
 
 | Incremento | Funcionalidades | Prueba de valor | Recorrido BDD |
 |------------|-----------------|-----------------|---------------|
-| **M1a — Mundo conectado** | F01 Campañas · F02 PJs · F03 PNJs · F05 Ubicaciones · F06 Organizaciones · F07 Información · F08 Imágenes · F09 Búsqueda · F10 Conocimiento común · F11 Vínculos · F12 Exportación/importación · F13 Primeros pasos · F28 Conceptos del mundo · F29 Objetos | "Creo un PNJ, un lugar o una información una vez y lo encuentro desde distintos contextos; sé qué sabe de fondo cada PJ antes de empezar" | **Sin mapas:** crear PNJ, ubicación, organización e información, encontrarlos por búsqueda y navegación, y dar a un PJ el conocimiento común de una organización |
+| **M1a — Mundo conectado** | F01 Campañas · F02 PJs · F03 PNJs · F05 Ubicaciones · F06 Organizaciones · F07 Información · F08 Imágenes · F09 Búsqueda · F10 Conocimiento común · F11 Vínculos · F12 Exportación/importación · F28 Conceptos del mundo · F29 Objetos | "Creo un PNJ, un lugar o una información una vez y lo encuentro desde distintos contextos; sé qué sabe de fondo cada PJ antes de empezar" | **Sin mapas:** crear PNJ, ubicación, organización e información, encontrarlos por búsqueda y navegación, y dar a un PJ el conocimiento común de una organización |
 | **M1b — Continuidad y planificación** | F04 Captura rápida · F10 Revelaciones · F14 Sesiones · F15 Crónica · F16 Asuntos pendientes · F17 Preparación y pantalla de sesión · F18 Cronología · F19 Diario del PJ · F23 Escenas · F24 Arcos · F26 Historial narrativo · F27 Ganchos | "Preparo con lo que ya registré, dirijo sin detenerme a clasificar y recupero lo que sabe cada PJ y lo que quedó pendiente, sin confundir lo previsto con lo ocurrido" | **Planificación:** preparar ganchos y dos escenas; los jugadores toman otro camino; se captura lo ocurrido y se organiza después; la escena no usada queda disponible; nada previsto se convierte en hecho. **Conocimiento:** revelar a los participantes; quien se une después no lo recibe; lo revelado entre sesiones se entrega al empezar la siguiente; cambiar el mundo no reescribe el diario |
 | **M1c — Cartografía conectada** | F20 Mapas · F25 Modo presentación | "Importo un mapa y lo uso para acceder a mi campaña y para enseñarlo a la mesa" | **Elira** (oficial, de extremo a extremo; `introduction.md` §6) |
 | **M1d — Relaciones visibles** | F22 Grafo | "Comprendo una relación y abro su contexto más fácilmente que con una lista o una nota" | Desde el grafo, comprender una relación y abrir su contexto |
 
 Fuera de M1: F21 (constructor de mazmorras), ver §4.
+
+F13 (primeros pasos y campaña de ejemplo) va al cierre del MVP, después de M1d (ver "Cierre del MVP").
 
 ### Plan de specs de M1a
 
@@ -52,9 +54,7 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
 | 12 | `entity-type-registry` (ADR-0019; refactorización sin cambio visible: P7 de la auditoría de proceso) | Sin historia (backend y web) | L |
 | 13 | `objects` (**hecha**) | US-036 | M |
 | 14 | `aliases-and-filters` (ADR-0018) (**hecha**) | US-038, US-039, US-040 | L |
-| 15 | `test-campaigns` | Campaña de pruebas (mundo de Elira ampliado), formato v2 y contrato para IA completos, generador determinista de campañas (herramientas de pruebas, sin historia propia) | M |
-| 16 | `fragment-organization` (precedida de un prototipo de UX) | US-029 | M |
-| 17 | `m1a-should` (recortable si M1a se alarga) | US-014, US-015, US-024, US-003, US-002, US-033 | L |
+| 15 | `test-campaigns` (**hecha**) | Campaña de pruebas (mundo de Elira ampliado), formato v2 y contrato para IA completos, generador determinista de campañas (herramientas de pruebas, sin historia propia) | M |
 
 - **Registro por tipo** (decisión del propietario, 2026-12-11; P7 de `process-audit.md`): antes de `objects`, para que añadir un tipo de entidad toque su módulo y una línea de registro (ADR-0019). Cubre backend y web; no cambia nada visible para el DM y no tiene recorrido `@ui`.
 - **Orden:** la información y las menciones van antes que el conocimiento común (decisión del propietario,
@@ -83,11 +83,20 @@ recalibrar tras cada spec: **S** ≤ 4 tareas, **M** 5-8, **L** 9-12.
   tipos nuevos, porque viven en sus textos. La campaña de pruebas va al final, porque los usa todos. Cada spec amplía
   el formato con lo suyo y sigue importando la versión 1. Los filtros salen de la revisión final y entran en la spec
   13. "Tiene pistas sobre" (PNJ → objeto) queda para M1b. El prototipo de `fragment-organization` incluye la acción
-  de alias, porque las dos actúan sobre una selección de texto. `m1a-should` convierte información también en
+  de alias, porque las dos actúan sobre una selección de texto. US-015 convierte información también en
   concepto u objeto.
-- US-033 (varias notas en una actitud) va en `m1a-should` (fila 17): es pequeña y de prioridad *should*, y surgió de
-  probar la spec 005. Si M1a se alarga, se recorta con el resto y pasa a `continuity` (M1b), que trae el
-  historial narrativo del PNJ (F26).
+- **`fragment-organization` y `m1a-should` salen de M1a** (decisión del propietario, 2026-12-13). M1a se cierra con
+  `test-campaigns` y la revisión final. `fragment-organization` pasa a M1b, antes de `session-preparation`.
+  `m1a-should` se disuelve, porque reunía historias sin relación entre sí:
+
+  | Historia | Destino | Prioridad |
+  |----------|---------|-----------|
+  | US-015 Convertir una información en una entidad | M1b, `fragment-organization` | *must* (antes *should*): la captura rápida necesita organizar después lo apuntado |
+  | US-024 Importar ficheros Markdown sueltos | M1b, `fragment-organization`; recortable | *should*: el formato v2 y su guía para IA cubren parte |
+  | US-014 Plantillas de información | M1b, `session-preparation`, con los ganchos | *could* (antes *should*): la marca de rumor, los conceptos y los ganchos cubren casi todo |
+  | US-033 Varias notas en una actitud | M1b, `continuity`, con el historial narrativo del PNJ (F26) | *should*: depende de las sesiones |
+  | US-003 Campaña de ejemplo | Cierre del MVP, `first-steps` | *must* (antes *should*): es la entrada de un DM nuevo |
+  | US-002 Primeros pasos | Cierre del MVP, `first-steps` | *should* |
 - **Deudas de dinero** (propietario, 2026-12-12): puede haber deudas monetarias entre dos PJs o entre PJs y PNJs.
   Durante la campaña de pruebas se estudia cómo representarlas; hasta entonces no se decide ningún mecanismo.
 
@@ -129,8 +138,17 @@ comunicación u organización → recuperación):
 |-------|------|-----------|
 | 1 | `sessions-and-capture` | Sesiones con participantes, captura rápida (F04), acontecimientos y bandeja de pendientes, narrativa |
 | 2 | `session-knowledge` | Revelaciones, también antes de la sesión 1 (US-030), revelación parcial (US-028), entrega al empezar la sesión y diario del PJ (US-031), recuerdos recientes (US-032), conocimiento aprendido por un acontecimiento, comunicar a otros PJs lo que figura en un diario |
-| 3 | `session-preparation` | Ganchos (F27), escenas (F23), preparación y pantalla de sesión; la relación "tiene pistas sobre" (PNJ → objeto), que se discute con estas herramientas (propietario, 2026-12-10) |
-| 4 | `continuity` | Asuntos pendientes, historial narrativo del PNJ, cronología; arcos (recortable) |
+| 3 | `fragment-organization` (precedida de un prototipo de UX) | Organizar un fragmento de una ficha como información (US-029), convertir una información en una entidad (US-015), importar ficheros Markdown sueltos (US-024, recortable) |
+| 4 | `session-preparation` | Ganchos (F27), escenas (F23), preparación y pantalla de sesión; la relación "tiene pistas sobre" (PNJ → objeto), que se discute con estas herramientas (propietario, 2026-12-10); plantillas de información (US-014, *could*) |
+| 5 | `continuity` | Asuntos pendientes, historial narrativo del PNJ, varias notas en una actitud (US-033), cronología; arcos (recortable) |
+
+### Cierre del MVP
+
+Después de M1d, para enseñar la app completa (decisión del propietario, 2026-12-13: no se adelanta por ahora).
+
+| Spec | Contenido |
+|------|-----------|
+| `first-steps` | Campaña de ejemplo (US-003, *must*) y primeros pasos guiados (US-002, *should*) (F13) |
 
 ## 4. Después del MVP
 

@@ -7,7 +7,7 @@ persona: game-master    # ver introduction.md > Personas
 moment: [antes]
 value_level: 1           # introduction.md > Niveles de valor
 product_features: [F12, F07]
-milestone: M1a
+milestone: M1b
 spec: null
 features: []
 created: 2026-12-02
@@ -48,4 +48,5 @@ como información, y convertir después las relevantes en entidades (US-015), ev
 
 ## Notas y preguntas abiertas
 
-- Ninguna.
+- **2026-12-13 (decisión del propietario):** pasa de `m1a-should` (M1a) a M1b, spec `fragment-organization`, recortable. El formato v2 y su
+  guía para IA cubren parte de la necesidad.
