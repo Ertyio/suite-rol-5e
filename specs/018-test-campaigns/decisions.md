@@ -26,6 +26,7 @@
 | Chat, 2026-12-13: "apruebo la lista tal y como está" (the 425 names, roles and links) | FR-002, FR-004, FR-005, FR-007 |
 | Chat, 2026-12-13: "El cambio de recorrido está bien." (walkthrough 1: the item is in "Información", not in "Mencionada en") | FR-007 |
 | Chat, 2026-12-13: "creo que es preferible cambiar a las de la app donde haya equivalente para las categorías de las relaciones" (free relations of La Costa Rota) | FR-004, FR-007 |
+| Chat, 2026-12-13: "Deja como está el título del embargo; ese tipo de contradicciones por información desactualizada viene hasta bien" (review F7 (a)) | FR-007 |
 
 ## DM walkthrough
 

@@ -1,7 +1,7 @@
 ---
 id: "018"
 slug: test-campaigns
-status: approved         # draft | approved | in-progress | implemented | superseded
+status: implemented      # draft | approved | in-progress | implemented | superseded
 stories: []              # test tooling and format documentation, no user story (roadmap row 15)
 adrs: [ADR-0003, ADR-0008, ADR-0017, ADR-0018]
 branch: spec/018-test-campaigns
@@ -165,3 +165,6 @@ None new in the product. "Campaña de pruebas" and "campaña generada" are proje
 - 2026-12-13 — DM walkthrough 1: the item "La luz que no responde" is in the block "Información" of the Doctrina, not in
   "Mencionada en": a linked item moves there (spec 007 FR-007). Agent's correction, confirmed by the owner
 - 2026-12-13 — approved by the owner ("Apruebo la spec tal como está")
+- 2026-12-13 — implemented (T01-T05) and merged in PR #29; review findings closed. F7 (a), the title "El embargo empieza
+  con la luna nueva" against an embargo already under way: the owner keeps it, because game masters' real campaigns hold
+  contradictions like that one

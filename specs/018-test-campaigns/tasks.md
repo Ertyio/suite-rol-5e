@@ -1,6 +1,6 @@
 ---
 spec: "018"
-status: approved            # draft | approved | in-progress | done
+status: done                # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 018 Test campaigns
@@ -29,7 +29,7 @@ status: approved            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `scripts/test.sh features/portability`, `scripts/test.sh apps/api` and `scripts/test.sh` exit 0
   - [ ] The owner has reviewed the guide
-- **Status:** review (the owner reviews the guide)
+- **Status:** done (the owner merged PR #29)
 
 ## T02 — Module skeleton, feature files, steps and tests
 
@@ -113,7 +113,7 @@ status: approved            # draft | approved | in-progress | done
 - **Done when:**
   - [ ] `TestCampaignFilesTest` enabled and green; "Comprobar" gives no error and no warning
   - [ ] The owner has reviewed the content
-- **Status:** in-progress (texts written; the owner reviews them in the application)
+- **Status:** done (the owner merged PR #29; more testing of the content in the end-of-M1a review)
 
 ## T05 — Campaign scenarios and closing
 
