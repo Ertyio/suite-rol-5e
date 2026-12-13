@@ -41,6 +41,19 @@ class FileChecksTest {
     }
 
     @Test
+    fun `a link in the motivations of an NPC is reported`() {
+        val files =
+            content(
+                "pnjs/A.md" to npc("A", body = "Conoce a [B](B.md).\n\n## Motivaciones\n\nHuir de [B](B.md)."),
+                "pnjs/B.md" to npc("B", body = "Ve a [A](A.md).\n\n## Motivaciones\n\nQue A vuelva."),
+            )
+        assertEquals(
+            listOf("pnjs/A.md: '## Motivaciones' takes no mentions, and it has '[B]'"),
+            FileChecks.linksInPlainSections(files),
+        )
+    }
+
+    @Test
     fun `an entity with no link, relation or mention is isolated, in either direction`() {
         val three =
             content(

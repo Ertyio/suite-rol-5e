@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 package io.github.ertyio.suiterol.tools.campaignpackages
 
+import java.io.IOException
 import java.nio.file.Path
 import kotlin.system.exitProcess
 
@@ -20,6 +21,9 @@ fun main(args: Array<String>) {
         }
     } catch (error: IllegalArgumentException) {
         System.err.println("Error: ${error.message}")
+        exitProcess(FAILURE)
+    } catch (error: IOException) {
+        System.err.println("Error: cannot read or write '${error.message}' (${error.javaClass.simpleName}).")
         exitProcess(FAILURE)
     }
 }

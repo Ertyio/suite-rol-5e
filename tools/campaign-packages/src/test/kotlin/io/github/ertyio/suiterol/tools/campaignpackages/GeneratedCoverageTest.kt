@@ -80,6 +80,7 @@ class GeneratedCoverageTest {
                 etiqueta: será rival de
                 vigencia: futura
                 destacada: true
+                destacada_por: [pjs/Kael.md]
             ---
 
             ## Descripción
@@ -138,6 +139,15 @@ class GeneratedCoverageTest {
         assertEquals(
             listOf("an outdated copy"),
             missingCoverage(replaced("pjs/Kael.md", "Texto viejo.", "Texto nuevo.")),
+        )
+        assertEquals(
+            listOf("a free relation highlighted by a PC ('destacada_por')"),
+            missingCoverage(replaced("pnjs/Elira.md", "    destacada_por: [pjs/Kael.md]\n", "")),
+        )
+        assertEquals(
+            listOf("a mention that follows the name of its entity"),
+            missingCoverage(replaced("pnjs/Elira.md", "[Gremio](../organizaciones/Gremio.md)", "el gremio")),
+            "the headings of the copies are not mentions",
         )
         val noClasses = package0() - "clases/Forjador.md"
         assertTrue(missingCoverage(noClasses).contains("a typed link 'especializacion_de' in clases/"))

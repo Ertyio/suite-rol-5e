@@ -82,6 +82,7 @@ test.describe("La Costa Rota", () => {
 
     // Under its relations, the Orden that claims it.
     const relations = page.getByRole("region", { name: /Relaciones/ });
+    await expect(relations).toContainText("reclamada por");
     await relations
       .getByRole("link", { name: /Orden del Segundo Faro/ })
       .first()

@@ -59,6 +59,9 @@ class TestCampaignFilesTest {
         assertNoProblems(FileChecks.unresolvedLinks(content))
 
     @Test
+    fun `no link is in a section that takes no mentions`() = assertNoProblems(FileChecks.linksInPlainSections(content))
+
+    @Test
     fun `no entity is isolated`() = assertNoProblems(FileChecks.isolatedEntities(content))
 
     @Test

@@ -48,10 +48,13 @@ Casos que suelen confundirse:
 - **Concepto u organización.** Si alguien puede ser miembro, es una organización. Una tradición que practican
   muchas familias es un concepto.
 - **Dos cosas con un nombre.** Un reino y su región son dos entidades: una organización y una ubicación. Dos del
-  mismo tipo se separan con `distintivo`.
-- **Información suelta o descripción.** Lo que describe a una sola entidad va en su `## Descripción`; lo que solo
-  debe saber quien dirige, en su `## Secreto (solo DM)`. Un dato que se puede descubrir, que une a varias entidades
+  mismo tipo se separan con `distintivo`; una clase no lo tiene, así que cada una necesita un nombre distinto.
+- **Información suelta o descripción.** Lo que describe a una sola entidad va en su `## Descripción` (en un PJ,
+  `## Descripción corta`). Un dato que se puede descubrir, que une a varias entidades
   o que puede ser falso (`rumor: true`) es una información.
+- **Secretos.** Lo que solo debe saber quien dirige va en `## Secreto (solo DM)`, que tienen los PNJs, las
+  ubicaciones, las organizaciones, los conceptos y los objetos. Un PJ, una clase y una información no tienen esa
+  sección: su secreto se escribe como una información con `sobre`.
 
 **¿Cómo se conectan dos entidades?** Usa la primera opción que sirva:
 
@@ -107,12 +110,15 @@ Casos que suelen confundirse:
 
 - Cada texto libre es una sección con un encabezado de nivel 2 (`## Descripción`), en el orden de la ficha. El
   texto de una información no lleva encabezado. El secreto va en su propia sección, `## Secreto (solo DM)`.
+- Cada tipo tiene solo las secciones de su lista («Secciones del cuerpo»). Un encabezado que no está en ella no
+  abre una sección: se queda, sin aviso, como texto de la sección anterior. Por eso un secreto escrito en un
+  tipo sin `## Secreto (solo DM)` acabaría en la sección de antes.
 - Una línea de un texto que sea igual a un encabezado del formato se escribe con una `\` delante para que no se
   lea como encabezado; la importación quita esa `\`.
 - Con retrato, el cuerpo empieza por `![Retrato](ruta)` para que los editores lo muestren; la importación lo
   ignora (el retrato es la clave `retrato`).
 - Una mención de otra entidad es un enlace Markdown relativo cuyo texto es el que la mención muestra.
-  Al importar, un enlace a un fichero de entidad del paquete, o a un enlace que lleve el id de una entidad
+  Al importar, en las secciones que admiten menciones, un enlace a un fichero de entidad del paquete, o a un enlace que lleve el id de una entidad
   del paquete en lugar de su ruta, vuelve a ser una mención; cualquier otro enlace se queda como está. Una
   mención a algo ausente queda como texto, con un aviso. Hay dos clases de mención:
   - Si el texto del enlace es el nombre de la entidad (sin distinguir mayúsculas ni tildes), la mención
@@ -384,7 +390,7 @@ Campos de cada entrada de `relaciones`:
 Secciones del cuerpo, en este orden:
 
 - `## Descripción`: Descripción del PNJ.
-- `## Motivaciones`: Motivaciones del PNJ.
+- `## Motivaciones`: Motivaciones del PNJ. No admite menciones: un enlace se queda escrito como texto.
 - `## Secreto (solo DM)`: Parte secreta del PNJ, solo para el DM.
 - `## Vínculos (generado: se ignora al importar)`: generada; se ignora al importar.
 
@@ -1018,7 +1024,7 @@ relaciones:
   - destino: pnjs/Varo.md
     etiqueta: hermana de
     etiqueta_inversa: hermano de
-    categorias: [familia]
+    categorias: [parentesco]
 ---
 
 ## Motivaciones

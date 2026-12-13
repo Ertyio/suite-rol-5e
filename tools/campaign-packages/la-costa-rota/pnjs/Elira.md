@@ -44,7 +44,7 @@ Aprendió el oficio en la forja que hoy lleva una raya de tiza en la puerta.
 
 ## Motivaciones
 
-Reabrir la forja de su padre antes de la luna nueva, sin deberle nada a [Corvin Ledrán](<Corvin Ledrán.md>).
+Reabrir la forja de su padre antes de la luna nueva, sin pedirle nada a Corvin Ledrán.
 
 ## Secreto (solo DM)
 

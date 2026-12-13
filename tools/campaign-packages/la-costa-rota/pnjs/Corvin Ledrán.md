@@ -35,7 +35,7 @@ Cabeza de [Casa Ledrán](<../organizaciones/Casa Ledrán.md>). Nació en un pues
 
 ## Motivaciones
 
-Reunir la [Aguja del Alba](<../objetos/Aguja del Alba.md>), un faro y un comprador antes de que el consejo se arruine.
+Reunir la Aguja del Alba, un faro y un comprador antes de que el consejo se arruine.
 
 ## Secreto (solo DM)
 

@@ -41,10 +41,13 @@ internal object FormatGuide {
         - **Concepto u organización.** Si alguien puede ser miembro, es una organización. Una tradición que practican
           muchas familias es un concepto.
         - **Dos cosas con un nombre.** Un reino y su región son dos entidades: una organización y una ubicación. Dos del
-          mismo tipo se separan con `distintivo`.
-        - **Información suelta o descripción.** Lo que describe a una sola entidad va en su `## Descripción`; lo que solo
-          debe saber quien dirige, en su `## Secreto (solo DM)`. Un dato que se puede descubrir, que une a varias entidades
+          mismo tipo se separan con `distintivo`; una clase no lo tiene, así que cada una necesita un nombre distinto.
+        - **Información suelta o descripción.** Lo que describe a una sola entidad va en su `## Descripción` (en un PJ,
+          `## Descripción corta`). Un dato que se puede descubrir, que une a varias entidades
           o que puede ser falso (`rumor: true`) es una información.
+        - **Secretos.** Lo que solo debe saber quien dirige va en `## Secreto (solo DM)`, que tienen los PNJs, las
+          ubicaciones, las organizaciones, los conceptos y los objetos. Un PJ, una clase y una información no tienen esa
+          sección: su secreto se escribe como una información con `sobre`.
 
         **¿Cómo se conectan dos entidades?** Usa la primera opción que sirva:
 
@@ -149,7 +152,7 @@ internal object FormatGuide {
           - destino: pnjs/Varo.md
             etiqueta: hermana de
             etiqueta_inversa: hermano de
-            categorias: [familia]
+            categorias: [parentesco]
         ---
 
         ## Motivaciones

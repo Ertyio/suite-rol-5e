@@ -90,6 +90,13 @@ internal object FileChecks {
         return problems
     }
 
+    /** The motivations of an NPC are plain text: a link there would be shown as it is written (spec 007). */
+    fun linksInPlainSections(content: PackageContent): List<String> =
+        content.inFolder(PackageFolder.PNJS).flatMap { npc ->
+            linksOf(sectionOf(npc.body, "Motivaciones").orEmpty())
+                .map { "${npc.path}: '## Motivaciones' takes no mentions, and it has '[${it.text}]'" }
+        }
+
     /** FR-004: every entity has a link, a relation or a mention, written by it or toward it. */
     fun isolatedEntities(content: PackageContent): List<String> {
         val connected = mutableSetOf<String>()

@@ -46,6 +46,16 @@ class ToolsIndependenceTest {
     }
 
     @Test
+    fun `no convention plugin nor the root build names a tools project`() {
+        val scripts =
+            File(repoRoot, "build-logic/src").walkTopDown().filter { it.isFile }.toList() +
+                File(repoRoot, "build-logic/build.gradle.kts") + File(repoRoot, "build.gradle.kts")
+        assertTrue(scripts.size > 2, "no convention plugin found: $scripts")
+        val naming = scripts.filter { TOOLS_PROJECT.containsMatchIn(it.readText()) }
+        assertEquals(emptyList(), naming.map { it.relativeTo(repoRoot).path })
+    }
+
+    @Test
     fun `the rule fails on its violating fixture and names the file and the line`() {
         val violations = buildFilesNamingTools(File(toolsFixturesDir, "violating"), FIXTURE_NAME)
         assertEquals(1, violations.size, violations.toString())

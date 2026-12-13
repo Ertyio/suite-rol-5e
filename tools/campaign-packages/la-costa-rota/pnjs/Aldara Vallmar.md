@@ -29,4 +29,4 @@ Matriarca de [Casa Vallmar](<../organizaciones/Casa Vallmar.md>). Poda ella mism
 
 ## Motivaciones
 
-Sentar a [Rodrigo Vallmar](<Rodrigo Vallmar.md>) en el consejo antes de la vendimia.
+Sentar a Rodrigo Vallmar en el consejo antes de la vendimia.

@@ -83,6 +83,8 @@ private fun relationCoverage(content: PackageContent): List<String> {
     }
     checks += "a draft free relation" to relations.any { it.value("borrador").scalar() == "true" }
     checks += "a highlighted free relation" to relations.any { it.value("destacada").scalar() == "true" }
+    checks += "a free relation highlighted by a PC ('destacada_por')" to
+        relations.any { it.value("destacada_por").items().isNotEmpty() }
     checks += "a free relation without inverse label" to relations.any { it.value("etiqueta_inversa").scalar() == null }
     return missingOf(checks)
 }
@@ -100,7 +102,9 @@ private fun textCoverage(content: PackageContent): List<String> {
         }
     val mentions =
         content.entities.flatMap { from ->
-            from.links.mapNotNull { link -> content.target(from, link.target)?.let { link to it } }
+            // The headings of "Lo que sabe" are links to the source of each copy, not mentions.
+            linksOf(withoutGeneratedLinks(from.body).lines().filterNot { it.startsWith("### ") }.joinToString("\n"))
+                .mapNotNull { link -> content.target(from, link.target)?.let { link to it } }
         }
     return missingOf(
         listOf(

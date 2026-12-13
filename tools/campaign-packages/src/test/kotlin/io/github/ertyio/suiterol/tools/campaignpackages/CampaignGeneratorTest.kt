@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 /** FR-013 to FR-015: the generator of synthetic campaigns. */
 class CampaignGeneratorTest {
     /** The SHA-256 of the `small` package of seed 42 (paths and contents). */
-    private val smallSeed42Sha256 = "2f5b878fb158f122f843c2101a4afa62b090c407c42c6e941e21bd6540d22ec0"
+    private val smallSeed42Sha256 = "ccd34af73015a6bb51460e2889b0d9c66c31a13a1e200b9cf1a44b182d301db3"
 
     private val minimum = PackageFolder.entries.associateWith { 3 }
 
@@ -88,6 +88,11 @@ class CampaignGeneratorTest {
 
     // --- FR-014: determinism ---
 
+    private fun contentsOf(files: Map<String, String>): Map<String, String> =
+        (files - CAMPAIGN_FILE).mapValues { (_, text) ->
+            text.replace(UUID, "<id>").replace(Regex("""\d{4}-\d{2}-\d{2}T[\d:.]+Z"""), "<date>")
+        }
+
     @Test
     fun `the same seed and counts give the same package, in the same order`() {
         val first = generate(42)
@@ -101,7 +106,8 @@ class CampaignGeneratorTest {
     fun `another seed gives another package with the same counts`() {
         val first = generate(42)
         val other = generate(43)
-        assertNotEquals(first, other)
+        // `Campaña.md` names the seed, so it would differ in any case; ids and dates are left out for the same reason.
+        assertNotEquals(contentsOf(first), contentsOf(other))
         for (folder in PackageFolder.entries) assertEquals(countOf(first, folder), countOf(other, folder))
     }
 
@@ -114,13 +120,15 @@ class CampaignGeneratorTest {
 
     @Test
     fun `a small package holds every case of FR-015`() {
-        val missing = missingCoverage(generate(7))
-        assertTrue(missing.isEmpty(), "missing at small:\n" + missing.joinToString("\n"))
+        for (seed in 1L..10L) {
+            val missing = missingCoverage(generate(seed))
+            assertTrue(missing.isEmpty(), "missing at small, seed $seed:\n" + missing.joinToString("\n"))
+        }
     }
 
     @Test
     fun `a package of three of each type holds every case of FR-015`() {
-        for (seed in listOf(1L, 2L, 3L)) {
+        for (seed in 1L..10L) {
             val missing = missingCoverage(generate(seed, minimum))
             assertTrue(missing.isEmpty(), "missing at the minimum counts, seed $seed:\n" + missing.joinToString("\n"))
         }

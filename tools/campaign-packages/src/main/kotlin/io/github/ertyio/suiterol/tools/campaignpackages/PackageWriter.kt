@@ -40,13 +40,20 @@ object PackageWriter {
         require(overwrite || !Files.exists(target)) {
             "The file '$target' already exists. Pass -Poverwrite=true to replace it."
         }
-        target.toAbsolutePath().parent?.let { Files.createDirectories(it) }
-        val temporary = target.resolveSibling(target.fileName.toString() + ".tmp")
-        Files.write(temporary, zip)
-        if (overwrite) {
-            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING)
-        } else {
-            Files.move(temporary, target)
+        require(!Files.isDirectory(target)) { "'$target' is a folder; give the path of a file." }
+        val folder = target.toAbsolutePath().parent
+        Files.createDirectories(folder)
+        // A name of its own, so no file of the user is ever the temporary one.
+        val temporary = Files.createTempFile(folder, "package", ".tmp")
+        try {
+            Files.write(temporary, zip)
+            if (overwrite) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING)
+            } else {
+                Files.move(temporary, target)
+            }
+        } finally {
+            Files.deleteIfExists(temporary)
         }
     }
 }

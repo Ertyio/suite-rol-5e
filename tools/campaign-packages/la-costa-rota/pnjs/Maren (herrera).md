@@ -35,7 +35,7 @@ relaciones:
 
 ## Descripción
 
-Forjadora de [Torvane](../ubicaciones/Torvane.md), salbrena de nacimiento. Hace linternas que siguen dando luz horas después de apagarlas. Aprendió los rudimentos en la forja del padre de [Elira](Elira.md) y los remates con un grabador.
+Forjadora de [Torvane](../ubicaciones/Torvane.md), salbrena de nacimiento. Hace linternas que siguen dando luz horas después de apagarlas. Aprendió los rudimentos con [Elira](Elira.md), en la forja de su padre, y los remates con un grabador.
 
 ## Motivaciones
 

@@ -29,6 +29,11 @@ private val FIXED =
             RelationState("futura", draft = false, highlighted = true),
     )
 
+/** The relation of the first PJ, which that PJ highlights (`destacada_por`). */
+private val HIGHLIGHTED =
+    RelationText("protege a", "está bajo la protección de", listOf("promesa"), null) to
+        RelationState("vigente", draft = false, highlighted = false)
+
 /** The free relations (`relaciones`): any entity but an information item may be the other end. */
 internal class RelationPlanner(
     private val world: GenWorld,
@@ -39,8 +44,10 @@ internal class RelationPlanner(
         FIXED.forEachIndexed { position, (text, state) ->
             first.relations += relation(targets[position], text, state, emptyList())
         }
+        val pc = world.of(PJS)[0]
+        pc.relations += relation(world.of(PNJS)[1], HIGHLIGHTED.first, HIGHLIGHTED.second, listOf(pc))
         for (entity in world.all()) {
-            if (entity != first && world.chance(WITH_RELATIONS_PERCENT)) randomRelations(entity)
+            if (entity != first && entity != pc && world.chance(WITH_RELATIONS_PERCENT)) randomRelations(entity)
         }
     }
 

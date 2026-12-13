@@ -24,4 +24,4 @@ Lleva las cuentas que su padre enseña. Criada en [Puerto Gris](<../ubicaciones/
 
 ## Motivaciones
 
-Heredar un negocio que no necesite a nadie como [Brannoch](Brannoch.md).
+Heredar un negocio que no necesite a nadie como Brannoch.

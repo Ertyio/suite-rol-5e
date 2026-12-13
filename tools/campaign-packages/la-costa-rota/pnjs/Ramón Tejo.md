@@ -29,4 +29,4 @@ Segundo al mando del fuerte, hijo de jornaleros. Tiene hambre desde antes de la 
 
 ## Motivaciones
 
-Tomar [Hallescu](../ubicaciones/Hallescu.md) en noche de feria.
+Tomar Hallescu en noche de feria.

@@ -10,6 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -77,6 +78,21 @@ class PackageWriterTest {
         Files.write(target, "lo que había".toByteArray())
         assertFails { PackageWriter.save(PackageWriter.zip(files), target, overwrite = false) }
         assertEquals("lo que había", Files.readString(target))
+    }
+
+    @Test
+    fun `save does not touch other files of the folder, and refuses a folder as the target`() {
+        val other = folder.resolve("nuevo.zip.tmp")
+        Files.write(other, "del usuario".toByteArray())
+        PackageWriter.save(PackageWriter.zip(files), folder.resolve("nuevo.zip"), overwrite = false)
+        assertEquals("del usuario", Files.readString(other))
+        val directory = Files.createDirectory(folder.resolve("carpeta"))
+        assertFailsWith<IllegalArgumentException> {
+            PackageWriter.save(PackageWriter.zip(files), directory, overwrite = true)
+        }
+        assertTrue(Files.isDirectory(directory))
+        val names = Files.list(folder).use { stream -> stream.map { it.fileName.toString() }.sorted().toList() }
+        assertEquals(listOf("carpeta", "nuevo.zip", "nuevo.zip.tmp"), names)
     }
 
     @Test

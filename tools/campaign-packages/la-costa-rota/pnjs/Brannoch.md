@@ -32,7 +32,7 @@ Salteador de calzadas con una cicatriz en la ceja. Nació en el páramo, en una 
 
 ## Motivaciones
 
-Cobrar dos veces por la [Aguja del Alba](<../objetos/Aguja del Alba.md>).
+Cobrar dos veces por la Aguja del Alba.
 
 ## Secreto (solo DM)
 

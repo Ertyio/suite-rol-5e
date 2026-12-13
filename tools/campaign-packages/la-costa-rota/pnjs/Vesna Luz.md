@@ -24,4 +24,4 @@ Directora y primera actriz de la [Compañía del Farol](<../organizaciones/Compa
 
 ## Motivaciones
 
-Que [Casio Ferrand](<Casio Ferrand.md>) no se entere por otro.
+Que Casio Ferrand no se entere por otro.

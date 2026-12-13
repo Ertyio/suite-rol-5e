@@ -25,4 +25,4 @@ Directora de la [Compañía](<../organizaciones/Compañía Cartográfica de Puer
 
 ## Motivaciones
 
-Conseguir el [Cuaderno de rutas de los Orrin](<../objetos/Cuaderno de rutas de los Orrin.md>) sin tener que robarlo.
+Conseguir el Cuaderno de rutas de los Orrin sin tener que robarlo.

@@ -180,6 +180,7 @@ Característica: La campaña de pruebas La Costa Rota
     Dado que la campaña de pruebas está importada
     Cuando busco "Tintados"
     Entonces el resultado "Compañía Cartográfica de Puerto Gris" tiene el alias "los Tintados"
+    # Solo "Tintados" prueba el alias: "la Compañía" también está en el nombre de la entidad.
     Cuando busco "la Compañía"
     Entonces los resultados incluyen a "Compañía Cartográfica de Puerto Gris"
     Cuando consulto la organización "Compañía Cartográfica de Puerto Gris"

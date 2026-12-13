@@ -21,4 +21,4 @@ Sargento de la guardia. Nació a dos calles de los [Barracones](../ubicaciones/B
 
 ## Motivaciones
 
-Saber quién, en su propia casa, cobra de la [Hermandad de la Sal](<../organizaciones/Hermandad de la Sal.md>).
+Saber quién, en su propia casa, cobra de la Hermandad de la Sal.
