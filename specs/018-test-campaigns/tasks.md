@@ -1,6 +1,6 @@
 ---
 spec: "018"
-status: draft            # draft | approved | in-progress | done
+status: approved            # draft | approved | in-progress | done
 ---
 
 # Tasks — Spec 018 Test campaigns
@@ -25,7 +25,7 @@ status: draft            # draft | approved | in-progress | done
   - `features/portability/src/main/kotlin/io/github/ertyio/suiterol/features/portability/domain/FormatDocuments.kt`
   - `features/portability/src/test/kotlin/io/github/ertyio/suiterol/features/portability/FormatDocumentsTest.kt`
   - `features/knowledge/src/main/kotlin/io/github/ertyio/suiterol/features/knowledge/application/KnowledgePorting.kt`
-  - `apps/api/src/test/kotlin/io/github/ertyio/suiterol/api/MinimalPackageTest.kt`
+  - `apps/api/src/test/kotlin/io/github/ertyio/suiterol/api/{MinimalPackageTest,FormatDocumentsTest}.kt`
   - `format/v2/**`
 - **Done when:**
   - [ ] `scripts/test.sh features/portability`, `scripts/test.sh apps/api` and `scripts/test.sh` exit 0

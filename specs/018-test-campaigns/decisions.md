@@ -22,6 +22,8 @@
 | Chat, 2026-12-13 (E01): "Me gusta como propones la distribución de Roles; incluye uno para el panteón tipo "Divinidad". No pasa nada si la concentración de NPCs es mayor en algunas Ubicaciones que en otras" | FR-005 |
 | Chat, 2026-12-13 (E02): "Los hilos están bien. Me gusta en general, pero incluye también más cosas de en tierra, no sólo todo relacionado con marineros, bajos fondos y el mar. Esto permitirá mayor riqueza expresiva, trasfondo de donde vienen los NPCs y relaciones más complejas." | FR-006 |
 | Chat, 2026-12-13 (E03): "Basta con la opción B. El testeo lo trabajaré en profundidad en la revisión del final de M1a." (B: import and the 14 cases only) | FR-007, FR-009, §3 |
+| Chat, 2026-12-13 (list of names, L01): "Me parece bien la recomendación sobre los adyacentes." (inside the region, with the free relation "está junto a" to the town) | FR-003 |
+| Chat, 2026-12-13: "apruebo la lista tal y como está" (the 425 names, roles and links) | FR-002, FR-004, FR-005, FR-007 |
 
 ## DM walkthrough
 

@@ -1,6 +1,6 @@
 ---
 spec: "018"
-status: draft            # draft | approved | superseded
+status: approved         # draft | approved | superseded
 ---
 
 # Plan — Spec 018 Test campaigns
@@ -73,7 +73,7 @@ None. No migration, no API change; `openapi/openapi.json` does not change.
 | E2E | `web/e2e/test-campaign.spec.ts` | The two walkthroughs of `decisions.md` |
 
 - The module's tests read headers with `:adapters:markdown` (test classpath only).
-- `features/portability/.../FormatDocumentsTest.kt` asserts one `tipo:` line of each type in the whole document. The
+- `FormatDocumentsTest.kt` (in `features/portability`; the one in `apps/api` counts the examples likewise) asserts one `tipo:` line of each type in the whole document. The
   minimal package adds more by specification (FR-011), so the assertion is limited to the per-type sections; the rest
   of the test stays. It is a consequence of the requirement, not a weakened test.
 - Each API scenario of the campaign imports the 425 entities in its own server. If the 14 together add more than 60 s to
@@ -116,7 +116,7 @@ sub-agent (US-003 notes).
 |---------------|-----------------|---------------------|------|-----------------------|---------------------|
 | FR-001 one Markdown file per entity, references by path, no ids | Unit | `TestCampaignFilesTest` | T02 writes, T04 passes | yes | `copiado` of a copy is mandatory and is not an id |
 | FR-002 counts per type | Unit | `TestCampaignFilesTest` | T02, T04 | yes | 100/60/20/100/45/55/40/5 |
-| FR-003 groups and parents of locations | Unit | `TestCampaignFilesTest` | T02, T04 | yes | The 4 without parent are the regions; group counts by parent and `tipos` |
+| FR-003 groups and parents of locations | Unit | `TestCampaignFilesTest` | T02, T04 | yes | The 4 without parent are the regions; the 6 adjacent places are inside the region, with a free relation "está junto a" to their town (owner, 2026-12-13) |
 | FR-004 no isolated entity | Unit | `TestCampaignFilesTest` | T02, T04 | yes | Links, relations and mentions, in both directions |
 | FR-004 coherence; counts in the README | Review | owner; counts printed by `packTestCampaign` | T04 | yes | — |
 | FR-005 shared and single roles | Unit | `TestCampaignFilesTest` | T02, T04 | yes | 4 or more roles with 8+ NPCs; 20 or more used once |
