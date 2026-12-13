@@ -39,6 +39,7 @@ include(
     ":adapters:persistence-sqlite",
     ":adapters:markdown",
     ":adapters:files",
+    ":tools:campaign-packages",
     ":tests:acceptance",
     ":tests:architecture",
 )
