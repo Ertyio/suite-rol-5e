@@ -132,5 +132,5 @@ status: approved            # draft | approved | in-progress | done
   - `docs/discussion/modules.md`
   - `CLAUDE.md`
 - **Done when:**
-  - [ ] Fast level, `acceptance`, `e2e` and `web` exit 0; no `@spec-018` scenario is `@pending`
-- **Status:** in-progress
+  - [x] Fast level, `acceptance`, `e2e` and `web` exit 0; no `@spec-018` scenario is `@pending`
+- **Status:** done
