@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Violating fixture of NFR-001 (spec 018): a production module that names a development tool.
+plugins {
+    id("suite.kotlin-domain")
+}
+
+dependencies {
+    implementation(project(":tools:campaign-packages"))
+}

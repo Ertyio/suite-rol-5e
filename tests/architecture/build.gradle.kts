@@ -29,4 +29,29 @@ tasks.withType<Test>().configureEach {
     inputs.dir(fixtures).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("fixtures")
     val fixturesOk = layout.projectDirectory.dir("src/fixtures-ok")
     inputs.dir(fixturesOk).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("fixturesOk")
+
+    // NFR-001 of spec 018: ToolsIndependenceTest reads the build files of the production roots and its own fixtures.
+    val toolsFixtures = layout.projectDirectory.dir("src/fixtures-tools")
+    systemProperty("suiterol.toolsFixturesDir", toolsFixtures.asFile.absolutePath)
+    inputs.dir(toolsFixtures).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("toolsFixtures")
+    listOf("core", "features", "adapters", "apps").forEachIndexed { index, root ->
+        val buildFiles =
+            fileTree(rootDir.resolve(root)) {
+                include("**/build.gradle.kts")
+                exclude("**/build/**")
+            }
+        inputs.files(buildFiles).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("buildFiles$index")
+    }
+    inputs
+        .file(
+            rootDir.resolve("settings.gradle.kts"),
+        ).withPathSensitivity(PathSensitivity.NONE)
+        .withPropertyName("settings")
+    inputs
+        .files(
+            fileTree(rootDir.resolve("tools")) {
+                include("*/build.gradle.kts")
+            },
+        ).withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("toolsBuildFiles")
 }
